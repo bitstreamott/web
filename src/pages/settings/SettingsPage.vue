@@ -1,0 +1,222 @@
+<script setup lang="ts">
+import {
+  BadgeCheck,
+  Bot,
+  CircleUser,
+  Globe,
+  ChevronRight,
+  Clapperboard,
+  KeyRound,
+  LockKeyhole,
+  MonitorSmartphone,
+  ScrollText,
+  Settings2,
+  Shield,
+  Zap,
+} from '@lucide/vue'
+import { useQuery } from '@tanstack/vue-query'
+import { computed, type Component } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { settingsApi } from '@/api/ops'
+import PageHeader from '@/components/common/PageHeader.vue'
+import QueryError from '@/components/common/QueryError.vue'
+import { LOCALES } from '@/i18n'
+import AiSection from './AiSection.vue'
+import TmdbSection from './TmdbSection.vue'
+import ApiKeysSection from './ApiKeysSection.vue'
+import AuditSection from './AuditSection.vue'
+import CacheSection from './CacheSection.vue'
+import CertificatesCard from './CertificatesCard.vue'
+import CloudflareCard from './CloudflareCard.vue'
+import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
+import YourLinks from '@/pages/domains/YourLinks.vue'
+import GeoipSection from './GeoipSection.vue'
+import LicenseSection from './LicenseSection.vue'
+import ManagedServicesTips from '@/pages/setup/ManagedServicesTips.vue'
+import SettingsGroupForm, { type SettingsField } from './SettingsGroupForm.vue'
+import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
+
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const SECTIONS: { id: string; icon: Component }[] = [
+  { id: 'general', icon: Settings2 },
+  { id: 'streaming', icon: Clapperboard },
+  { id: 'clientApi', icon: MonitorSmartphone },
+  { id: 'security', icon: Shield },
+  { id: 'geoip', icon: Globe },
+  { id: 'ai', icon: Bot },
+  { id: 'tmdb', icon: Clapperboard },
+  { id: 'domains', icon: LockKeyhole },
+  { id: 'apiKeys', icon: KeyRound },
+  { id: 'auditLog', icon: ScrollText },
+  { id: 'cache', icon: Zap },
+  { id: 'license', icon: BadgeCheck },
+  { id: 'account', icon: CircleUser },
+]
+// Nav items that open this page on their own section (see src/router/ops.ts).
+const fromRoute: Record<string, string> = { domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
+
+const section = computed({
+  get: () => {
+    const q = route.query.section
+    if (typeof q === 'string' && SECTIONS.some((s) => s.id === q)) return q
+    return fromRoute[String(route.name)] ?? 'general'
+  },
+  // Lists keep their filters in the query string, so a new section starts clean.
+  set: (id: string) => void router.replace({ query: { section: id } }),
+})
+
+const settings = useQuery({
+  queryKey: ['settings'],
+  queryFn: settingsApi.all,
+  enabled: computed(() => ['general', 'streaming', 'clientApi', 'security'].includes(section.value)),
+  meta: { silent: true },
+})
+
+const opt = (group: string, key: string, values: string[], withHint = false) =>
+  values.map((v) => ({
+    value: v,
+    label: t(`ops.settings.o.${group}.${key}.${v}`),
+    hint: withHint ? t(`ops.settings.o.${group}.${key}.${v}Hint`) : undefined,
+  }))
+
+const general = computed<SettingsField[]>(() => [
+  { key: 'server_name', kind: 'text' },
+  { key: 'timezone', kind: 'text', plain: true },
+  { key: 'panel_url', kind: 'text', plain: true, inputmode: 'url' },
+  { key: 'client_url', kind: 'text', plain: true, inputmode: 'url' },
+  { key: 'default_locale', kind: 'select', options: LOCALES.map((l) => ({ value: l.code, label: l.label })) },
+  { key: 'message_of_day', kind: 'textarea' },
+  { key: 'maintenance_mode', kind: 'switch' },
+  { key: 'maintenance_message', kind: 'textarea' },
+  { key: 'share_template', kind: 'textarea' },
+  { key: 'phone_country_code', kind: 'text', plain: true, inputmode: 'numeric' },
+])
+const streaming = computed<SettingsField[]>(() => [
+  { key: 'default_mode', kind: 'select', options: opt('streaming', 'default_mode', ['ffmpeg', 'llod', 'direct'], true) },
+  { key: 'default_user_agent', kind: 'text', plain: true },
+  { key: 'default_headers', kind: 'textarea' },
+  { key: 'default_on_demand', kind: 'switch' },
+  { key: 'default_idle_timeout_s', kind: 'number' },
+  { key: 'source_failover_seconds', kind: 'number' },
+  { key: 'primary_return_healthy_seconds', kind: 'number' },
+  { key: 'ts_buffer_seconds', kind: 'number' },
+  { key: 'client_prebuffer_seconds', kind: 'number' },
+  { key: 'restreamer_prebuffer_seconds', kind: 'number' },
+  { key: 'hls_segment_seconds', kind: 'number' },
+  { key: 'hls_window_segments', kind: 'number' },
+  { key: 'max_stream_buffer_mb', kind: 'number' },
+  { key: 'max_concurrent_starts_per_node', kind: 'number' },
+  { key: 'vod_speed_limit', kind: 'switch' },
+  { key: 'vod_limit_percent', kind: 'number' },
+  { key: 'vod_bitrate_plus', kind: 'number' },
+  { key: 'restreamer_bypass_proxy', kind: 'switch' },
+])
+const clientApi = computed<SettingsField[]>(() => [
+  { key: 'ip_check', kind: 'select', options: opt('client_api', 'ip_check', ['prefix', 'exact', 'off']) },
+  { key: 'max_failed_logins_per_ip', kind: 'number' },
+  { key: 'allow_ts', kind: 'switch' },
+  { key: 'allow_hls', kind: 'switch' },
+  { key: 'playlist_enabled', kind: 'switch' },
+  { key: 'legacy_urls', kind: 'switch' },
+  { key: 'show_category_duplicates', kind: 'switch' },
+  { key: 'vod_sort_newest', kind: 'switch' },
+  { key: 'expired_video_url', kind: 'text', plain: true, inputmode: 'url' },
+  { key: 'trusted_proxies', kind: 'lines', cidr: true },
+])
+const security = computed<SettingsField[]>(() => [
+  { key: 'panel_allowed_ips', kind: 'lines', cidr: true },
+  { key: 'login_max_attempts', kind: 'number' },
+  { key: 'login_lockout_minutes', kind: 'number' },
+  { key: 'login_attempts_retention_days', kind: 'number' },
+  { key: 'session_days', kind: 'number' },
+  { key: 'require_2fa_admins', kind: 'switch' },
+  { key: 'auto_block_bruteforce', kind: 'switch' },
+])
+
+const forms = computed(() => {
+  const s = settings.data.value
+  if (!s) return []
+  const map = {
+    general: [{ group: 'general' as const, fields: general.value, values: s.general }],
+    streaming: [{ group: 'streaming' as const, fields: streaming.value, values: s.streaming }],
+    clientApi: [{ group: 'client_api' as const, fields: clientApi.value, values: s.client_api }],
+    security: [{ group: 'security' as const, fields: security.value, values: s.security }],
+  } as const
+  return map[section.value as keyof typeof map] ?? []
+})
+const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security'].includes(section.value))
+</script>
+
+<template>
+  <PageHeader pinned :title="t('ops.settings.title')" :description="t('ops.settings.subtitle')" />
+
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
+    <nav :aria-label="t('ops.settings.sectionsLabel')" class="-mx-4 md:mx-0">
+      <ul class="scrollbar-thin flex gap-1.5 overflow-x-auto px-4 pb-1 md:sticky md:top-[calc(var(--sticky-top,3.5rem)+var(--page-head,0px)+0.5rem)] md:max-h-[calc(100dvh-var(--sticky-top,3.5rem)-var(--page-head,0px)-3.5rem)] md:flex-col md:overflow-y-auto md:overscroll-contain md:px-0">
+        <li v-for="s in SECTIONS" :key="s.id" class="shrink-0">
+          <button
+            type="button"
+            :aria-current="section === s.id ? 'page' : undefined"
+            :class="[
+              'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors md:h-9',
+              section === s.id
+                ? 'bg-accent text-accent-foreground'
+                : 'border text-muted-foreground hover:bg-muted hover:text-foreground md:border-transparent',
+            ]"
+            @click="section = s.id"
+          >
+            <component :is="s.icon" class="size-4 shrink-0" aria-hidden="true" />
+            {{ t(`ops.settings.sections.${s.id}`) }}
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <section :aria-label="t(`ops.settings.sections.${section}`)" class="flex min-w-0 flex-col gap-4">
+      <template v-if="isGroup">
+        <QueryError v-if="settings.error.value" :error="settings.error.value" @retry="settings.refetch()" />
+        <SkeletonForm v-else-if="!settings.data.value" :fields="6" />
+        <SettingsGroupForm
+          v-for="f in forms"
+          v-else
+          :key="f.group"
+          :group="f.group"
+          :fields="f.fields"
+          :values="f.values"
+          :title="t(`ops.settings.sections.${section}`)"
+          :description="t(`ops.settings.about.${section}`)"
+        />
+        <ManagedServicesTips v-if="section === 'general'" />
+      </template>
+      <AiSection v-else-if="section === 'ai'" />
+      <TmdbSection v-else-if="section === 'tmdb'" />
+      <GeoipSection v-else-if="section === 'geoip'" />
+      <template v-else-if="section === 'domains'">
+        <DomainsPlanCard />
+        <YourLinks />
+        <CloudflareCard />
+        <CertificatesCard />
+      </template>
+      <ApiKeysSection v-else-if="section === 'apiKeys'" />
+      <AuditSection v-else-if="section === 'auditLog'" />
+      <CacheSection v-else-if="section === 'cache'" />
+      <LicenseSection v-else-if="section === 'license'" />
+      <RouterLink
+        v-else-if="section === 'account'"
+        to="/profile"
+        class="group flex items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-primary/30 hover:bg-accent/25"
+      >
+        <span class="grid size-10 place-items-center rounded-full bg-accent text-accent-foreground"><CircleUser class="size-5" aria-hidden="true" /></span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-medium">{{ t('ops.settings.accountCard.title') }}</span>
+          <span class="block text-sm text-muted-foreground">{{ t('ops.settings.accountCard.body') }}</span>
+        </span>
+        <ChevronRight class="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      </RouterLink>
+    </section>
+  </div>
+</template>

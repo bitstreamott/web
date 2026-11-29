@@ -1,0 +1,123 @@
+{
+  "welcome": {
+    "pageTitle": "Welcome to Bitstream",
+    "menu": "What's new / About Bitstream",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Get started",
+    "stepOf": "Step {step} of {total}",
+    "goTo": "Go to step {step}: {title}",
+    "progress": "Welcome steps",
+    "soon": "Coming soon",
+    "readMore": "Read more",
+    "openModules": "Open the Plugins page",
+    "keysHint": "Use the arrow keys or swipe to change steps.",
+    "cover": {
+      "short": "Start",
+      "title": "The next step for OTT panels, built for the modern world",
+      "lede": "Your panel is ready. Take one minute to see what changed and why.",
+      "note": "Works with apps that use the Xtream Codes API. Built from scratch.",
+      "cta": "See what changed"
+    },
+    "steps": {
+      "security": {
+        "title": "Security first",
+        "lede": "Designed to be secure from the start.",
+        "facts": {
+          "argon": "Passwords stored with argon2id.",
+          "twofa": "Two-step sign-in.",
+          "sessions": "Sessions that renew and change keys on every use.",
+          "keys": "Scoped API keys with request signing.",
+          "block": "Block by IP, country and provider.",
+          "audit": "Every change in the panel is audited.",
+          "root": "Nodes run without root.",
+          "https": "Cloudflare built into the platform."
+        }
+      },
+      "protocols": {
+        "title": "Protocols",
+        "lede": "Each app gets the format it asks for.",
+        "facts": {
+          "formats": "TS, HLS and DASH.",
+          "ffmpeg": "Works with ffmpeg 4.4 up to the newest version.",
+          "fast": "Fast start: ffmpeg starts sending in under 0.2 s.",
+          "fallback": "Backup sources. If one fails, the channel moves to the next.",
+          "llod": "LLOD: on-demand channels without ffmpeg, even lighter."
+        }
+      },
+      "performance": {
+        "title": "Database and speed",
+        "lede": "PostgreSQL keeps what matters. Redis handles what changes every second.",
+        "facts": {
+          "global": "Globally distributed database: managed PostgreSQL in any region and several API copies.",
+          "slots": "Connection slots taken in one step, never over the limit.",
+          "queues": "Queues for events, out of the viewer's way.",
+          "memory": "Low memory on nodes, even with many viewers."
+        },
+        "stats": {
+          "rss": "of memory on the node, 30 minutes with 30 viewers",
+          "cpu": "of one CPU core in the same test",
+          "list": "to list 20 thousand channels in an app (p95, gzip)"
+        },
+        "measured": "Measured on controlled servers."
+      },
+      "improvements": {
+        "title": "Better than the old model",
+        "lede": "What changes day to day, compared to XC VM.",
+        "facts": {
+          "main": "The main server only runs the API and the database. In XC VM, it also streams.",
+          "proxy": "Direct source without showing the source link or password to the client.",
+          "theft": "Restream and VOD theft detection, even with direct source.",
+          "archive": "Timeshift recorded on the node you choose, channel by channel.",
+          "dash": "DASH in and out, with FHD, HD and SD sub channels.",
+          "roles": "Staff roles with per-area permissions, checked on the server.",
+          "probe": "Test a source before you save it. If it fails, the channel moves to the backup.",
+          "scale": "Several API copies and the panel on Cloudflare Pages, when you need to grow."
+        }
+      },
+      "ease": {
+        "title": "Easy to use, well documented",
+        "lede": "Made for people who skip manuals. The manual is there anyway, and it is good.",
+        "facts": {
+          "wizard": "Step by step setup wizard.",
+          "tour": "Guided tour of the panel.",
+          "words": "Plain text in several languages.",
+          "docs": "Full docs: tutorials, guides and reference."
+        }
+      },
+      "modules": {
+        "title": "Plugins",
+        "lede": "Plugins are packages that add features to the panel without changing its code.",
+        "facts": {
+          "adds": "They add pages, widgets and fields.",
+          "hooks": "They react to events and can adjust data at set points.",
+          "isolated": "The server part runs isolated, and can use its own system user.",
+          "signed": "Signed packages. A changed file stops the install."
+        }
+      },
+      "free": {
+        "title": "Free, and it always will be",
+        "lede": "There are no limits, and your license is free and was activated at install. Thank you for choosing Bitstream. Have a great time streaming.",
+        "after": "When you click Get started, a quick tour shows where everything is."
+      }
+    },
+    "docs": {
+      "security": "Security model",
+      "cloudflare": "Cloudflare and HTTPS",
+      "apiKeys": "API keys",
+      "engine": "How the stream engine works",
+      "fallback": "Fallback sources",
+      "dash": "DASH",
+      "tuning": "Tune CPU and memory",
+      "architecture": "Architecture overview",
+      "vsXcvm": "What we improved",
+      "serverTree": "Server tree",
+      "ai": "AI explanations",
+      "install": "Install your first server",
+      "firstChannel": "Add your first channel",
+      "modules": "Plugins reference",
+      "firstModule": "Build your first plugin"
+    }
+  }
+}

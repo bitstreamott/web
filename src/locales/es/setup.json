@@ -1,0 +1,82 @@
+{
+  "setup": {
+    "steps": {
+      "cloudflare": "Cloudflare"
+    },
+    "welcome": {
+      "points": {
+        "cloudflare": "Conecta Cloudflare. Se encarga de la dirección, el DNS y el HTTPS."
+      },
+      "cloudflareReady": "Ten a mano un token de API de Cloudflare. El paso de Cloudflare explica cómo crearlo."
+    },
+    "cloudflare": {
+      "title": "Conecta Cloudflare",
+      "body": "Cloudflare le da al panel su dirección y HTTPS. Nosotros creamos los registros DNS.",
+      "guide": {
+        "title": "Crea el token primero",
+        "s1": "Abre la página de tokens de API de Cloudflare.",
+        "s2": "Haz clic en Create Token y luego en Create Custom Token.",
+        "s3": "Agrega dos permisos: Zone, Zone, Read y Zone, DNS, Edit.",
+        "s4": "En Zone Resources, elige Include, Specific zone y tu dominio.",
+        "s5": "Crea el token, cópialo y pégalo abajo.",
+        "link": "Abrir dash.cloudflare.com/profile/api-tokens"
+      },
+      "token": "Token de API",
+      "tokenHint": "Lo guardamos cifrado. Nadie puede leerlo de vuelta.",
+      "loadZones": "Cargar mis dominios",
+      "zone": "Dominio (zona)",
+      "panelSub": "Dirección del panel",
+      "panelSubHint": "El panel abrirá en {url}",
+      "panelSubDefault": "panel",
+      "panelProxied": "Usar el proxy de Cloudflare en el panel",
+      "panelProxiedHint": "Recomendado. Oculta la IP del servidor y protege el panel.",
+      "nodeSub": "Dirección de streaming (opcional)",
+      "nodeSubHint": "Los clientes reciben los canales por esta dirección. Déjala vacía para usar la del panel.",
+      "nodeSubPreview": "Los canales saldrán de {url}",
+      "nodeProxied": "Usar el proxy de Cloudflare en el streaming",
+      "nodeProxiedHint": "Déjalo apagado. El proxy de Cloudflare no está pensado para video en la mayoría de los planes.",
+      "nodeProxiedWarn": "Cuidado: la mayoría de los planes de Cloudflare no permiten video por el proxy. Los canales pueden cortarse o tu cuenta puede ser limitada.",
+      "ipv4": "IPv4 pública de este servidor",
+      "ipv4Hint": "La detectamos nosotros. Cámbiala si no es correcta.",
+      "ipv6": "IPv6 pública (opcional)",
+      "ipv6Hint": "Déjala vacía si el servidor no tiene IPv6.",
+      "test": "Probar conexión",
+      "testing": "Probando",
+      "ok": "Todo funciona. Estos registros se crearán al terminar:",
+      "proxied": "proxy activo",
+      "dnsOnly": "solo DNS",
+      "fixFields": "Algo necesita un ajuste. Revisa el campo marcado abajo.",
+      "needZones": "Pega el token y carga tus dominios primero.",
+      "needTest": "Prueba la conexión para terminar.",
+      "changed": "Cambiaste algo. Prueba de nuevo para terminar.",
+      "skipped": "Cloudflare está apagado en este servidor (modo laboratorio). Puedes terminar sin él.",
+      "reasons": {
+        "token_invalid": "Cloudflare no aceptó este token. Cópialo de nuevo desde tu perfil de Cloudflare.",
+        "zone_read_missing": "Este token no puede leer zonas. Edítalo en Cloudflare y agrega Zone, Zone, Read.",
+        "no_zones": "Este token no ve ninguna zona. En Cloudflare, agrega tu dominio en Zone Resources.",
+        "zone_not_found": "Este token no ve esta zona. Elige una de la lista.",
+        "domain_invalid": "Usa solo letras, números y guiones, como panel.",
+        "domain_not_in_zone": "Este nombre no está dentro de la zona elegida.",
+        "domain_same": "Usa un nombre distinto al del panel.",
+        "dns_edit_missing": "Este token no puede editar el DNS. Edítalo en Cloudflare y agrega Zone, DNS, Edit para esta zona.",
+        "record_conflict": "Cloudflare ya tiene otro registro con este nombre. Bórralo en Cloudflare o elige otro nombre.",
+        "ip_required": "Escribe la IP pública de este servidor.",
+        "ip_invalid": "Esta no es una IP pública. Revísala y prueba de nuevo.",
+        "required": "Conecta Cloudflare para terminar la instalación."
+      },
+      "cert": {
+        "title": "Certificado HTTPS",
+        "pending": "Esperando para empezar.",
+        "issuing": "Se está emitiendo. Tarda unos minutos. Ya puedes usar el panel.",
+        "valid": "Listo.",
+        "expiring": "Listo.",
+        "failed": "No funcionó. Abre Ajustes, Certificados para ver el motivo y probar de nuevo."
+      }
+    },
+    "license": {
+      "body": "Al terminar, se activa tu licencia gratuita. Bitstream es gratis, sin límites. Solo enviamos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
+      "email": "Email para avisos de la licencia (opcional)",
+      "emailHint": "Solo se envía si lo completas. Lo usamos para avisarte de actualizaciones o problemas con tu licencia."
+    }
+  }
+}

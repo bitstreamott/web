@@ -1,0 +1,155 @@
+{
+  "health": {
+    "title": "Estado del servicio",
+    "state": {
+      "ok": "Todo bien",
+      "attention": "Necesita atención",
+      "problem": "Hay un problema"
+    },
+    "summary": "{passed} de {total} comprobaciones bien",
+    "checkedAt": "Comprobado {time}",
+    "fix": "Cómo resolverlo",
+    "showAll": "Ver todas las comprobaciones",
+    "showLess": "Ver solo lo pendiente",
+    "error": "No se pudieron hacer las comprobaciones.",
+    "severity": {
+      "critical": "Crítico",
+      "warning": "Atención",
+      "info": "Consejo"
+    },
+    "passed": "Bien",
+    "group": {
+      "security": "Seguridad",
+      "data": "Datos",
+      "infra": "Infraestructura"
+    },
+    "check": {
+      "admin_2fa": "Acceso en dos pasos de los admins",
+      "https": "HTTPS",
+      "api_keys_scoped": "Claves de API limitadas",
+      "license": "Licencia",
+      "backups": "Copias de seguridad",
+      "db_tls": "Cifrado de la base de datos",
+      "redis_auth": "Contraseña de Redis",
+      "nodes_on_control": "Nodos fuera del panel",
+      "shared_host": "Una máquina por node",
+      "panel_edges": "Proxies del panel",
+      "clock_sync": "Reloj de los nodos",
+      "disk_free": "Espacio en disco",
+      "node_tuning": "Ajuste de los nodos",
+      "ffmpeg": "ffmpeg en los nodos",
+      "nodes_offline": "Nodos en línea"
+    },
+    "reason": {
+      "admin_2fa": {
+        "ok": "Todos los admins usan acceso en dos pasos.",
+        "fail": "Sin acceso en dos pasos: {names}."
+      },
+      "https": {
+        "ok": "El panel se sirve por HTTPS.",
+        "fail": "La dirección del panel no es HTTPS. Las contraseñas viajan sin protección."
+      },
+      "api_keys_scoped": {
+        "ok": "Ninguna clave de API tiene acceso total.",
+        "fail": "{count} claves de API tienen acceso total. Dale a cada una solo lo que necesita."
+      },
+      "license": {
+        "ok": "La licencia está activa.",
+        "unregistered": "La licencia gratuita aún no está activa. Nada queda bloqueado.",
+        "revoked": "La licencia fue revocada. No puedes crear líneas ni canales."
+      },
+      "backups": {
+        "ok": "La última copia tiene menos de un día.",
+        "no_schedule": "Las copias no están programadas.",
+        "never": "Todavía no terminó ninguna copia.",
+        "stale": "La última copia tiene {hours} horas."
+      },
+      "db_tls": {
+        "ok": "La base de datos externa usa TLS.",
+        "local": "La base de datos corre en esta máquina.",
+        "fail": "La base de datos está en otra máquina y no usa TLS."
+      },
+      "redis_auth": {
+        "ok": "Redis es local o tiene contraseña.",
+        "fail": "Redis está en la red sin contraseña."
+      },
+      "nodes_on_control": {
+        "ok": "Ningún nodo corre en la máquina del panel.",
+        "fail": "Corriendo en la máquina del panel: {names}. Los espectadores ven su dirección."
+      },
+      "shared_host": {
+        "ok": "Cada node y proxy del panel tiene su máquina.",
+        "fail": "Comparten una máquina: {names}. Dale a cada node su máquina."
+      },
+      "panel_edges": {
+        "ok": "Los proxies del panel están en línea y ocultan su dirección.",
+        "none": "No hay proxy del panel. La dirección del panel es pública.",
+        "offline": "Todos los proxies del panel están fuera de línea.",
+        "exposed": "La dirección del panel apunta a la IP del control."
+      },
+      "clock_sync": {
+        "ok": "El reloj de los nodos coincide con el del panel.",
+        "fail": "Reloj con más de 2 segundos de diferencia: {names}."
+      },
+      "disk_free": {
+        "ok": "Todas las máquinas tienen más del 15% de disco libre.",
+        "fail": "Menos del 15% de disco libre: {names}."
+      },
+      "node_tuning": {
+        "ok": "Los ajustes de sistema recomendados están aplicados.",
+        "fail": "Ajustes recomendados sin aplicar: {names}."
+      },
+      "ffmpeg": {
+        "ok": "Todos los nodos tienen un ffmpeg compatible.",
+        "fail": "Sin ffmpeg compatible (4.4 o más nuevo): {names}."
+      },
+      "nodes_offline": {
+        "ok": "Ningún nodo está fuera de línea.",
+        "fail": "Fuera de línea hace más de 5 minutos: {names}."
+      }
+    }
+  },
+  "cluster": {
+    "title": "CPU y memoria",
+    "subtitle": "Todas las máquinas juntas",
+    "cpu": "CPU",
+    "mem": "Memoria",
+    "empty": "Aún no hay números. Aparecen un minuto después de que las máquinas reportan.",
+    "summary": "Ahora CPU {cpu} y memoria {mem}. Pico de CPU {peak}.",
+    "ranges": {
+      "1h": "1 hora",
+      "24h": "24 horas",
+      "7d": "7 días"
+    }
+  },
+  "machines": {
+    "title": "Máquinas",
+    "subtitle": "{count} máquina | {count} máquinas",
+    "empty": "Ninguna máquina está reportando todavía.",
+    "lastHour": "Última hora",
+    "upFor": "Activa hace {time}",
+    "panelAnd": "Panel y {name}",
+    "unknown": "Sin números en este sistema.",
+    "kind": {
+      "control": "Panel",
+      "node": "Nodo",
+      "proxy": "Proxy",
+      "edge": "Proxy del panel"
+    },
+    "metric": {
+      "conns": "Conexiones",
+      "users": "Usuarios",
+      "up": "Canales activos",
+      "down": "Canales caídos",
+      "rps": "Peticiones/s",
+      "rx": "Entrada",
+      "tx": "Salida",
+      "cpu": "CPU",
+      "mem": "Memoria",
+      "dr": "Lectura de disco",
+      "dw": "Escritura de disco",
+      "disk": "Disco usado"
+    },
+    "offline": "Sin números mientras está fuera de línea."
+  }
+}

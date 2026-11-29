@@ -1,0 +1,667 @@
+{
+  "common": {
+    "loading": "Carregando",
+    "back": "Voltar",
+    "next": "Próximo",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "more": "Mais"
+  },
+  "status": {
+    "online": "No ar",
+    "offline": "Fora do ar",
+    "starting": "Iniciando",
+    "error": "Erro",
+    "disabled": "Desativado",
+    "idle": "Em espera",
+    "active": "Ativo",
+    "trial": "Teste",
+    "expired": "Vencido",
+    "blocked": "Bloqueado",
+    "backup": "No ar na reserva"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "reseller": "Revendedor"
+  },
+  "navGroup": {
+    "overview": "Visão geral",
+    "content": "Conteúdo",
+    "clients": "Clientes",
+    "resellers": "Revenda",
+    "servers": "Servidores",
+    "security": "Segurança",
+    "system": "Sistema",
+    "sales": "Clientes",
+    "account": "Conta"
+  },
+  "nav": {
+    "dashboard": "Painel",
+    "alerts": "Alertas",
+    "tickets": "Chamados",
+    "streams": "Canais ao vivo",
+    "createdChannels": "Canais 24/7",
+    "movies": "Filmes",
+    "series": "Séries",
+    "radio": "Rádios",
+    "categories": "Categorias",
+    "bouquets": "Bouquets (pacotes de conteúdo)",
+    "epg": "Guia (EPG)",
+    "lines": "Linhas",
+    "connections": "Conexões ao vivo",
+    "connectionHistory": "Histórico de conexões",
+    "resellers": "Revendedores",
+    "packages": "Planos",
+    "credits": "Créditos",
+    "groups": "Grupos e permissões",
+    "nodes": "Servidores (nodes)",
+    "processes": "Processos",
+    "panelEdges": "Proxies do painel",
+    "bandwidth": "Consumo de banda",
+    "blockedIps": "IPs bloqueados",
+    "blockedGeo": "Países e ASN bloqueados",
+    "apiKeys": "Chaves de API",
+    "auditLog": "Registro de ações",
+    "admins": "Administradores",
+    "settings": "Configurações",
+    "domains": "Domínios e HTTPS",
+    "ai": "Assistente de IA",
+    "backups": "Backups",
+    "cache": "Cache",
+    "tmdb": "TMDB",
+    "roles": "Perfis",
+    "license": "Licença"
+  },
+  "navReseller": {
+    "dashboard": "Início",
+    "lines": "Clientes",
+    "newLine": "Novo cliente",
+    "expiring": "Vencendo",
+    "connections": "Online agora",
+    "credits": "Créditos",
+    "subResellers": "Sub-revendas",
+    "tickets": "Suporte",
+    "account": "Minha conta",
+    "more": "Mais"
+  },
+  "shell": {
+    "skipToContent": "Pular para o conteúdo",
+    "mainNav": "Menu principal",
+    "quickNav": "Menu rápido",
+    "menu": "Menu",
+    "menuDescription": "Todas as seções do painel.",
+    "home": "Ir para o painel",
+    "toggleSidebar": "Mostrar ou ocultar o menu",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar clientes, canais, páginas",
+    "notifications": "Alertas",
+    "notificationsUnread": "Alertas, {count} não lido | Alertas, {count} não lidos",
+    "unread": "não lido",
+    "markAllRead": "Marcar todos como lidos",
+    "noNotifications": "Nenhum alerta",
+    "noNotificationsHint": "Quando algo sair do ar, aparece aqui primeiro.",
+    "allAlerts": "Ver todos os alertas",
+    "language": "Idioma",
+    "theme": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Escuro",
+    "themeSystem": "Sistema",
+    "userMenu": "Menu da conta",
+    "myAccount": "Minha conta",
+    "credits": "crédito | créditos",
+    "creditsBalance": "Saldo: {count} crédito | Saldo: {count} créditos"
+  },
+  "command": {
+    "title": "Buscar",
+    "description": "Digite para achar uma página ou fazer uma ação.",
+    "placeholder": "Busque clientes, canais ou páginas...",
+    "empty": "Nada encontrado.",
+    "actions": "Ações",
+    "useTheme": "Usar tema {theme}",
+    "searching": "Buscando...",
+    "minChars": "Digite 2 letras ou mais para buscar clientes e conteúdo."
+  },
+  "live": {
+    "title": "Números ao vivo",
+    "badge": "Ao vivo",
+    "show": "Mostrar números ao vivo",
+    "hide": "Esconder números ao vivo",
+    "connections": "conexão | conexões",
+    "linesActive": "cliente ativo | clientes ativos",
+    "online": "canais no ar",
+    "offline": "canais fora do ar",
+    "in": "entrada",
+    "out": "saída",
+    "inByNode": "Entrada por servidor",
+    "outByNode": "Saída por servidor"
+  },
+  "tour": {
+    "stepOf": "Passo {step} de {total}",
+    "skip": "Pular tour",
+    "finish": "Concluir",
+    "restart": "Refazer o tour",
+    "admin": {
+      "sidebar": {
+        "title": "Seu menu",
+        "body": "Este é o menu. Em Conteúdo ficam seus canais. Em Clientes, quem assiste."
+      },
+      "search": {
+        "title": "Busca",
+        "body": "Aperte Ctrl+K para achar qualquer página ou ação rápido."
+      },
+      "alerts": {
+        "title": "Alertas",
+        "body": "Se algo sair do ar, aparece aqui primeiro."
+      },
+      "attention": {
+        "title": "Precisa de você",
+        "body": "Vermelho quer dizer que precisa de você. Clique num item para ver a lista."
+      },
+      "nav-streams": {
+        "title": "Canais ao vivo",
+        "body": "Seus canais ficam aqui. Cada um mostra se está no ar e, se não estiver, o motivo."
+      },
+      "nav-nodes": {
+        "title": "Servidores",
+        "body": "Seus servidores. Veja a carga e receba dicas de ajuste."
+      },
+      "nav-lines": {
+        "title": "Linhas",
+        "body": "Crie um cliente e envie o acesso em segundos."
+      },
+      "user-menu": {
+        "title": "Sua conta",
+        "body": "Troque o idioma, o tema ou refaça este tour."
+      },
+      "firstChannel": {
+        "title": "Adicione seu primeiro canal",
+        "body": "Cole o endereço da fonte, teste e salve. Leva cerca de um minuto.",
+        "action": "Adicionar primeiro canal"
+      }
+    },
+    "reseller": {
+      "balance": {
+        "title": "Seus créditos",
+        "body": "Cada plano mostra o custo antes de você confirmar."
+      },
+      "new-line": {
+        "title": "Novo cliente",
+        "body": "Crie um teste ou um cliente pago aqui."
+      },
+      "nav-lines": {
+        "title": "Clientes",
+        "body": "Toque num cliente para copiar o acesso ou enviar pelo WhatsApp."
+      },
+      "nav-expiring": {
+        "title": "Vencendo",
+        "body": "Clientes perto do vencimento. Renove em dois toques."
+      },
+      "user-menu": {
+        "title": "Minha conta",
+        "body": "Ajuste sua mensagem de WhatsApp, o idioma e o tema aqui."
+      },
+      "firstLine": {
+        "title": "Crie seu primeiro cliente",
+        "body": "Escolha um plano, crie o cliente e envie o acesso.",
+        "action": "Criar cliente"
+      }
+    },
+    "later": "Agora não"
+  },
+  "auth": {
+    "username": "Usuário",
+    "password": "Senha",
+    "signOut": "Sair",
+    "footer": "Feito para operadores licenciados",
+    "sessionExpired": "Sua sessão terminou. Entre de novo para continuar.",
+    "demoHint": "Modo demonstração. Qualquer senha funciona. Use um nome que comece com \"reseller\" para ver o painel de revenda, ou a senha 000000 para ver a etapa de 2FA.",
+    "login": {
+      "title": "Entrar",
+      "subtitle": "Que bom te ver. Entre para gerenciar seu painel.",
+      "submit": "Entrar"
+    },
+    "totp": {
+      "title": "Verificação em duas etapas",
+      "subtitle": "Abra seu app autenticador e digite o código de 6 dígitos.",
+      "code": "Código de 6 dígitos",
+      "submit": "Verificar e entrar",
+      "back": "Usar outra conta"
+    },
+    "forgot": {
+      "link": "Esqueceu a senha?",
+      "title": "Redefinir sua senha",
+      "body": "A redefinição pelo próprio painel ainda não está pronta. Por enquanto:",
+      "reseller": "Revendedores: peça ao dono do painel para criar uma senha nova para você.",
+      "admin": "Donos: rode o comando de redefinição no servidor. Ele está na documentação em \"Senha do admin\".",
+      "back": "Voltar para o login"
+    },
+    "twofaRequired": {
+      "title": "Ative o login em duas etapas",
+      "body": "O dono do painel exige isso para {user}. Você pode usar o painel assim que ativar.",
+      "apps": "Você precisa de um app autenticador no celular, como Google Authenticator, Microsoft Authenticator ou Aegis.",
+      "signOut": "Sair"
+    }
+  },
+  "validation": {
+    "required": "Preencha este campo.",
+    "minLength": "Use pelo menos {min} caracteres.",
+    "email": "Digite um e-mail válido.",
+    "digits": "Digite os {count} dígitos.",
+    "username": "Use só letras, números, pontos, hífens e sublinhados.",
+    "passwordsMatch": "As senhas não são iguais.",
+    "host": "Digite um domínio como tv.exemplo.com ou um IP.",
+    "httpsNeedsDomain": "HTTPS precisa de um domínio. Use um domínio ou desligue o HTTPS por enquanto.",
+    "invalid": "Confira este campo."
+  },
+  "errors": {
+    "unknown": "Algo deu errado. Tente de novo.",
+    "network_error": "Não foi possível falar com o servidor. Confira sua internet e tente de novo.",
+    "server": "O servidor teve um problema. Tente de novo daqui a pouco.",
+    "forbidden": "Você não tem permissão para fazer isso.",
+    "not_found": "Não encontramos o que você pediu.",
+    "invalid_credentials": "Usuário ou senha errados.",
+    "invalid_totp": "Esse código não funcionou. Confira o horário do celular e tente de novo.",
+    "rate_limited": "Muitas tentativas. Espere um minuto e tente de novo.",
+    "account_disabled": "Esta conta está desativada. Fale com o dono do painel.",
+    "session_expired": "Sua sessão terminou. Entre de novo para continuar.",
+    "validation_failed": "Alguns campos precisam de ajuste. Confira o formulário.",
+    "setup_code_required": "O código de instalação está faltando ou errado. Copie de novo da saída do instalador.",
+    "2fa_enrollment_required": "Ative a verificação em duas etapas para continuar usando o painel.",
+    "use_account_endpoint": "Mude seu email e sua senha em Minha conta.",
+    "api_key_not_allowed": "Isso precisa de um usuário conectado. Uma chave de API não pode fazer isso.",
+    "package_change_not_allowed": "Para trocar o plano, renove o cliente com o plano novo.",
+    "invalid_password": "Essa senha não está certa.",
+    "totp_invalid": "Esse código não funcionou. Confira a hora do celular e tente de novo.",
+    "backup_not_local": "Este backup veio de outra instalação, então não pode ser restaurado aqui.",
+    "insufficient_credits": "Você não tem créditos suficientes para isso.",
+    "conflict": "Isso entra em conflito com algo que já existe. Recarregue a página e tente de novo.",
+    "bad_request": "O painel não conseguiu usar o que foi enviado. Confira o formulário e tente de novo.",
+    "setup_code_wrong": "Este código de instalação não está certo. Copie de novo do arquivo setup.code.",
+    "2fa_required_by_group": "Seu grupo exige login em duas etapas. Ative em Minha conta.",
+    "ai_bad_key": "O provedor de IA não aceitou a chave. Confira em Configurações de IA.",
+    "ai_error": "O provedor de IA não conseguiu responder. Tente mais tarde.",
+    "ai_not_configured": "A IA ainda não está configurada. Adicione uma chave em Configurações de IA.",
+    "ai_rate_limited": "O provedor de IA está ocupado com esta chave. Tente de novo em um minuto.",
+    "ai_refused": "A IA não respondeu este pedido. Tente perguntar de outro jeito.",
+    "ai_timeout": "O provedor de IA demorou demais para responder. Tente de novo.",
+    "ai_unavailable": "O provedor de IA está ocupado ou fora do ar. Tente de novo em um minuto.",
+    "already_exists": "Isso já existe. Use outro nome ou valor.",
+    "already_running": "Isso já está em andamento. Espere terminar.",
+    "backup_file_missing": "O arquivo do backup não está mais no servidor.",
+    "backup_not_ready": "Este backup ainda não terminou.",
+    "backup_running": "Este backup ainda está rodando. Espere terminar.",
+    "bouquets_not_allowed": "Seu grupo só pode usar os bouquets do pacote.",
+    "busy": "Outro backup ou restauração está rodando. Tente de novo quando terminar.",
+    "cloudflare_error": "O Cloudflare retornou um erro. Confira as configurações do Cloudflare.",
+    "cloudflare_not_configured": "Adicione o token da API do Cloudflare primeiro.",
+    "cloudflare_token_invalid": "O Cloudflare não aceitou o token. Ele precisa de Zone Read e DNS Edit.",
+    "cloudflare_unreachable": "Não foi possível falar com o Cloudflare. Tente mais tarde.",
+    "confirmation_required": "Confirme esta ação para continuar.",
+    "group_in_use": "Há usuários de outro tipo neste grupo. Mova eles primeiro.",
+    "incompatible_items": "Alguns itens usam codecs ou tamanhos diferentes do primeiro.",
+    "invalid_backup": "Este arquivo não é um backup do Bitstream, está danificado ou usa outra chave.",
+    "invalid_body": "O envio não chegou completo. Tente de novo.",
+    "invalid_json": "Um valor não está no formato certo.",
+    "invalid_multipart": "O envio não chegou completo. Tente de novo.",
+    "invalid_request": "O painel não conseguiu usar o que foi enviado. Confira o formulário e tente de novo.",
+    "invalid_sort": "Esta lista não pode ser ordenada assim.",
+    "ip_not_allowed": "Esta chave de API não pode ser usada a partir do seu IP.",
+    "last_admin": "Este é o último admin ativo. Crie outro admin primeiro.",
+    "line_banned": "Um admin bloqueou esta linha. Só um admin pode mudar isso.",
+    "missing_scope": "Esta chave de API não pode fazer isso.",
+    "no_trials_left": "Você usou todos os testes de hoje. Tente de novo amanhã.",
+    "node_in_use": "Alguns canais puxam a fonte só por este servidor. Mova eles primeiro.",
+    "pg_tools_missing": "O backup falhou: o pg_dump não está instalado neste servidor. Instale o pacote postgresql-client.",
+    "restrictions_not_allowed": "Seu grupo não pode definir IPs, user agents ou país fixo nas linhas.",
+    "setup_already_complete": "A instalação já foi feita. Entre com sua conta.",
+    "subresellers_not_allowed": "Seu grupo não pode criar sub-revendedores.",
+    "too_large": "O arquivo é grande demais.",
+    "too_many_requests": "Muitas tentativas. Espere um minuto e tente de novo.",
+    "totp_already_enabled": "O login em duas etapas já está ligado.",
+    "totp_not_enabled": "O login em duas etapas está desligado.",
+    "totp_not_enrolled": "Comece a configuração do login em duas etapas primeiro.",
+    "totp_required": "Digite o código do seu app autenticador.",
+    "tree_cycle": "A árvore de servidores tem um laço. Um servidor não pode repassar dele mesmo.",
+    "trials_not_allowed": "Seu grupo não pode criar testes.",
+    "unauthorized": "Entre de novo para continuar.",
+    "unsupported_protocol": "Este servidor está com uma versão antiga. Atualize ele.",
+    "user_has_children": "Este usuário tem sub-revendedores. Mova eles primeiro.",
+    "user_has_lines": "Este usuário ainda tem linhas. Mova ou apague elas primeiro.",
+    "api_keys_not_allowed": "As chaves de API estão desligadas para o seu grupo. Peça ao dono do painel para liberar.",
+    "bad_signature": "A assinatura do pedido está errada. Confira o segredo da chave e os passos da assinatura.",
+    "internal": "Algo deu errado no servidor. Tente de novo daqui a pouco.",
+    "method_not_allowed": "Este endereço não aceita esse tipo de pedido.",
+    "no_nodes": "Este canal ainda não está em nenhum servidor. Escolha um em Servidores e salve.",
+    "node_revoked": "Este servidor foi removido do painel. Adicione de novo para usar.",
+    "nonce_reused": "Este pedido assinado já foi usado. Envie um novo.",
+    "refresh_reused": "Sua sessão foi usada em outro lugar e foi encerrada. Entre de novo.",
+    "stale_timestamp": "A hora do pedido está muito diferente da hora do servidor. Confira o relógio.",
+    "category_kind": "Essa categoria é de outro tipo de conteúdo.",
+    "mode_not_allowed": "Esse modo de entrega não funciona com essas fontes.",
+    "interrupted": "O backup parou porque o painel reiniciou. Rode de novo.",
+    "backup_failed": "O backup falhou. Abra para ver os detalhes.",
+    "not_assigned": "O canal não está marcado para rodar neste servidor.",
+    "node_offline": "Este servidor está fora do ar.",
+    "node_error": "O servidor não aceitou o comando.",
+    "tmdb_not_configured": "Adicione uma chave do TMDB em Configurações, TMDB.",
+    "tmdb_unavailable": "O TMDB não está respondendo. Tente de novo mais tarde. Suas alterações não foram perdidas.",
+    "tmdb_key_refused": "O TMDB recusou a chave salva. Confira em Configurações, TMDB.",
+    "license_revoked": "A plataforma revogou a licença deste painel, então não dá para criar novas linhas nem canais. Tudo o que já existe continua funcionando. Veja a página Licença.",
+    "license_server_unreachable": "Não conseguimos falar com o servidor de licença. Confira se este servidor tem acesso à internet e tente de novo.",
+    "license_rejected": "O servidor de licença não aceitou a ativação. Tente de novo em alguns minutos.",
+    "tickets_staff_cannot_open": "A equipe do painel responde tickets, mas não pode abrir um.",
+    "ssh_unreachable": "Não deu para chegar no servidor por SSH. Confira o endereço, a porta e o firewall.",
+    "install_running": "Já tem uma instalação rodando neste servidor. Espere ela terminar.",
+    "install_bundle_missing": "Este painel não tem o instalador de node para enviar. Instale o painel a partir de um release.",
+    "join_token_invalid": "Esta chave já foi usada ou expirou. Crie uma nova."
+  },
+  "toast": {
+    "copied": "Copiado. É só colar."
+  },
+  "table": {
+    "search": "Buscar",
+    "columns": "Colunas",
+    "showColumns": "Mostrar colunas",
+    "actions": "Ações",
+    "bulkActions": "Ações para as linhas selecionadas",
+    "selected": "{count} selecionado | {count} selecionados",
+    "clearSelection": "Limpar",
+    "selectPage": "Selecionar todas as linhas desta página",
+    "selectRow": "Selecionar {name}",
+    "empty": "Nenhum resultado. Tente outros filtros.",
+    "pagination": "Páginas",
+    "range": "{from} a {to} de {total}",
+    "perPage": "Linhas por página",
+    "pageOf": "Página {page} de {pages}",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "selectMenu": "Selecionar",
+    "selectVisible": "Selecionar todos da tela ({count})",
+    "deselectVisible": "Desmarcar todos da tela",
+    "invertVisible": "Inverter seleção da tela",
+    "toEnd": "Ir para o fim",
+    "toTop": "Voltar ao topo"
+  },
+  "stat": {
+    "up": "subiu",
+    "down": "caiu"
+  },
+  "empty": {
+    "streams": {
+      "title": "Nenhum canal ainda",
+      "body": "Adicione um ou importe uma lista M3U.",
+      "action": "Adicionar canal"
+    }
+  },
+  "notifications": {
+    "kinds": {
+      "stream_offline": "{name} está fora do ar. A fonte {source} parou de enviar dados.",
+      "node_offline": "O servidor {name} parou de responder.",
+      "node_high_load": "O servidor {name} está com {cpu}% de CPU.",
+      "cert_expiring": "O certificado de {domain} vence em {days} dias.",
+      "ticket_new": "Novo chamado de {name}.",
+      "line_expiring": "{name} vence em breve."
+    }
+  },
+  "placeholder": {
+    "title": "Esta página está a caminho",
+    "body": "Ela faz parte do plano e chega numa próxima atualização."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "O link pode estar antigo ou digitado errado.",
+    "home": "Ir para o painel",
+    "adminOnly": "Essa página é só para o dono do painel.",
+    "noPermission": "Seu perfil não inclui essa página."
+  },
+  "dashboard": {
+    "title": "Painel",
+    "updated": "Atualizado {time}",
+    "refresh": "Atualizar",
+    "range": "Período",
+    "ranges": {
+      "24h": "24h",
+      "7d": "7 dias",
+      "30d": "30 dias"
+    },
+    "vsYesterday": "vs ontem",
+    "vsLastWeek": "vs semana passada",
+    "kpis": "Números principais",
+    "attention": {
+      "title": "Precisa de você",
+      "count": "{count} item | {count} itens",
+      "allGood": "Tudo certo. Todos os canais estão no ar.",
+      "items": {
+        "offline": "{count} canal fora do ar | {count} canais fora do ar",
+        "flapping": "{count} canal reiniciando sem parar | {count} canais reiniciando sem parar",
+        "nodeLoad": "{count} servidor com carga alta | {count} servidores com carga alta",
+        "cert": "O certificado vence em {count} dia | O certificado vence em {count} dias",
+        "tickets": "{count} chamado aberto | {count} chamados abertos"
+      }
+    },
+    "kpi": {
+      "online": "Clientes online",
+      "streams": "Canais no ar",
+      "streamsValue": "{active} / {total}",
+      "bandwidth": "Banda de saída",
+      "startTime": "Tempo de abertura (mediana)",
+      "ms": "{value} ms",
+      "p95": "p95 {value} ms",
+      "expiring": "Vencem em 7 dias",
+      "newLines": "Linhas novas hoje"
+    },
+    "charts": {
+      "connections": "Conexões",
+      "bandwidth": "Banda de saída",
+      "byNode": "Por servidor",
+      "connectionsSummary": "As conexões chegaram ao pico de {value} em {time}.",
+      "bandwidthSummary": "A banda chegou ao pico de {value} em {time}.",
+      "sessions": "Sessões por dia",
+      "traffic": "Dados enviados por dia",
+      "sessionsSummary": "Dia mais movimentado: {value} sessões em {time}.",
+      "trafficSummary": "Mais dados enviados: {value} em {time}."
+    },
+    "map": {
+      "title": "Espectadores por país",
+      "subtitle": "{count} assistindo agora | {count} assistindo agora",
+      "top": "Países com mais espectadores",
+      "unknown": "Sem país"
+    },
+    "nodes": {
+      "title": "Servidores",
+      "subtitle": "{count} servidor | {count} servidores",
+      "name": "Servidor",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "out": "Saída",
+      "clients": "Clientes",
+      "clientsCount": "{count} cliente | {count} clientes",
+      "cpuOf": "CPU de {name}",
+      "ramOf": "RAM de {name}"
+    },
+    "topStreams": {
+      "title": "Mais assistidos agora",
+      "subtitle": "Canais com mais espectadores"
+    },
+    "events": {
+      "title": "Eventos recentes",
+      "subtitle": "Canais, servidores e ações dos admins",
+      "kinds": {
+        "streamDown": "{name} saiu do ar. A fonte {source} não respondeu.",
+        "streamUp": "{name} voltou ao ar.",
+        "sourceSwitch": "{name} trocou da fonte {from} para a fonte {to}.",
+        "nodeJoin": "O servidor {name} entrou no painel.",
+        "lineCreated": "{user} criou a linha {line}.",
+        "settingsChanged": "{user} mudou as configurações de {area}."
+      }
+    }
+  },
+  "reseller": {
+    "home": {
+      "title": "Oi, {name}",
+      "subtitle": "Veja como estão seus clientes hoje.",
+      "newTrial": "Novo teste",
+      "newClient": "Novo cliente",
+      "credits": "Créditos",
+      "active": "Clientes ativos",
+      "online": "Online agora",
+      "onlineNow": "Online agora",
+      "expiring": "Vencem nos próximos 3 dias",
+      "expiringTitle": "Vencendo em breve",
+      "expiringSubtitle": "Renove antes que percam o acesso.",
+      "expires": "Vence {when}",
+      "whatsapp": "WhatsApp",
+      "whatsappFor": "Enviar WhatsApp para {name}",
+      "renew": "Renovar",
+      "renewFor": "Renovar {name}",
+      "seeClients": "Ver clientes"
+    },
+    "noCredits": {
+      "body": "Você está sem créditos. Ainda dá para criar testes grátis. Clientes pagos e renovações precisam de créditos.",
+      "ask": "Pedir créditos"
+    }
+  },
+  "setup": {
+    "progress": "Etapas da instalação",
+    "stepOf": "Etapa {step} de {total}",
+    "completed": "feito",
+    "finish": "Concluir instalação",
+    "steps": {
+      "welcome": "Boas-vindas",
+      "admin": "Conta de admin",
+      "locale": "Idioma e fuso horário",
+      "domain": "Nome do serviço",
+      "node": "Primeiro servidor",
+      "done": "Pronto"
+    },
+    "welcome": {
+      "title": "Boas-vindas ao Bitstream",
+      "body": "Algumas perguntas e seu painel fica pronto.",
+      "points": {
+        "admin": "Crie sua conta de administrador.",
+        "domain": "Dê um nome ao seu serviço.",
+        "node": "Conecte o servidor que vai entregar seus canais."
+      },
+      "time": "Leva uns 3 minutos. Você pode mudar tudo depois.",
+      "start": "Começar",
+      "checksFailed": "Corrija estes itens antes de continuar:",
+      "code": "Código de instalação",
+      "codeHint": "O instalador mostra esse código no final, ao lado de \"One-time setup code\". Ele também fica no arquivo setup.code, na pasta de dados, normalmente /opt/bitstream/data/control/setup.code.",
+      "codePlaceholder": "XXXX-XXXX",
+      "codeNotNeeded": "Você abriu esta página no próprio servidor, então não precisa de código de instalação.",
+      "checks": {
+        "database": "Não foi possível acessar o banco de dados.",
+        "redis": "Não foi possível acessar o Redis. Os canais não tocam até ele voltar.",
+        "master_key": "Não foi possível ler a chave mestra."
+      }
+    },
+    "admin": {
+      "title": "Crie sua conta de admin",
+      "body": "Esta é a conta principal. Ela pode fazer tudo no painel.",
+      "username": "Usuário",
+      "email": "E-mail (opcional)",
+      "emailHint": "Usado para alertas e para redefinir a senha.",
+      "password": "Senha",
+      "passwordHint": "Pelo menos 10 caracteres. Uma frase curta funciona bem.",
+      "confirm": "Digite a senha de novo"
+    },
+    "locale": {
+      "title": "Idioma e fuso horário",
+      "body": "O painel e os relatórios vão usar estas opções.",
+      "language": "Idioma",
+      "timezone": "Fuso horário",
+      "timezoneHint": "Escolhemos o do seu navegador."
+    },
+    "domain": {
+      "title": "Dê um nome ao serviço",
+      "body": "Os clientes veem esse nome nos apps e nas listas.",
+      "serverName": "Nome do serviço",
+      "serverNameHint": "Os clientes veem esse nome nos apps e nas listas."
+    },
+    "node": {
+      "title": "Seu primeiro servidor",
+      "body": "Os servidores (nodes) rodam os canais e enviam para os clientes.",
+      "options": {
+        "local": {
+          "title": "Usar este servidor",
+          "body": "O melhor para começar. Esta máquina roda o painel e os canais.",
+          "unavailable": "Não disponível aqui. O instalador não preparou canais nesta máquina. Escolha \"Adicionar um servidor depois\"."
+        },
+        "later": {
+          "title": "Adicionar um servidor depois",
+          "body": "Escolha esta opção se os canais vão rodar em outra máquina. Depois você recebe um comando para ligar essa máquina."
+        }
+      }
+    },
+    "done": {
+      "title": "Seu painel está pronto",
+      "body": "Você já entrou como {name}. Escolha um primeiro passo abaixo.",
+      "next": "Bons próximos passos",
+      "items": {
+        "channels": "Adicione canais, um por um ou de uma lista M3U.",
+        "line": "Crie uma linha de teste e abra num app de IPTV.",
+        "epg": "Adicione uma fonte de EPG para o guia de programação.",
+        "reseller": "Crie seu primeiro revendedor.",
+        "backups": "Ligue os backups automáticos."
+      },
+      "signIn": "Abrir o painel",
+      "localNode": "Este servidor está se conectando como seu primeiro servidor. Ele aparece em Servidores em cerca de um minuto."
+    }
+  },
+  "dev": {
+    "title": "Componentes",
+    "subtitle": "Blocos para montar páginas. Só aparece em dev e demonstração.",
+    "openDialog": "Abrir janela",
+    "tableLabel": "Canais de exemplo",
+    "cols": {
+      "name": "Nome",
+      "status": "Status",
+      "mode": "Modo",
+      "viewers": "Espectadores",
+      "bitrate": "Bitrate",
+      "uptime": "Tempo no ar"
+    },
+    "restart": "Reiniciar",
+    "restartRow": "Reiniciar {name}",
+    "playRow": "Assistir {name}",
+    "reason": "A fonte 2 não respondeu",
+    "server": "URL do servidor",
+    "qr": "QR code com o link da lista",
+    "confirm": {
+      "title": "Excluir {count} canal? | Excluir {count} canais?",
+      "body": "Quem estiver assistindo será desconectado.",
+      "action": "Excluir {count} canal | Excluir {count} canais"
+    },
+    "deleted": "{count} canal excluído. | {count} canais excluídos.",
+    "dialogTitle": "Editar canal",
+    "dialogBody": "No celular abre como uma folha de baixo para cima.",
+    "onDemand": "Iniciar só quando alguém assistir",
+    "onDemandHint": "Economiza CPU e banda. O primeiro espectador espera de 1 a 2 segundos.",
+    "notes": "Observações",
+    "saved": "Salvo."
+  },
+  "picker": {
+    "search": "Digite para buscar",
+    "open": "Mostrar opções",
+    "loading": "Carregando...",
+    "empty": "Nada encontrado.",
+    "create": "Criar \"{name}\"",
+    "name": "Nome",
+    "save": "Criar",
+    "creating": "Criando...",
+    "created": "{name} criado."
+  },
+  "license": {
+    "banner": "A plataforma revogou a licença deste painel. Canais e linhas continuam funcionando, mas não dá para criar novos.",
+    "bannerLink": "Ver o motivo"
+  }
+}

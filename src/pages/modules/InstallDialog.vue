@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import { ShieldAlert, ShieldCheck, TriangleAlert } from '@lucide/vue'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/errors'
+import { modulesApi } from '@/api/modules'
+import type { Module } from '@/api/types'
+import QueryError from '@/components/common/QueryError.vue'
+import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import { useAuthStore } from '@/stores/auth'
+import ReauthFields from './ReauthFields.vue'
+import { eventText, filterText, permText, problemText, warningText } from './words'
+
+/** Review screen: what the package asks for, in plain words, then the password again and install. */
+const props = defineProps<{ file: File | null }>()
+const emit = defineEmits<{ close: []; installed: [m: Module] }>()
+const { t } = useI18n()
+const auth = useAuthStore()
+
+const open = computed({ get: () => props.file !== null, set: (v) => !v && emit('close') })
+const review = useQuery({
+  queryKey: computed(() => ['modules', 'inspect', props.file?.name, props.file?.size, props.file?.lastModified]),
+  queryFn: () => modulesApi.inspect(props.file!),
+  enabled: computed(() => props.file !== null),
+  gcTime: 0,
+  retry: false,
+  meta: { silent: true },
+})
+const r = computed(() => review.data.value)
+
+const password = ref('')
+const code = ref('')
+const enableNow = ref(true)
+const errors = reactive({ password: '', code: '', form: '' })
+watch(
+  () => props.file,
+  () => {
+    password.value = code.value = ''
+    enableNow.value = true
+    errors.password = errors.code = errors.form = ''
+  },
+)
+
+const needsCode = computed(() => auth.user?.totp_enabled ?? false)
+const blocked = computed(() => !r.value || r.value.problems.length > 0)
+const ready = computed(() => !blocked.value && password.value !== '' && (!needsCode.value || code.value.trim() !== ''))
+
+const install = useMutation({
+  mutationFn: () => modulesApi.install(props.file!, password.value, needsCode.value ? code.value.trim() : '', enableNow.value),
+  meta: { silent: true },
+  onMutate: () => (errors.password = errors.code = errors.form = ''),
+  onSuccess: (m) => {
+    const up = r.value?.installed_version
+    toast.success(up ? t('modules.toast.upgraded', { name: m.name, version: m.version }) : t('modules.toast.installed', { name: m.name }))
+    emit('installed', m)
+  },
+  onError: (e) => {
+    const c = e instanceof ApiError ? e.code : ''
+    if (c === 'invalid_password') errors.password = t('errors.invalid_password')
+    else if (c === 'totp_invalid' || c === 'invalid_totp') errors.code = t('errors.totp_invalid')
+    else if (c === 'invalid_package' || c === 'package_refused') errors.form = t(`modules.error.${c}`)
+    else errors.form = errorMessage(e)
+  },
+})
+
+const writes = computed(() => (r.value?.permissions ?? []).filter((p) => p !== 'client_routes'))
+const title = computed(() => {
+  if (!r.value) return t('modules.install')
+  return r.value.installed_version ? t('modules.review.upgradeTitle', { name: r.value.name, version: r.value.version }) : t('modules.review.title', { name: r.value.name })
+})
+</script>
+
+<template>
+  <ResponsiveDialog v-model:open="open" :title="title" :description="r ? t('modules.review.intro') : undefined" class="sm:max-w-lg">
+    <div v-if="review.isPending.value" class="flex flex-col gap-3"><Skeleton v-for="i in 4" :key="i" class="h-8" /></div>
+    <p v-else-if="review.error.value instanceof ApiError && review.error.value.code === 'invalid_package'" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+      {{ t('modules.error.invalid_package') }}
+    </p>
+    <QueryError v-else-if="review.error.value" compact :error="review.error.value" @retry="review.refetch()" />
+    <form v-else-if="r" id="install-module" class="flex flex-col gap-4 text-sm" @submit.prevent="ready && install.mutate()">
+      <div>
+        <p class="font-medium">{{ r.name }} <span class="font-normal text-muted-foreground">{{ t('modules.version', { version: r.version }) }} · {{ t('modules.by', { author: r.author }) }}</span></p>
+        <p v-if="r.description" class="mt-1 text-muted-foreground">{{ r.description }}</p>
+        <p v-if="r.installed_version" class="mt-1 text-muted-foreground">{{ t('modules.review.upgradeFrom', { version: r.installed_version }) }}</p>
+      </div>
+
+      <p v-if="r.signed" class="flex gap-2 rounded-lg border border-success/30 bg-success/10 p-3">
+        <ShieldCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" /> {{ t('modules.review.signed', { name: r.publisher ?? '' }) }}
+      </p>
+      <p v-else class="flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 font-medium text-destructive" role="alert">
+        <ShieldAlert class="mt-0.5 size-5 shrink-0" aria-hidden="true" /> {{ t('modules.review.unsigned') }}
+      </p>
+
+      <div v-if="r.problems.length" class="rounded-lg border border-destructive/40 p-3" role="alert">
+        <p class="font-medium text-destructive">{{ t('modules.review.problems') }}</p>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="p in r.problems" :key="p">{{ problemText(p) }}</li>
+        </ul>
+      </div>
+      <div v-if="r.warnings.length" class="rounded-lg border border-warning/40 bg-warning/10 p-3">
+        <p class="flex items-center gap-2 font-medium"><TriangleAlert class="size-4" aria-hidden="true" /> {{ t('modules.review.warnings') }}</p>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="w in r.warnings" :key="w">{{ warningText(w) }}</li>
+        </ul>
+      </div>
+
+      <section>
+        <h3 class="font-medium">{{ t('modules.review.can') }}</h3>
+        <ul v-if="r.permissions.length" class="mt-1 list-disc pl-5">
+          <li v-for="p in writes" :key="p">{{ permText(p) }}</li>
+          <li v-if="r.permissions.includes('client_routes')" class="font-medium">{{ permText('client_routes') }}</li>
+        </ul>
+        <p v-else class="mt-1 text-muted-foreground">{{ t('modules.review.noPerms') }}</p>
+      </section>
+      <section>
+        <h3 class="font-medium">{{ t('modules.review.changes') }}</h3>
+        <ul v-if="r.filters.length" class="mt-1 list-disc pl-5">
+          <li v-for="f in r.filters" :key="f.name">
+            {{ filterText(f.name) }}<span v-if="f.fail_closed" class="text-muted-foreground">. {{ t('modules.review.failClosed') }}</span>
+          </li>
+        </ul>
+        <p v-else class="mt-1 text-muted-foreground">{{ t('modules.review.noHooks') }}</p>
+      </section>
+      <section v-if="r.events.length">
+        <h3 class="font-medium">{{ t('modules.review.events') }}</h3>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="e in r.events" :key="e">{{ eventText(e) }}</li>
+        </ul>
+      </section>
+      <section v-if="r.jobs.length">
+        <h3 class="font-medium">{{ t('modules.review.jobs') }}</h3>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-for="j in r.jobs" :key="j.name">{{ t('modules.review.job', { name: j.name, cron: j.cron }) }}</li>
+        </ul>
+      </section>
+      <section v-if="r.has_backend || r.has_ui">
+        <h3 class="font-medium">{{ t('modules.review.parts') }}</h3>
+        <ul class="mt-1 list-disc pl-5">
+          <li v-if="r.has_backend">{{ t('modules.review.backend') }}</li>
+          <li v-if="r.has_ui">{{ t('modules.review.ui') }}</li>
+        </ul>
+      </section>
+
+      <template v-if="!blocked">
+        <ReauthFields v-model:password="password" v-model:code="code" id-prefix="install-module" :password-error="errors.password" :code-error="errors.code" />
+        <label v-if="!r.installed_version" class="flex items-center gap-2"><Switch v-model="enableNow" /> {{ t('modules.review.enableNow') }}</label>
+      </template>
+      <p v-if="errors.form" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-destructive">{{ errors.form }}</p>
+    </form>
+    <template #footer>
+      <Button variant="outline" size="lg" @click="emit('close')">{{ t('common.cancel') }}</Button>
+      <Button type="submit" form="install-module" size="lg" :disabled="!ready || install.isPending.value">
+        {{ r?.installed_version ? t('modules.review.confirmUpgrade') : t('modules.review.confirm') }}
+      </Button>
+    </template>
+  </ResponsiveDialog>
+</template>

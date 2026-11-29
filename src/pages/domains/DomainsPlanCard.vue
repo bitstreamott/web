@@ -1,0 +1,228 @@
+<script setup lang="ts">
+import { CircleAlert, CircleCheck, Globe, LoaderCircle, TriangleAlert } from '@lucide/vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { ApiError } from '@/api/client'
+import { domainsApi } from '@/api/domains'
+import { errorMessage } from '@/api/errors'
+import type { DomainCheck, DomainDnsChange, DomainIssue, DomainsPlan } from '@/api/types'
+import QueryError from '@/components/common/QueryError.vue'
+import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
+
+/**
+ * Domains plan: which host serves the admin panel, admin API, reseller panel and client API.
+ * Used in Settings > Domains and as a setup wizard step. Warnings come from the server and never block;
+ * only setups that cannot work are refused on save (field codes in the 400 details).
+ * `suggestPanel` fills the admin panel host on a fresh install (the wizard passes the Cloudflare panel domain).
+ */
+const props = defineProps<{ suggestPanel?: string }>()
+const emit = defineEmits<{ saved: [] }>()
+const { t, te } = useI18n()
+const qc = useQueryClient()
+
+const view = useQuery({ queryKey: ['domains'], queryFn: domainsApi.get, meta: { silent: true } })
+const plan = reactive<DomainsPlan>({
+  admin_panel: '',
+  admin_api: '',
+  reseller_panel: '',
+  client_api: '',
+  panel_hosting: 'control',
+  client_api_on_admin_hosts: false,
+  admin_proxied: true,
+  client_proxied: true,
+})
+watch(
+  () => view.data.value,
+  (v) => {
+    if (!v) return
+    Object.assign(plan, v.plan)
+    if (!plan.admin_panel && props.suggestPanel) plan.admin_panel = props.suggestPanel
+  },
+  { immediate: true },
+)
+
+const fieldErrors = ref<Record<string, string>>({})
+const issue = (i: DomainIssue) =>
+  te(`domainsPlan.issues.${i.code}`) ? t(`domainsPlan.issues.${i.code}`, { hosts: i.hosts.join(', ') }) : i.code
+
+const save = useMutation({
+  mutationFn: () => domainsApi.save({ ...plan }),
+  onSuccess: (v) => {
+    fieldErrors.value = {}
+    qc.setQueryData(['domains'], v)
+    void qc.invalidateQueries({ queryKey: ['domain-links'] })
+    toast.success(t('domainsPlan.saved'))
+    emit('saved')
+  },
+  onError: (e) => {
+    const fields = e instanceof ApiError ? (e.details as { fields?: Record<string, string> } | undefined)?.fields : undefined
+    fieldErrors.value = fields ?? {}
+    if (!fields) toast.error(errorMessage(e))
+  },
+})
+
+const checks = ref<DomainCheck[] | null>(null)
+const verify = useMutation({
+  mutationFn: domainsApi.verify,
+  onSuccess: (r) => (checks.value = r),
+  onError: (e) => toast.error(errorMessage(e)),
+})
+const dnsResult = ref<DomainDnsChange[] | null>(null)
+const dns = useMutation({
+  mutationFn: () => domainsApi.dns(),
+  onSuccess: (r) => {
+    dnsResult.value = r
+    toast.success(t('domainsPlan.dns.done', { count: r.filter((c) => c.result === 'synced').length }))
+  },
+  onError: (e) => toast.error(errorMessage(e)),
+})
+
+const FIELDS = ['admin_panel', 'admin_api', 'reseller_panel', 'client_api'] as const
+const visible = computed(() => FIELDS.filter((f) => f !== 'admin_api' || plan.panel_hosting === 'external'))
+const fieldError = (f: string) => {
+  const code = fieldErrors.value[f]
+  return code ? (te(`domainsPlan.errors.${code}`) ? t(`domainsPlan.errors.${code}`) : code) : ''
+}
+const statusIcon = { ok: CircleCheck, missing: CircleAlert, proxy_off: TriangleAlert, proxy_on: TriangleAlert } as const
+
+const input =
+  'h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:h-9 md:text-sm dark:bg-input/30'
+</script>
+
+<template>
+  <QueryError v-if="view.error.value" :error="view.error.value" @retry="view.refetch()" />
+  <SkeletonForm v-else-if="view.isPending.value" :fields="4" />
+  <Card v-else>
+    <CardHeader>
+      <CardTitle class="flex items-center gap-2"><Globe class="size-4 text-muted-foreground" aria-hidden="true" /> {{ t('domainsPlan.title') }}</CardTitle>
+      <CardDescription>{{ t('domainsPlan.subtitle') }}</CardDescription>
+    </CardHeader>
+    <CardContent class="flex flex-col gap-6">
+      <!-- Recommended layout -->
+      <div class="rounded-lg bg-accent/50 px-3 py-3 text-sm">
+        <p class="font-medium">{{ t('domainsPlan.recommended.title') }}</p>
+        <ul class="mt-1.5 flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+          <li>{{ t('domainsPlan.recommended.min') }}</li>
+          <li>{{ t('domainsPlan.recommended.ideal') }}</li>
+          <li>{{ t('domainsPlan.recommended.proxy') }}</li>
+        </ul>
+      </div>
+
+      <form id="domains-form" novalidate class="flex flex-col gap-5" @submit.prevent="save.mutate()">
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-2 text-sm font-medium">{{ t('domainsPlan.hosting.label') }}</legend>
+          <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('domainsPlan.hosting.label')">
+            <button
+              v-for="h in ['control', 'external'] as const"
+              :key="h"
+              type="button"
+              role="radio"
+              :aria-checked="plan.panel_hosting === h"
+              :class="[
+                'rounded-xl border p-3 text-left transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-ring',
+                plan.panel_hosting === h && 'border-primary bg-accent/50',
+              ]"
+              @click="plan.panel_hosting = h"
+            >
+              <span class="block text-sm font-medium">{{ t(`domainsPlan.hosting.${h}`) }}</span>
+              <span class="mt-0.5 block text-[13px] text-muted-foreground">{{ t(`domainsPlan.hosting.${h}Hint`) }}</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div v-for="f in visible" :key="f" class="flex flex-col gap-1.5">
+          <label :for="`dom-${f}`" class="text-sm font-medium">{{ t(`domainsPlan.fields.${f}`) }}</label>
+          <input
+            :id="`dom-${f}`"
+            v-model.trim="plan[f]"
+            :placeholder="t(`domainsPlan.placeholders.${f}`)"
+            :aria-invalid="Boolean(fieldError(f))"
+            :aria-describedby="`dom-${f}-hint`"
+            autocapitalize="off"
+            autocomplete="off"
+            spellcheck="false"
+            inputmode="url"
+            :class="input"
+          />
+          <p :id="`dom-${f}-hint`" :class="['text-[13px]', fieldError(f) ? 'text-destructive' : 'text-muted-foreground']">
+            {{ fieldError(f) || t(`domainsPlan.hints.${f}`) }}
+          </p>
+        </div>
+        <p v-if="fieldError('panel_hosting') || fieldError('plan')" role="alert" class="text-sm text-destructive">
+          {{ fieldError('panel_hosting') || fieldError('plan') }}
+        </p>
+
+        <div class="flex flex-col gap-3 border-t pt-5">
+          <label v-for="s in ['admin_proxied', 'client_proxied', 'client_api_on_admin_hosts'] as const" :key="s" class="flex items-start justify-between gap-4">
+            <span>
+              <span class="block text-sm font-medium">{{ t(`domainsPlan.switches.${s}`) }}</span>
+              <span class="block text-[13px] text-muted-foreground">{{ t(`domainsPlan.switches.${s}Hint`) }}</span>
+            </span>
+            <Switch v-model="plan[s]" />
+          </label>
+        </div>
+      </form>
+
+      <!-- Streaming: the nodes' own domains, edited on each server. -->
+      <div class="flex flex-col gap-1.5 border-t pt-5">
+        <p class="text-sm font-medium">{{ t('domainsPlan.streaming.title') }}</p>
+        <p class="text-[13px] text-muted-foreground">{{ t('domainsPlan.streaming.hint') }}</p>
+        <ul v-if="view.data.value?.nodes.length" class="mt-1 flex flex-col gap-1 text-sm">
+          <li v-for="n in view.data.value.nodes" :key="n.id">
+            <span class="font-medium">{{ n.name }}</span>:
+            <span class="font-mono text-[13px]">{{ n.hosts.join(', ') || t('domainsPlan.streaming.noDomain') }}</span>
+          </li>
+        </ul>
+        <p v-else class="text-sm text-muted-foreground">{{ t('domainsPlan.streaming.none') }}</p>
+      </div>
+
+      <!-- Warnings (never blocking) -->
+      <div v-if="view.data.value?.warnings.length" role="status" class="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-3 text-sm">
+        <p class="flex items-center gap-2 font-medium"><TriangleAlert class="size-4" aria-hidden="true" /> {{ t('domainsPlan.warningsTitle') }}</p>
+        <ul class="flex list-disc flex-col gap-1 pl-5">
+          <li v-for="(w, i) in view.data.value.warnings" :key="i">{{ issue(w) }}</li>
+        </ul>
+      </div>
+
+      <!-- DNS check -->
+      <div v-if="checks" class="flex flex-col gap-2 border-t pt-5">
+        <p class="text-sm font-medium">{{ t('domainsPlan.verify.title') }}</p>
+        <ul class="flex flex-col gap-1.5 text-sm">
+          <li v-for="c in checks" :key="c.host" class="flex items-start gap-2">
+            <component :is="statusIcon[c.status]" :class="['mt-0.5 size-4 shrink-0', c.status === 'ok' ? 'text-primary' : 'text-amber-600']" aria-hidden="true" />
+            <span>
+              <span class="font-mono text-[13px]">{{ c.host }}</span>
+              <span class="text-muted-foreground"> · {{ t(`domainsPlan.roles.${c.role}`) }}</span>
+              <span class="block text-[13px] text-muted-foreground">{{ t(`domainsPlan.verify.${c.status}`, { ips: c.addresses.join(', ') }) }}</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+      <div v-if="dnsResult" class="flex flex-col gap-2 border-t pt-5">
+        <p class="text-sm font-medium">{{ t('domainsPlan.dns.title') }}</p>
+        <ul class="flex flex-col gap-1 text-sm">
+          <li v-for="c in dnsResult" :key="c.host">
+            <span class="font-mono text-[13px]">{{ c.host }}</span>:
+            {{ c.result === 'synced' ? t('domainsPlan.dns.synced') : t(`domainsPlan.dns.reasons.${c.reason ?? 'outside_zone'}`) }}
+          </li>
+        </ul>
+      </div>
+    </CardContent>
+    <CardFooter class="flex flex-wrap justify-end gap-2">
+      <Button variant="outline" class="h-10 md:h-9" :disabled="verify.isPending.value" @click="verify.mutate()">
+        <LoaderCircle v-if="verify.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.verify.button') }}
+      </Button>
+      <Button variant="outline" class="h-10 md:h-9" :disabled="dns.isPending.value" @click="dns.mutate()">
+        <LoaderCircle v-if="dns.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.dns.button') }}
+      </Button>
+      <Button type="submit" form="domains-form" class="h-10 md:h-9" :disabled="save.isPending.value">
+        <LoaderCircle v-if="save.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.save') }}
+      </Button>
+    </CardFooter>
+  </Card>
+</template>

@@ -1,0 +1,5 @@
+dist
+src/components/ui
+src/api/schema.d.ts
+src/assets/geo
+pnpm-lock.yaml

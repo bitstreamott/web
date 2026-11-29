@@ -1,0 +1,23 @@
+{
+  "managedServices": {
+    "title": "Using managed PostgreSQL or Redis?",
+    "intro": "You choose the database when you install. These tips help you pick a service. The names are examples, not endorsements.",
+    "postgres": {
+      "title": "PostgreSQL",
+      "examples": "For example Neon, Aiven, Supabase or DigitalOcean.",
+      "region": "Keep the panel server, PostgreSQL and Redis in the same region. Many screens wait for PostgreSQL.",
+      "tls": "Require TLS. Put sslmode=require in the address.",
+      "neon": "On Neon, turn off scale to zero for production. Otherwise the first request after a pause waits for the database to wake up.",
+      "direct": "Behind a pooler, use the pooled address for the panel and the direct address for migrations. On Neon, the panel finds the direct address by itself."
+    },
+    "redis": {
+      "title": "Redis",
+      "examples": "For example Redis on the panel server, Aiven Valkey or Redis Cloud.",
+      "local": "Redis on the panel server is the cheapest and the fastest. Every play waits for Redis.",
+      "managed": "A managed Redis must be in the same region as the panel server.",
+      "lua": "The service must allow Lua scripts (EVAL).",
+      "perCommand": "Plans priced per command, like Upstash, can get expensive. Each play is a command, so the bill grows with your viewers."
+    },
+    "docs": "Read about low-cost deployment"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "edges": {
+    "subtitle": "Small servers between Cloudflare and your panel. They hide the panel IP. Video does not pass through them.",
+    "list": "Panel proxies",
+    "empty": "No panel proxies yet",
+    "emptyBody": "Add one or two cheap servers. The panel DNS record then points to them, never to this server.",
+    "noIp": "no IP yet",
+    "keyExpires": "key expires {when}",
+    "rps": "Requests/s",
+    "memory": "Memory",
+    "lastSeen": "Last seen",
+    "replace": "Replace",
+    "status": {
+      "pending": "Waiting",
+      "online": "Online",
+      "offline": "Offline",
+      "burned": "Replaced"
+    },
+    "add": {
+      "button": "Add proxy",
+      "defaultName": "proxy-{n}",
+      "title": "Add a panel proxy",
+      "body": "Any small Linux server works. It needs ports 80, 443 and 8443.",
+      "replaceTitle": "Replace {name}",
+      "replaceBody": "A new proxy takes its place. The old one stops working now and leaves the DNS record.",
+      "name": "Name",
+      "ip": "Server IP (optional)",
+      "ipHint": "Leave it empty. The proxy reports its IP when it joins.",
+      "create": "Create",
+      "created": "Proxy created. Install it with the command below.",
+      "replaced": "Old proxy stopped. Install the new one below.",
+      "run": "Run this on the new server as root, or install it over SSH below.",
+      "command": "Install command",
+      "token": "Join key",
+      "expires": "The key expires {when}.",
+      "joined": "The proxy joined. It goes into the DNS record now.",
+      "waiting": "Waiting for the proxy to join."
+    },
+    "remove": {
+      "title": "Remove {name}?",
+      "body": "It stops working now and leaves the DNS record. Clients keep using the other proxies.",
+      "confirm": "Remove",
+      "done": "Proxy removed.",
+      "aria": "Remove {name}"
+    },
+    "dns": {
+      "title": "Panel DNS record",
+      "subtitle": "Points to the online proxies, through Cloudflare. The panel IP is never published.",
+      "record": "Record",
+      "noRecord": "no Cloudflare domain set",
+      "lastSync": "Updated {when}",
+      "never": "Not updated yet",
+      "sync": "Update now",
+      "synced": "DNS updated. {count} changes."
+    },
+    "lockdown": {
+      "title": "Accept only from proxies",
+      "subtitle": "The panel stops answering on its public address. Only the proxies, the nodes and the database reach it.",
+      "on": "On. The panel answers only through the proxies.",
+      "off": "Off. The panel also answers on its own address.",
+      "pending": "On for a test. Confirm it, or it turns off {when}.",
+      "notViaEdge": "Open this page through a proxy (your panel domain) to change this. That proves the proxies work.",
+      "firewall": "On the server, bs-lockdown closes the firewall to match. If no proxy reports for 10 minutes, it turns off by itself.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "confirm": "Confirm",
+      "askTitle": "Accept only from proxies?",
+      "askBody": "You have 5 minutes to confirm. If you do not confirm, it turns off by itself. Keep this page open.",
+      "onDone": "Turned on. Confirm it within 5 minutes.",
+      "offDone": "Turned off.",
+      "confirmed": "Confirmed."
+    },
+    "settings": {
+      "title": "Proxy settings",
+      "subtitle": "Every proxy gets these from the panel within a few seconds.",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "cloudflare_only": "Only Cloudflare",
+      "cloudflare_onlyHint": "The proxies answer only Cloudflare. Direct visits to a proxy IP are refused.",
+      "dns_sync": "Manage the DNS record",
+      "dns_syncHint": "Point the panel record to the online proxies and swap them when one goes down.",
+      "nodes_via_edges": "Nodes connect through the proxies",
+      "nodes_via_edgesHint": "Nodes reach the panel through the proxies too.",
+      "node_direct_fallback": "Direct fallback for nodes",
+      "node_direct_fallbackHint": "If no proxy answers, nodes use the panel address directly.",
+      "rate_per_ip": "Requests/s per IP",
+      "burst": "Burst",
+      "max_body_mb": "Max upload (MB)"
+    }
+  }
+}

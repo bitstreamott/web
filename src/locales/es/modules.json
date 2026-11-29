@@ -1,0 +1,202 @@
+{
+  "nav": {
+    "modules": "Plugins"
+  },
+  "navGroup": {
+    "modules": "Plugins"
+  },
+  "modules": {
+    "title": "Plugins",
+    "subtitle": "Agrega funciones al panel. Un plugin puede cambiar listas, bloquear reproducciones y crear páginas.",
+    "install": "Instalar plugin",
+    "empty": "Todavía no hay plugins",
+    "emptyBody": "Instala un plugin desde un archivo .zip en el que confíes.",
+    "loadFailed": "El plugin {id} no se pudo cargar. El resto del panel funciona.",
+    "viewFailed": "Esta parte de un plugin dejó de funcionar.",
+    "fieldsTitle": "De los plugins",
+    "fieldsHint": "Campos agregados por tus plugins.",
+    "widgetsLabel": "Tarjetas de plugins",
+    "by": "por {author}",
+    "version": "Versión {version}",
+    "signedBy": "Firmado por {name}",
+    "unsigned": "Sin firma",
+    "enabled": "Activo",
+    "enable": "Activar {name}",
+    "settings": "Ajustes",
+    "health": "Estado y registros",
+    "uninstall": "Desinstalar",
+    "more": "Más acciones para {name}",
+    "toast": {
+      "enabled": "{name} está activo.",
+      "disabled": "{name} está apagado.",
+      "installed": "{name} se instaló.",
+      "upgraded": "{name} ahora está en la versión {version}.",
+      "uninstalled": "{name} se desinstaló.",
+      "saved": "Ajustes guardados. El plugin se reinicia para usarlos.",
+      "configSaved": "Guardado."
+    },
+    "state": {
+      "running": "Funcionando",
+      "starting": "Iniciando",
+      "stopped": "Detenido",
+      "crashed": "Se cayó",
+      "disabled": "Apagado",
+      "safe_mode": "Modo seguro"
+    },
+    "reason": {
+      "crashed": "Se apagó porque se caía una y otra vez.",
+      "timeouts": "Se apagó porque respondía demasiado lento.",
+      "errors": "Se apagó porque fallaba una y otra vez."
+    },
+    "safeBanner": "El modo seguro está activo. Ningún plugin funciona y no se muestra nada de lo que agregaron.",
+    "system": {
+      "title": "Sistema de plugins",
+      "hint": "Interruptores que protegen el panel.",
+      "safe": "Modo seguro",
+      "safeHint": "Detiene todos los plugins a la vez. Úsalo si un plugin rompe el panel.",
+      "safeEnv": "El modo seguro está forzado por el ajuste BS_MODULES_SAFE_MODE del servidor. Quítalo allí para apagarlo.",
+      "dev": "Modo desarrollador",
+      "devHint": "Permite plugins sin firma.",
+      "devWarning": "Los plugins sin firma pueden venir de cualquiera. Un plugin funciona en tu servidor y dentro de este panel con tu acceso. Actívalo solo para probar tu propio plugin.",
+      "keys": "Editores de confianza",
+      "keysHint": "Se pueden instalar los plugins firmados con una de estas claves.",
+      "keyName": "Nombre",
+      "keyValue": "Clave pública (base64)",
+      "addKey": "Agregar editor",
+      "removeKey": "Quitar {name}",
+      "saveKeys": "Guardar editores",
+      "noKeys": "Todavía no hay editores de confianza.",
+      "confirmTitle": "Confirma que eres tú",
+      "confirmBody": "Esto cambia qué plugins se pueden instalar. Escribe tu contraseña otra vez.",
+      "confirm": "Confirmar"
+    },
+    "reauth": {
+      "password": "Tu contraseña",
+      "code": "Código de la app o un código de recuperación"
+    },
+    "review": {
+      "title": "¿Instalar {name}?",
+      "upgradeTitle": "¿Actualizar {name} a {version}?",
+      "upgradeFrom": "Tienes la versión {version}. Sus ajustes y datos se mantienen.",
+      "intro": "Lee lo que pide este plugin. Funciona en tu servidor y dentro de este panel.",
+      "signed": "Firmado por {name}. Los archivos coinciden con la firma.",
+      "unsigned": "Este plugin no está firmado. Nadie puede saber quién lo hizo ni si fue cambiado. Instálalo solo si lo hiciste tú.",
+      "can": "Qué puede hacer",
+      "readWrite": "Lee y cambia datos",
+      "noPerms": "No usa tus datos.",
+      "changes": "Qué cambia",
+      "noHooks": "No cambia listas, apps ni reproducciones.",
+      "events": "De qué se entera",
+      "jobs": "Tareas programadas",
+      "job": "{name} ({cron})",
+      "parts": "Partes",
+      "backend": "Ejecuta un programa en el servidor",
+      "ui": "Agrega pantallas a este panel",
+      "problems": "No se puede instalar",
+      "warnings": "Vale la pena revisar",
+      "enableNow": "Activarlo ahora",
+      "confirm": "Instalar",
+      "confirmUpgrade": "Actualizar",
+      "failClosed": "Si falla, la solicitud se rechaza"
+    },
+    "perm": {
+      "lines_read": "Ver tus líneas (clientes)",
+      "lines_write": "Crear, cambiar y borrar líneas",
+      "users_read": "Ver usuarios y revendedores",
+      "users_write": "Gestionar usuarios, revendedores y créditos",
+      "packages_read": "Ver paquetes",
+      "packages_write": "Gestionar paquetes",
+      "catalog_read": "Ver bouquets y categorías",
+      "catalog_write": "Gestionar bouquets y categorías",
+      "streams_read": "Ver canales y radios",
+      "streams_write": "Gestionar, iniciar y detener canales",
+      "vod_read": "Ver películas y series",
+      "vod_write": "Gestionar películas y series",
+      "epg_read": "Ver la guía de programación",
+      "epg_write": "Gestionar la guía de programación",
+      "nodes_read": "Ver tus servidores",
+      "nodes_write": "Gestionar tus servidores",
+      "connections_read": "Ver quién está mirando",
+      "connections_kill": "Cortar a quien está mirando",
+      "stats_read": "Ver estadísticas",
+      "security_read": "Ver bloqueos e intentos de inicio de sesión",
+      "security_write": "Gestionar bloqueos",
+      "tickets_read": "Ver tickets",
+      "tickets_write": "Abrir y responder tickets",
+      "backups_read": "Ver y descargar copias de seguridad",
+      "backups_write": "Crear y borrar copias de seguridad",
+      "settings_read": "Ver ajustes",
+      "settings_write": "Cambiar ajustes",
+      "ai_use": "Preguntar a la IA",
+      "apikeys_read": "Ver claves de API",
+      "apikeys_write": "Gestionar claves de API",
+      "audit_read": "Leer el registro de auditoría",
+      "imports_write": "Ejecutar importaciones",
+      "system_read": "Ver información del sistema",
+      "modules_read": "Ver plugins",
+      "modules_write": "Gestionar plugins",
+      "client_routes": "Crear direcciones públicas que apps y espectadores abren sin iniciar sesión",
+      "license_write": "Activar la licencia de nuevo"
+    },
+    "filter": {
+      "playlist": "Cambia las listas que descargan las apps",
+      "player_api": "Cambia lo que ven las apps de IPTV",
+      "play_authorize": "Puede impedir que un espectador reproduzca"
+    },
+    "event": {
+      "line_created": "Se crea una línea",
+      "stream_failed": "Un canal falla",
+      "stream_failover": "Un canal pasa a una fuente de respaldo"
+    },
+    "problem": {
+      "unsigned": "No está firmado. Activa el modo desarrollador para instalarlo igual.",
+      "untrusted_key": "Está firmado por un editor en el que todavía no confías. Agrega su clave en Editores de confianza.",
+      "bad_signature": "La firma no coincide. El archivo pudo ser cambiado.",
+      "incompatible": "No funciona con esta versión de Bitstream.",
+      "downgrade": "Ya hay una versión más nueva instalada.",
+      "already_installed": "Esta versión ya está instalada.",
+      "no_backend_for_platform": "No tiene programa para el sistema de este servidor."
+    },
+    "warning": {
+      "unsigned_developer_mode": "Se puede instalar solo porque el modo desarrollador está activo.",
+      "client_routes": "Crea direcciones públicas que cualquiera puede abrir.",
+      "fail_closed": "Si deja de funcionar, algunas solicitudes se rechazarán."
+    },
+    "error": {
+      "invalid_package": "Este archivo no es un paquete de plugin válido.",
+      "package_refused": "Este plugin no se puede instalar. Mira los motivos arriba."
+    },
+    "form": {
+      "title": "Ajustes de {name}",
+      "none": "Este plugin no tiene ajustes.",
+      "save": "Guardar ajustes",
+      "required": "Completa este campo.",
+      "number": "Escribe un número.",
+      "min": "Usa {min} o más.",
+      "max": "Usa {max} o menos.",
+      "maxLength": "Usa {max} caracteres o menos."
+    },
+    "healthDlg": {
+      "title": "Estado de {name}",
+      "refresh": "Actualizar",
+      "since": "Funcionando desde {when}",
+      "notRunning": "No está funcionando ahora.",
+      "restarts": "Reinicios",
+      "failures": "Fallos seguidos",
+      "calls": "Llamadas",
+      "errors": "Errores",
+      "timeouts": "Demasiado lentas",
+      "p95": "5% más lentas (ms)",
+      "lastError": "Último error",
+      "kind": "Llamada",
+      "logs": "Registros",
+      "noLogs": "No hay registros en las últimas 24 horas."
+    },
+    "remove": {
+      "title": "¿Desinstalar {name}?",
+      "body": "Se detiene ahora y se quitan sus archivos y ajustes.",
+      "keep": "Conservar sus datos para que una nueva instalación los use otra vez",
+      "confirm": "Desinstalar"
+    }
+  }
+}

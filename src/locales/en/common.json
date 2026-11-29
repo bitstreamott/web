@@ -1,0 +1,667 @@
+{
+  "common": {
+    "loading": "Loading",
+    "back": "Back",
+    "next": "Next",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "copy": "Copy",
+    "copied": "Copied",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "more": "More"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "starting": "Starting",
+    "error": "Error",
+    "disabled": "Disabled",
+    "idle": "Idle",
+    "active": "Active",
+    "trial": "Trial",
+    "expired": "Expired",
+    "blocked": "Blocked",
+    "backup": "On backup"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "reseller": "Reseller"
+  },
+  "navGroup": {
+    "overview": "Overview",
+    "content": "Content",
+    "clients": "Clients",
+    "resellers": "Resellers",
+    "servers": "Servers",
+    "security": "Security",
+    "system": "System",
+    "sales": "Clients",
+    "account": "Account"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "alerts": "Alerts",
+    "tickets": "Tickets",
+    "streams": "Live streams",
+    "createdChannels": "24/7 channels",
+    "movies": "Movies",
+    "series": "Series",
+    "radio": "Radio",
+    "categories": "Categories",
+    "bouquets": "Bouquets",
+    "epg": "EPG",
+    "lines": "Lines",
+    "connections": "Live connections",
+    "connectionHistory": "Connection history",
+    "resellers": "Resellers",
+    "packages": "Packages",
+    "credits": "Credits",
+    "groups": "Groups & permissions",
+    "nodes": "Nodes",
+    "processes": "Processes",
+    "panelEdges": "Panel proxies",
+    "bandwidth": "Bandwidth",
+    "blockedIps": "Blocked IPs",
+    "blockedGeo": "Blocked countries & ASN",
+    "apiKeys": "API keys",
+    "auditLog": "Audit log",
+    "admins": "Admins",
+    "settings": "Settings",
+    "domains": "Domains & HTTPS",
+    "ai": "AI assistant",
+    "backups": "Backups",
+    "cache": "Cache",
+    "tmdb": "TMDB",
+    "roles": "Roles",
+    "license": "License"
+  },
+  "navReseller": {
+    "dashboard": "Home",
+    "lines": "Clients",
+    "newLine": "New client",
+    "expiring": "Expiring",
+    "connections": "Online now",
+    "credits": "Credits",
+    "subResellers": "Sub-resellers",
+    "tickets": "Support",
+    "account": "My account",
+    "more": "More"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "mainNav": "Main menu",
+    "quickNav": "Quick menu",
+    "menu": "Menu",
+    "menuDescription": "All sections of the panel.",
+    "home": "Go to the dashboard",
+    "toggleSidebar": "Show or hide the menu",
+    "search": "Search",
+    "searchPlaceholder": "Search clients, channels, pages",
+    "notifications": "Alerts",
+    "notificationsUnread": "Alerts, {count} unread | Alerts, {count} unread",
+    "unread": "unread",
+    "markAllRead": "Mark all as read",
+    "noNotifications": "No alerts",
+    "noNotificationsHint": "When something goes offline, it shows up here first.",
+    "allAlerts": "See all alerts",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "userMenu": "Account menu",
+    "myAccount": "My account",
+    "credits": "credit | credits",
+    "creditsBalance": "Balance: {count} credit | Balance: {count} credits"
+  },
+  "command": {
+    "title": "Search",
+    "description": "Type to find a page or run an action.",
+    "placeholder": "Search clients, channels or pages...",
+    "empty": "Nothing found.",
+    "actions": "Actions",
+    "useTheme": "Use {theme} theme",
+    "searching": "Searching...",
+    "minChars": "Type 2 or more letters to search clients and content."
+  },
+  "live": {
+    "title": "Live numbers",
+    "badge": "Live",
+    "show": "Show live numbers",
+    "hide": "Hide live numbers",
+    "connections": "connection | connections",
+    "linesActive": "active client | active clients",
+    "online": "channels online",
+    "offline": "channels offline",
+    "in": "in",
+    "out": "out",
+    "inByNode": "Input by node",
+    "outByNode": "Output by node"
+  },
+  "tour": {
+    "stepOf": "Step {step} of {total}",
+    "skip": "Skip tour",
+    "finish": "Done",
+    "restart": "Restart tour",
+    "admin": {
+      "sidebar": {
+        "title": "Your menu",
+        "body": "This is the menu. Content holds your channels. Clients are the people watching."
+      },
+      "search": {
+        "title": "Search",
+        "body": "Press Ctrl+K to find any page or action fast."
+      },
+      "alerts": {
+        "title": "Alerts",
+        "body": "If something goes offline, it shows up here first."
+      },
+      "attention": {
+        "title": "Needs your attention",
+        "body": "Red means it needs you. Click an item to see the list."
+      },
+      "nav-streams": {
+        "title": "Live channels",
+        "body": "Your channels live here. Each one shows if it is playing and why not."
+      },
+      "nav-nodes": {
+        "title": "Nodes",
+        "body": "Your servers. Check load and get tuning tips."
+      },
+      "nav-lines": {
+        "title": "Lines",
+        "body": "Create a client and send the access in seconds."
+      },
+      "user-menu": {
+        "title": "Your account",
+        "body": "Change language, theme, or restart this tour."
+      },
+      "firstChannel": {
+        "title": "Add your first channel",
+        "body": "Paste a source URL, test it and save. It takes about a minute.",
+        "action": "Add your first channel"
+      }
+    },
+    "reseller": {
+      "balance": {
+        "title": "Your credits",
+        "body": "Each plan shows its cost before you confirm."
+      },
+      "new-line": {
+        "title": "New client",
+        "body": "Create a trial or a paid client here."
+      },
+      "nav-lines": {
+        "title": "Clients",
+        "body": "Tap a client to copy the access or send it on WhatsApp."
+      },
+      "nav-expiring": {
+        "title": "Expiring",
+        "body": "Clients close to the end. Renew them in two taps."
+      },
+      "user-menu": {
+        "title": "My account",
+        "body": "Set your WhatsApp message, language and theme here."
+      },
+      "firstLine": {
+        "title": "Create your first client",
+        "body": "Pick a plan, create the client and send the access.",
+        "action": "Create a client"
+      }
+    },
+    "later": "Maybe later"
+  },
+  "auth": {
+    "username": "Username",
+    "password": "Password",
+    "signOut": "Sign out",
+    "footer": "Made for licensed operators",
+    "sessionExpired": "Your session ended. Sign in again to continue.",
+    "demoHint": "Demo mode. Any password works. Use a name starting with \"reseller\" to see the reseller panel, or password 000000 to see the 2FA step.",
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back. Sign in to manage your panel.",
+      "submit": "Sign in"
+    },
+    "totp": {
+      "title": "Two-step check",
+      "subtitle": "Open your authenticator app and type the 6-digit code.",
+      "code": "6-digit code",
+      "submit": "Verify and sign in",
+      "back": "Use another account"
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "body": "Self-service reset is not ready yet. For now:",
+      "reseller": "Resellers: ask the panel owner to set a new password for you.",
+      "admin": "Owners: run the reset command on the server. It is in the docs under \"Admin password\".",
+      "back": "Back to sign in"
+    },
+    "twofaRequired": {
+      "title": "Turn on two-step login",
+      "body": "The panel owner requires it for {user}. You can use the panel as soon as it is on.",
+      "apps": "You need an authenticator app on your phone, like Google Authenticator, Microsoft Authenticator or Aegis.",
+      "signOut": "Sign out"
+    }
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "minLength": "Use at least {min} characters.",
+    "email": "Enter a valid email.",
+    "digits": "Enter the {count} digits.",
+    "username": "Use only letters, numbers, dots, dashes and underscores.",
+    "passwordsMatch": "The passwords do not match.",
+    "host": "Enter a domain like tv.example.com or an IP address.",
+    "httpsNeedsDomain": "HTTPS needs a domain. Use a domain or turn HTTPS off for now.",
+    "invalid": "Check this field."
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again.",
+    "network_error": "Could not reach the server. Check your internet and try again.",
+    "server": "The server had a problem. Try again in a moment.",
+    "forbidden": "You do not have permission to do this.",
+    "not_found": "We could not find what you asked for.",
+    "invalid_credentials": "Wrong username or password.",
+    "invalid_totp": "That code did not work. Check the time on your phone and try again.",
+    "rate_limited": "Too many tries. Wait a minute and try again.",
+    "account_disabled": "This account is turned off. Talk to the panel owner.",
+    "session_expired": "Your session ended. Sign in again to continue.",
+    "validation_failed": "Some fields need a fix. Check the form.",
+    "setup_code_required": "The setup code is missing or wrong. Copy it again from the installer output.",
+    "2fa_enrollment_required": "Turn on two-step sign-in to keep using the panel.",
+    "use_account_endpoint": "Change your own email and password in My account.",
+    "api_key_not_allowed": "This needs a signed in user. An API key cannot do it.",
+    "package_change_not_allowed": "To change the plan, renew the client with the new plan.",
+    "invalid_password": "That password is not right.",
+    "totp_invalid": "That code did not work. Check the time on your phone and try again.",
+    "backup_not_local": "This backup came from another installation, so it cannot be restored here.",
+    "insufficient_credits": "You do not have enough credits for this.",
+    "conflict": "This clashes with something that already exists. Reload the page and try again.",
+    "bad_request": "The panel could not use what was sent. Check the form and try again.",
+    "setup_code_wrong": "This setup code is not right. Copy it again from the setup.code file.",
+    "2fa_required_by_group": "Your group needs two-step sign-in. Turn it on in My account.",
+    "ai_bad_key": "The AI provider did not accept the API key. Check it in AI settings.",
+    "ai_error": "The AI provider could not answer. Try again later.",
+    "ai_not_configured": "AI is not set up yet. Add an API key in AI settings.",
+    "ai_rate_limited": "The AI provider is busy with this key. Try again in a minute.",
+    "ai_refused": "The AI did not answer this request. Try asking in another way.",
+    "ai_timeout": "The AI provider took too long to answer. Try again.",
+    "ai_unavailable": "The AI provider is busy or down. Try again in a minute.",
+    "already_exists": "This already exists. Use another name or value.",
+    "already_running": "This is already running. Wait until it finishes.",
+    "backup_file_missing": "The backup file is no longer on the server.",
+    "backup_not_ready": "This backup is not finished yet.",
+    "backup_running": "This backup is still running. Wait until it finishes.",
+    "bouquets_not_allowed": "Your group can only use the bouquets of the package.",
+    "busy": "Another backup or restore is running. Try again when it finishes.",
+    "cloudflare_error": "Cloudflare returned an error. Check the Cloudflare settings.",
+    "cloudflare_not_configured": "Add the Cloudflare API token first.",
+    "cloudflare_token_invalid": "Cloudflare did not accept the token. It needs Zone Read and DNS Edit.",
+    "cloudflare_unreachable": "Cloudflare could not be reached. Try again later.",
+    "confirmation_required": "Confirm this action to continue.",
+    "group_in_use": "Users of another role are in this group. Move them first.",
+    "incompatible_items": "Some items use different codecs or sizes than the first one.",
+    "invalid_backup": "This file is not a Bitstream backup, is damaged, or uses another key.",
+    "invalid_body": "The upload did not arrive in full. Try again.",
+    "invalid_json": "A value is not in the right format.",
+    "invalid_multipart": "The upload did not arrive in full. Try again.",
+    "invalid_request": "The panel could not use what was sent. Check the form and try again.",
+    "invalid_sort": "This list cannot be sorted that way.",
+    "ip_not_allowed": "This API key cannot be used from your IP address.",
+    "last_admin": "This is the last active admin. Create another admin first.",
+    "line_banned": "An admin banned this line. Only an admin can change that.",
+    "missing_scope": "This API key cannot do that.",
+    "no_trials_left": "You used all your trials for today. Try again tomorrow.",
+    "node_in_use": "Some channels pull their source only through this server. Move them first.",
+    "pg_tools_missing": "The backup failed: pg_dump is not installed on this server. Install the postgresql-client package.",
+    "restrictions_not_allowed": "Your group cannot set allowed IPs, user agents or a forced country.",
+    "setup_already_complete": "Setup is already done. Sign in instead.",
+    "subresellers_not_allowed": "Your group cannot create sub-resellers.",
+    "too_large": "The file is too big.",
+    "too_many_requests": "Too many tries. Wait a minute and try again.",
+    "totp_already_enabled": "Two-step sign-in is already on.",
+    "totp_not_enabled": "Two-step sign-in is off.",
+    "totp_not_enrolled": "Start the two-step sign-in setup first.",
+    "totp_required": "Enter the code from your authenticator app.",
+    "tree_cycle": "The server tree has a loop. A server cannot relay from itself.",
+    "trials_not_allowed": "Your group cannot create trials.",
+    "unauthorized": "Sign in again to continue.",
+    "unsupported_protocol": "This server runs an old version. Update it.",
+    "user_has_children": "This user has sub-resellers. Move them first.",
+    "user_has_lines": "This user still has lines. Move or delete them first.",
+    "api_keys_not_allowed": "API keys are turned off for your group. Ask the panel owner to allow them.",
+    "bad_signature": "The request signature is wrong. Check the key secret and the signing steps.",
+    "internal": "Something went wrong on the server. Try again in a moment.",
+    "method_not_allowed": "This address does not accept that kind of request.",
+    "no_nodes": "This channel is not on any server yet. Pick one under Servers and save.",
+    "node_revoked": "This server was removed from the panel. Add it again to use it.",
+    "nonce_reused": "This signed request was already used. Send a new one.",
+    "refresh_reused": "Your session was used somewhere else, so it was closed. Sign in again.",
+    "stale_timestamp": "The request time is too far from the server time. Check the clock.",
+    "category_kind": "That category is for another kind of content.",
+    "mode_not_allowed": "This delivery mode does not work with these sources.",
+    "interrupted": "The backup stopped because the panel restarted. Run it again.",
+    "backup_failed": "The backup failed. Open it to see the details.",
+    "not_assigned": "The channel is not set to run on this server.",
+    "node_offline": "This server is offline.",
+    "node_error": "The server did not accept the command.",
+    "tmdb_not_configured": "Add a TMDB key in Settings, TMDB first.",
+    "tmdb_unavailable": "TMDB is not answering. Try again later. Your changes were not lost.",
+    "tmdb_key_refused": "TMDB refused the saved key. Check it in Settings, TMDB.",
+    "license_revoked": "The platform revoked this panel's license, so you cannot create new lines or channels. Everything that already exists keeps working. See the License page.",
+    "license_server_unreachable": "We could not reach the license server. Check that this server has internet access and try again.",
+    "license_rejected": "The license server did not accept the activation. Try again in a few minutes.",
+    "tickets_staff_cannot_open": "Panel staff answer tickets but cannot open them.",
+    "ssh_unreachable": "Could not reach the server over SSH. Check the address, the port and the firewall.",
+    "install_running": "An install is already running on this server. Wait for it to end.",
+    "install_bundle_missing": "This panel has no node installer to send. Install the panel from a release.",
+    "join_token_invalid": "This join key was used or has expired. Create a new one."
+  },
+  "toast": {
+    "copied": "Copied. Ready to paste."
+  },
+  "table": {
+    "search": "Search",
+    "columns": "Columns",
+    "showColumns": "Show columns",
+    "actions": "Actions",
+    "bulkActions": "Actions for selected rows",
+    "selected": "{count} selected | {count} selected",
+    "clearSelection": "Clear",
+    "selectPage": "Select all rows on this page",
+    "selectRow": "Select {name}",
+    "empty": "No results. Try other filters.",
+    "pagination": "Pages",
+    "range": "{from} to {to} of {total}",
+    "perPage": "Rows per page",
+    "pageOf": "Page {page} of {pages}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "selectMenu": "Select",
+    "selectVisible": "Select all on screen ({count})",
+    "deselectVisible": "Unselect all on screen",
+    "invertVisible": "Invert selection on screen",
+    "toEnd": "Go to the end",
+    "toTop": "Back to top"
+  },
+  "stat": {
+    "up": "up",
+    "down": "down"
+  },
+  "empty": {
+    "streams": {
+      "title": "No channels yet",
+      "body": "Add one or import an M3U list.",
+      "action": "Add channel"
+    }
+  },
+  "notifications": {
+    "kinds": {
+      "stream_offline": "{name} is offline. Source {source} stopped sending data.",
+      "node_offline": "Server {name} stopped responding.",
+      "node_high_load": "Server {name} is at {cpu}% CPU.",
+      "cert_expiring": "The certificate for {domain} expires in {days} days.",
+      "ticket_new": "New ticket from {name}.",
+      "line_expiring": "{name} expires soon."
+    }
+  },
+  "placeholder": {
+    "title": "This page is on the way",
+    "body": "It is part of the plan and will show up in a coming update."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be old or mistyped.",
+    "home": "Go to the dashboard",
+    "adminOnly": "That page is for the panel owner only.",
+    "noPermission": "Your role does not include that page."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "updated": "Updated {time}",
+    "refresh": "Refresh",
+    "range": "Time range",
+    "ranges": {
+      "24h": "24h",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "vsYesterday": "vs yesterday",
+    "vsLastWeek": "vs last week",
+    "kpis": "Key numbers",
+    "attention": {
+      "title": "Needs your attention",
+      "count": "{count} item | {count} items",
+      "allGood": "All good. Every channel is online.",
+      "items": {
+        "offline": "{count} channel offline | {count} channels offline",
+        "flapping": "{count} channel keeps restarting | {count} channels keep restarting",
+        "nodeLoad": "{count} server under high load | {count} servers under high load",
+        "cert": "Certificate expires in {count} day | Certificate expires in {count} days",
+        "tickets": "{count} open ticket | {count} open tickets"
+      }
+    },
+    "kpi": {
+      "online": "Online clients",
+      "streams": "Active channels",
+      "streamsValue": "{active} / {total}",
+      "bandwidth": "Bandwidth out",
+      "startTime": "Start time (median)",
+      "ms": "{value} ms",
+      "p95": "p95 {value} ms",
+      "expiring": "Expiring in 7 days",
+      "newLines": "New lines today"
+    },
+    "charts": {
+      "connections": "Connections",
+      "bandwidth": "Bandwidth out",
+      "byNode": "By server",
+      "connectionsSummary": "Connections peaked at {value} on {time}.",
+      "bandwidthSummary": "Bandwidth peaked at {value} on {time}.",
+      "sessions": "Sessions per day",
+      "traffic": "Data sent per day",
+      "sessionsSummary": "Busiest day: {value} sessions on {time}.",
+      "trafficSummary": "Most data sent: {value} on {time}."
+    },
+    "map": {
+      "title": "Viewers by country",
+      "subtitle": "{count} watching now | {count} watching now",
+      "top": "Top countries",
+      "unknown": "No country"
+    },
+    "nodes": {
+      "title": "Servers",
+      "subtitle": "{count} server | {count} servers",
+      "name": "Server",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "out": "Out",
+      "clients": "Clients",
+      "clientsCount": "{count} client | {count} clients",
+      "cpuOf": "CPU of {name}",
+      "ramOf": "RAM of {name}"
+    },
+    "topStreams": {
+      "title": "Most watched now",
+      "subtitle": "Channels with the most viewers"
+    },
+    "events": {
+      "title": "Recent events",
+      "subtitle": "Channels, servers and admin actions",
+      "kinds": {
+        "streamDown": "{name} went offline. Source {source} timed out.",
+        "streamUp": "{name} is back online.",
+        "sourceSwitch": "{name} switched from source {from} to source {to}.",
+        "nodeJoin": "Server {name} joined the panel.",
+        "lineCreated": "{user} created the line {line}.",
+        "settingsChanged": "{user} changed the {area} settings."
+      }
+    }
+  },
+  "reseller": {
+    "home": {
+      "title": "Hi, {name}",
+      "subtitle": "Here is how your clients are doing today.",
+      "newTrial": "New trial",
+      "newClient": "New client",
+      "credits": "Credits",
+      "active": "Active clients",
+      "online": "Online now",
+      "onlineNow": "Online now",
+      "expiring": "Expiring in the next 3 days",
+      "expiringTitle": "Expiring soon",
+      "expiringSubtitle": "Renew before they lose access.",
+      "expires": "Expires {when}",
+      "whatsapp": "WhatsApp",
+      "whatsappFor": "Send a WhatsApp message to {name}",
+      "renew": "Renew",
+      "renewFor": "Renew {name}",
+      "seeClients": "See clients"
+    },
+    "noCredits": {
+      "body": "You have no credits. You can still create free trials. Paid clients and renewals need credits.",
+      "ask": "Ask for credits"
+    }
+  },
+  "setup": {
+    "progress": "Setup steps",
+    "stepOf": "Step {step} of {total}",
+    "completed": "done",
+    "finish": "Finish setup",
+    "steps": {
+      "welcome": "Welcome",
+      "admin": "Admin account",
+      "locale": "Language and time zone",
+      "domain": "Service name",
+      "node": "First server",
+      "done": "Done"
+    },
+    "welcome": {
+      "title": "Welcome to Bitstream",
+      "body": "A few questions and your panel is ready.",
+      "points": {
+        "admin": "Create your admin account.",
+        "domain": "Give your service a name.",
+        "node": "Connect the server that will deliver your channels."
+      },
+      "time": "It takes about 3 minutes. You can change everything later.",
+      "start": "Start setup",
+      "checksFailed": "Fix these before you continue:",
+      "code": "Setup code",
+      "codeHint": "The installer prints it at the end, next to \"One-time setup code\". It is also in the setup.code file in the data folder, usually /opt/bitstream/data/control/setup.code.",
+      "codePlaceholder": "XXXX-XXXX",
+      "codeNotNeeded": "You opened this page on the server itself, so no setup code is needed.",
+      "checks": {
+        "database": "The database is not reachable.",
+        "redis": "Redis is not reachable. Playback will not work until it is.",
+        "master_key": "The master key could not be read."
+      }
+    },
+    "admin": {
+      "title": "Create your admin account",
+      "body": "This is the main account. It can do everything in the panel.",
+      "username": "Username",
+      "email": "Email (optional)",
+      "emailHint": "Used for alerts and password reset.",
+      "password": "Password",
+      "passwordHint": "At least 10 characters. A short sentence works well.",
+      "confirm": "Type the password again"
+    },
+    "locale": {
+      "title": "Language and time zone",
+      "body": "The panel and reports will use these settings.",
+      "language": "Language",
+      "timezone": "Time zone",
+      "timezoneHint": "We picked the one from your browser."
+    },
+    "domain": {
+      "title": "Name your service",
+      "body": "Clients see this name in their apps and playlists.",
+      "serverName": "Service name",
+      "serverNameHint": "Clients see it in their apps and playlists."
+    },
+    "node": {
+      "title": "Your first server",
+      "body": "Servers (nodes) run the channels and send them to clients.",
+      "options": {
+        "local": {
+          "title": "Use this server",
+          "body": "Best for a start. This machine runs the panel and the channels.",
+          "unavailable": "Not available here. The installer did not set up channels on this machine. Pick \"Add a server later\"."
+        },
+        "later": {
+          "title": "Add a server later",
+          "body": "Pick this if channels will run on another machine. You will get a command to connect it."
+        }
+      }
+    },
+    "done": {
+      "title": "Your panel is ready",
+      "body": "You are signed in as {name}. Pick a first step below.",
+      "next": "Good next steps",
+      "items": {
+        "channels": "Add channels, one by one or from an M3U list.",
+        "line": "Create a test line and open it in an IPTV app.",
+        "epg": "Add an EPG source for the TV guide.",
+        "reseller": "Create your first reseller.",
+        "backups": "Turn on automatic backups."
+      },
+      "signIn": "Open the panel",
+      "localNode": "This server is connecting as your first server. It shows up in Servers in about a minute."
+    }
+  },
+  "dev": {
+    "title": "Components",
+    "subtitle": "Building blocks for page work. Only in dev and demo builds.",
+    "openDialog": "Open dialog",
+    "tableLabel": "Example channels",
+    "cols": {
+      "name": "Name",
+      "status": "Status",
+      "mode": "Mode",
+      "viewers": "Viewers",
+      "bitrate": "Bitrate",
+      "uptime": "Uptime"
+    },
+    "restart": "Restart",
+    "restartRow": "Restart {name}",
+    "playRow": "Preview {name}",
+    "reason": "Source 2 timed out",
+    "server": "Server URL",
+    "qr": "QR code with the playlist link",
+    "confirm": {
+      "title": "Delete {count} channel? | Delete {count} channels?",
+      "body": "People watching them will be disconnected.",
+      "action": "Delete {count} channel | Delete {count} channels"
+    },
+    "deleted": "{count} channel deleted. | {count} channels deleted.",
+    "dialogTitle": "Edit channel",
+    "dialogBody": "On phones this opens as a bottom sheet.",
+    "onDemand": "Start only when someone watches",
+    "onDemandHint": "Saves CPU and bandwidth. The first viewer waits about 1 to 2 seconds.",
+    "notes": "Notes",
+    "saved": "Saved."
+  },
+  "picker": {
+    "search": "Type to search",
+    "open": "Show options",
+    "loading": "Loading...",
+    "empty": "Nothing found.",
+    "create": "Create \"{name}\"",
+    "name": "Name",
+    "save": "Create",
+    "creating": "Creating...",
+    "created": "{name} created."
+  },
+  "license": {
+    "banner": "The platform revoked this panel's license. Channels and lines keep working, but you cannot create new ones.",
+    "bannerLink": "See why"
+  }
+}

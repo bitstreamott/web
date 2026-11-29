@@ -1,0 +1,115 @@
+{
+  "domainsPlan": {
+    "title": "Plano de domínios",
+    "subtitle": "Qual endereço atende o painel, a API, as revendas, os apps e o streaming.",
+    "save": "Salvar plano",
+    "saved": "Plano de domínios salvo.",
+    "warningsTitle": "Funciona, mas não é o jeito que recomendamos",
+    "recommended": {
+      "title": "Como recomendamos",
+      "min": "No mínimo 2 domínios: um para o admin, outro para clientes e streaming.",
+      "ideal": "O ideal são 3 domínios. Um para o admin, um para a API de clientes, um para o streaming.",
+      "proxy": "Ligue o proxy da Cloudflare no painel e na API de clientes. Deixe desligado no streaming."
+    },
+    "hosting": {
+      "label": "Onde o painel fica",
+      "control": "Neste servidor",
+      "controlHint": "O mais simples. Painel e API usam o mesmo endereço.",
+      "external": "Em uma hospedagem estática",
+      "externalHint": "Cloudflare Pages ou parecido. A API fica com endereço próprio."
+    },
+    "fields": {
+      "admin_panel": "Painel admin",
+      "admin_api": "API admin",
+      "reseller_panel": "Painel de revenda (opcional)",
+      "client_api": "API de clientes (apps)"
+    },
+    "placeholders": {
+      "admin_panel": "painel.minhamarca-admin.com",
+      "admin_api": "api.minhamarca-admin.com",
+      "reseller_panel": "revenda.minhamarca-tv.com",
+      "client_api": "tv.minhamarca-tv.com"
+    },
+    "hints": {
+      "admin_panel": "Só você e sua equipe usam este endereço.",
+      "admin_api": "Precisa estar no mesmo domínio do painel, como painel.x.com e api.x.com.",
+      "reseller_panel": "Deixe vazio para as revendas usarem o endereço do painel admin.",
+      "client_api": "Os apps usam este endereço para player_api.php, get.php e xmltv.php."
+    },
+    "switches": {
+      "admin_proxied": "Proxy da Cloudflare no painel",
+      "admin_proxiedHint": "Esconde o IP do servidor e bloqueia ataques.",
+      "client_proxied": "Proxy da Cloudflare na API de clientes",
+      "client_proxiedHint": "Protege logins e listas. Os streams continuam indo direto aos servidores.",
+      "client_api_on_admin_hosts": "Responder apps também no endereço admin",
+      "client_api_on_admin_hostsHint": "Desligado é mais seguro. Ligue só se apps antigos ainda usam o endereço admin."
+    },
+    "streaming": {
+      "title": "Streaming",
+      "hint": "Cada servidor tem o próprio domínio. Mude na página do servidor. Deixe o proxy da Cloudflare desligado.",
+      "none": "Nenhum servidor ainda.",
+      "noDomain": "sem domínio ainda"
+    },
+    "issues": {
+      "admin_client_same_domain": "Admin e apps usam o mesmo domínio ({hosts}). Se esse domínio for bloqueado ou atacado, você perde o painel também.",
+      "reseller_on_admin_domain": "O painel de revenda está no seu domínio admin ({hosts}). As revendas vão saber o seu endereço admin.",
+      "admin_not_proxied": "O proxy da Cloudflare está desligado no painel ({hosts}). O IP do servidor fica público.",
+      "client_not_proxied": "O proxy da Cloudflare está desligado na API de clientes ({hosts}).",
+      "streaming_proxied": "O streaming passa pelo proxy da Cloudflare ({hosts}). Streams longos caem e isso vai contra os termos deles.",
+      "streaming_on_admin_domain": "Um servidor de streaming usa o seu domínio admin ({hosts}). Use um domínio separado para o streaming.",
+      "panel_origin_not_allowed": "Adicione {hosts} em http.spa_origins na config do control, senão o painel não consegue entrar.",
+      "panel_url_exposes_control": "A URL do painel ou dos clientes ({hosts}) mostra o IP deste servidor. Os apps veriam o IP e pulariam os proxies do painel. Use o domínio que passa pela Cloudflare."
+    },
+    "errors": {
+      "invalid_host": "Use um nome como painel.exemplo.com, sem http:// e sem porta.",
+      "invalid_hosting": "Escolha onde o painel fica.",
+      "external_panel_needs_api": "Um painel em hospedagem estática precisa do endereço da API admin.",
+      "panel_api_cross_site": "O painel e a API precisam estar no mesmo domínio, como painel.x.com e api.x.com. Senão o login não funciona."
+    },
+    "roles": {
+      "admin_panel": "painel admin",
+      "admin_api": "API admin",
+      "reseller_panel": "painel de revenda",
+      "client_api": "API de clientes",
+      "streaming": "streaming"
+    },
+    "verify": {
+      "title": "Verificação de DNS",
+      "button": "Verificar DNS",
+      "ok": "Aponta para {ips}.",
+      "missing": "Ainda não aparece no DNS. Registros novos podem levar alguns minutos.",
+      "proxy_off": "Encontrado ({ips}), mas o proxy da Cloudflare está desligado.",
+      "proxy_on": "Encontrado, mas passa pelo proxy da Cloudflare. Desligue o proxy no streaming."
+    },
+    "dns": {
+      "title": "Registros DNS",
+      "button": "Criar registros DNS",
+      "done": "{count} registros prontos na Cloudflare.",
+      "synced": "pronto na Cloudflare",
+      "reasons": {
+        "external_panel": "pulado. A sua hospedagem estática fornece este registro.",
+        "outside_zone": "pulado. Não está no seu domínio da Cloudflare.",
+        "no_public_ip": "pulado. O IP público ainda não é conhecido."
+      }
+    },
+    "links": {
+      "title": "Seus links",
+      "subtitle": "Todos os endereços da sua instalação. Você encontra de novo em Configurações, Domínios.",
+      "admin_panel": "Painel admin",
+      "reseller_panel": "Painel de revenda",
+      "admin_api": "API admin",
+      "client_api": "API de clientes para apps",
+      "node": "Servidor {name}",
+      "docs": "Documentação"
+    }
+  },
+  "setup": {
+    "steps": {
+      "domains": "Domínios"
+    },
+    "domains": {
+      "title": "Planeje seus domínios",
+      "body": "Escolha um endereço para cada parte. Dá para mudar depois em Configurações."
+    }
+  }
+}

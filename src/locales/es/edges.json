@@ -1,0 +1,91 @@
+{
+  "edges": {
+    "subtitle": "Servidores pequeños entre Cloudflare y su panel. Ocultan la IP del panel. El video no pasa por ellos.",
+    "list": "Proxies del panel",
+    "empty": "Todavía no hay proxies del panel",
+    "emptyBody": "Agregue uno o dos servidores baratos. El registro DNS del panel apunta a ellos, nunca a este servidor.",
+    "noIp": "sin IP todavía",
+    "keyExpires": "la clave vence {when}",
+    "rps": "Solicitudes/s",
+    "memory": "Memoria",
+    "lastSeen": "Visto por última vez",
+    "replace": "Reemplazar",
+    "status": {
+      "pending": "Esperando",
+      "online": "En línea",
+      "offline": "Sin conexión",
+      "burned": "Reemplazado"
+    },
+    "add": {
+      "button": "Agregar proxy",
+      "defaultName": "proxy-{n}",
+      "title": "Agregar un proxy del panel",
+      "body": "Sirve cualquier servidor Linux pequeño. Necesita los puertos 80, 443 y 8443.",
+      "replaceTitle": "Reemplazar {name}",
+      "replaceBody": "Un proxy nuevo toma su lugar. El viejo deja de funcionar ahora y sale del registro DNS.",
+      "name": "Nombre",
+      "ip": "IP del servidor (opcional)",
+      "ipHint": "Déjelo vacío. El proxy informa su IP al unirse.",
+      "create": "Crear",
+      "created": "Proxy creado. Instálelo con el comando de abajo.",
+      "replaced": "Proxy viejo detenido. Instale el nuevo abajo.",
+      "run": "Ejecute esto en el servidor nuevo como root, o instálelo por SSH abajo.",
+      "command": "Comando de instalación",
+      "token": "Clave de unión",
+      "expires": "La clave vence {when}.",
+      "joined": "El proxy se unió. Entra en el registro DNS ahora.",
+      "waiting": "Esperando que el proxy se una."
+    },
+    "remove": {
+      "title": "¿Quitar {name}?",
+      "body": "Deja de funcionar ahora y sale del registro DNS. Los clientes siguen por los otros proxies.",
+      "confirm": "Quitar",
+      "done": "Proxy quitado.",
+      "aria": "Quitar {name}"
+    },
+    "dns": {
+      "title": "Registro DNS del panel",
+      "subtitle": "Apunta a los proxies en línea, a través de Cloudflare. La IP del panel nunca se publica.",
+      "record": "Registro",
+      "noRecord": "no hay dominio de Cloudflare configurado",
+      "lastSync": "Actualizado {when}",
+      "never": "Todavía no actualizado",
+      "sync": "Actualizar ahora",
+      "synced": "DNS actualizado. {count} cambios."
+    },
+    "lockdown": {
+      "title": "Aceptar solo de los proxies",
+      "subtitle": "El panel deja de responder en su dirección pública. Solo los proxies, los nodes y la base de datos llegan a él.",
+      "on": "Activado. El panel responde solo a través de los proxies.",
+      "off": "Desactivado. El panel también responde en su propia dirección.",
+      "pending": "Activado a prueba. Confírmelo, o se desactiva {when}.",
+      "notViaEdge": "Abra esta página a través de un proxy (el dominio del panel) para cambiar esto. Así queda probado que los proxies funcionan.",
+      "firewall": "En el servidor, bs-lockdown cierra el firewall a la par. Si ningún proxy da señal en 10 minutos, se desactiva solo.",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "confirm": "Confirmar",
+      "askTitle": "¿Aceptar solo de los proxies?",
+      "askBody": "Tiene 5 minutos para confirmar. Sin confirmación, se desactiva solo. Mantenga esta página abierta.",
+      "onDone": "Activado. Confírmelo en 5 minutos.",
+      "offDone": "Desactivado.",
+      "confirmed": "Confirmado."
+    },
+    "settings": {
+      "title": "Ajustes de los proxies",
+      "subtitle": "Todos los proxies reciben esto del panel en pocos segundos.",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "cloudflare_only": "Solo Cloudflare",
+      "cloudflare_onlyHint": "Los proxies solo responden a Cloudflare. Se rechaza el acceso directo a la IP de un proxy.",
+      "dns_sync": "Gestionar el registro DNS",
+      "dns_syncHint": "Apunta el registro del panel a los proxies en línea y los cambia cuando uno cae.",
+      "nodes_via_edges": "Los nodes se conectan por los proxies",
+      "nodes_via_edgesHint": "Los nodes también llegan al panel a través de los proxies.",
+      "node_direct_fallback": "Camino directo para los nodes",
+      "node_direct_fallbackHint": "Si ningún proxy responde, los nodes usan la dirección del panel directamente.",
+      "rate_per_ip": "Solicitudes/s por IP",
+      "burst": "Pico",
+      "max_body_mb": "Subida máxima (MB)"
+    }
+  }
+}

@@ -1,0 +1,359 @@
+/**
+ * Bitstream module SDK (frontend). SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * A module's frontend part is one prebuilt ES module. The panel loads it after an admin signs in, with
+ * <script type="module" integrity="sha256-..."> (CSP stays script-src 'self'), and the module registers itself:
+ *
+ *   window.bitstream.register('hello', (sdk) => {
+ *     sdk.page({ id: 'index', label: 'nav', component: HelloPage })
+ *     sdk.dashboardWidget({ id: 'stats', title: 'widgetTitle', component: HelloWidget })
+ *     sdk.detailSection('stream', { id: 'info', title: 'streamTitle', component: StreamInfo })  // gets prop entityId
+ *     sdk.tableColumn('lines', { id: 'note', header: 'noteColumn', value: (row) => notes[row.id as number] ?? '' })
+ *     sdk.formField('line', { id: 'note', label: 'noteField', load: (id) => ..., save: (id, v) => ... })
+ *   })
+ *
+ * Rules:
+ * - Do not bundle Vue. Use window.bitstream.vue (the panel's own Vue) so components render in the panel's app.
+ *   Templates must be precompiled (the panel ships the runtime-only Vue build).
+ * - Labels, titles and headers are keys of the module's i18n strings (mod.<id>.<key>); text that is not a key is
+ *   shown as is.
+ * - The code runs in the panel page with the signed-in admin's power. sdk.api limits calls to the module's own
+ *   routes and to reads its permissions cover. That is a guardrail against mistakes, not a security boundary.
+ * - Disabling the module removes every contribution at once, so keep state inside your components.
+ */
+import * as Vue from 'vue'
+import { defineComponent, h, markRaw, shallowRef, type Component } from 'vue'
+import type { Router } from 'vue-router'
+import { toast } from 'vue-sonner'
+import { api, type RequestOptions } from '@/api/client'
+import { modulesApi } from '@/api/modules'
+import type { ModuleUI } from '@/api/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { i18n, LOCALES } from '@/i18n'
+import ModuleView from './ModuleView.vue'
+
+export type Query = RequestOptions['query']
+
+/** A page with its own menu item. Route: /ext/<module> for id "index", else /ext/<module>-<id>. */
+export interface PageDef {
+  id: string
+  label: string
+  component: Component
+  icon?: Component
+}
+/** A card on the admin dashboard. */
+export interface WidgetDef {
+  id: string
+  title: string
+  component: Component
+}
+/** A section on a detail page. The component gets the prop `entityId: number`. */
+export interface SectionDef {
+  id: string
+  title: string
+  component: Component
+}
+/** A column of a list table. `value` runs per row and may read reactive state. */
+export interface ColumnDef {
+  id: string
+  header: string
+  value: (row: Record<string, unknown>) => unknown
+}
+/**
+ * A field on an edit form. Without `component` it is a text input. A custom component gets `modelValue` and
+ * emits `update:modelValue`. `save` runs after the panel saved the entity.
+ */
+export interface FieldDef {
+  id: string
+  label: string
+  description?: string
+  component?: Component
+  load?: (entityId: number) => Promise<unknown>
+  save: (entityId: number, value: unknown) => Promise<void>
+}
+
+export interface ModuleApi {
+  /** Module routes: /api/v1/modules/<id>/api/<path>. */
+  get<T = unknown>(path: string, query?: Query): Promise<T>
+  post<T = unknown>(path: string, body?: unknown): Promise<T>
+  put<T = unknown>(path: string, body?: unknown): Promise<T>
+  patch<T = unknown>(path: string, body?: unknown): Promise<T>
+  delete<T = unknown>(path: string): Promise<T>
+  /** Read-only admin API calls (/api/v1/<path>), only for areas the module has a lines:read style permission for. */
+  admin: { get<T = unknown>(path: string, query?: Query): Promise<T> }
+}
+
+export interface ModuleSDK {
+  id: string
+  sdkVersion: 1
+  vue: typeof Vue
+  /** Saved values of the module settings form. */
+  settings: Record<string, unknown>
+  /** Module string mod.<id>.<key> in the panel language. */
+  t(key: string, params?: Record<string, unknown>): string
+  api: ModuleApi
+  /** A few panel components, so module screens look like the rest of the panel. */
+  ui: { Button: Component; Input: Component; Badge: Component }
+  page(def: PageDef): void
+  dashboardWidget(def: WidgetDef): void
+  detailSection(entity: 'stream', def: SectionDef): void
+  tableColumn(table: 'lines', def: ColumnDef): void
+  formField(form: 'line', def: FieldDef): void
+}
+
+export type ModuleSetup = (sdk: ModuleSDK) => void | Promise<void>
+
+export interface BitstreamGlobal {
+  sdkVersion: 1
+  vue: typeof Vue
+  register(id: string, setup: ModuleSetup): void
+}
+
+declare global {
+  interface Window {
+    bitstream?: BitstreamGlobal
+  }
+}
+
+// ---- registry ----
+
+export interface Entry<T> {
+  module: string
+  /** mod_<module>_<id>: unique, also the route name and nav i18n key of pages. */
+  key: string
+  def: T
+  path?: string
+}
+
+interface Slots {
+  page: Entry<PageDef>[]
+  dashboard: Entry<WidgetDef>[]
+  'detail:stream': Entry<SectionDef>[]
+  'table:lines': Entry<ColumnDef>[]
+  'form:line': Entry<FieldDef>[]
+}
+export type SlotName = keyof Slots
+
+const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [] })
+const slots = shallowRef<Slots>(empty())
+
+/** Contributions to one slot, reactive (read it inside a computed or a template). */
+export function moduleSlot<K extends SlotName>(name: K): Slots[K] {
+  return slots.value[name]
+}
+
+/** A module label: its translation when it is a key of the module strings, else the text itself. */
+export function modText(module: string, text: string): string {
+  const k = `mod.${module}.${text}`
+  return i18n.global.te(k) || i18n.global.te(k, 'en') ? i18n.global.t(k) : text
+}
+
+const ID = /^[a-z0-9_]{1,32}$/
+const routeRemovers = new Map<string, (() => void)[]>()
+
+function add<K extends SlotName>(name: K, module: string, def: Slots[K][number]['def'], path?: string) {
+  if (!def || !ID.test(def.id)) throw new Error(`Bitstream module ${module}: ${name} needs an id of a-z, 0-9 and _ (got "${def?.id}")`)
+  const key = `mod_${module}_${def.id}`
+  const cur = slots.value[name] as Entry<typeof def>[]
+  if (cur.some((e) => e.key === key)) throw new Error(`Bitstream module ${module}: ${name} "${def.id}" is already registered`)
+  const d = 'component' in def && def.component ? { ...def, component: markRaw(def.component) } : def
+  slots.value = { ...slots.value, [name]: [...cur, { module, key, def: d, path }] }
+}
+
+/** Removes every contribution and route of a module. */
+export function unloadModule(module: string) {
+  const next = empty()
+  for (const k of Object.keys(next) as SlotName[]) (next[k] as Entry<unknown>[]) = (slots.value[k] as Entry<unknown>[]).filter((e) => e.module !== module)
+  slots.value = next
+  for (const remove of routeRemovers.get(module) ?? []) remove()
+  routeRemovers.delete(module)
+}
+
+function unloadAll() {
+  for (const m of new Set([...Object.values(slots.value).flat().map((e) => (e as Entry<unknown>).module), ...routeRemovers.keys()])) unloadModule(m)
+}
+
+// ---- sdk ----
+
+// First path segment of the admin API -> permission area.
+const AREAS: Record<string, string> = {
+  radios: 'streams',
+  'created-channels': 'streams',
+  movies: 'vod',
+  series: 'vod',
+  seasons: 'vod',
+  episodes: 'vod',
+  groups: 'users',
+  categories: 'catalog',
+  bouquets: 'catalog',
+}
+
+let router: Router | null = null
+
+function escapeMessage(s: string) {
+  return s.replace(/[{}@$|]/g, (c) => `{'${c}'}`)
+}
+
+function makeSdk(m: ModuleUI): ModuleSDK {
+  const id = m.id
+  const rel = (p: string) => `/modules/${id}/api/${p.replace(/^\/+/, '')}`
+  const unknown = (what: string, got: string, ok: string) => new Error(`Bitstream module ${id}: ${what} "${got}" is not supported. Use ${ok}.`)
+  return {
+    id,
+    sdkVersion: 1,
+    vue: Vue,
+    settings: { ...m.settings },
+    t: (key, params) => i18n.global.t(`mod.${id}.${key}`, params ?? {}),
+    api: {
+      get: (p, query) => api(rel(p), { query }),
+      post: (p, body) => api(rel(p), { method: 'POST', body: body ?? {} }),
+      put: (p, body) => api(rel(p), { method: 'PUT', body: body ?? {} }),
+      patch: (p, body) => api(rel(p), { method: 'PATCH', body: body ?? {} }),
+      delete: (p) => api(rel(p), { method: 'DELETE' }),
+      admin: {
+        get(p, query) {
+          const seg = p.replace(/^\/+/, '').split(/[/?]/)[0] ?? ''
+          const area = AREAS[seg] ?? seg
+          if (!m.permissions.includes(`${area}:read`) && !m.permissions.includes(`${area}:write`))
+            return Promise.reject(new Error(`Bitstream module ${id}: no ${area}:read permission for GET /${p.replace(/^\/+/, '')}`))
+          return api(`/${p.replace(/^\/+/, '')}`, { query })
+        },
+      },
+    },
+    ui: { Button, Input, Badge },
+    page(def) {
+      if (!router) throw new Error('Bitstream modules: router not ready')
+      const path = def.id === 'index' ? `/ext/${id}` : `/ext/${id}-${def.id}`
+      add('page', id, def, path)
+      const key = `mod_${id}_${def.id}`
+      // Nav labels go through nav.<name> everywhere (sidebar, palette, breadcrumbs, title): give the page one.
+      const k = `mod.${id}.${def.label}`
+      for (const { code } of LOCALES) {
+        const text = i18n.global.te(k, code) || i18n.global.te(k, 'en') ? i18n.global.t(k, {}, { locale: code }) : def.label
+        i18n.global.mergeLocaleMessage(code, { nav: { [key]: escapeMessage(text) } } as never)
+      }
+      const comp = markRaw(def.component)
+      const remove = router.addRoute('app', {
+        path: path.slice(1),
+        name: key,
+        component: defineComponent({ name: key, setup: () => () => h(ModuleView, { component: comp }) }),
+        meta: { nav: key, roles: ['admin'] },
+      })
+      routeRemovers.set(id, [...(routeRemovers.get(id) ?? []), remove])
+    },
+    dashboardWidget: (def) => add('dashboard', id, def),
+    detailSection(entity, def) {
+      if (entity !== 'stream') throw unknown('detailSection entity', entity, "'stream'")
+      add('detail:stream', id, def)
+    },
+    tableColumn(table, def) {
+      if (table !== 'lines') throw unknown('tableColumn table', table, "'lines'")
+      if (typeof def.value !== 'function') throw new Error(`Bitstream module ${id}: tableColumn needs value(row)`)
+      add('table:lines', id, def)
+    },
+    formField(form, def) {
+      if (form !== 'line') throw unknown('formField form', form, "'line'")
+      if (typeof def.save !== 'function') throw new Error(`Bitstream module ${id}: formField needs save(id, value)`)
+      add('form:line', id, def)
+    },
+  }
+}
+
+// ---- loader ----
+
+/** Setup functions by module. A module script runs once per page, so a re-enable reuses it when the hash is the same. */
+const setups = new Map<string, { integrity: string; setup: ModuleSetup }>()
+let loadingId: string | null = null
+let registered: ModuleSetup | null = null
+
+window.bitstream = {
+  sdkVersion: 1,
+  vue: Vue,
+  register(id, setup) {
+    if (id !== loadingId || typeof setup !== 'function') {
+      console.warn(`Bitstream: ignored register("${id}"): not the module being loaded`)
+      return
+    }
+    registered = setup
+  },
+}
+
+function inject(m: ModuleUI): Promise<ModuleSetup> {
+  return new Promise((resolve, reject) => {
+    loadingId = m.id
+    registered = null
+    const el = document.createElement('script')
+    el.type = 'module'
+    el.src = m.url
+    el.integrity = m.integrity
+    el.crossOrigin = 'anonymous'
+    // The load event of a module script fires after it ran, so register() has been called by then.
+    const done = (err?: Error) => {
+      clearTimeout(timer)
+      const got = registered
+      loadingId = null
+      registered = null
+      if (got) resolve(got)
+      else reject(err ?? new Error('it did not call window.bitstream.register'))
+    }
+    const timer = setTimeout(() => done(new Error('timed out')), 15_000)
+    el.onload = () => done()
+    el.onerror = () => done(new Error('the script did not load (network or integrity check)'))
+    document.head.appendChild(el)
+  })
+}
+
+async function loadOne(m: ModuleUI) {
+  try {
+    for (const [loc, msgs] of Object.entries(m.i18n ?? {})) i18n.global.mergeLocaleMessage(loc, { mod: { [m.id]: msgs } } as never)
+    let s = setups.get(m.id)
+    if (!s || s.integrity !== m.integrity) {
+      s = { integrity: m.integrity, setup: await inject(m) }
+      setups.set(m.id, s)
+    }
+    await s.setup(makeSdk(m))
+  } catch (e) {
+    // A broken module must never break the panel: drop what it added and say so once.
+    console.warn(`Bitstream module ${m.id} failed to load:`, e)
+    unloadModule(m.id)
+    toast.error(i18n.global.t('modules.loadFailed', { id: m.id }))
+  }
+}
+
+let loaded = false
+
+async function loadAll(): Promise<boolean> {
+  let list: ModuleUI[]
+  try {
+    list = (await modulesApi.ui()).data
+  } catch (e) {
+    console.warn('Bitstream: could not list modules', e)
+    return false
+  }
+  for (const m of list) await loadOne(m)
+  return list.length > 0
+}
+
+/**
+ * Called by the router guard after sign in. Admins get their modules once; anyone else gets none.
+ * Resolves true when modules were just loaded (the guard then re-resolves a "not found" target).
+ */
+export async function syncModules(r: Router, isAdmin: boolean): Promise<boolean> {
+  router = r
+  if (!isAdmin) {
+    if (loaded) unloadAll()
+    loaded = false
+    return false
+  }
+  if (loaded) return false
+  loaded = true
+  return loadAll()
+}
+
+/** Drops every module contribution and loads the enabled ones again (after enable, disable, settings, uninstall). */
+export async function reloadModules() {
+  unloadAll()
+  if (router && loaded) await loadAll()
+}

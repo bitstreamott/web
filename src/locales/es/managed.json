@@ -1,0 +1,23 @@
+{
+  "managedServices": {
+    "title": "¿Vas a usar PostgreSQL o Redis gestionado?",
+    "intro": "La base de datos se elige al instalar. Estos consejos ayudan a elegir un servicio. Los nombres son ejemplos, no recomendaciones.",
+    "postgres": {
+      "title": "PostgreSQL",
+      "examples": "Por ejemplo Neon, Aiven, Supabase o DigitalOcean.",
+      "region": "Pon el servidor del panel, PostgreSQL y Redis en la misma región. Muchas pantallas esperan a PostgreSQL.",
+      "tls": "Exige TLS. Pon sslmode=require en la dirección.",
+      "neon": "En Neon, desactiva scale to zero en producción. Si no, la primera petición tras una pausa espera a que la base despierte.",
+      "direct": "Detrás de un pooler, usa la dirección con pool para el panel y la dirección directa para las migraciones. En Neon, el panel encuentra la dirección directa solo."
+    },
+    "redis": {
+      "title": "Redis",
+      "examples": "Por ejemplo Redis en el servidor del panel, Aiven Valkey o Redis Cloud.",
+      "local": "Redis en el servidor del panel es lo más barato y lo más rápido. Cada reproducción espera a Redis.",
+      "managed": "Un Redis gestionado debe estar en la misma región que el servidor del panel.",
+      "lua": "El servicio debe permitir scripts Lua (EVAL).",
+      "perCommand": "Los planes que cobran por comando, como Upstash, pueden salir caros. Cada reproducción es un comando, así que la factura crece con tus clientes."
+    },
+    "docs": "Lee sobre despliegue de bajo costo"
+  }
+}

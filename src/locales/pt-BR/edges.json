@@ -1,0 +1,91 @@
+{
+  "edges": {
+    "subtitle": "Servidores pequenos entre a Cloudflare e o seu painel. Eles escondem o IP do painel. O vídeo não passa por eles.",
+    "list": "Proxies do painel",
+    "empty": "Nenhum proxy do painel ainda",
+    "emptyBody": "Adicione um ou dois servidores baratos. O registro DNS do painel passa a apontar para eles, nunca para este servidor.",
+    "noIp": "sem IP ainda",
+    "keyExpires": "chave expira {when}",
+    "rps": "Requisições/s",
+    "memory": "Memória",
+    "lastSeen": "Visto por último",
+    "replace": "Substituir",
+    "status": {
+      "pending": "Aguardando",
+      "online": "Online",
+      "offline": "Offline",
+      "burned": "Substituído"
+    },
+    "add": {
+      "button": "Adicionar proxy",
+      "defaultName": "proxy-{n}",
+      "title": "Adicionar um proxy do painel",
+      "body": "Qualquer servidor Linux pequeno serve. Ele precisa das portas 80, 443 e 8443.",
+      "replaceTitle": "Substituir {name}",
+      "replaceBody": "Um novo proxy entra no lugar. O antigo para agora e sai do registro DNS.",
+      "name": "Nome",
+      "ip": "IP do servidor (opcional)",
+      "ipHint": "Deixe vazio. O proxy informa o IP quando entrar.",
+      "create": "Criar",
+      "created": "Proxy criado. Instale com o comando abaixo.",
+      "replaced": "Proxy antigo parado. Instale o novo abaixo.",
+      "run": "Rode isto no novo servidor como root, ou instale por SSH abaixo.",
+      "command": "Comando de instalação",
+      "token": "Chave de entrada",
+      "expires": "A chave expira {when}.",
+      "joined": "O proxy entrou. Ele vai para o registro DNS agora.",
+      "waiting": "Aguardando o proxy entrar."
+    },
+    "remove": {
+      "title": "Remover {name}?",
+      "body": "Ele para agora e sai do registro DNS. Os clientes seguem pelos outros proxies.",
+      "confirm": "Remover",
+      "done": "Proxy removido.",
+      "aria": "Remover {name}"
+    },
+    "dns": {
+      "title": "Registro DNS do painel",
+      "subtitle": "Aponta para os proxies online, pela Cloudflare. O IP do painel nunca é publicado.",
+      "record": "Registro",
+      "noRecord": "nenhum domínio da Cloudflare configurado",
+      "lastSync": "Atualizado {when}",
+      "never": "Ainda não atualizado",
+      "sync": "Atualizar agora",
+      "synced": "DNS atualizado. {count} mudanças."
+    },
+    "lockdown": {
+      "title": "Aceitar só dos proxies",
+      "subtitle": "O painel deixa de responder no endereço público. Só os proxies, os nodes e o banco chegam até ele.",
+      "on": "Ligado. O painel responde só pelos proxies.",
+      "off": "Desligado. O painel também responde no próprio endereço.",
+      "pending": "Ligado em teste. Confirme, ou ele desliga {when}.",
+      "notViaEdge": "Abra esta página por um proxy (o domínio do painel) para mudar isto. Assim fica provado que os proxies funcionam.",
+      "firewall": "No servidor, o bs-lockdown fecha o firewall junto. Se nenhum proxy der sinal por 10 minutos, ele desliga sozinho.",
+      "turnOn": "Ligar",
+      "turnOff": "Desligar",
+      "confirm": "Confirmar",
+      "askTitle": "Aceitar só dos proxies?",
+      "askBody": "Você tem 5 minutos para confirmar. Sem confirmação, ele desliga sozinho. Mantenha esta página aberta.",
+      "onDone": "Ligado. Confirme em até 5 minutos.",
+      "offDone": "Desligado.",
+      "confirmed": "Confirmado."
+    },
+    "settings": {
+      "title": "Configurações dos proxies",
+      "subtitle": "Todos os proxies recebem isto do painel em poucos segundos.",
+      "save": "Salvar",
+      "saved": "Configurações salvas.",
+      "cloudflare_only": "Só Cloudflare",
+      "cloudflare_onlyHint": "Os proxies só respondem à Cloudflare. Acesso direto ao IP de um proxy é recusado.",
+      "dns_sync": "Gerenciar o registro DNS",
+      "dns_syncHint": "Aponta o registro do painel para os proxies online e troca quando um cai.",
+      "nodes_via_edges": "Nodes conectam pelos proxies",
+      "nodes_via_edgesHint": "Os nodes também chegam ao painel pelos proxies.",
+      "node_direct_fallback": "Caminho direto para os nodes",
+      "node_direct_fallbackHint": "Se nenhum proxy responder, os nodes usam o endereço do painel direto.",
+      "rate_per_ip": "Requisições/s por IP",
+      "burst": "Pico",
+      "max_body_mb": "Upload máximo (MB)"
+    }
+  }
+}

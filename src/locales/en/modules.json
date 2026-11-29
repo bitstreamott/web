@@ -1,0 +1,202 @@
+{
+  "nav": {
+    "modules": "Plugins"
+  },
+  "navGroup": {
+    "modules": "Plugins"
+  },
+  "modules": {
+    "title": "Plugins",
+    "subtitle": "Add features to the panel. A plugin can change playlists, block plays and add pages.",
+    "install": "Install plugin",
+    "empty": "No plugins yet",
+    "emptyBody": "Install a plugin from a .zip file you trust.",
+    "loadFailed": "The plugin {id} could not load. The rest of the panel works.",
+    "viewFailed": "This part of a plugin stopped working.",
+    "fieldsTitle": "From plugins",
+    "fieldsHint": "Fields added by your plugins.",
+    "widgetsLabel": "Plugin cards",
+    "by": "by {author}",
+    "version": "Version {version}",
+    "signedBy": "Signed by {name}",
+    "unsigned": "Not signed",
+    "enabled": "On",
+    "enable": "Turn on {name}",
+    "settings": "Settings",
+    "health": "Health and logs",
+    "uninstall": "Uninstall",
+    "more": "More actions for {name}",
+    "toast": {
+      "enabled": "{name} is on.",
+      "disabled": "{name} is off.",
+      "installed": "{name} is installed.",
+      "upgraded": "{name} is now on version {version}.",
+      "uninstalled": "{name} is uninstalled.",
+      "saved": "Settings saved. The plugin restarts to use them.",
+      "configSaved": "Saved."
+    },
+    "state": {
+      "running": "Running",
+      "starting": "Starting",
+      "stopped": "Stopped",
+      "crashed": "Crashed",
+      "disabled": "Off",
+      "safe_mode": "Safe mode"
+    },
+    "reason": {
+      "crashed": "It was turned off because it kept crashing.",
+      "timeouts": "It was turned off because it kept answering too slowly.",
+      "errors": "It was turned off because it kept failing."
+    },
+    "safeBanner": "Safe mode is on. No plugin runs and nothing they added is shown.",
+    "system": {
+      "title": "Plugin system",
+      "hint": "Switches that protect the panel.",
+      "safe": "Safe mode",
+      "safeHint": "Stops every plugin at once. Use it if a plugin breaks the panel.",
+      "safeEnv": "Safe mode is forced on by the server setting BS_MODULES_SAFE_MODE. Remove it there to turn it off.",
+      "dev": "Developer mode",
+      "devHint": "Allows plugins that are not signed.",
+      "devWarning": "Unsigned plugins can come from anyone. A plugin runs on your server and inside this panel with your access. Only turn this on to test your own plugin.",
+      "keys": "Trusted publishers",
+      "keysHint": "Plugins signed with one of these keys can be installed.",
+      "keyName": "Name",
+      "keyValue": "Public key (base64)",
+      "addKey": "Add publisher",
+      "removeKey": "Remove {name}",
+      "saveKeys": "Save publishers",
+      "noKeys": "No trusted publishers yet.",
+      "confirmTitle": "Confirm it is you",
+      "confirmBody": "This changes which plugins can be installed. Enter your password again.",
+      "confirm": "Confirm"
+    },
+    "reauth": {
+      "password": "Your password",
+      "code": "Code from the app or a recovery code"
+    },
+    "review": {
+      "title": "Install {name}?",
+      "upgradeTitle": "Upgrade {name} to {version}?",
+      "upgradeFrom": "You have version {version}. Its settings and data stay.",
+      "intro": "Read what this plugin asks for. It runs on your server and inside this panel.",
+      "signed": "Signed by {name}. The files match the signature.",
+      "unsigned": "This plugin is not signed. Nobody can tell who made it or if it was changed. Install it only if you made it yourself.",
+      "can": "What it can do",
+      "readWrite": "Reads and changes data",
+      "noPerms": "It does not use your data.",
+      "changes": "What it changes",
+      "noHooks": "It does not change playlists, apps or plays.",
+      "events": "What it is told about",
+      "jobs": "Scheduled tasks",
+      "job": "{name} ({cron})",
+      "parts": "Parts",
+      "backend": "Runs a program on the server",
+      "ui": "Adds screens to this panel",
+      "problems": "It cannot be installed",
+      "warnings": "Worth a look",
+      "enableNow": "Turn it on now",
+      "confirm": "Install",
+      "confirmUpgrade": "Upgrade",
+      "failClosed": "If it fails, the request is refused"
+    },
+    "perm": {
+      "lines_read": "See your lines (clients)",
+      "lines_write": "Create, change and delete lines",
+      "users_read": "See users and resellers",
+      "users_write": "Manage users, resellers and credits",
+      "packages_read": "See packages",
+      "packages_write": "Manage packages",
+      "catalog_read": "See bouquets and categories",
+      "catalog_write": "Manage bouquets and categories",
+      "streams_read": "See channels and radios",
+      "streams_write": "Manage, start and stop channels",
+      "vod_read": "See movies and series",
+      "vod_write": "Manage movies and series",
+      "epg_read": "See the TV guide",
+      "epg_write": "Manage the TV guide",
+      "nodes_read": "See your servers",
+      "nodes_write": "Manage your servers",
+      "connections_read": "See who is watching",
+      "connections_kill": "Stop people watching",
+      "stats_read": "See statistics",
+      "security_read": "See blocklists and sign in attempts",
+      "security_write": "Manage blocklists",
+      "tickets_read": "See tickets",
+      "tickets_write": "Open and answer tickets",
+      "backups_read": "See and download backups",
+      "backups_write": "Create and delete backups",
+      "settings_read": "See settings",
+      "settings_write": "Change settings",
+      "ai_use": "Ask the AI",
+      "apikeys_read": "See API keys",
+      "apikeys_write": "Manage API keys",
+      "audit_read": "Read the audit log",
+      "imports_write": "Run imports",
+      "system_read": "See system information",
+      "modules_read": "See plugins",
+      "modules_write": "Manage plugins",
+      "client_routes": "Add public addresses that apps and viewers can open without signing in",
+      "license_write": "Activate the license again"
+    },
+    "filter": {
+      "playlist": "Changes the playlists apps download",
+      "player_api": "Changes what IPTV apps see",
+      "play_authorize": "Can block a viewer from playing"
+    },
+    "event": {
+      "line_created": "A line is created",
+      "stream_failed": "A channel fails",
+      "stream_failover": "A channel switches to a backup source"
+    },
+    "problem": {
+      "unsigned": "It is not signed. Turn on developer mode to install it anyway.",
+      "untrusted_key": "It is signed by a publisher you do not trust yet. Add its key under Trusted publishers.",
+      "bad_signature": "The signature does not match. The file may have been changed.",
+      "incompatible": "It does not support this Bitstream version.",
+      "downgrade": "A newer version is already installed.",
+      "already_installed": "This version is already installed.",
+      "no_backend_for_platform": "It has no program for this server's system."
+    },
+    "warning": {
+      "unsigned_developer_mode": "Installed only because developer mode is on.",
+      "client_routes": "It adds public addresses anyone can open.",
+      "fail_closed": "If it stops working, some requests will be refused."
+    },
+    "error": {
+      "invalid_package": "This file is not a valid plugin package.",
+      "package_refused": "This plugin cannot be installed. See the reasons above."
+    },
+    "form": {
+      "title": "{name} settings",
+      "none": "This plugin has no settings.",
+      "save": "Save settings",
+      "required": "Fill this in.",
+      "number": "Enter a number.",
+      "min": "Use {min} or more.",
+      "max": "Use {max} or less.",
+      "maxLength": "Use {max} characters or fewer."
+    },
+    "healthDlg": {
+      "title": "{name} health",
+      "refresh": "Refresh",
+      "since": "Running since {when}",
+      "notRunning": "Not running now.",
+      "restarts": "Restarts",
+      "failures": "Failures in a row",
+      "calls": "Calls",
+      "errors": "Errors",
+      "timeouts": "Too slow",
+      "p95": "Slowest 5% (ms)",
+      "lastError": "Last error",
+      "kind": "Call",
+      "logs": "Logs",
+      "noLogs": "No logs in the last 24 hours."
+    },
+    "remove": {
+      "title": "Uninstall {name}?",
+      "body": "It stops now and its files and settings are removed.",
+      "keep": "Keep its data so a new install can use it again",
+      "confirm": "Uninstall"
+    }
+  }
+}

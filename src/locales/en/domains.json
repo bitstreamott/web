@@ -1,0 +1,115 @@
+{
+  "domainsPlan": {
+    "title": "Domains plan",
+    "subtitle": "Which address serves the panel, the API, resellers, apps and streaming.",
+    "save": "Save plan",
+    "saved": "Domains plan saved.",
+    "warningsTitle": "This works, but it is not the setup we recommend",
+    "recommended": {
+      "title": "Recommended layout",
+      "min": "At least 2 domains: one for admin, one for clients and streaming.",
+      "ideal": "Best: 3 domains. One for admin, one for the client API, one for streaming.",
+      "proxy": "Turn the Cloudflare proxy on for the panel and the client API. Keep it off for streaming."
+    },
+    "hosting": {
+      "label": "Where the panel is served",
+      "control": "On this server",
+      "controlHint": "Simplest. The panel and the API share one address.",
+      "external": "On a static host",
+      "externalHint": "Cloudflare Pages or similar. The API keeps its own address."
+    },
+    "fields": {
+      "admin_panel": "Admin panel",
+      "admin_api": "Admin API",
+      "reseller_panel": "Reseller panel (optional)",
+      "client_api": "Client API (apps)"
+    },
+    "placeholders": {
+      "admin_panel": "painel.mybrand-admin.com",
+      "admin_api": "api.mybrand-admin.com",
+      "reseller_panel": "revenda.mybrand-tv.com",
+      "client_api": "tv.mybrand-tv.com"
+    },
+    "hints": {
+      "admin_panel": "Only you and your team use this address.",
+      "admin_api": "Must be on the same domain as the panel, like panel.x.com and api.x.com.",
+      "reseller_panel": "Leave it empty to let resellers use the admin panel address.",
+      "client_api": "Apps use this for player_api.php, get.php and xmltv.php."
+    },
+    "switches": {
+      "admin_proxied": "Cloudflare proxy for the panel",
+      "admin_proxiedHint": "Hides your server IP and blocks attacks.",
+      "client_proxied": "Cloudflare proxy for the client API",
+      "client_proxiedHint": "Protects logins and playlists. Streams still go straight to the servers.",
+      "client_api_on_admin_hosts": "Also answer apps on the admin address",
+      "client_api_on_admin_hostsHint": "Off is safer. Turn it on only if old apps still use the admin address."
+    },
+    "streaming": {
+      "title": "Streaming",
+      "hint": "Each server has its own domain. Change it on the server page. Keep the Cloudflare proxy off.",
+      "none": "No servers yet.",
+      "noDomain": "no domain yet"
+    },
+    "issues": {
+      "admin_client_same_domain": "Admin and apps share one domain ({hosts}). If that domain is blocked or attacked, you lose the panel too.",
+      "reseller_on_admin_domain": "The reseller panel is on your admin domain ({hosts}). Resellers will know your admin address.",
+      "admin_not_proxied": "The Cloudflare proxy is off for the panel ({hosts}). Your server IP is public.",
+      "client_not_proxied": "The Cloudflare proxy is off for the client API ({hosts}).",
+      "streaming_proxied": "Streaming goes through the Cloudflare proxy ({hosts}). Long streams break and it is against their terms.",
+      "streaming_on_admin_domain": "A streaming server uses your admin domain ({hosts}). Use a separate domain for streaming.",
+      "panel_origin_not_allowed": "Add {hosts} to http.spa_origins in the control config, or the panel cannot sign in.",
+      "panel_url_exposes_control": "Your panel or client URL ({hosts}) shows this server's own IP. Apps would learn it and skip the panel proxies. Use the domain that goes through Cloudflare."
+    },
+    "errors": {
+      "invalid_host": "Use a name like panel.example.com, without http:// or a port.",
+      "invalid_hosting": "Pick where the panel is served.",
+      "external_panel_needs_api": "A panel on a static host needs the admin API address.",
+      "panel_api_cross_site": "The panel and the API must be on the same domain, like panel.x.com and api.x.com. Otherwise sign in cannot work."
+    },
+    "roles": {
+      "admin_panel": "admin panel",
+      "admin_api": "admin API",
+      "reseller_panel": "reseller panel",
+      "client_api": "client API",
+      "streaming": "streaming"
+    },
+    "verify": {
+      "title": "DNS check",
+      "button": "Check DNS",
+      "ok": "Points to {ips}.",
+      "missing": "Not found in DNS yet. New records can take a few minutes.",
+      "proxy_off": "Found ({ips}), but the Cloudflare proxy is off.",
+      "proxy_on": "Found, but it goes through the Cloudflare proxy. Turn the proxy off for streaming."
+    },
+    "dns": {
+      "title": "DNS records",
+      "button": "Create DNS records",
+      "done": "{count} records are ready in Cloudflare.",
+      "synced": "ready in Cloudflare",
+      "reasons": {
+        "external_panel": "skipped. Your static host gives you this record.",
+        "outside_zone": "skipped. It is not in your Cloudflare domain.",
+        "no_public_ip": "skipped. The public IP is not known yet."
+      }
+    },
+    "links": {
+      "title": "Your links",
+      "subtitle": "Every address of your install. You can find them again in Settings, Domains.",
+      "admin_panel": "Admin panel",
+      "reseller_panel": "Reseller panel",
+      "admin_api": "Admin API",
+      "client_api": "Client API for apps",
+      "node": "Server {name}",
+      "docs": "Documentation"
+    }
+  },
+  "setup": {
+    "steps": {
+      "domains": "Domains"
+    },
+    "domains": {
+      "title": "Plan your domains",
+      "body": "Pick an address for each part. You can change this later in Settings."
+    }
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "navGroup": {
+    "tools": "Herramientas"
+  },
+  "nav": {
+    "massDelete": "Borrado masivo",
+    "massEdit": "Edición masiva",
+    "channelOrder": "Orden de canales",
+    "streamTools": "Herramientas de streams",
+    "quickTools": "Herramientas rápidas"
+  },
+  "tools": {
+    "common": {
+      "noUndo": "No se puede deshacer.",
+      "typeWord": "Escribe {word} para confirmar",
+      "password": "Tu contraseña",
+      "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
+      "enabled": "Activo",
+      "disabled": "Inactivo",
+      "name": "Nombre",
+      "status": "Estado",
+      "search": "Buscar por nombre",
+      "category": "Categoría",
+      "node": "Nodo",
+      "type": "Tipo",
+      "selectAllMatching": "Seleccionar los {count} | Seleccionar el {count} encontrado | Seleccionar los {count} encontrados",
+      "selectedAll": "Nada seleccionado. | 1 elemento seleccionado. | {count} elementos seleccionados.",
+      "close": "Cerrar"
+    },
+    "types": {
+      "live": "Canales en vivo",
+      "radio": "Radios",
+      "created": "Canales 24/7",
+      "movie": "Películas",
+      "series": "Series",
+      "episode": "Episodios",
+      "category": "Categorías",
+      "bouquet": "Bouquets",
+      "epg_source": "Fuentes de EPG",
+      "line": "Líneas",
+      "reseller": "Revendedores"
+    },
+    "detail": {
+      "live": "Categoría",
+      "radio": "Categoría",
+      "created": "Categoría",
+      "movie": "Categoría",
+      "series": "Categoría",
+      "episode": "Serie",
+      "category": "Tipo",
+      "bouquet": "Detalle",
+      "epg_source": "Detalle",
+      "line": "Dueño",
+      "reseller": "Revendedor superior"
+    },
+    "delete": {
+      "subtitle": "Borra muchos elementos a la vez. Elige el tipo, filtra la lista y selecciona. Todo lo que depende de ellos se va también.",
+      "all": "Borrar todo de {type}",
+      "selected": "Borrar seleccionados",
+      "title": "¿Borrar los elementos seleccionados?",
+      "titleAll": "¿Borrar todo de {type}?",
+      "confirm": "Borrar | Borrar 1 elemento | Borrar {count} elementos",
+      "counting": "Contando lo que se borrará...",
+      "willDelete": "Nada coincide. | Se borrará 1 elemento de {type}. | Se borrarán {count} elementos de {type}.",
+      "alsoGoes": "Esto se va también:",
+      "resellerNote": "Las cuentas de admin y tu propia cuenta nunca se borran. Los revendedores que aún tienen líneas se omiten. Sus créditos vuelven al revendedor superior.",
+      "backup": "Hacer copia antes",
+      "backupHint": "Se hace una copia completa antes de borrar nada. Si falla, no se borra nada.",
+      "backupNone": "Las copias no están disponibles para ti aquí.",
+      "progressTitle": "Borrado masivo",
+      "stage": {
+        "backup": "Haciendo la copia...",
+        "stopping": "Deteniendo los canales en sus nodos...",
+        "deleting": "Borrando...",
+        "done": "Listo.",
+        "failed": "Se detuvo con un error."
+      },
+      "progress": "{done} de {total} borrados",
+      "error": {
+        "backup": "La copia falló, así que no se borró nada.",
+        "other": "Algo salió mal. Lo borrado antes del error sigue borrado. Revisa los logs."
+      },
+      "skipped": "No se omitió nada. | Se omitió 1 elemento: | Se omitieron {count} elementos:"
+    },
+    "cascade": {
+      "bouquet_entries": "ninguna entrada en bouquets | 1 entrada en bouquet | {count} entradas en bouquets",
+      "node_assignments": "ninguna asignación a nodos | 1 asignación a nodo | {count} asignaciones a nodos",
+      "running": "ningún canal en marcha | 1 canal en marcha, detenido antes | {count} canales en marcha, detenidos antes",
+      "sources": "ninguna fuente | 1 fuente | {count} fuentes",
+      "sub_channels": "ningún subcanal | 1 subcanal | {count} subcanales",
+      "created_items": "ningún elemento en canales 24/7 | 1 elemento en canales 24/7 | {count} elementos en canales 24/7",
+      "seasons": "ninguna temporada | 1 temporada | {count} temporadas",
+      "episodes": "ningún episodio | 1 episodio | {count} episodios",
+      "uncategorized_items": "ningún elemento | 1 elemento pierde su categoría, se queda | {count} elementos pierden su categoría, se quedan",
+      "line_links": "ninguna línea enlazada | 1 línea pierde este bouquet | {count} enlaces de líneas a estos bouquets",
+      "package_links": "ningún paquete enlazado | 1 enlace a paquete | {count} enlaces a paquetes",
+      "epg_channels": "ningún canal de guía | 1 canal de guía | {count} canales de guía",
+      "unmapped_streams": "ningún stream mapeado | 1 stream pierde su guía | {count} streams pierden su guía",
+      "bouquet_links": "ningún bouquet enlazado | 1 enlace a bouquet | {count} enlaces a bouquets",
+      "connections": "ninguna conexión abierta | 1 conexión abierta, cerrada | {count} conexiones abiertas, cerradas",
+      "owned_lines": "ninguna línea | 1 línea aún tiene dueño, ese revendedor se omite | {count} líneas aún tienen dueño, esos revendedores se omiten",
+      "other_sub_resellers": "ningún otro subrevendedor | 1 subrevendedor no seleccionado, su superior se omite | {count} subrevendedores no seleccionados, sus superiores se omiten",
+      "credits_refunded": "ningún crédito | 1 crédito vuelve al superior | {count} créditos vuelven a los superiores"
+    },
+    "edit": {
+      "subtitle": "Cambia los mismos campos en muchos elementos a la vez. Los campos sin marcar quedan como están.",
+      "tmdb": "Volver a buscar en TMDB",
+      "tmdbQueued": "Nada en cola. | 1 elemento en cola para TMDB. | {count} elementos en cola para TMDB.",
+      "applyTo": "Aplicar | Aplicar a 1 elemento | Aplicar a {count} elementos",
+      "fields": "Campos a cambiar",
+      "fieldsHint": "Marca Cambiar en cada campo que quieras definir.",
+      "change": "Cambiar",
+      "none": "Ninguno",
+      "how": "Cómo cambiar la lista",
+      "op": {
+        "add": "Añadir",
+        "remove": "Quitar",
+        "replace": "Reemplazar"
+      },
+      "opt": {
+        "ffmpeg": "ffmpeg (copia)",
+        "llod": "Baja latencia (LLOD)",
+        "direct": "Directo",
+        "off": "Apagado",
+        "on": "Encendido",
+        "all_qualities": "Todas las calidades"
+      },
+      "field": {
+        "category_id": "Categoría",
+        "bouquets": "Bouquets",
+        "nodes": "Nodos",
+        "enabled": "Activo",
+        "on_demand": "Bajo demanda",
+        "idle_timeout_s": "Tiempo inactivo (segundos)",
+        "mode": "Modo",
+        "dash_output": "Salida DASH",
+        "archive_enabled": "Catch-up (timeshift)",
+        "archive_days": "Días de catch-up",
+        "archive_node_id": "Nodo de catch-up",
+        "fast_detection": "Detección rápida de fallos",
+        "priority_backup": "Volver a la fuente principal",
+        "rating": "Nota",
+        "year": "Año",
+        "container": "Contenedor",
+        "is_adult": "Contenido para adultos",
+        "custom_sid": "SID personalizado",
+        "epg": "Guía (EPG)"
+      },
+      "restart": "Reiniciar ahora los canales en marcha",
+      "restartHint": "Hace falta para un modo o salida DASH nuevos. Sin esto, los canales toman el cambio en su próximo arranque.",
+      "confirmTitle": "¿No cambiar nada? | ¿Cambiar 1 elemento? | ¿Cambiar {count} elementos?",
+      "confirmBody": "Cambian estos campos: {fields}. Lo demás queda como está.",
+      "apply": "Aplicar cambios",
+      "progressTitle": "Aplicando",
+      "progress": "{done} de {total} listos",
+      "result": "{ok} cambiados, {failed} sin cambiar.",
+      "epg": {
+        "pattern": "Con un patrón",
+        "auto": "Por nombre",
+        "clear": "Quitar",
+        "source": "Fuente de EPG",
+        "patternLabel": "Patrón del id XMLTV",
+        "patternHint": "{'{name}'} es el nombre del canal, {'{id}'} su número. Ejemplo: {'{name}'}.es. Los canales sin coincidencia quedan como están.",
+        "autoHint": "Busca el canal de guía más parecido por nombre en esta fuente. Los canales sin buena coincidencia quedan como están.",
+        "clearHint": "Los canales se quedan sin guía."
+      },
+      "epgMatched": "Ningún canal coincidió. | 1 canal enlazado a un canal de guía. | {count} canales enlazados a un canal de guía."
+    },
+    "order": {
+      "subtitle": "El orden que ven los players en la app y en las listas. Arrastra las filas o usa las flechas.",
+      "save": "Guardar orden",
+      "saved": "Orden guardado. Los players lo ven en su próxima actualización.",
+      "kind": {
+        "live": "Canales en vivo",
+        "radio": "Radios",
+        "movie": "Películas"
+      },
+      "sortName": "A a Z",
+      "sortNumber": "Por número",
+      "sortCategory": "Por categoría",
+      "hint": "Teclado: enfoca una fila y pulsa Alt con la flecha arriba o abajo. Ordenar una categoría mantiene su lugar entre las demás.",
+      "empty": "Nada que ordenar aquí.",
+      "noCategory": "Sin categoría"
+    },
+    "streams": {
+      "subtitle": "Cambia fuentes y ejecuta acciones en todos los canales que coinciden con los filtros de arriba.",
+      "replaceTitle": "Buscar y reemplazar en fuentes",
+      "replaceHint": "Cambia un texto en todas las URL de fuente, por ejemplo el host viejo del proveedor por el nuevo. Mira la vista previa antes.",
+      "find": "Buscar",
+      "replace": "Reemplazar por",
+      "preview": "Vista previa",
+      "replaceApply": "Reemplazar",
+      "replaceConfirm": "¿No cambiar fuentes? | ¿Cambiar 1 fuente? | ¿Cambiar {count} fuentes?",
+      "replaceConfirmBody": "Los canales en marcha cambian en su próximo fallback. Reinícialos para cambiar ya.",
+      "replaced": "No cambió ninguna fuente. | Cambió 1 fuente. | Cambiaron {count} fuentes.",
+      "matches": "Coinciden {sources} fuentes en {streams} canales.",
+      "redacted": "Usuarios, contraseñas y rutas se ocultan aquí y en el registro de auditoría.",
+      "bulkTitle": "Acciones en los canales encontrados",
+      "bulkHint": "Ningún canal coincide con los filtros. | 1 canal coincide con los filtros. | {count} canales coinciden con los filtros.",
+      "moveTo": "Mover al nodo",
+      "moreInEdit": "Más campos, como bajo demanda, modo o catch-up, están en Edición masiva.",
+      "action": {
+        "start": "Iniciar",
+        "stop": "Detener",
+        "restart": "Reiniciar",
+        "probe": "Analizar otra vez",
+        "move": "Mover"
+      },
+      "confirm": {
+        "start": "¿No iniciar canales? | ¿Iniciar 1 canal? | ¿Iniciar {count} canales?",
+        "stop": "¿No detener canales? | ¿Detener 1 canal? | ¿Detener {count} canales?",
+        "restart": "¿No reiniciar canales? | ¿Reiniciar 1 canal? | ¿Reiniciar {count} canales?",
+        "probe": "¿No analizar canales? | ¿Analizar 1 canal? | ¿Analizar {count} canales?",
+        "move": "¿No mover canales? | ¿Mover 1 canal solo a este nodo? | ¿Mover {count} canales solo a este nodo?"
+      }
+    },
+    "quick": {
+      "subtitle": "Arreglos comunes en un clic. Cada uno pregunta antes de ejecutarse.",
+      "word": "BORRAR",
+      "killed": "{count} conexiones cerradas.",
+      "restarted": "{ok} canales reiniciados, {failed} fallaron.",
+      "done": "Listo.",
+      "lines": "No cambió ninguna línea. | Cambió 1 línea. | Cambiaron {count} líneas.",
+      "logsCleared": "{count} registros viejos de log borrados.",
+      "unblocked": "{count} IPs desbloqueadas.",
+      "lineId": "ID de la línea",
+      "streamId": "O ID del canal",
+      "days": "Más viejos que (días)",
+      "total": "Canales activos",
+      "state": {
+        "running": "En marcha",
+        "fallback": "En fuente de respaldo",
+        "starting": "Arrancando",
+        "error": "Fallando",
+        "frozen": "Congelado",
+        "stopped": "Detenido o inactivo"
+      },
+      "killAll": {
+        "title": "Cerrar todas las conexiones",
+        "body": "Todos los clientes se desconectan ahora. Los players suelen reconectar solos.",
+        "button": "Cerrar todas",
+        "confirm": "¿Cerrar todas las conexiones ahora?"
+      },
+      "killOne": {
+        "title": "Cerrar conexiones de una línea o canal",
+        "body": "Desconecta a un cliente, o a todos los que ven un canal.",
+        "button": "Cerrar",
+        "confirm": "¿Cerrar estas conexiones ahora?"
+      },
+      "restart": {
+        "title": "Reiniciar canales",
+        "body": "Reinicia todos los canales, o solo los de un nodo.",
+        "button": "Reiniciar",
+        "confirm": "¿Reiniciar estos canales ahora? Los clientes ven una pausa corta."
+      },
+      "expired": {
+        "title": "Líneas vencidas",
+        "body": "Desactiva o borra todas las líneas cuya fecha de fin ya pasó."
+      },
+      "expiredDisable": {
+        "button": "Desactivar",
+        "confirm": "¿Desactivar todas las líneas vencidas?"
+      },
+      "expiredDelete": {
+        "button": "Borrar",
+        "confirm": "¿Borrar todas las líneas vencidas?"
+      },
+      "clearLogs": {
+        "title": "Limpiar logs viejos",
+        "body": "Borra eventos de log e historial de conexiones más viejos que los días elegidos. El registro de auditoría se queda.",
+        "button": "Limpiar",
+        "confirm": "¿Limpiar los logs viejos?"
+      },
+      "flush": {
+        "title": "Vaciar la caché del panel",
+        "body": "Rehace catálogo, listas, guía y datos de líneas en la próxima petición.",
+        "button": "Vaciar caché",
+        "confirm": "¿Vaciar toda la caché del panel?"
+      },
+      "regenerate": {
+        "title": "Rehacer listas o guía",
+        "body": "Hace que los players reciban listas o guía nuevas en su próxima petición."
+      },
+      "playlists": {
+        "button": "Listas",
+        "confirm": "¿Rehacer las listas?"
+      },
+      "epg": {
+        "button": "Guía",
+        "confirm": "¿Rehacer la guía?"
+      },
+      "unblock": {
+        "title": "Desbloquear todas las IPs",
+        "body": "Quita todas las IPs bloqueadas, manuales y automáticas.",
+        "button": "Desbloquear todas",
+        "confirm": "¿Desbloquear todas las IPs?"
+      },
+      "health": {
+        "title": "Ver la salud de los canales",
+        "body": "Cuenta los canales por estado, con lo que informan los nodos ahora.",
+        "button": "Ver ahora"
+      }
+    }
+  }
+}

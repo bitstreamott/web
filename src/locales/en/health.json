@@ -1,0 +1,155 @@
+{
+  "health": {
+    "title": "Service status",
+    "state": {
+      "ok": "All good",
+      "attention": "Needs attention",
+      "problem": "Something is wrong"
+    },
+    "summary": "{passed} of {total} checks pass",
+    "checkedAt": "Checked {time}",
+    "fix": "How to fix",
+    "showAll": "Show all checks",
+    "showLess": "Show only what needs work",
+    "error": "Could not run the checks.",
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Tip"
+    },
+    "passed": "Passed",
+    "group": {
+      "security": "Security",
+      "data": "Data",
+      "infra": "Infrastructure"
+    },
+    "check": {
+      "admin_2fa": "Two-step login for admins",
+      "https": "HTTPS",
+      "api_keys_scoped": "Scoped API keys",
+      "license": "License",
+      "backups": "Backups",
+      "db_tls": "Database encryption",
+      "redis_auth": "Redis password",
+      "nodes_on_control": "Nodes apart from the panel",
+      "shared_host": "One machine per node",
+      "panel_edges": "Panel proxies",
+      "clock_sync": "Node clocks",
+      "disk_free": "Disk space",
+      "node_tuning": "Node tuning",
+      "ffmpeg": "ffmpeg on nodes",
+      "nodes_offline": "Nodes online"
+    },
+    "reason": {
+      "admin_2fa": {
+        "ok": "Every admin uses two-step login.",
+        "fail": "Without two-step login: {names}."
+      },
+      "https": {
+        "ok": "The panel is served over HTTPS.",
+        "fail": "The panel address is not HTTPS. Passwords travel in clear text."
+      },
+      "api_keys_scoped": {
+        "ok": "No API key has full access.",
+        "fail": "{count} API keys have full access. Give each one only what it needs."
+      },
+      "license": {
+        "ok": "The license is active.",
+        "unregistered": "The free license is not active yet. Nothing is blocked.",
+        "revoked": "The license was revoked. You cannot create lines or streams."
+      },
+      "backups": {
+        "ok": "The last backup is less than a day old.",
+        "no_schedule": "Backups are not scheduled.",
+        "never": "No backup finished yet.",
+        "stale": "The last backup is {hours} hours old."
+      },
+      "db_tls": {
+        "ok": "The external database uses TLS.",
+        "local": "The database runs on this machine.",
+        "fail": "The database is on another machine and does not use TLS."
+      },
+      "redis_auth": {
+        "ok": "Redis is local or has a password.",
+        "fail": "Redis is on the network without a password."
+      },
+      "nodes_on_control": {
+        "ok": "No node runs on the panel machine.",
+        "fail": "Running on the panel machine: {names}. Viewers learn its address."
+      },
+      "shared_host": {
+        "ok": "Each node and panel proxy has its own machine.",
+        "fail": "Sharing one machine: {names}. Give each node its own machine."
+      },
+      "panel_edges": {
+        "ok": "Panel proxies are online and hide the panel address.",
+        "none": "No panel proxy. The panel address is public.",
+        "offline": "Every panel proxy is offline.",
+        "exposed": "The panel address points to the control IP."
+      },
+      "clock_sync": {
+        "ok": "Node clocks match the panel.",
+        "fail": "Clock off by more than 2 seconds: {names}."
+      },
+      "disk_free": {
+        "ok": "Every machine has over 15% of disk free.",
+        "fail": "Less than 15% of disk free: {names}."
+      },
+      "node_tuning": {
+        "ok": "Recommended system settings are applied.",
+        "fail": "Recommended settings not applied: {names}."
+      },
+      "ffmpeg": {
+        "ok": "Every node has a supported ffmpeg.",
+        "fail": "No supported ffmpeg (4.4 or newer): {names}."
+      },
+      "nodes_offline": {
+        "ok": "No node is offline.",
+        "fail": "Offline for over 5 minutes: {names}."
+      }
+    }
+  },
+  "cluster": {
+    "title": "CPU and memory",
+    "subtitle": "Every machine together",
+    "cpu": "CPU",
+    "mem": "Memory",
+    "empty": "No numbers yet. They appear a minute after the machines report.",
+    "summary": "Now CPU {cpu} and memory {mem}. Peak CPU {peak}.",
+    "ranges": {
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days"
+    }
+  },
+  "machines": {
+    "title": "Machines",
+    "subtitle": "{count} machine | {count} machines",
+    "empty": "No machine is reporting yet.",
+    "lastHour": "Last hour",
+    "upFor": "Up {time}",
+    "panelAnd": "Panel and {name}",
+    "unknown": "No numbers from this system.",
+    "kind": {
+      "control": "Panel",
+      "node": "Node",
+      "proxy": "Proxy",
+      "edge": "Panel proxy"
+    },
+    "metric": {
+      "conns": "Connections",
+      "users": "Users",
+      "up": "Streams up",
+      "down": "Streams down",
+      "rps": "Requests/s",
+      "rx": "In",
+      "tx": "Out",
+      "cpu": "CPU",
+      "mem": "Memory",
+      "dr": "Disk read",
+      "dw": "Disk write",
+      "disk": "Disk used"
+    },
+    "offline": "No numbers while it is offline."
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "navGroup": {
+    "tools": "Tools"
+  },
+  "nav": {
+    "massDelete": "Mass delete",
+    "massEdit": "Mass edit",
+    "channelOrder": "Channel order",
+    "streamTools": "Stream tools",
+    "quickTools": "Quick tools"
+  },
+  "tools": {
+    "common": {
+      "noUndo": "This cannot be undone.",
+      "typeWord": "Type {word} to confirm",
+      "password": "Your password",
+      "rateLimited": "Too many tries. Wait a few minutes and try again.",
+      "enabled": "On",
+      "disabled": "Off",
+      "name": "Name",
+      "status": "Status",
+      "search": "Search by name",
+      "category": "Category",
+      "node": "Node",
+      "type": "Type",
+      "selectAllMatching": "Select all {count} | Select the {count} matching | Select all {count} matching",
+      "selectedAll": "Nothing selected. | 1 item selected. | {count} items selected.",
+      "close": "Close"
+    },
+    "types": {
+      "live": "Live channels",
+      "radio": "Radios",
+      "created": "24/7 channels",
+      "movie": "Movies",
+      "series": "Series",
+      "episode": "Episodes",
+      "category": "Categories",
+      "bouquet": "Bouquets",
+      "epg_source": "EPG sources",
+      "line": "Lines",
+      "reseller": "Resellers"
+    },
+    "detail": {
+      "live": "Category",
+      "radio": "Category",
+      "created": "Category",
+      "movie": "Category",
+      "series": "Category",
+      "episode": "Series",
+      "category": "Kind",
+      "bouquet": "Detail",
+      "epg_source": "Detail",
+      "line": "Owner",
+      "reseller": "Parent"
+    },
+    "delete": {
+      "subtitle": "Delete many items at once. Pick a type, filter the list and select. Everything that depends on them goes too.",
+      "all": "Delete all {type}",
+      "selected": "Delete selected",
+      "title": "Delete the selected items?",
+      "titleAll": "Delete all {type}?",
+      "confirm": "Delete | Delete 1 item | Delete {count} items",
+      "counting": "Counting what will be deleted...",
+      "willDelete": "Nothing matches. | 1 item of {type} will be deleted. | {count} items of {type} will be deleted.",
+      "alsoGoes": "This goes with them:",
+      "resellerNote": "Admin accounts and your own account are never deleted. Resellers who still own lines are skipped. Their credits go back to the parent.",
+      "backup": "Back up first",
+      "backupHint": "A full backup runs before anything is deleted. If it fails, nothing is deleted.",
+      "backupNone": "Backups are not available for you here.",
+      "progressTitle": "Mass delete",
+      "stage": {
+        "backup": "Making the backup...",
+        "stopping": "Stopping the channels on their nodes...",
+        "deleting": "Deleting...",
+        "done": "Done.",
+        "failed": "Stopped with an error."
+      },
+      "progress": "{done} of {total} deleted",
+      "error": {
+        "backup": "The backup failed, so nothing was deleted.",
+        "other": "Something went wrong. What was deleted before the error stays deleted. Check the logs."
+      },
+      "skipped": "No items skipped. | 1 item was skipped: | {count} items were skipped:"
+    },
+    "cascade": {
+      "bouquet_entries": "no bouquet entries | 1 bouquet entry | {count} bouquet entries",
+      "node_assignments": "no node assignments | 1 node assignment | {count} node assignments",
+      "running": "no running channels | 1 running channel, stopped first | {count} running channels, stopped first",
+      "sources": "no sources | 1 source | {count} sources",
+      "sub_channels": "no sub-channels | 1 sub-channel | {count} sub-channels",
+      "created_items": "no items in 24/7 channels | 1 item in 24/7 channels | {count} items in 24/7 channels",
+      "seasons": "no seasons | 1 season | {count} seasons",
+      "episodes": "no episodes | 1 episode | {count} episodes",
+      "uncategorized_items": "no items | 1 item loses its category, it stays | {count} items lose their category, they stay",
+      "line_links": "no line links | 1 line loses this bouquet | {count} line links to these bouquets",
+      "package_links": "no package links | 1 package link | {count} package links",
+      "epg_channels": "no guide channels | 1 guide channel | {count} guide channels",
+      "unmapped_streams": "no mapped streams | 1 stream loses its guide mapping | {count} streams lose their guide mapping",
+      "bouquet_links": "no bouquet links | 1 bouquet link | {count} bouquet links",
+      "connections": "no open connections | 1 open connection, closed | {count} open connections, closed",
+      "owned_lines": "no lines | 1 line still owned, that reseller is skipped | {count} lines still owned, those resellers are skipped",
+      "other_sub_resellers": "no other sub-resellers | 1 sub-reseller not selected, its parent is skipped | {count} sub-resellers not selected, their parents are skipped",
+      "credits_refunded": "no credits | 1 credit goes back to the parents | {count} credits go back to the parents"
+    },
+    "edit": {
+      "subtitle": "Change the same fields on many items at once. Fields you do not tick stay as they are.",
+      "tmdb": "Refetch from TMDB",
+      "tmdbQueued": "Nothing queued. | 1 item queued for TMDB. | {count} items queued for TMDB.",
+      "applyTo": "Apply | Apply to 1 item | Apply to {count} items",
+      "fields": "Fields to change",
+      "fieldsHint": "Tick Change on each field you want to set.",
+      "change": "Change",
+      "none": "None",
+      "how": "How to change the list",
+      "op": {
+        "add": "Add",
+        "remove": "Remove",
+        "replace": "Replace"
+      },
+      "opt": {
+        "ffmpeg": "ffmpeg (copy)",
+        "llod": "Low latency (LLOD)",
+        "direct": "Direct",
+        "off": "Off",
+        "on": "On",
+        "all_qualities": "All qualities"
+      },
+      "field": {
+        "category_id": "Category",
+        "bouquets": "Bouquets",
+        "nodes": "Nodes",
+        "enabled": "Enabled",
+        "on_demand": "On demand",
+        "idle_timeout_s": "Idle timeout (seconds)",
+        "mode": "Mode",
+        "dash_output": "DASH output",
+        "archive_enabled": "Catch-up (timeshift)",
+        "archive_days": "Catch-up days",
+        "archive_node_id": "Catch-up node",
+        "fast_detection": "Fast failure detection",
+        "priority_backup": "Return to the main source",
+        "rating": "Rating",
+        "year": "Year",
+        "container": "Container",
+        "is_adult": "Adult content",
+        "custom_sid": "Custom SID",
+        "epg": "Guide (EPG)"
+      },
+      "restart": "Restart running channels now",
+      "restartHint": "Needed for a new mode or DASH output. Without it, channels pick the change up on their next start.",
+      "confirmTitle": "Change nothing? | Change 1 item? | Change {count} items?",
+      "confirmBody": "These fields change: {fields}. Everything else stays as it is.",
+      "apply": "Apply changes",
+      "progressTitle": "Applying",
+      "progress": "{done} of {total} done",
+      "result": "{ok} changed, {failed} not changed.",
+      "epg": {
+        "pattern": "From a pattern",
+        "auto": "Match by name",
+        "clear": "Clear",
+        "source": "EPG source",
+        "patternLabel": "XMLTV id pattern",
+        "patternHint": "{'{name}'} is the channel name, {'{id}'} its number. Example: {'{name}'}.uk. Channels with no match stay as they are.",
+        "autoHint": "Finds the closest guide channel by name in this source. Channels with no good match stay as they are.",
+        "clearHint": "The channels lose their guide."
+      },
+      "epgMatched": "No channel matched. | 1 channel matched a guide channel. | {count} channels matched a guide channel."
+    },
+    "order": {
+      "subtitle": "The order players see in the app and the playlists. Drag the rows or use the arrows.",
+      "save": "Save order",
+      "saved": "Order saved. Players see it on their next refresh.",
+      "kind": {
+        "live": "Live channels",
+        "radio": "Radios",
+        "movie": "Movies"
+      },
+      "sortName": "A to Z",
+      "sortNumber": "By number",
+      "sortCategory": "By category",
+      "hint": "Keyboard: focus a row and press Alt with the up or down arrow. Ordering one category keeps its place among the others.",
+      "empty": "Nothing to order here.",
+      "noCategory": "No category"
+    },
+    "streams": {
+      "subtitle": "Change sources and run actions on every channel that matches the filters above.",
+      "replaceTitle": "Find and replace in sources",
+      "replaceHint": "Change a text in every source URL, for example an old provider host for a new one. Preview first.",
+      "find": "Find",
+      "replace": "Replace with",
+      "preview": "Preview",
+      "replaceApply": "Replace",
+      "replaceConfirm": "Change no sources? | Change 1 source? | Change {count} sources?",
+      "replaceConfirmBody": "Running channels switch at their next fallback. Restart them to switch now.",
+      "replaced": "No source changed. | 1 source changed. | {count} sources changed.",
+      "matches": "{sources} sources in {streams} channels match.",
+      "redacted": "User names, passwords and paths are hidden here and in the audit log.",
+      "bulkTitle": "Actions on matching channels",
+      "bulkHint": "No channels match the filters. | 1 channel matches the filters. | {count} channels match the filters.",
+      "moveTo": "Move to node",
+      "moreInEdit": "More fields, such as on demand, mode or catch-up, are in Mass edit.",
+      "action": {
+        "start": "Start",
+        "stop": "Stop",
+        "restart": "Restart",
+        "probe": "Probe again",
+        "move": "Move"
+      },
+      "confirm": {
+        "start": "Start no channels? | Start 1 channel? | Start {count} channels?",
+        "stop": "Stop no channels? | Stop 1 channel? | Stop {count} channels?",
+        "restart": "Restart no channels? | Restart 1 channel? | Restart {count} channels?",
+        "probe": "Probe no channels? | Probe 1 channel? | Probe {count} channels?",
+        "move": "Move no channels? | Move 1 channel to this node only? | Move {count} channels to this node only?"
+      }
+    },
+    "quick": {
+      "subtitle": "Common fixes in one click. Each one asks before it runs.",
+      "word": "DELETE",
+      "killed": "{count} connections closed.",
+      "restarted": "{ok} channels restarted, {failed} failed.",
+      "done": "Done.",
+      "lines": "No lines changed. | 1 line changed. | {count} lines changed.",
+      "logsCleared": "{count} old log rows removed.",
+      "unblocked": "{count} IPs unblocked.",
+      "lineId": "Line ID",
+      "streamId": "Or channel ID",
+      "days": "Older than (days)",
+      "total": "Enabled channels",
+      "state": {
+        "running": "Running",
+        "fallback": "On a backup source",
+        "starting": "Starting",
+        "error": "Failing",
+        "frozen": "Frozen",
+        "stopped": "Stopped or idle"
+      },
+      "killAll": {
+        "title": "Close all connections",
+        "body": "Every viewer is disconnected now. Players usually reconnect on their own.",
+        "button": "Close all",
+        "confirm": "Close every connection now?"
+      },
+      "killOne": {
+        "title": "Close connections of a line or channel",
+        "body": "Disconnect one client, or everyone watching one channel.",
+        "button": "Close",
+        "confirm": "Close these connections now?"
+      },
+      "restart": {
+        "title": "Restart channels",
+        "body": "Restart every channel, or only those on one node.",
+        "button": "Restart",
+        "confirm": "Restart these channels now? Viewers see a short pause."
+      },
+      "expired": {
+        "title": "Expired lines",
+        "body": "Turn off or delete every line whose end date has passed."
+      },
+      "expiredDisable": {
+        "button": "Turn off",
+        "confirm": "Turn off every expired line?"
+      },
+      "expiredDelete": {
+        "button": "Delete",
+        "confirm": "Delete every expired line?"
+      },
+      "clearLogs": {
+        "title": "Clear old logs",
+        "body": "Remove log events and connection history older than the days you choose. The audit log stays.",
+        "button": "Clear",
+        "confirm": "Clear the old logs?"
+      },
+      "flush": {
+        "title": "Flush the panel cache",
+        "body": "Rebuild cached catalog, playlists, guide and line data on the next request.",
+        "button": "Flush cache",
+        "confirm": "Flush the whole panel cache?"
+      },
+      "regenerate": {
+        "title": "Rebuild playlists or guide",
+        "body": "Make players get fresh playlists or a fresh guide on their next request."
+      },
+      "playlists": {
+        "button": "Playlists",
+        "confirm": "Rebuild the playlists?"
+      },
+      "epg": {
+        "button": "Guide",
+        "confirm": "Rebuild the guide?"
+      },
+      "unblock": {
+        "title": "Unblock all IPs",
+        "body": "Remove every blocked IP, manual and automatic.",
+        "button": "Unblock all",
+        "confirm": "Unblock every IP?"
+      },
+      "health": {
+        "title": "Check channel health",
+        "body": "Count the channels by state, from what the nodes report right now.",
+        "button": "Check now"
+      }
+    }
+  }
+}
