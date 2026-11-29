@@ -22,10 +22,8 @@ import { useFormat } from '@/composables/useFormat'
 import { lineStatus } from '@/lib/ops'
 import { modText, moduleSlot } from '@/modules/sdk'
 import ModuleView from '@/modules/ModuleView.vue'
-import { DEMO } from '@/stores/auth'
 import { nodeStatus } from '@/pages/nodes/nodeStatus'
 import { sev, useAttention } from './attention'
-import { demoDashboard, demoGeo } from './demoData'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
 import SkeletonMap from '@/components/common/skeletons/SkeletonMap.vue'
 import ClusterChart from './ClusterChart.vue'
@@ -40,13 +38,13 @@ const route = useRoute()
 // Refetch every 15s. vue-query pauses the interval while the tab is hidden.
 const summary = useQuery({
   queryKey: ['dashboard'],
-  queryFn: () => (DEMO ? Promise.resolve(demoDashboard()) : dashboardApi.summary()),
+  queryFn: () => dashboardApi.summary(),
   refetchInterval: 15_000,
   meta: { silent: true },
 })
 const geo = useQuery({
   queryKey: ['dashboard', 'geo'],
-  queryFn: () => (DEMO ? Promise.resolve(demoGeo()) : dashboardApi.geo()),
+  queryFn: () => dashboardApi.geo(),
   refetchInterval: 30_000,
   meta: { silent: true },
 })
@@ -84,7 +82,7 @@ const daily = computed(() => range.value !== '24h')
 const usage = useQuery({
   queryKey: computed(() => ['dashboard', 'usage', range.value]),
   queryFn: () => dashboardApi.usage(new Date(Date.now() - (range.value === '7d' ? 7 : 30) * 86400_000).toISOString()),
-  enabled: computed(() => daily.value && !DEMO),
+  enabled: daily,
   meta: { silent: true },
 })
 const usagePoints = computed(
@@ -92,7 +90,7 @@ const usagePoints = computed(
 )
 const fromDays = (f: (p: (typeof usagePoints.value)[number]) => number | undefined): [number, number][] =>
   usagePoints.value.map((p) => [new Date(`${p.day}T00:00:00`).getTime(), f(p) ?? 0])
-const chartsLoading = computed(() => (daily.value ? usage.isPending.value && !DEMO : summary.isPending.value))
+const chartsLoading = computed(() => (daily.value ? usage.isPending.value : summary.isPending.value))
 const connSeries = computed(() =>
   daily.value
     ? [{ name: t('dashboard.charts.sessions'), data: fromDays((p) => p.sessions) }]
@@ -176,7 +174,7 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
   </PageHeader>
 
   <div class="grid grid-cols-12 gap-4">
-    <ServiceStatus v-if="!DEMO" :now="now" />
+    <ServiceStatus :now="now" />
 
     <QueryError v-if="summary.isError.value && !d" :error="summary.error.value" class="col-span-12" @retry="refresh" />
 
@@ -355,11 +353,9 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
         </Card>
       </section>
 
-      <!-- Cluster CPU and memory, then one tile per machine (admin only, not in the demo build). -->
-      <template v-if="!DEMO">
-        <ClusterChart />
-        <MachineTiles :tile-class="TILE" />
-      </template>
+      <!-- Cluster CPU and memory, then one tile per machine (admin only). -->
+      <ClusterChart />
+      <MachineTiles :tile-class="TILE" />
 
       <!-- Row 4: map + nodes -->
       <section :class="ROW">

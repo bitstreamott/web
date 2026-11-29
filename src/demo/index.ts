@@ -1,0 +1,99 @@
+/**
+ * Demo mode backend (VITE_DEMO=true): answers api() calls from fixed data, no network.
+ * Unknown GETs return an empty list envelope, mutations echo the body, so no page errors out.
+ * ponytail: static data, writes are not kept. Add an in-memory store if a demo flow needs it.
+ */
+import type { RequestOptions } from '@/api/client'
+import { demoDashboard, demoGeo } from '@/pages/dashboard/demoData'
+import * as c from './content'
+import * as o from './ops'
+
+type Row = Record<string, unknown>
+const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v) : '')
+const RESERVED = new Set(['page', 'per_page', 'sort', 'q', 'format'])
+
+const collections: Record<string, readonly object[]> = {
+  '/categories': c.categories,
+  '/bouquets': c.bouquets,
+  '/streams': c.streams,
+  '/radios': c.radios,
+  '/created-channels': c.createdChannels,
+  '/movies': c.movies,
+  '/series': c.series,
+  '/nodes': o.nodes,
+  '/lines': o.lines,
+  '/connections': o.connections,
+  '/history/connections': o.history,
+  '/users': o.users,
+  '/packages': o.packages,
+  '/user-groups': o.groups,
+  '/roles': o.groups,
+  '/tickets': o.tickets,
+}
+
+function matches(row: Row, key: string, v: unknown): boolean {
+  if (key === 'health') return (row.health as Row | undefined)?.color === v
+  if (key === 'status' && v === 'online') return Number(row.active_connections) > 0
+  if (key === 'status' && v === 'trial') return row.is_trial === true
+  if (key === 'exp_after') return str(row.exp_date) >= String(v)
+  if (key === 'exp_before') return str(row.exp_date) <= String(v)
+  const f = row[key]
+  if (f === undefined || (typeof f === 'object' && f !== null)) return true
+  return str(f) === String(v)
+}
+
+function page(rows: readonly object[], q: RequestOptions['query'] = {}) {
+  let out = rows as Row[]
+  const text = typeof q.q === 'string' ? q.q.toLowerCase() : ''
+  if (text) out = out.filter((r) => ['name', 'username', 'subject', 'content_name'].some((k) => str(r[k]).toLowerCase().includes(text)))
+  for (const [k, v] of Object.entries(q)) if (!RESERVED.has(k) && v !== undefined && v !== null && v !== '') out = out.filter((r) => matches(r, k, v))
+  const sort = typeof q.sort === 'string' ? q.sort : ''
+  if (sort) {
+    const key = sort.replace(/^-/, '')
+    const dir = sort.startsWith('-') ? -1 : 1
+    out = [...out].sort((a, b) => (str(a[key]) > str(b[key]) ? dir : -dir))
+  }
+  const per = Number(q.per_page ?? 25)
+  const p = Number(q.page ?? 1)
+  return { data: out.slice((p - 1) * per, p * per), meta: { page: p, per_page: per, total: out.length } }
+}
+
+const EMPTY = { data: [], meta: { page: 1, per_page: 25, total: 0 }, series: [], results: [], machines: [], points: [], checks: [] }
+
+function get(path: string, q: RequestOptions['query'] = {}): unknown {
+  const fixed: Record<string, () => unknown> = {
+    '/dashboard': demoDashboard,
+    '/stats/geo': demoGeo,
+    '/dashboard/health': () => o.health,
+    '/dashboard/machines': o.machineList,
+    '/stats/cluster': () => o.clusterStats(String(q.range ?? '1h')),
+    '/stats/summary': o.statsSummary,
+    '/processes': () => ({ generated_at: new Date().toISOString(), machines: o.processMachines() }),
+    '/settings': () => o.settings,
+    '/search': () => ({ lines: [], users: [], streams: [], movies: [], series: [] }),
+    '/me': () => JSON.parse(sessionStorage.getItem('bs-demo-user') ?? 'null') as unknown,
+  }
+  if (fixed[path]) return fixed[path]()
+  if (collections[path]) return page(collections[path], q)
+  let m = /^\/nodes\/(\d+)\/streams$/.exec(path)
+  if (m) return page(c.nodeStreams(Number(m[1])), q)
+  m = /^\/series\/(\d+)\/seasons$/.exec(path)
+  if (m) return { data: c.seasonsOf(Number(m[1])) }
+  m = /^\/series\/(\d+)\/episodes$/.exec(path)
+  if (m) return page(c.episodesOf(Number(m[1])), q)
+  m = /^\/bouquets\/(\d+)\/items$/.exec(path)
+  if (m) return c.bouquetItems.get(Number(m[1])) ?? { live: [], radio: [], movies: [], series: [] }
+  m = /^(.*)\/(\d+)$/.exec(path)
+  const coll = m && collections[m[1] as string]
+  if (coll) return coll.find((x) => (x as Row).id === Number(m?.[2])) ?? EMPTY
+  return EMPTY
+}
+
+export function demoApi<T>(path: string, opts: RequestOptions): Promise<T> {
+  const method = opts.method ?? (opts.body === undefined ? 'GET' : 'POST')
+  if (method === 'GET') return Promise.resolve(get(path, opts.query) as T)
+  if (method === 'DELETE') return Promise.resolve(undefined as T)
+  const current = get(path, opts.query)
+  const body = opts.body instanceof FormData ? {} : (opts.body as object | undefined)
+  return Promise.resolve({ ...(current === EMPTY ? {} : (current as object)), ...body } as T)
+}

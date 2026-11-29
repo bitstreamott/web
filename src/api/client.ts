@@ -234,6 +234,8 @@ export function refreshSession(): Promise<TokenResponse | null> {
 }
 
 export async function api<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
+  // Demo build only: fake data, no network. The condition is static, so other builds drop it.
+  if (import.meta.env.VITE_DEMO === 'true') return (await import('@/demo')).demoApi<T>(path, opts)
   let res = await send(path, opts)
   if (res.status === 401 && !opts.noRefresh) {
     const refreshed = await refreshSession()

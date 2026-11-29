@@ -1,0 +1,512 @@
+/**
+ * Demo operations data: nodes, processes, machines, lines, connections, history,
+ * resellers, packages, groups, tickets and settings. IPs are documentation ranges, hosts are example.com.
+ */
+import type {
+  ClusterStats,
+  Connection,
+  HistorySession,
+  HostProcess,
+  Line,
+  Machine,
+  MachineList,
+  Node,
+  Package,
+  PanelUser,
+  ProcessMachine,
+  ServiceHealth,
+  Settings,
+  StatsSummary,
+  Ticket,
+  UserBrief,
+  UserGroup,
+} from '@/api/types'
+import { episodesOf, movies, nodeStreams, series, streams } from './content'
+import { DAY, HOUR, iso, MIN, pick, rng } from './util'
+
+const r = rng(42)
+const GB = 1024 ** 3
+
+// Nodes: two streaming nodes, one proxy, one node offline.
+const NODE_DEFS: [number, string, Node['status'], Node['role'], string, number][] = [
+  [1, 'node-east-01', 'online', 'node', '203.0.113.11', 16],
+  [2, 'node-east-02', 'online', 'node', '203.0.113.12', 16],
+  [3, 'proxy-west-01', 'online', 'proxy', '198.51.100.21', 8],
+  [4, 'node-south-01', 'offline', 'node', '198.51.100.31', 8],
+]
+
+export const nodes: Node[] = NODE_DEFS.map(([id, name, status, role, ip, cores]) => {
+  const online = status === 'online'
+  const running = role === 'node' ? nodeStreams(id).filter((s) => s.stats.state === 'running') : []
+  const clients = running.reduce((a, s) => a + (s.stats.clients ?? 0), 0)
+  return {
+    id,
+    name,
+    hostname: `${name}.example.com`,
+    status,
+    role,
+    public_host: `${name}.example.com`,
+    public_ipv4: ip,
+    http_port: 80,
+    https_port: 443,
+    delivery_mode: 'redirect',
+    admin_status: 'active',
+    enabled: true,
+    weight: 10,
+    max_clients: 2000,
+    ffmpeg_version: '7.1',
+    ffmpeg_versions: ['4.4', '6.1', '7.1'],
+    is_storage: id === 1,
+    allow_internal_sources: false,
+    require_proxy: false,
+    proxy_backends: role === 'proxy' ? [1, 2] : [],
+    cert_fingerprint: 'SHA256:3f9a0c6e1b7d4e2f8a5c9b0d1e2f3a4b',
+    agent_version: '1.4.2',
+    proto: 3,
+    cpu_cores: cores,
+    mem_bytes: cores * 2 * GB,
+    last_seen_at: online ? iso(-5_000) : iso(-3 * HOUR),
+    live: online
+      ? {
+          cpu_pct: Math.round(18 + r() * 40),
+          mem_pct: Math.round(30 + r() * 35),
+          load1: Math.round(r() * 40) / 10 + 0.5,
+          disk_pct: Math.round(35 + r() * 30),
+          rx_mbps: Math.round(role === 'proxy' ? 600 : 120 + r() * 80),
+          tx_mbps: Math.round(role === 'proxy' ? 640 : clients * 4.2),
+          clients: role === 'proxy' ? 180 : clients,
+          streams_running: running.length,
+          streams_error: role === 'node' ? nodeStreams(id).filter((s) => s.stats.state === 'error').length : 0,
+          uptime_s: Math.round((12 + r() * 40) * DAY / 1000),
+          updated_at: iso(-5_000),
+        }
+      : null,
+    created_at: iso(-120 * DAY),
+    updated_at: iso(-DAY),
+  }
+})
+
+// Processes (GET /processes): the panel machine plus every online node.
+const proc = (pid: number, name: string, cmd: string, cpu: number, memMb: number, role: HostProcess['role'] = null, stream_id: number | null = null, user = 'bitstream'): HostProcess => ({
+  pid,
+  ppid: 1,
+  user,
+  name,
+  cmd,
+  cpu_pct: cpu,
+  mem_bytes: memMb * 1024 * 1024,
+  mem_pct: Math.round((memMb / 32768) * 1000) / 10,
+  state: 'running',
+  started_at: iso(-(3 + (pid % 9)) * DAY),
+  read_bps: null,
+  write_bps: null,
+  role,
+  stream_id,
+})
+
+const base = [proc(1, 'systemd', '/sbin/init', 0.1, 12, null, null, 'root'), proc(712, 'sshd', '/usr/sbin/sshd -D', 0, 8, null, null, 'root')]
+
+export function processMachines(): ProcessMachine[] {
+  const control: ProcessMachine = {
+    id: 'control',
+    name: 'panel.example.com',
+    roles: ['control'],
+    node_ids: [],
+    online: true,
+    status: 'online',
+    full: true,
+    mem_total: 16 * GB,
+    processes: [
+      ...base,
+      proc(1201, 'bs-control', '/opt/bitstream/bin/bs-control', 4.2, 310, 'bs-control'),
+      proc(1302, 'postgres', 'postgres: bitstream bitstream [local]', 2.1, 640, null, null, 'postgres'),
+      proc(1350, 'redis-server', 'redis-server 127.0.0.1:6379', 0.8, 120, null, null, 'redis'),
+    ],
+  }
+  const machines = nodes
+    .filter((n) => n.status === 'online')
+    .map((n): ProcessMachine => ({
+      id: `node-${n.id}`,
+      name: n.hostname,
+      roles: [n.role],
+      node_ids: [n.id],
+      online: true,
+      status: 'online',
+      full: true,
+      mem_total: n.mem_bytes ?? 16 * GB,
+      processes: [
+        ...base,
+        proc(1400 + n.id, 'bs-node', '/opt/bitstream/bin/bs-node', 3.4, 180, n.role === 'proxy' ? 'bs-edge' : 'bs-node'),
+        ...nodeStreams(n.id)
+          .filter((s) => s.stats.pid)
+          .map((s) => proc(s.stats.pid ?? 0, 'ffmpeg', `ffmpeg -i <source> -c copy -f mpegts pipe:1`, s.stats.cpu_pct ?? 1, Math.round((s.stats.mem_bytes ?? 0) / 1024 / 1024), 'ffmpeg', s.stream_id ?? null)),
+      ],
+    }))
+  return [control, ...machines]
+}
+
+// Dashboard machine tiles and the cluster chart.
+function wave(seed: number, n: number, base: number, spread: number) {
+  const w = rng(seed)
+  return Array.from({ length: n }, (_, i) => Math.max(0, Math.round((base + Math.sin(i / 7) * spread * 0.5 + (w() - 0.5) * spread) * 10) / 10))
+}
+
+export function machineList(): MachineList {
+  const N = 60
+  const ts = Array.from({ length: N }, (_, i) => iso(-(N - 1 - i) * MIN))
+  const machine = (kind: Machine['kind'], id: string, name: string, online: boolean, seed: number, link: string | null, conns: number, tx: number): Machine => {
+    const cpu = wave(seed, N, 25 + (seed % 20), 14)
+    const mem = wave(seed + 1, N, 45, 6)
+    const c = wave(seed + 2, N, conns, conns * 0.1)
+    const t = wave(seed + 3, N, tx, tx * 0.12)
+    const points = online ? ts.map((t0, i) => ({ t: t0, cpu: cpu[i], mem: mem[i], conns: c[i], users: Math.round((c[i] ?? 0) * 0.8), tx: t[i], rx: Math.round((t[i] ?? 0) * 0.2), up: t[i], down: Math.round((t[i] ?? 0) * 0.2), rps: Math.round((c[i] ?? 0) / 3), disk: 48 })) : []
+    return {
+      kind,
+      id,
+      name,
+      online,
+      status: online ? 'online' : 'offline',
+      uptime_s: online ? 21 * 86400 : null,
+      link,
+      metrics: kind === 'control' ? ['cpu', 'mem', 'rps', 'disk'] : ['conns', 'tx', 'rx', 'cpu', 'mem', 'disk'],
+      now: points.at(-1) ?? null,
+      points,
+    }
+  }
+  return {
+    generated_at: iso(0),
+    machines: [
+      machine('control', 'control', 'panel.example.com', true, 3, null, 30, 2),
+      ...nodes.map((n) => machine(n.role, `node-${n.id}`, n.name ?? n.hostname, n.status === 'online', 10 + n.id * 5, `/nodes/${n.id}`, n.live?.clients ?? 0, n.live?.tx_mbps ?? 0)),
+    ],
+  }
+}
+
+export function clusterStats(range: string): ClusterStats {
+  const [n, step] = range === '7d' ? [168, 3600] : range === '24h' ? [96, 900] : [60, 60]
+  const cpu = wave(5, n, 34, 16)
+  const mem = wave(6, n, 52, 8)
+  return {
+    range: range === '7d' || range === '24h' ? range : '1h',
+    step_s: step,
+    points: Array.from({ length: n }, (_, i) => ({ t: iso(-(n - 1 - i) * step * 1000), cpu: cpu[i] ?? 0, mem: mem[i] ?? 0 })),
+  }
+}
+
+const check = (id: ServiceHealth['checks'][number]['id'], group: ServiceHealth['checks'][number]['group'], pass: boolean, reason: string, severity: 'critical' | 'warning' | 'info' = 'warning', params?: Record<string, string>) => ({
+  id,
+  group,
+  pass,
+  severity,
+  reason,
+  params,
+  fix_link: pass ? null : '/settings',
+})
+
+export const health: ServiceHealth = {
+  generated_at: iso(0),
+  state: 'attention',
+  checks: [
+    check('admin_2fa', 'security', true, 'admin_2fa.ok', 'critical'),
+    check('https', 'security', true, 'https.ok', 'critical'),
+    check('api_keys_scoped', 'security', true, 'api_keys_scoped.ok'),
+    check('license', 'security', true, 'license.ok', 'critical'),
+    check('panel_edges', 'security', false, 'panel_edges.none', 'warning'),
+    check('backups', 'data', true, 'backups.ok', 'critical'),
+    check('db_tls', 'data', true, 'db_tls.local', 'info'),
+    check('redis_auth', 'data', true, 'redis_auth.ok'),
+    check('clock_sync', 'infra', true, 'clock_sync.ok'),
+    check('disk_free', 'infra', true, 'disk_free.ok'),
+    check('ffmpeg', 'infra', true, 'ffmpeg.ok'),
+    check('nodes_offline', 'infra', false, 'nodes_offline.fail', 'warning', { names: 'node-south-01', count: '1' }),
+  ],
+}
+
+// Panel users: one admin and a few resellers.
+const user = (id: number, username: string, role: PanelUser['role'], credits: number, group_id: number, parent_id: number | null = null): PanelUser => ({
+  id,
+  username,
+  password: '',
+  email: `${username}@example.com`,
+  role,
+  credits,
+  group_id,
+  parent_id,
+  enabled: true,
+  totp_enabled: role === 'admin',
+  line_count: 0,
+  locale: 'en',
+  last_login_at: iso(-(id * 5) * HOUR),
+  last_login_ip: `198.51.100.${10 + id}`,
+  created_at: iso(-(200 - id * 10) * DAY),
+  updated_at: iso(-id * DAY),
+})
+
+export const users: PanelUser[] = [
+  user(1, 'admin', 'admin', 0, 1),
+  user(7, 'support', 'admin', 0, 3),
+  user(2, 'juliana', 'reseller', 42, 2),
+  user(3, 'marcos', 'reseller', 118, 2),
+  user(4, 'paula', 'reseller', 7, 2),
+  user(5, 'ricardo', 'reseller', 260, 2),
+  user(6, 'sofia', 'reseller', 15, 2, 3),
+]
+
+const brief = (u: PanelUser): UserBrief => ({ id: u.id, username: u.username, role: u.role })
+
+export const groups: UserGroup[] = [
+  { id: 1, name: 'Administrators', role: 'admin', require_2fa: true, member_count: 1, builtin: 'administrator', permissions: [], created_at: iso(-200 * DAY), updated_at: iso(-200 * DAY) },
+  { id: 2, name: 'Resellers', role: 'reseller', require_2fa: false, member_count: 5, permissions: ['lines:read', 'lines:write'], created_at: iso(-200 * DAY), updated_at: iso(-30 * DAY) },
+  { id: 3, name: 'Support', role: 'admin', require_2fa: true, member_count: 1, builtin: 'support', permissions: ['tickets:read', 'lines:read'], created_at: iso(-150 * DAY), updated_at: iso(-20 * DAY) },
+]
+
+export const packages: Package[] = [
+  ['Basic 1 Month', 1, '1m', 1, [601]],
+  ['Premium 1 Month', 2, '1m', 2, [601]],
+  ['Premium 3 Months', 2, '3m', 5, [601]],
+  ['Sports Only', 1, '1m', 1, [602]],
+  ['Family 6 Months', 3, '6m', 9, [603, 604]],
+].map(([name, max, dur, credits, bouquet_ids], i) => ({
+  id: 701 + i,
+  name: name as string,
+  allow_trial: i < 2,
+  trial_duration: '24h',
+  trial_credits: 0,
+  allow_official: true,
+  official_duration: dur as string,
+  official_credits: credits as number,
+  max_connections: max as number,
+  allowed_outputs: ['ts', 'm3u8'],
+  is_restreamer: false,
+  bouquet_ids: bouquet_ids as number[],
+  line_count: 0,
+  created_at: iso(-100 * DAY),
+  updated_at: iso(-10 * DAY),
+}))
+
+// Lines: about 60, mostly active.
+const FIRST = ['ana', 'bruno', 'carla', 'diego', 'elisa', 'felipe', 'gabi', 'hugo', 'iris', 'joao', 'karen', 'leo', 'marta', 'nico', 'olga', 'pedro', 'quinn', 'rosa', 'sam', 'tina']
+const resellers = users.filter((u) => u.role === 'reseller')
+
+export const lines: Line[] = Array.from({ length: 60 }, (_, i) => {
+  const kind = i % 10 === 3 ? 'expired' : i % 15 === 7 ? 'disabled' : i % 20 === 11 ? 'banned' : 'active'
+  const trial = kind === 'active' && i % 9 === 4
+  const owner = i % 6 === 0 ? (users[0] as PanelUser) : (resellers[i % resellers.length] as PanelUser)
+  const pkg = packages[i % packages.length] as Package
+  const expMs = kind === 'expired' ? -(1 + (i % 20)) * DAY : trial ? 18 * HOUR : (i % 8 === 2 ? 2 + (i % 5) : 10 + ((i * 7) % 170)) * DAY
+  const username = `${FIRST[i % FIRST.length]}${100 + i * 7}`
+  return {
+    id: 1001 + i,
+    username,
+    password: `pw${(i * 7919) % 100000}`,
+    client_name: `${username.replace(/\d+/, '')} ${String.fromCharCode(65 + (i % 26))}.`.replace(/^\w/, (c) => c.toUpperCase()),
+    status: kind,
+    banned: kind === 'banned',
+    enabled: kind !== 'disabled',
+    is_trial: trial,
+    owner: brief(owner),
+    owner_id: owner.id,
+    package_id: pkg.id,
+    bouquet_ids: pkg.bouquet_ids,
+    max_connections: pkg.max_connections ?? 1,
+    connection_policy: 'kick_oldest',
+    is_restreamer: i === 17,
+    exp_date: iso(expMs),
+    active_connections: 0,
+    last_ip: kind === 'active' ? `203.0.113.${20 + (i % 200)}` : null,
+    last_activity_at: kind === 'active' ? iso(-(i % 30) * HOUR) : iso(-(10 + i) * DAY),
+    created_at: iso(-(30 + i * 3) * DAY),
+    updated_at: iso(-(i % 7) * DAY),
+  }
+})
+
+// Live connections: 30 sessions on active lines.
+const COUNTRIES = ['BR', 'BR', 'BR', 'US', 'PT', 'ES', 'MX', 'AR', 'CL', 'CO']
+const ISPS = ['Example Fiber', 'Sample Telecom', 'Demo Broadband', 'Test Net Mobile', 'Acme Cable']
+const UAS = ['VLC/3.0.20 LibVLC/3.0.20', 'Kodi/21.0 (Linux; Android 12)', 'ExoPlayerLib/2.19.1', 'Lavf/60.16.100', 'Mozilla/5.0 (SMART-TV; Linux) AppleWebKit/537.36']
+const activeLines = lines.filter((l) => l.status === 'active')
+const running = streams.filter((s) => s.health.state === 'running')
+const ip = (i: number) => (i % 2 ? `198.51.100.${30 + (i % 200)}` : `203.0.113.${40 + (i % 200)}`)
+
+function content(i: number, cr: () => number) {
+  if (i % 8 === 5) {
+    const m = pick(cr, movies)
+    return { content_kind: 'movie' as const, content_id: m.id, content_name: m.name }
+  }
+  if (i % 11 === 6) {
+    const s = pick(cr, series)
+    const e = episodesOf(s.id)[0]
+    return { content_kind: 'episode' as const, content_id: e?.id ?? 0, content_name: `${s.name} S01E01` }
+  }
+  const s = pick(cr, running)
+  return { content_kind: 'live' as const, content_id: s.id, content_name: s.name }
+}
+
+const cr = rng(99)
+export const connections: Connection[] = Array.from({ length: 30 }, (_, i) => {
+  const l = activeLines[(i * 3) % activeLines.length] as Line
+  const node = nodes[i % 2] as Node
+  return {
+    session_id: `demo-${(0x1a2b3c + i * 7741).toString(16)}`,
+    state: i === 13 ? 'pending' : 'active',
+    line: { id: l.id, username: l.username ?? '', owner_id: l.owner_id },
+    ...content(i, cr),
+    node_id: node.id,
+    node_name: node.name,
+    proxy_id: i % 4 === 0 ? 3 : null,
+    proxy_name: i % 4 === 0 ? 'proxy-west-01' : null,
+    output: pick(cr, ['ts', 'ts', 'hls'] as const),
+    ip: ip(i),
+    country_code: pick(cr, COUNTRIES),
+    asn: 64500 + (i % 12),
+    isp: pick(cr, ISPS),
+    user_agent: pick(cr, UAS),
+    started_at: iso(-Math.round(2 + cr() * 180) * MIN),
+    bytes_out: Math.round((50 + cr() * 2000) * 1024 * 1024),
+    bitrate_kbps: Math.round(2500 + cr() * 5500),
+    control_ms: Math.round(8 + cr() * 30),
+    node_first_byte_ms: Math.round(60 + cr() * 300),
+  }
+})
+
+for (const c of connections) {
+  const l = lines.find((x) => x.id === c.line.id)
+  if (l) Object.assign(l, { active_connections: l.active_connections + 1, last_activity_at: c.started_at })
+}
+for (const u of users) Object.assign(u, { line_count: lines.filter((l) => l.owner_id === u.id).length })
+for (const p of packages) Object.assign(p, { line_count: lines.filter((l) => l.package_id === p.id).length })
+
+const hr = rng(123)
+export const history: HistorySession[] = Array.from({ length: 150 }, (_, i) => {
+  const l = activeLines[(i * 7) % activeLines.length] as Line
+  const ended = -Math.round(10 + i * 37 + hr() * 30) * MIN
+  const dur = Math.round(120 + hr() * 7200)
+  return {
+    session_id: `hist-${(0x9f0000 + i * 313).toString(16)}`,
+    line: { id: l.id, username: l.username ?? '', owner_id: l.owner_id },
+    ...content(i, hr),
+    node_id: (i % 2) + 1,
+    ip: ip(i + 7),
+    country_code: pick(hr, COUNTRIES),
+    asn: 64500 + (i % 12),
+    isp: pick(hr, ISPS),
+    user_agent: pick(hr, UAS),
+    output: i % 3 ? 'ts' : 'hls',
+    started_at: iso(ended - dur * 1000),
+    ended_at: iso(ended),
+    duration_s: dur,
+    bytes_out: Math.round(dur * (300 + hr() * 600) * 1024),
+    end_reason: pick(hr, ['client_closed', 'client_closed', 'client_closed', 'kicked', 'idle_timeout']),
+  }
+})
+
+export function statsSummary(): StatsSummary {
+  const online = nodes.filter((n) => n.status === 'online')
+  return {
+    generated_at: iso(0),
+    connections: connections.length,
+    online_lines: new Set(connections.map((c) => c.line.id)).size,
+    lines_active: activeLines.length,
+    streams_online: streams.filter((s) => s.health.state === 'running' || s.health.state === 'fallback').length,
+    streams_offline: streams.filter((s) => s.health.state === 'error' || s.health.state === 'stopped').length,
+    bandwidth: {
+      rx_mbps: online.reduce((a, n) => a + (n.live?.rx_mbps ?? 0), 0),
+      tx_mbps: online.reduce((a, n) => a + (n.live?.tx_mbps ?? 0), 0),
+      nodes: nodes.map((n) => ({ id: n.id, name: n.name ?? n.hostname, status: n.status, rx_mbps: n.live?.rx_mbps ?? 0, tx_mbps: n.live?.tx_mbps ?? 0 })),
+    },
+  }
+}
+
+// Tickets from resellers.
+const TICKETS: [number, string, Ticket['priority'], Ticket['status'], string[]][] = [
+  [2, 'Channel Sports Arena 2 is buffering', 'high', 'open', ['Some clients say Sports Arena 2 stops every few minutes tonight.']],
+  [3, 'Need more credits for this month', 'normal', 'answered', ['Can you add 100 credits to my account?', 'Done. 100 credits added.']],
+  [4, 'How do I renew a trial line?', 'low', 'closed', ['A trial ended. How do I turn it into a paid line?', 'Open the line and press Renew. Pick the package.', 'Thanks, it worked.']],
+  [5, 'Client cannot log in on smart TV', 'normal', 'open', ['The app shows a login error with the right password.']],
+  [6, 'Request: new kids channels', 'low', 'answered', ['Could we get more channels for kids?', 'We added Toon Planet and Junior Learning.']],
+  [2, 'Wrong expiry date on a line', 'normal', 'open', ['Line ana100 shows one month less than it should.']],
+]
+
+export const tickets: Ticket[] = TICKETS.map(([uid, subject, priority, status, msgs], i) => {
+  const u = users.find((x) => x.id === uid) as PanelUser
+  const admin = users[0] as PanelUser
+  const start = -(i * 2 + 1) * DAY
+  return {
+    id: 801 + i,
+    user: brief(u),
+    subject,
+    priority,
+    status,
+    body: msgs[0] ?? '',
+    unread: status === 'open' ? 1 : 0,
+    messages: msgs.map((body, n) => ({
+      id: 8000 + i * 10 + n,
+      author: brief(n % 2 ? admin : u),
+      body,
+      created_at: iso(start + n * 3 * HOUR),
+      read_at: n === msgs.length - 1 && status === 'open' ? null : iso(start + n * 3 * HOUR + HOUR),
+    })),
+    created_at: iso(start),
+    updated_at: iso(start + (msgs.length - 1) * 3 * HOUR),
+  }
+})
+
+export const settings: Settings = {
+  general: {
+    server_name: 'Bitstream Demo',
+    panel_url: 'https://panel.example.com',
+    client_url: 'http://tv.example.com',
+    timezone: 'America/Sao_Paulo',
+    default_locale: 'en',
+    phone_country_code: '55',
+    message_of_day: 'Welcome to the demo panel.',
+    maintenance_mode: false,
+    maintenance_message: '',
+  },
+  streaming: {
+    default_mode: 'ffmpeg',
+    default_on_demand: false,
+    default_idle_timeout_s: 60,
+    ts_buffer_seconds: 6,
+    client_prebuffer_seconds: 2,
+    restreamer_prebuffer_seconds: 4,
+    hls_segment_seconds: 4,
+    hls_window_segments: 6,
+    max_stream_buffer_mb: 64,
+    max_concurrent_starts_per_node: 10,
+    source_failover_seconds: 10,
+    primary_return_healthy_seconds: 120,
+    default_user_agent: 'Bitstream/1.0',
+    default_headers: '',
+    balance_by: 'connections',
+    vod_speed_limit: false,
+    vod_limit_percent: 150,
+    vod_bitrate_plus: 0,
+    restreamer_bypass_proxy: false,
+  },
+  client_api: {
+    ip_check: 'prefix',
+    trusted_proxies: [],
+    allow_hls: true,
+    allow_ts: true,
+    legacy_urls: true,
+    playlist_enabled: true,
+    show_category_duplicates: false,
+    vod_sort_newest: true,
+    expired_video_url: '',
+    max_failed_logins_per_ip: 20,
+  },
+  security: {
+    panel_allowed_ips: [],
+    login_max_attempts: 5,
+    login_lockout_minutes: 15,
+    session_days: 14,
+    require_2fa_admins: true,
+    login_attempts_retention_days: 30,
+    auto_block_bruteforce: true,
+  },
+  epg: { enabled: true, days_ahead: 7, days_back: 1, auto_map_new_streams: true },
+  history: { retention_months: 6, aggregate_retention_months: 24 },
+  backups: { schedule: 'daily', keep: 7, include_history: false },
+  monitoring: { metrics_enabled: false, metrics_allowed_ips: [], metrics_token_set: false },
+}
