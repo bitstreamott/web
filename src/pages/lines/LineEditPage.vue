@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, CircleCheck, CircleOff, Dices, Ellipsis, MessageCircle, RotateCw, Save, Trash2, Unplug } from '@lucide/vue'
+import { Ban, CircleCheck, CircleOff, Dices, Download, Ellipsis, MessageCircle, RotateCw, Trash2, Unplug } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
@@ -11,13 +11,15 @@ import { toastError } from '@/api/errors'
 import { connectionsApi, linesApi, packagesApi } from '@/api/ops'
 import type { Line } from '@/api/types'
 import EmptyState from '@/components/common/EmptyState.vue'
-import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import EditorSection from '@/pages/content/shared/EditorSection.vue'
+import EditorShell from '@/pages/content/shared/EditorShell.vue'
+import { useEditorGuard } from '@/pages/content/shared/lib'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,20 +27,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Skeleton } from '@/components/ui/skeleton'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
-import { lineStatus, maskIp, randomPassword } from '@/lib/ops'
+import { lineStatus, maskIp, randomLogin, randomPassword } from '@/lib/ops'
 import CountryFlag from '@/components/common/CountryFlag.vue'
 import { useHideIps } from '@/composables/useHideIps'
 import { zodForm } from '@/lib/zod-form'
 import ModuleFormFields from '@/modules/ModuleFormFields.vue'
 import { useAuthStore } from '@/stores/auth'
 import AccessDialog from './AccessDialog.vue'
+import PlaylistDialog from './PlaylistDialog.vue'
 import LineAdvancedFields from './LineAdvancedFields.vue'
 import { advancedPayload, lineSchema, serverFieldErrors, toFormValues } from './lineForm'
 import RenewDialog from './RenewDialog.vue'
-import LoadingRegion from '@/components/common/skeletons/LoadingRegion.vue'
 
 const { t } = useI18n()
 const fmt = useFormat()
@@ -100,6 +101,7 @@ const onSubmit = handleSubmit(async (v) => {
 
 const modFields = ref<{ save: (id: number) => Promise<void> } | null>(null)
 const accessOpen = ref(false)
+const playlistOpen = ref(false)
 const renewOpen = ref(false)
 const refresh = (l?: Line) => {
   if (l) qc.setQueryData(['lines', 'one', id.value], l)
@@ -140,6 +142,7 @@ async function askDelete() {
   if (await confirm({ title: t('ops.lines.confirmDelete', { name }), description: t('ops.lines.confirmDeleteBody'), confirmText: t('common.delete'), destructive: true }))
     remove.mutate()
 }
+useEditorGuard(computed(() => meta.value.dirty), () => onSubmit())
 const notFound = computed(() => line.error.value instanceof ApiError && [403, 404].includes(line.error.value.status))
 </script>
 
@@ -150,47 +153,59 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
   </EmptyState>
   <QueryError v-else-if="line.error.value" :error="line.error.value" @retry="line.refetch()" />
   <template v-else>
-    <PageHeader :title="line.data.value?.username ?? ''" :loading="!line.data.value">
+    <EditorShell
+      :title="line.data.value?.username ?? ''"
+      back-to="/lines"
+      :back-label="t('ops.lines.backToList')"
+      :sections="[
+        { id: 'login', label: t('ops.lines.loginTitle') },
+        { id: 'client', label: t('ops.lines.clientTitle') },
+        { id: 'rules', label: t('ops.lines.accessRules') },
+      ]"
+      :dirty="meta.dirty"
+      :saving="save.isPending.value"
+      :loading="!line.data.value"
+      :save-label="t('ops.common.saveChanges')"
+      :above-bottom-nav="!admin"
+      @save="onSubmit"
+    >
       <template #meta>
-        <div v-if="line.data.value" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <div v-if="line.data.value" class="hidden flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground lg:flex">
           <StatusBadge :status="lineStatus(line.data.value)" size="sm" />
           <span>{{ line.data.value.exp_date ? t('ops.lines.expiresOn', { date: fmt.dateTime(line.data.value.exp_date) }) : t('ops.lines.noExpiry') }}</span>
           <span class="tabular">{{ t('ops.lines.screensUsed', { used: line.data.value.active_connections, max: line.data.value.max_connections ?? 1 }) }}</span>
           <span v-if="admin">{{ t('ops.lines.ownedBy', { name: line.data.value.owner.username }) }}</span>
         </div>
-        <Skeleton v-else class="mt-2 h-5 w-80 max-w-full" />
       </template>
       <template #actions>
-        <Button variant="outline" class="h-10 md:h-8" :disabled="!line.data.value" @click="renewOpen = true"><RotateCw /> {{ t('ops.lines.renew') }}</Button>
-        <Button class="h-10 md:h-8" :disabled="!line.data.value" @click="accessOpen = true"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</Button>
+        <Button variant="outline" class="h-10 md:h-8" :disabled="!line.data.value" :aria-label="t('ops.lines.renew')" @click="renewOpen = true"><RotateCw /> <span class="hidden sm:inline">{{ t('ops.lines.renew') }}</span></Button>
+        <template v-if="admin && line.data.value">
+          <Button v-if="line.data.value.banned" variant="outline" class="h-10 md:h-8" :aria-label="t('ops.lines.unban')" @click="setState.mutate('unban')"><CircleCheck /> <span class="hidden sm:inline">{{ t('ops.lines.unban') }}</span></Button>
+          <Button v-else variant="destructive" class="h-10 md:h-8" :aria-label="t('ops.lines.ban')" @click="setState.mutate('ban')"><Ban /> <span class="hidden sm:inline">{{ t('ops.lines.ban') }}</span></Button>
+        </template>
+        <Button class="h-10 md:h-8" :disabled="!line.data.value" :aria-label="t('ops.playlist.download')" @click="playlistOpen = true"><Download /> <span class="hidden sm:inline">{{ t('ops.playlist.download') }}</span></Button>
         <DropdownMenu>
           <DropdownMenuTrigger as-child>
             <Button variant="outline" size="icon" class="size-10 md:size-8" :aria-label="t('common.more')"><Ellipsis /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent v-if="line.data.value" align="end" class="w-52">
+            <DropdownMenuItem @select="accessOpen = true"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</DropdownMenuItem>
             <DropdownMenuItem :disabled="!line.data.value.active_connections" @select="killAll.mutate()"><Unplug /> {{ t('ops.lines.kill') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="line.data.value.enabled" @select="setState.mutate('disable')"><CircleOff /> {{ t('ops.lines.disable') }}</DropdownMenuItem>
             <DropdownMenuItem v-else @select="setState.mutate('enable')"><CircleCheck /> {{ t('ops.lines.enable') }}</DropdownMenuItem>
-            <template v-if="admin">
-              <DropdownMenuItem v-if="line.data.value.banned" @select="setState.mutate('unban')"><CircleCheck /> {{ t('ops.lines.unban') }}</DropdownMenuItem>
-              <DropdownMenuItem v-else @select="setState.mutate('ban')"><Ban /> {{ t('ops.lines.ban') }}</DropdownMenuItem>
-            </template>
             <DropdownMenuSeparator />
             <DropdownMenuItem class="text-destructive" @select="askDelete"><Trash2 /> {{ t('common.delete') }}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </template>
-    </PageHeader>
 
-    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
-        <Card>
-          <CardHeader>
-            <CardTitle>{{ t('ops.lines.loginTitle') }}</CardTitle>
-            <CardDescription>{{ t('ops.lines.loginHint') }}</CardDescription>
-          </CardHeader>
-          <CardContent v-if="line.data.value" class="grid gap-4 sm:grid-cols-2">
-            <FormInput name="username" plain autocomplete="off" :label="t('ops.access.username')" />
+      <form class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
+        <EditorSection id="login" :title="t('ops.lines.loginTitle')" :description="t('ops.lines.loginHint')">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1">
+              <FormInput name="username" plain autocomplete="off" :label="t('ops.access.username')" />
+              <Button type="button" variant="ghost" size="sm" class="self-start" @click="setFieldValue('username', randomLogin())"><Dices /> {{ t('ops.lines.newUsername') }}</Button>
+            </div>
             <div class="flex flex-col gap-1">
               <FormInput name="password" plain autocomplete="off" :label="t('ops.access.password')" />
               <Button type="button" variant="ghost" size="sm" class="self-start" @click="setFieldValue('password', randomPassword())"><Dices /> {{ t('ops.lines.newPassword') }}</Button>
@@ -205,56 +220,57 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
                 <button type="button" class="font-medium text-primary underline-offset-4 hover:underline" @click="renewOpen = true">{{ t('ops.lines.changePlan') }}</button>
               </p>
             </div>
+          </div>
+        </EditorSection>
+
+        <EditorSection id="client" :title="t('ops.lines.clientTitle')" :description="t('ops.lines.clientHint')">
+          <div class="grid gap-4 sm:grid-cols-2">
             <FormInput name="client_name" autocomplete="off" :label="t('ops.lines.clientName')" :description="t('ops.lines.clientNameHint')" />
             <FormInput name="client_phone" type="tel" inputmode="tel" autocomplete="off" :label="t('ops.lines.clientPhone')" :description="t('ops.lines.clientPhoneHint', { cc: auth.user?.phone_country_code || '55' })" />
+            <FormInput name="client_telegram" autocomplete="off" :label="t('ops.lines.clientTelegram')" :description="t('ops.lines.clientTelegramHint')" />
             <FormInput name="reseller_notes" :label="t('ops.lines.clientNote')" :description="t('ops.lines.clientNoteHint')" />
-          </CardContent>
-          <LoadingRegion v-else class="grid gap-4 px-4 sm:grid-cols-2">
-            <div v-for="i in 6" :key="i" class="flex flex-col gap-1.5"><Skeleton class="h-5 w-28" /><Skeleton class="h-11 rounded-lg md:h-9" /></div>
-          </LoadingRegion>
-        </Card>
+          </div>
+        </EditorSection>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{{ t('ops.lines.accessRules') }}</CardTitle>
-            <CardDescription>{{ t('ops.lines.accessRulesHint') }}</CardDescription>
-          </CardHeader>
-          <CardContent><LineAdvancedFields show-expiry /></CardContent>
-        </Card>
+        <EditorSection id="rules" :title="t('ops.lines.accessRules')" :description="t('ops.lines.accessRulesHint')">
+          <LineAdvancedFields show-expiry />
+        </EditorSection>
 
         <ModuleFormFields ref="modFields" form="line" :entity-id="id" />
-
-        <div :class="admin ? 'bottom-2' : 'bottom-[calc(60px+env(safe-area-inset-bottom))]'" class="sticky z-10 flex justify-end gap-2 rounded-xl border bg-background/95 p-3 backdrop-blur md:bottom-4">
-          <Button type="button" variant="outline" size="lg" :disabled="!meta.dirty" @click="line.data.value && resetForm({ values: toFormValues(line.data.value) })">{{ t('common.cancel') }}</Button>
-          <Button type="submit" size="lg" :disabled="save.isPending.value"><Save /> {{ t('ops.common.saveChanges') }}</Button>
-        </div>
       </form>
 
-      <Card class="self-start">
-        <CardHeader>
-          <CardTitle>{{ t('ops.lines.watchingNow') }}</CardTitle>
-          <CardDescription>{{ t('ops.lines.watchingHint') }}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <QueryError v-if="conns.error.value" compact :error="conns.error.value" @retry="conns.refetch()" />
-          <p v-else-if="conns.data.value && !conns.data.value.length" class="text-sm text-muted-foreground">{{ t('ops.lines.notWatching') }}</p>
-          <ul v-else class="flex flex-col divide-y">
-            <li v-for="c in conns.data.value ?? []" :key="c.session_id" class="flex items-center gap-3 py-2.5">
-              <div class="min-w-0 flex-1 text-sm">
-                <p class="truncate font-medium">{{ c.content_name || `#${c.content_id}` }}</p>
-                <p class="truncate text-xs text-muted-foreground">
-                  <CountryFlag :code="c.country_code" class="mr-1 align-[-3px]" />
-                  <template v-if="c.ip">{{ hideIps ? maskIp(c.ip) : c.ip }} · </template><template v-if="c.isp">{{ c.isp }} · </template>{{ c.user_agent }} · {{ fmt.relative(c.started_at) }}
-                </p>
-              </div>
-              <Button variant="outline" size="sm" :aria-label="t('ops.lines.killOne', { name: c.content_name ?? '' })" @click="killOne.mutate(c.session_id)"><Unplug /></Button>
-            </li>
-          </ul>
-        </CardContent>
-      </Card>
-    </div>
+      <template #footer>
+        <Button type="button" variant="outline" size="lg" :disabled="!meta.dirty" @click="line.data.value && resetForm({ values: toFormValues(line.data.value) })">{{ t('common.cancel') }}</Button>
+      </template>
+
+      <template #aside>
+        <Card>
+          <CardHeader>
+            <CardTitle>{{ t('ops.lines.watchingNow') }}</CardTitle>
+            <CardDescription>{{ t('ops.lines.watchingHint') }}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <QueryError v-if="conns.error.value" compact :error="conns.error.value" @retry="conns.refetch()" />
+            <p v-else-if="conns.data.value && !conns.data.value.length" class="text-sm text-muted-foreground">{{ t('ops.lines.notWatching') }}</p>
+            <ul v-else class="flex flex-col divide-y">
+              <li v-for="c in conns.data.value ?? []" :key="c.session_id" class="flex items-center gap-3 py-2.5">
+                <div class="min-w-0 flex-1 text-sm">
+                  <p class="truncate font-medium">{{ c.content_name || `#${c.content_id}` }}</p>
+                  <p class="truncate text-xs text-muted-foreground">
+                    <CountryFlag :code="c.country_code" class="mr-1 align-[-3px]" />
+                    <template v-if="c.ip">{{ hideIps ? maskIp(c.ip) : c.ip }} · </template><template v-if="c.isp">{{ c.isp }} · </template>{{ c.user_agent }} · {{ fmt.relative(c.started_at) }}
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" :aria-label="t('ops.lines.killOne', { name: c.content_name ?? '' })" @click="killOne.mutate(c.session_id)"><Unplug /></Button>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+      </template>
+    </EditorShell>
 
     <AccessDialog v-model:open="accessOpen" :line="line.data.value ?? null" />
+    <PlaylistDialog v-model:open="playlistOpen" :line="line.data.value ?? null" />
     <RenewDialog v-model:open="renewOpen" :line="line.data.value ?? null" />
   </template>
 </template>

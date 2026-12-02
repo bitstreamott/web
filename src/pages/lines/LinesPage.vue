@@ -3,6 +3,7 @@ import {
   Ban,
   CircleCheck,
   CircleOff,
+  Download,
   Ellipsis,
   MessageCircle,
   Pencil,
@@ -25,6 +26,7 @@ import type { Line, LineBulkAction } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
+import EntityPicker from '@/components/common/EntityPicker.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
@@ -37,13 +39,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useListState } from '@/composables/useListState'
 import { daysLeft, lineStatus } from '@/lib/ops'
 import { useAuthStore } from '@/stores/auth'
 import AccessDialog from './AccessDialog.vue'
+import PlaylistDialog from './PlaylistDialog.vue'
 import RenewDialog from './RenewDialog.vue'
 
 const { t } = useI18n()
@@ -118,6 +120,15 @@ function expiryTone(l: Line) {
   return d < 3 ? 'font-medium text-destructive' : ''
 }
 
+const ownerOptions = computed(() => [
+  { value: 'all', label: t('ops.lines.anyOwner') },
+  ...(owners.data.value ?? []).map((u) => ({ value: String(u.id), label: u.username })),
+])
+const packageOptions = computed(() => [
+  { value: 'all', label: t('ops.lines.anyPackage') },
+  ...(packages.data.value ?? []).map((p) => ({ value: String(p.id), label: p.name })),
+])
+
 // Dialogs
 const accessLine = ref<Line | null>(null)
 const accessOpen = ref(false)
@@ -126,6 +137,11 @@ const renewOpen = ref(false)
 function openAccess(l: Line) {
   accessLine.value = l
   accessOpen.value = true
+}
+const playlistOpen = ref(false)
+function openPlaylist(l: Line) {
+  accessLine.value = l
+  playlistOpen.value = true
 }
 function openRenew(l: Line) {
   renewLine.value = l
@@ -260,20 +276,23 @@ const chip = (on: boolean) =>
     :search-placeholder="t('ops.lines.searchPlaceholder')"
   >
     <template v-if="admin" #toolbar>
-      <Select :model-value="ownerId || 'all'" @update:model-value="(v) => (ownerId = v === 'all' ? '' : String(v))">
-        <SelectTrigger class="h-10 w-full sm:w-44 md:h-8" :aria-label="t('ops.lines.owner')"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('ops.lines.anyOwner') }}</SelectItem>
-          <SelectItem v-for="u in owners.data.value ?? []" :key="u.id" :value="String(u.id)">{{ u.username }}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Select :model-value="packageId || 'all'" @update:model-value="(v) => (packageId = v === 'all' ? '' : String(v))">
-        <SelectTrigger class="h-10 w-full sm:w-44 md:h-8" :aria-label="t('ops.lines.package')"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('ops.lines.anyPackage') }}</SelectItem>
-          <SelectItem v-for="p in packages.data.value ?? []" :key="p.id" :value="String(p.id)">{{ p.name }}</SelectItem>
-        </SelectContent>
-      </Select>
+      <!-- Searchable: the list of owners and plans can be long. -->
+      <EntityPicker
+        class="w-full sm:w-48"
+        :model-value="ownerId || 'all'"
+        :options="ownerOptions"
+        :aria-label="t('ops.lines.owner')"
+        :loading="owners.isPending.value"
+        @update:model-value="(v) => (ownerId = v === 'all' ? '' : v)"
+      />
+      <EntityPicker
+        class="w-full sm:w-48"
+        :model-value="packageId || 'all'"
+        :options="packageOptions"
+        :aria-label="t('ops.lines.package')"
+        :loading="packages.isPending.value"
+        @update:model-value="(v) => (packageId = v === 'all' ? '' : v)"
+      />
     </template>
 
     <template #bulk>
@@ -315,8 +334,8 @@ const chip = (on: boolean) =>
 
     <template #actions="{ row }">
       <div class="flex w-full items-center gap-1.5 md:w-auto md:justify-end">
-        <Button variant="outline" size="sm" class="flex-1 md:flex-none" :aria-label="t('ops.lines.sendAccessFor', { name: row.username })" @click="openAccess(row)">
-          <MessageCircle /> {{ t('ops.lines.sendAccess') }}
+        <Button variant="outline" size="icon-sm" class="size-10 md:size-7" :aria-label="t('ops.playlist.downloadFor', { name: row.username })" :title="t('ops.playlist.download')" @click="openPlaylist(row)">
+          <Download />
         </Button>
         <Button size="sm" class="flex-1 md:flex-none" :aria-label="t('ops.lines.renewFor', { name: row.username })" @click="openRenew(row)">
           <RotateCw /> {{ t('ops.lines.renew') }}
@@ -326,6 +345,7 @@ const chip = (on: boolean) =>
             <Button variant="ghost" size="icon-sm" class="size-10 md:size-7" :aria-label="t('ops.common.actionsFor', { name: row.username })"><Ellipsis /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-52">
+            <DropdownMenuItem @select="openAccess(row)"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</DropdownMenuItem>
             <DropdownMenuItem as-child><RouterLink :to="`/lines/${row.id}`"><Pencil /> {{ t('ops.common.edit') }}</RouterLink></DropdownMenuItem>
             <DropdownMenuItem :disabled="row.active_connections === 0" @select="kill.mutate(row)"><Unplug /> {{ t('ops.lines.kill') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="row.enabled" @select="setState.mutate({ l: row, action: 'disable' })"><CircleOff /> {{ t('ops.lines.disable') }}</DropdownMenuItem>
@@ -353,5 +373,6 @@ const chip = (on: boolean) =>
   </DataTable>
 
   <AccessDialog v-model:open="accessOpen" :line="accessLine" />
+  <PlaylistDialog v-model:open="playlistOpen" :line="accessLine" />
   <RenewDialog v-model:open="renewOpen" :line="renewLine" />
 </template>

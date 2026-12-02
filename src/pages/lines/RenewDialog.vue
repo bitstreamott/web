@@ -115,7 +115,7 @@ const confirmText = computed(() => {
             @click="periods = n"
           >
             <span class="font-medium">{{ durationLabel(pkg?.official_duration, n) }}</span>
-            <span v-if="isReseller" class="text-xs text-muted-foreground tabular">
+            <span v-if="pkg" class="text-xs text-muted-foreground tabular">
               {{ tooDear(n) ? t('ops.renew.missing', { count: fmt.number(priceOf(n) - balance) }, priceOf(n) - balance) : t('ops.lines.credits', { count: fmt.number(priceOf(n)) }, priceOf(n)) }}
             </span>
           </button>
@@ -127,11 +127,16 @@ const confirmText = computed(() => {
           <dt class="text-xs text-muted-foreground">{{ t('ops.renew.newExpiry') }}</dt>
           <dd class="font-medium">{{ newExpiry ? fmt.date(newExpiry) : '-' }}</dd>
         </div>
+        <div v-if="pkg">
+          <dt class="text-xs text-muted-foreground">{{ t('ops.renew.cost') }}</dt>
+          <dd class="font-medium tabular">{{ t('ops.lines.credits', { count: fmt.number(priceOf(periods)) }, priceOf(periods)) }}</dd>
+        </div>
         <div v-if="isReseller && cost > 0">
           <dt class="text-xs text-muted-foreground">{{ t('ops.renew.balanceAfter') }}</dt>
           <dd :class="['font-medium tabular', short && 'text-destructive']">{{ fmt.number(balance - cost) }}</dd>
         </div>
       </dl>
+      <p v-if="!isReseller && pkg && priceOf(periods) > 0" class="text-[13px] text-muted-foreground">{{ t('ops.renew.adminFree') }}</p>
       <p v-if="short" class="text-sm font-medium text-destructive" role="alert">
         {{ t('ops.renew.notEnough', { need: fmt.number(cost), have: fmt.number(balance) }, cost) }}
       </p>

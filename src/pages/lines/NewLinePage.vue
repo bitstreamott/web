@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Dices, Gift, Package as PackageIcon, UserPlus } from '@lucide/vue'
+import { Dices, Gift, Package as PackageIcon } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
@@ -12,11 +12,12 @@ import { toastError } from '@/api/errors'
 import { linesApi, packagesApi } from '@/api/ops'
 import type { Line, LineCreate, Package } from '@/api/types'
 import EmptyState from '@/components/common/EmptyState.vue'
-import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import EditorSection from '@/pages/content/shared/EditorSection.vue'
+import EditorShell from '@/pages/content/shared/EditorShell.vue'
 import { useFormat } from '@/composables/useFormat'
 import { randomLogin, randomPassword } from '@/lib/ops'
 import { zodForm } from '@/lib/zod-form'
@@ -63,15 +64,10 @@ const cost = computed(() => (isReseller.value ? costOf(pkg.value) : 0))
 const balance = computed(() => auth.user?.credits ?? 0)
 const short = computed(() => cost.value > balance.value)
 
-const showMore = ref(!isReseller.value)
 const { handleSubmit, setFieldValue, setErrors, isFieldDirty, isSubmitting } = useForm({
   validationSchema: zodForm(lineSchema),
   initialValues: { username: randomLogin(), password: randomPassword(), connection_policy: 'kick_oldest' as const, owner_id: String(auth.user?.id ?? '') },
 })
-function regenerate() {
-  setFieldValue('username', randomLogin())
-  setFieldValue('password', randomPassword())
-}
 
 const created = ref<Line | null>(null)
 const accessOpen = ref(false)
@@ -85,6 +81,7 @@ const create = useMutation({
   meta: { silent: true },
 })
 const onSubmit = handleSubmit(async (v) => {
+  if (isReseller.value && (!pkg.value || short.value)) return
   try {
     // is_restreamer and enabled have server defaults; resellers may not send is_restreamer at all.
     const body = {
@@ -123,20 +120,30 @@ const seg = (on: boolean) =>
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl">
-    <PageHeader :title="isReseller ? t('navReseller.newLine') : t('ops.lines.newLine')" :description="t('ops.lines.newSubtitle')" />
-
+  <EditorShell
+    :title="isReseller ? t('navReseller.newLine') : t('ops.lines.newLine')"
+    back-to="/lines"
+    :back-label="t('ops.lines.backToList')"
+    :sections="[
+      { id: 'plan', label: t('ops.lines.plan') },
+      { id: 'login', label: t('ops.lines.loginTitle') },
+      { id: 'client', label: t('ops.lines.clientTitle') },
+      { id: 'rules', label: t('ops.lines.accessRules') },
+    ]"
+    :dirty="false"
+    :saving="isSubmitting"
+    is-new
+    :save-label="submitText"
+    :above-bottom-nav="isReseller"
+    @save="onSubmit"
+  >
     <NoCreditsBanner />
-    <form class="flex flex-col gap-6 pb-28 md:pb-0" novalidate @submit.prevent="onSubmit">
-      <!-- 1. Type -->
-      <div class="flex rounded-lg bg-muted p-1" role="group" :aria-label="t('ops.lines.type')">
-        <button type="button" :class="seg(kind === 'trial')" :aria-pressed="kind === 'trial'" @click="kind = 'trial'"><Gift class="size-4" /> {{ t('status.trial') }}</button>
-        <button type="button" :class="seg(kind === 'paid')" :aria-pressed="kind === 'paid'" @click="kind = 'paid'"><PackageIcon class="size-4" /> {{ t('ops.lines.paid') }}</button>
-      </div>
-
-      <!-- 2. Plan -->
-      <fieldset>
-        <legend class="mb-2 text-sm font-medium">{{ t('ops.lines.plan') }}</legend>
+    <form class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
+      <EditorSection id="plan" :title="t('ops.lines.plan')" :description="t('ops.lines.newSubtitle')">
+        <div class="flex rounded-lg bg-muted p-1" role="group" :aria-label="t('ops.lines.type')">
+          <button type="button" :class="seg(kind === 'trial')" :aria-pressed="kind === 'trial'" @click="kind = 'trial'"><Gift class="size-4" /> {{ t('status.trial') }}</button>
+          <button type="button" :class="seg(kind === 'paid')" :aria-pressed="kind === 'paid'" @click="kind = 'paid'"><PackageIcon class="size-4" /> {{ t('ops.lines.paid') }}</button>
+        </div>
         <QueryError v-if="packages.error.value" :error="packages.error.value" @retry="packages.refetch()" />
         <div v-else-if="packages.isPending.value" class="grid gap-2 sm:grid-cols-2"><Skeleton v-for="i in 2" :key="i" class="h-20" /></div>
         <EmptyState v-else-if="!plans.length" :icon="PackageIcon" :title="t('ops.lines.noPlans')" :description="isReseller ? t('ops.lines.noPlansReseller') : t('ops.lines.noPlansAdmin')">
@@ -163,46 +170,46 @@ const seg = (on: boolean) =>
             </span>
           </button>
         </div>
-        <button v-if="!isReseller && plans.length" type="button" class="mt-2 text-sm text-muted-foreground underline-offset-4 hover:underline" @click="packageId = null">
+        <button v-if="!isReseller && plans.length" type="button" class="self-start text-sm text-muted-foreground underline-offset-4 hover:underline" @click="packageId = null">
           {{ t('ops.lines.noPackage') }}
         </button>
-      </fieldset>
+      </EditorSection>
 
-      <!-- 3. Login -->
-      <div class="grid gap-4 sm:grid-cols-2">
-        <FormInput name="username" plain autocomplete="off" :label="t('ops.access.username')" />
-        <FormInput name="password" plain autocomplete="off" :label="t('ops.access.password')" />
-        <Button type="button" variant="ghost" size="sm" class="justify-self-start sm:col-span-2" @click="regenerate"><Dices /> {{ t('ops.lines.regenerate') }}</Button>
-        <FormInput name="client_name" autocomplete="off" :label="t('ops.lines.clientName')" :description="t('ops.lines.clientNameHint')" />
-        <FormInput name="client_phone" type="tel" inputmode="tel" autocomplete="off" :label="t('ops.lines.clientPhone')" :description="t('ops.lines.clientPhoneHint', { cc: auth.user?.phone_country_code || '55' })" />
-        <FormInput name="reseller_notes" class="sm:col-span-2" :label="t('ops.lines.clientNote')" :description="t('ops.lines.clientNoteHint')" />
-      </div>
+      <EditorSection id="login" :title="t('ops.lines.loginTitle')" :description="t('ops.lines.loginHint')">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-1">
+            <FormInput name="username" plain autocomplete="off" :label="t('ops.access.username')" />
+            <Button type="button" variant="ghost" size="sm" class="self-start" @click="setFieldValue('username', randomLogin())"><Dices /> {{ t('ops.lines.newUsername') }}</Button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <FormInput name="password" plain autocomplete="off" :label="t('ops.access.password')" />
+            <Button type="button" variant="ghost" size="sm" class="self-start" @click="setFieldValue('password', randomPassword())"><Dices /> {{ t('ops.lines.newPassword') }}</Button>
+          </div>
+        </div>
+      </EditorSection>
 
-      <!-- More options -->
-      <div class="rounded-xl border">
-        <button type="button" class="flex min-h-12 w-full items-center justify-between px-4 text-sm font-medium" :aria-expanded="showMore" @click="showMore = !showMore">
-          {{ t('ops.lines.moreOptions') }}
-          <ChevronDown :class="['size-4 transition-transform', showMore && 'rotate-180']" aria-hidden="true" />
-        </button>
-        <div v-show="showMore" class="border-t p-4"><LineAdvancedFields show-expiry /></div>
-      </div>
+      <EditorSection id="client" :title="t('ops.lines.clientTitle')" :description="t('ops.lines.clientHint')">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <FormInput name="client_name" autocomplete="off" :label="t('ops.lines.clientName')" :description="t('ops.lines.clientNameHint')" />
+          <FormInput name="client_phone" type="tel" inputmode="tel" autocomplete="off" :label="t('ops.lines.clientPhone')" :description="t('ops.lines.clientPhoneHint', { cc: auth.user?.phone_country_code || '55' })" />
+          <FormInput name="client_telegram" autocomplete="off" :label="t('ops.lines.clientTelegram')" :description="t('ops.lines.clientTelegramHint')" />
+          <FormInput name="reseller_notes" :label="t('ops.lines.clientNote')" :description="t('ops.lines.clientNoteHint')" />
+        </div>
+      </EditorSection>
+
+      <EditorSection id="rules" :title="t('ops.lines.accessRules')" :description="t('ops.lines.accessRulesHint')">
+        <LineAdvancedFields show-expiry />
+      </EditorSection>
 
       <ModuleFormFields ref="modFields" form="line" />
-
-      <!-- Submit: pinned on phones, above the bottom bar -->
-      <div :class="['fixed inset-x-0 z-20', isReseller ? 'bottom-[calc(56px+env(safe-area-inset-bottom))]' : 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]']" class=" border-t bg-background/95 p-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
-        <div class="mx-auto flex max-w-2xl flex-col gap-1.5 md:flex-row md:items-center md:justify-between">
-          <p v-if="isReseller && (short || cost > 0)" :class="['text-sm tabular', short ? 'font-medium text-destructive' : 'text-muted-foreground']" aria-live="polite">
-            {{ short ? t('ops.renew.notEnough', { need: fmt.number(cost), have: fmt.number(balance) }, cost) : t('ops.lines.balanceAfter', { count: fmt.number(balance - cost) }, balance - cost) }}
-          </p>
-          <span v-else />
-          <Button type="submit" size="lg" class="h-12 text-base md:h-10 md:text-sm" :disabled="(isReseller && (!pkg || short)) || isSubmitting">
-            <UserPlus /> {{ submitText }}
-          </Button>
-        </div>
-      </div>
     </form>
 
-    <AccessDialog v-model:open="accessOpen" :line="created" />
-  </div>
+    <template #footer>
+      <p v-if="isReseller && (short || cost > 0)" :class="['text-sm tabular', short ? 'font-medium text-destructive' : 'text-muted-foreground']" aria-live="polite">
+        {{ short ? t('ops.renew.notEnough', { need: fmt.number(cost), have: fmt.number(balance) }, cost) : t('ops.lines.balanceAfter', { count: fmt.number(balance - cost) }, balance - cost) }}
+      </p>
+    </template>
+  </EditorShell>
+
+  <AccessDialog v-model:open="accessOpen" :line="created" />
 </template>

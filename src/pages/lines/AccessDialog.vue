@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Copy, ExternalLink, MessageCircle, Pencil, Share2 } from '@lucide/vue'
+import { Check, ChevronDown, Copy, MessageCircle, Pencil, Share2 } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,15 +13,14 @@ import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useFormat } from '@/composables/useFormat'
 import { copyText, fillTemplate, findPhone, formatPhone, lineStatus, normalizePhone, whatsappUrl } from '@/lib/ops'
 import { useAuthStore } from '@/stores/auth'
 import { useWaTemplate } from './whatsapp'
 
 /**
- * Everything a client needs to start watching: Xtream login, playlist links, QR code,
- * and a ready WhatsApp message. Opened after create and from every line row.
+ * Everything a client needs to start watching: Xtream login, QR code and a ready
+ * WhatsApp message. Opened after create and from every line row. Playlist links: PlaylistDialog.
  */
 const props = defineProps<{ line: Line | null }>()
 const open = defineModel<boolean>('open', { default: false })
@@ -37,26 +36,10 @@ const links = useQuery({
   meta: { silent: true },
 })
 
-const tab = ref<'xtream' | 'playlist'>('xtream')
 const qrOpen = ref(false)
-const format = ref<'m3u' | 'm3u_plus'>('m3u_plus')
-const output = ref<'ts' | 'hls' | 'mpd' | 'auto'>('ts')
-
-// "auto" asks get.php for links with no extension: the player picks how to
-// open them and the server answers with TS by default.
-const playlistUrl = computed(() => {
-  const l = links.data.value
-  if (!l) return ''
-  const ts = format.value === 'm3u_plus' ? l.m3u_plus : l.m3u
-  if (output.value === 'auto') return ts.replace(/output=ts\b/, 'output=auto')
-  if (output.value === 'mpd') return ts.replace(/output=ts\b/, 'output=mpd')
-  if (format.value === 'm3u_plus') return output.value === 'hls' ? l.m3u_plus_hls : l.m3u_plus
-  return output.value === 'hls' ? l.m3u.replace(/output=ts\b/, 'output=m3u8') : l.m3u
-})
 const qrValue = computed(() => {
   const l = links.data.value
-  if (!l) return ''
-  return tab.value === 'xtream' ? JSON.stringify({ server: l.server_url, username: l.username, password: l.password }) : playlistUrl.value
+  return l ? JSON.stringify({ server: l.server_url, username: l.username, password: l.password }) : ''
 })
 
 const expires = computed(() => (props.line?.exp_date ? fmt.date(props.line.exp_date) : t('ops.common.never')))
@@ -100,8 +83,6 @@ async function share() {
     // closed the share sheet
   }
 }
-const seg = (on: boolean) =>
-  ['h-9 flex-1 rounded-md px-3 text-sm font-medium transition-colors md:h-7 md:text-[13px]', on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground']
 </script>
 
 <template>
@@ -114,57 +95,18 @@ const seg = (on: boolean) =>
 
       <QueryError v-if="links.error.value" :error="links.error.value" @retry="links.refetch()" />
       <div v-else class="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto]">
-        <Tabs v-model="tab" class="min-w-0">
-          <TabsList class="w-full">
-            <TabsTrigger value="xtream" class="flex-1">{{ t('ops.access.xtream') }}</TabsTrigger>
-            <TabsTrigger value="playlist" class="flex-1">{{ t('ops.access.playlist') }}</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="xtream" class="mt-3 flex flex-col gap-3">
-            <template v-if="links.data.value">
-              <CopyField :label="t('ops.access.server')" :value="links.data.value.server_url" mono />
-              <CopyField :label="t('ops.access.username')" :value="links.data.value.username" mono />
-              <CopyField :label="t('ops.access.password')" :value="links.data.value.password" mono />
-              <Button variant="outline" class="h-10 self-start" @click="copy('all')">
-                <Check v-if="copied === 'all'" class="text-success" /><Copy v-else />
-                {{ copied === 'all' ? t('common.copied') : t('ops.common.copyAll') }}
-              </Button>
-            </template>
-            <Skeleton v-for="i in 3" v-else :key="i" class="h-14 w-full" />
-          </TabsContent>
-
-          <TabsContent value="playlist" class="mt-3 flex flex-col gap-3">
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div class="flex flex-col gap-1.5">
-                <span id="acc-format" class="text-xs font-medium text-muted-foreground">{{ t('ops.access.format') }}</span>
-                <div class="flex rounded-lg bg-muted p-0.5" role="group" aria-labelledby="acc-format">
-                  <button type="button" :class="seg(format === 'm3u_plus')" :aria-pressed="format === 'm3u_plus'" @click="format = 'm3u_plus'">{{ t('ops.access.m3uPlus') }}</button>
-                  <button type="button" :class="seg(format === 'm3u')" :aria-pressed="format === 'm3u'" @click="format = 'm3u'">M3U</button>
-                </div>
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <span id="acc-output" class="text-xs font-medium text-muted-foreground">{{ t('ops.access.output') }}</span>
-                <div class="flex rounded-lg bg-muted p-0.5" role="group" aria-labelledby="acc-output">
-                  <button type="button" :class="seg(output === 'ts')" :aria-pressed="output === 'ts'" @click="output = 'ts'">TS</button>
-                  <button type="button" :class="seg(output === 'hls')" :aria-pressed="output === 'hls'" @click="output = 'hls'">HLS</button>
-                  <button type="button" :class="seg(output === 'mpd')" :aria-pressed="output === 'mpd'" @click="output = 'mpd'">DASH</button>
-                  <button type="button" :class="seg(output === 'auto')" :aria-pressed="output === 'auto'" @click="output = 'auto'">{{ t('ops.access.outputAuto') }}</button>
-                </div>
-              </div>
-            </div>
-            <p class="text-[13px] text-muted-foreground">{{ format === 'm3u_plus' ? t('ops.access.m3uPlusHint') : t('ops.access.m3uHint') }}</p>
-            <p v-if="output === 'auto'" class="text-[13px] text-muted-foreground">{{ t('ops.access.outputAutoHint') }}</p>
-            <p v-if="output === 'mpd'" class="text-[13px] text-muted-foreground">{{ t('ops.access.outputMpdHint') }}</p>
-            <template v-if="links.data.value">
-              <CopyField :label="t('ops.access.playlistUrl')" :value="playlistUrl" mono />
-              <Button variant="ghost" size="sm" as-child class="self-start">
-                <a :href="playlistUrl" target="_blank" rel="noopener noreferrer"><ExternalLink /> {{ t('ops.common.open') }}</a>
-              </Button>
-              <CopyField :label="t('ops.access.epgUrl')" :value="links.data.value.xmltv" mono />
-            </template>
-            <Skeleton v-for="i in 2" v-else :key="i" class="h-14 w-full" />
-          </TabsContent>
-        </Tabs>
+        <div class="flex min-w-0 flex-col gap-3">
+          <template v-if="links.data.value">
+            <CopyField :label="t('ops.access.server')" :value="links.data.value.server_url" mono />
+            <CopyField :label="t('ops.access.username')" :value="links.data.value.username" mono />
+            <CopyField :label="t('ops.access.password')" :value="links.data.value.password" mono />
+            <Button variant="outline" class="h-10 self-start" @click="copy('all')">
+              <Check v-if="copied === 'all'" class="text-success" /><Copy v-else />
+              {{ copied === 'all' ? t('common.copied') : t('ops.common.copyAll') }}
+            </Button>
+          </template>
+          <Skeleton v-for="i in 3" v-else :key="i" class="h-14 w-full" />
+        </div>
 
         <!-- QR: right column on desktop, collapsible on phones -->
         <!-- A real button: the <summary> did not toggle on some phones (persona-reseller bug 5). -->
@@ -180,7 +122,7 @@ const seg = (on: boolean) =>
         <div class="hidden flex-col items-center gap-2 md:flex">
           <QrCode :value="qrValue" :label="t('ops.access.qrLabel', { name: line.username ?? '' })" />
           <p class="max-w-[220px] text-center text-xs text-muted-foreground">
-            {{ tab === 'xtream' ? t('ops.access.qrXtream') : t('ops.access.qrPlaylist') }}
+            {{ t('ops.access.qrXtream') }}
           </p>
         </div>
       </div>

@@ -11,6 +11,8 @@ export const lineSchema = z.object({
   client_name: z.string().trim().max(100, msg('validation.maxLength', { max: 100 })).optional(),
   // The server adds the country code and checks again; this only catches letters and typos.
   client_phone: z.string().trim().regex(/^(\+?[\d\s().-]{8,20})?$/, 'ops.lines.phoneInvalid').optional(),
+  // @name, t.me/name or https://t.me/name: the server keeps the bare name.
+  client_telegram: z.string().trim().max(64, msg('validation.maxLength', { max: 64 })).optional(),
   notes: z.string().optional(),
   max_connections: z.string().regex(/^\d*$/, 'validation.invalid').optional(),
   connection_policy: z.enum(['kick_oldest', 'reject']).optional(),
@@ -41,6 +43,7 @@ export function toFormValues(l: Line): LineFormValues {
     reseller_notes: l.reseller_notes ?? '',
     client_name: l.client_name ?? '',
     client_phone: l.client_phone ? `+${l.client_phone}` : '',
+    client_telegram: l.client_telegram ? `@${l.client_telegram}` : '',
     notes: l.notes ?? '',
     max_connections: l.max_connections != null ? String(l.max_connections) : '',
     connection_policy: l.connection_policy ?? 'kick_oldest',
@@ -71,6 +74,7 @@ export function advancedPayload(v: LineFormValues, dirty: (name: keyof LineFormV
   if (dirty('reseller_notes')) out.reseller_notes = v.reseller_notes ?? ''
   if (dirty('client_name')) out.client_name = v.client_name ?? ''
   if (dirty('client_phone')) out.client_phone = v.client_phone ?? ''
+  if (dirty('client_telegram')) out.client_telegram = v.client_telegram ?? ''
   if (dirty('hide_adult')) out.hide_adult = Boolean(v.hide_adult)
   if (admin) {
     if (dirty('notes')) out.notes = v.notes ?? ''
