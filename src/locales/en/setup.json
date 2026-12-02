@@ -74,9 +74,12 @@
       }
     },
     "license": {
-      "body": "Finishing setup activates your free license. Bitstream is free, with no limits. We send only this panel's ID, address and version. Nothing about your clients.",
-      "email": "Email for license notices (optional)",
-      "emailHint": "Only sent if you fill it in. We use it to tell you about updates or problems with your license."
+      "body": "Bitstream is free, with no limits. To finish, enter your free license key. Get it on our site: it takes a minute. We only receive this panel's ID, address and version. Nothing about your clients.",
+      "get": "Get your free key at bitstreamott.com",
+      "key": "License key",
+      "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX. One key works on one panel.",
+      "keyRequired": "Enter your license key.",
+      "keyInvalid": "This is not a valid key. It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     }
   }
 }

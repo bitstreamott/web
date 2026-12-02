@@ -353,7 +353,7 @@ export interface paths {
         put?: never;
         /**
          * Finish first run setup
-         * @description Unauthenticated, and only while setup is not complete; afterwards it returns `409 setup_already_complete`. Creates the first admin, stores the base settings and signs the admin in (same response as login). The `cloudflare` block is required: the server checks the token and zone with Cloudflare again and writes the panel DNS records before it creates the admin, then sets `panel_url` to `https://<panel_domain>`, stores the token encrypted (same setting as the Cloudflare page) and starts the dns-01 certificate in the background. Failures are `400 validation_failed` with `details.fields` and `details.reasons` keyed `cloudflare.<field>`. Only `BS_SETUP_SKIP_CLOUDFLARE=1` on the control process (test labs) lifts the requirement. The free license is required too: the server registers the panel with the license server (panel id, panel URL, version, and `license_email` only if given) before it creates the admin. When the license server cannot be reached it answers `502 license_server_unreachable` and creates nothing: try again. `BS_LICENSE_SKIP=1` (test labs) lifts this. Needs the one time setup code printed by the installer in `X-BS-Setup-Code`, unless the connection comes straight from the panel host's loopback (an SSH tunnel) with no proxy forwarding headers.
+         * @description Unauthenticated, and only while setup is not complete; afterwards it returns `409 setup_already_complete`. Creates the first admin, stores the base settings and signs the admin in (same response as login). The `cloudflare` block is required: the server checks the token and zone with Cloudflare again and writes the panel DNS records before it creates the admin, then sets `panel_url` to `https://<panel_domain>`, stores the token encrypted (same setting as the Cloudflare page) and starts the dns-01 certificate in the background. Failures are `400 validation_failed` with `details.fields` and `details.reasons` keyed `cloudflare.<field>`. Only `BS_SETUP_SKIP_CLOUDFLARE=1` on the control process (test labs) lifts the requirement. The free license is required too: `license_key` is the key the owner gets at https://bitstreamott.com/get-license (panels never create keys). The server ties it to this panel with the license server (key, panel id, panel URL, version) before it creates the admin. A key that does not exist is `400 license_key_unknown`; a key another panel uses is `409 license_key_in_use`. When the license server cannot be reached it answers `502 license_server_unreachable` and creates nothing: try again. `BS_LICENSE_SKIP=1` (test labs) lifts this. Needs the one time setup code printed by the installer in `X-BS-Setup-Code`, unless the connection comes straight from the panel host's loopback (an SSH tunnel) with no proxy forwarding headers.
          *
          *     Roles: `admin`.
          */
@@ -2547,6 +2547,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/processes/{pid}/kill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a ghost ffmpeg
+         * @description Stops an ffmpeg on the node's machine that no node runs (`ghost` in the process list): left by a crash, an old install or other software.
+         *     The node sends SIGTERM, then SIGKILL after 3 seconds. It refuses its own ffmpeg (stop the channel or job instead), any other program,
+         *     and processes of other users (it does not run as root). `409 node_offline`, `409 node_too_old` or `409 kill_refused` with the reason.
+         *
+         *     Channels a node still runs after they were deleted or moved are stopped on their own: the panel resends that node its config within about a minute.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["killNodeProcess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/processes": {
         parameters: {
             query?: never;
@@ -4005,8 +4031,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Activate the free license again
-         * @description Registers this panel with the license server again and refreshes the status. The same panel always gets the same key. `email` is optional and sent only when given. `502 license_server_unreachable` when the server cannot be reached: nothing changes, try again later.
+         * Activate a license key
+         * @description Ties a key from https://bitstreamott.com/get-license to this panel and refreshes the status. Without `license_key` it activates the stored key again (`400 license_key_required` when there is none). A key that does not exist is `400 license_key_unknown`; a key another panel uses is `409 license_key_in_use`. `502 license_server_unreachable` when the server cannot be reached: nothing changes, try again later.
          *
          *     Roles: `admin`. API key scopes: `license:write`.
          */
@@ -8243,7 +8269,7 @@ export interface components {
             id: string;
             /** @enum {string} */
             state: "running" | "done" | "failed";
-            /** @description Empty unless failed: host_key_mismatch, ssh_auth_failed, ssh_key_invalid, ssh_unreachable, arch_mismatch, shared_host, upload_failed, install_failed, install_timeout, ssh_failed. */
+            /** @description Empty unless failed: host_key_mismatch, ssh_auth_failed, ssh_key_invalid, ssh_unreachable, not_root, arch_mismatch, shared_host, upload_failed, install_failed, install_timeout, ssh_failed. */
             error_code: string;
             /** @description Why it failed, in English (no secrets). Show error_code translated. */
             error: string;
@@ -8339,6 +8365,11 @@ export interface components {
              * @example 5521998765432
              */
             client_phone?: string;
+            /**
+             * @description Optional Telegram username, stored without @. On write, @name, t.me/name and https://t.me/name are accepted. Letters, digits and _, up to 32.
+             * @example maria_tv
+             */
+            client_telegram?: string;
             /**
              * Format: int64
              * @description Unique id.
@@ -8489,6 +8520,11 @@ export interface components {
              */
             client_phone?: string;
             /**
+             * @description Optional Telegram username, stored without @. On write, @name, t.me/name and https://t.me/name are accepted. Letters, digits and _, up to 32.
+             * @example maria_tv
+             */
+            client_telegram?: string;
+            /**
              * @description Login used by IPTV apps. Generated when omitted on create. Letters, digits and `._@-`.
              * @example joao2291
              */
@@ -8596,6 +8632,11 @@ export interface components {
              * @example 5521998765432
              */
             client_phone?: string;
+            /**
+             * @description Optional Telegram username, stored without @. On write, @name, t.me/name and https://t.me/name are accepted. Letters, digits and _, up to 32.
+             * @example maria_tv
+             */
+            client_telegram?: string;
             /**
              * @description Login used by IPTV apps. Generated when omitted on create. Letters, digits and `._@-`.
              * @example joao2291
@@ -10235,9 +10276,9 @@ export interface components {
             username: string;
             /** @example k8Jw2pQz */
             password: string;
-            /** @example http://tv.example.com/get.php?username=joao2291&password=k8Jw2pQz&type=m3u&output=ts */
+            /** @example http://tv.example.com/get.php?username=joao2291&password=k8Jw2pQz&type=m3u */
             m3u: string;
-            /** @example http://tv.example.com/get.php?username=joao2291&password=k8Jw2pQz&type=m3u_plus&output=ts */
+            /** @example http://tv.example.com/get.php?username=joao2291&password=k8Jw2pQz&type=m3u_plus */
             m3u_plus: string;
             /** @example http://tv.example.com/get.php?username=joao2291&password=k8Jw2pQz&type=m3u_plus&output=m3u8 */
             m3u_plus_hls: string;
@@ -10412,6 +10453,10 @@ export interface components {
              * @description ffmpeg spawned by the node for this stream.
              */
             stream_id: number | null;
+            /** @description An ffmpeg on a node's machine that no node runs (not a channel, not a job of bs-node). */
+            ghost: boolean;
+            /** @description A ghost the node can stop (it runs as the node's user and the node is online). */
+            killable: boolean;
         };
         Process: {
             /**
@@ -11121,10 +11166,10 @@ export interface components {
              */
             locale?: "en" | "pt-BR" | "es";
             /**
-             * @description Optional. Sent to the license server with the activation, only when filled in.
-             * @example owner@example.com
+             * @description Key from https://bitstreamott.com/get-license (BSL-XXXXX-XXXXX-XXXXX-XXXXX). Required unless the server runs as a test lab.
+             * @example BSL-ABCDE-FGHIJ-KLMNO-PQRS2
              */
-            license_email?: string;
+            license_key?: string;
             /**
              * @description Register a streaming node on this same machine (delivery_mode proxy, or redirect when `cloudflare.node_domain` is set).
              * @example true
@@ -17794,6 +17839,28 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    killNodeProcess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listMachineProcesses: {
         parameters: {
             query?: never;
@@ -20183,10 +20250,10 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description Optional contact email for license notices.
-                     * @example owner@example.com
+                     * @description Key from https://bitstreamott.com/get-license. Case and spaces around it are ignored. Empty activates the stored key again.
+                     * @example BSL-ABCDE-FGHIJ-KLMNO-PQRS2
                      */
-                    email?: string | null;
+                    license_key?: string;
                 };
             };
         };
@@ -20203,6 +20270,15 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            /** @description The key is already used by another panel (`license_key_in_use`). Get a new free key at https://bitstreamott.com/get-license. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
             /** @description The license server could not be reached (`license_server_unreachable`) or refused (`license_rejected`). */
             502: {

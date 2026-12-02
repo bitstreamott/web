@@ -89,6 +89,10 @@ import type {
 } from './types'
 
 /** List envelope from the spec: {"data": [...], "meta": {...}}. */
+/** Free keys come only from our site, never from the panel itself. */
+export const GET_LICENSE_URL = 'https://bitstreamott.com/get-license'
+export const LICENSE_KEY = /^BSL(-[A-Z2-7]{5}){4}$/
+
 export interface List<T> {
   data: T[]
   meta: PageMeta
@@ -214,6 +218,8 @@ export const opsNodesApi = {
   tuning: (id: number) => api<{ data: TuningSuggestion[] }>(`/nodes/${id}/tuning`).then((r) => r.data),
   streams: (id: number, query: ListParams = {}) => api<List<NodeStreamRow>>(`/nodes/${id}/streams`, { query }),
   systemTuning: (id: number) => api<NodeSystemTuning>(`/nodes/${id}/system-tuning`),
+  /** Stops a ghost ffmpeg on the node's machine (SIGTERM, then SIGKILL after 3 s). */
+  killProcess: (id: number, pid: number) => api<void>(`/nodes/${id}/processes/${pid}/kill`, { method: 'POST' }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),
@@ -315,7 +321,7 @@ export const settingsApi = {
   flushCache: (targets: CacheTarget[]) => api<{ flushed: string[] }>('/cache/flush', { body: { targets } }),
   version: () => api<SystemVersion>('/system/version'),
   license: () => api<LicenseStatus>('/license'),
-  activateLicense: (email?: string) => api<LicenseStatus>('/license/activate', { body: email ? { email } : {} }),
+  activateLicense: (license_key?: string) => api<LicenseStatus>('/license/activate', { body: license_key ? { license_key } : {} }),
 }
 
 export const accountApi = {

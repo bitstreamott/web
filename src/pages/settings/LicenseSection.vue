@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { BadgeCheck, RefreshCw } from '@lucide/vue'
+import { BadgeCheck, ExternalLink, RefreshCw } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { settingsApi } from '@/api/ops'
+import { GET_LICENSE_URL, LICENSE_KEY, settingsApi } from '@/api/ops'
 import type { LicenseStatus } from '@/api/types'
 import CopyField from '@/components/common/CopyField.vue'
 import QueryError from '@/components/common/QueryError.vue'
@@ -22,7 +22,9 @@ const qc = useQueryClient()
 const auth = useAuthStore()
 const q = useQuery({ queryKey: ['license'], queryFn: settingsApi.license, meta: { silent: true } })
 const lic = computed(() => q.data.value)
-const email = ref('')
+const key = ref('')
+const keyOK = computed(() => !key.value.trim() || LICENSE_KEY.test(key.value.trim().toUpperCase()))
+const getLicenseHref = `${GET_LICENSE_URL}?panel=${encodeURIComponent(location.host)}`
 
 const tone: Record<LicenseStatus['status'], string> = {
   active: 'bg-success/12 text-success ring-success/25',
@@ -31,10 +33,10 @@ const tone: Record<LicenseStatus['status'], string> = {
 }
 
 const activate = useMutation({
-  mutationFn: () => settingsApi.activateLicense(email.value.trim() || undefined),
+  mutationFn: () => settingsApi.activateLicense(key.value.trim().toUpperCase() || undefined),
   onSuccess: (l) => {
     qc.setQueryData(['license'], l)
-    email.value = ''
+    key.value = ''
     toast.success(t('ops.settings.license.activated'))
   },
 })
@@ -92,16 +94,36 @@ const lastCheck = computed(() => {
 
     <Card v-if="auth.can('license:write')">
       <CardHeader>
-        <CardTitle>{{ t('ops.settings.license.activateTitle') }}</CardTitle>
-        <CardDescription>{{ t('ops.settings.license.activateBody') }}</CardDescription>
+        <CardTitle>{{ t(lic.license_key ? 'ops.settings.license.activateTitle' : 'ops.settings.license.enterTitle') }}</CardTitle>
+        <CardDescription>{{ t(lic.license_key ? 'ops.settings.license.activateBody' : 'ops.settings.license.enterBody') }}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <form class="flex flex-col gap-3 md:flex-row md:items-end" @submit.prevent="activate.mutate()">
+      <CardContent class="flex flex-col gap-3">
+        <a
+          :href="getLicenseHref"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {{ t('ops.settings.license.get') }} <ExternalLink class="size-3.5" aria-hidden="true" />
+        </a>
+        <form class="flex flex-col gap-3 md:flex-row md:items-end" @submit.prevent="keyOK && activate.mutate()">
           <div class="flex flex-1 flex-col gap-1.5">
-            <Label for="lic-email">{{ t('ops.settings.license.email') }}</Label>
-            <Input id="lic-email" v-model="email" type="email" autocomplete="email" inputmode="email" class="h-11 md:h-9" />
+            <Label for="lic-key">{{ t('ops.settings.license.key') }}</Label>
+            <Input
+              id="lic-key"
+              v-model="key"
+              placeholder="BSL-XXXXX-XXXXX-XXXXX-XXXXX"
+              autocomplete="off"
+              spellcheck="false"
+              :aria-invalid="!keyOK"
+              aria-describedby="lic-key-hint"
+              class="h-11 font-mono md:h-9"
+            />
+            <p id="lic-key-hint" :class="['text-xs', keyOK ? 'text-muted-foreground' : 'text-destructive']">
+              {{ t(keyOK ? (lic.license_key ? 'ops.settings.license.keyHintChange' : 'ops.settings.license.keyHint') : 'ops.settings.license.keyInvalid') }}
+            </p>
           </div>
-          <Button type="submit" class="h-10 md:h-9" :disabled="activate.isPending.value">
+          <Button type="submit" class="h-10 md:h-9" :disabled="activate.isPending.value || !keyOK || (!lic.license_key && !key.trim())">
             <RefreshCw :class="activate.isPending.value ? 'animate-spin' : ''" /> {{ t('ops.settings.license.activate') }}
           </Button>
         </form>

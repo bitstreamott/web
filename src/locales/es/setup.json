@@ -74,9 +74,12 @@
       }
     },
     "license": {
-      "body": "Al terminar, se activa tu licencia gratuita. Bitstream es gratis, sin límites. Solo enviamos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
-      "email": "Email para avisos de la licencia (opcional)",
-      "emailHint": "Solo se envía si lo completas. Lo usamos para avisarte de actualizaciones o problemas con tu licencia."
+      "body": "Bitstream es gratis, sin límites. Para terminar, ingresa tu clave de licencia gratuita. Obtenla en nuestro sitio: toma un minuto. Solo recibimos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
+      "get": "Obtén tu clave gratis en bitstreamott.com",
+      "key": "Clave de licencia",
+      "keyHint": "Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Una clave sirve para un panel.",
+      "keyRequired": "Ingresa tu clave de licencia.",
+      "keyInvalid": "Esta clave no es válida. Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     }
   }
 }

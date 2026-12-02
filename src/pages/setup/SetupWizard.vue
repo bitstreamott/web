@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, LoaderCircle, Lock, PartyPopper, Server, Timer } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, ExternalLink, LoaderCircle, Lock, PartyPopper, Server, Timer } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -8,7 +8,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { z } from 'zod'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
-import { settingsApi } from '@/api/ops'
+import { GET_LICENSE_URL, LICENSE_KEY, settingsApi } from '@/api/ops'
 import { setupApi } from '@/api/setup'
 import type { SetupCloudflare, SetupRequest } from '@/api/types'
 import PreferenceMenus from '@/components/app/PreferenceMenus.vue'
@@ -57,7 +57,7 @@ const schema = z
       confirm: z.string(),
     }),
     locale: z.string(),
-    license_email: z.union([z.literal(''), z.email('validation.email')]).optional(),
+    license_key: z.string().trim().optional(),
     timezone: z.string().min(1, 'validation.required'),
     domain: z.object({
       server_name: z.string().trim().min(1, 'validation.required'),
@@ -80,6 +80,9 @@ const schema = z
   .superRefine((v, ctx) => {
     if (v.admin.password !== v.admin.confirm)
       ctx.addIssue({ code: 'custom', path: ['admin', 'confirm'], message: 'validation.passwordsMatch' })
+    const key = v.license_key?.toUpperCase() ?? ''
+    if (licenseRequired.value && !key) ctx.addIssue({ code: 'custom', path: ['license_key'], message: 'setup.license.keyRequired' })
+    else if (key && !LICENSE_KEY.test(key)) ctx.addIssue({ code: 'custom', path: ['license_key'], message: 'setup.license.keyInvalid' })
   })
 
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -91,7 +94,7 @@ const { values, validateField, setFieldValue, setFieldError, handleSubmit, isSub
     setup_code: new URLSearchParams(location.search).get('code') ?? '',
     admin: { username: 'admin', email: '', password: '', confirm: '' },
     locale: locale.value,
-    license_email: '',
+    license_key: '',
     timezone: browserTz,
     domain: { server_name: '' },
     first_node: { mode: 'local' as 'local' | 'later' },
@@ -112,6 +115,8 @@ watch(
 const cfRequired = computed(() => !DEMO && status.data.value?.cloudflare_required !== false)
 // The free license is activated when setup finishes (off only with BS_LICENSE_SKIP in test labs).
 const licenseRequired = computed(() => !DEMO && status.data.value?.license_required !== false)
+// The key comes only from our site; the panel address is pre-filled there.
+const getLicenseHref = `${GET_LICENSE_URL}?panel=${encodeURIComponent(location.host)}`
 const cfReady = ref(false)
 const cfStep = ref<{ block: () => SetupCloudflare; showError: (e: unknown) => void } | null>(null)
 const cfSent = ref(false)
@@ -187,7 +192,7 @@ const finish = handleSubmit(async (v) => {
             locale: v.locale as Locale,
             timezone: v.timezone,
             local_node: v.first_node.mode === 'local',
-            license_email: v.license_email?.trim() || undefined,
+            license_key: v.license_key?.trim().toUpperCase() || undefined,
             cloudflare: cloudflare as SetupRequest['cloudflare'],
           },
           v.setup_code,
@@ -413,13 +418,22 @@ const cardBase =
                   <BadgeCheck class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span>{{ t('setup.license.body') }}</span>
                 </p>
+                <a
+                  :href="getLicenseHref"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex w-fit items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {{ t('setup.license.get') }} <ExternalLink class="size-3.5" aria-hidden="true" />
+                </a>
                 <FormInput
-                  name="license_email"
-                  type="email"
-                  :label="t('setup.license.email')"
-                  :description="t('setup.license.emailHint')"
-                  autocomplete="email"
-                  inputmode="email"
+                  name="license_key"
+                  :label="t('setup.license.key')"
+                  :description="t('setup.license.keyHint')"
+                  placeholder="BSL-XXXXX-XXXXX-XXXXX-XXXXX"
+                  autocomplete="off"
+                  spellcheck="false"
+                  class="font-mono"
                 />
               </div>
               <p v-if="submitError" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{{ submitError }}</p>
