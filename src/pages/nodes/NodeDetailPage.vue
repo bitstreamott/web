@@ -26,6 +26,7 @@ import { useListState } from '@/composables/useListState'
 import { copyText } from '@/lib/ops'
 import NodeAiExplain from './NodeAiExplain.vue'
 import NodeDomainsCard from './NodeDomainsCard.vue'
+import NodeCapacityCard from './NodeCapacityCard.vue'
 import NodeMachineCard from './NodeMachineCard.vue'
 import { nodeStatus } from './nodeStatus'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
@@ -240,6 +241,7 @@ const linkSpeed = computed(() => (live.value.interfaces ?? []).reduce((a, i) => 
     </section>
 
     <NodeDomainsCard v-if="n" :node-id="id" />
+    <NodeCapacityCard v-if="n" :node="n" />
     <NodeMachineCard v-if="n" :node="n" />
 
     <!-- Tuning -->

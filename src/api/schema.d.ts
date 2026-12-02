@@ -2571,6 +2571,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/capacity-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test what a server can serve
+         * @description The node measures its machine again (about 20 seconds, with a speed test against Cloudflare) and answers with the
+         *     result. It is also stored in the node's `inventory.capacity`. The node's `max_clients` takes the new `clients` number,
+         *     unless someone typed `max_clients` by hand. Every node runs this test once on its first start.
+         *     `409 node_offline` or `409 node_too_old`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["testNodeCapacity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{id}/processes/{pid}/kill": {
         parameters: {
             query?: never;
@@ -9577,6 +9602,7 @@ export interface components {
         };
         /** @description What the node reports about its machine. */
         NodeInventory: {
+            capacity?: components["schemas"]["NodeCapacity"];
             /** @example AMD EPYC 7543 32-Core Processor */
             cpu_model?: string;
             /** Format: int32 */
@@ -11237,9 +11263,59 @@ export interface components {
             ipv4?: string | null;
             ipv6?: string | null;
         };
+        /**
+         * @description What one machine can serve, from a test run on it: CPU, memory, free disk, network card and a speed test
+         *     against Cloudflare (speed.cloudflare.com). The standard numbers: 3 Mb/s per viewer and per channel downloaded,
+         *     50 MB of memory and 0.02 core per channel, 50 KB per viewer, about 1000 viewers per core, 20 % kept spare.
+         *     Memory for the system and bs-node is set aside first, and for the panel, PostgreSQL and Redis when they run
+         *     on the same machine. Disk for movies and the TV archive is not counted.
+         */
+        NodeCapacity: {
+            /** Format: date-time */
+            at?: string;
+            /** Format: int32 */
+            cores?: number;
+            /** Format: int64 */
+            mem_bytes?: number;
+            /** Format: int64 */
+            disk_free_bytes?: number;
+            /**
+             * Format: int32
+             * @description Network card speed. Missing when unknown, common on virtual machines.
+             */
+            link_mbps?: number;
+            /** @description Measured download, 0 when the speed test did not run. */
+            down_mbps?: number;
+            /** @description Measured upload, 0 when the speed test did not run. */
+            up_mbps?: number;
+            /** @description Why the speed test did not run. The card speed is used instead, if known. */
+            speed_error?: string;
+            panel_here?: boolean;
+            /**
+             * Format: int64
+             * @description Memory set aside for the system, bs-node and, with `panel_here`, the panel stack.
+             */
+            reserved_bytes?: number;
+            /**
+             * Format: int32
+             * @description The most channels this machine can run with no viewers.
+             * @example 124
+             */
+            channels: number;
+            /**
+             * Format: int32
+             * @description Viewers it can serve with half of those channels running. The node's `max_clients` is filled with it.
+             * @example 266
+             */
+            clients: number;
+            /** @enum {string} */
+            channels_limited_by?: "memory" | "cpu" | "download" | "";
+            /** @enum {string} */
+            clients_limited_by?: "upload" | "cpu" | "memory" | "";
+        };
         SetupStepRequest: {
             /** @enum {string} */
-            action: "install" | "local_node" | "security" | "last";
+            action: "install" | "local_node" | "security" | "assess" | "last";
             params?: {
                 /** @description Empty `url` installs PostgreSQL on this server. */
                 db?: {
@@ -11266,6 +11342,8 @@ export interface components {
             done?: boolean;
             ok?: boolean;
             error?: string;
+            /** @description Ends an `assess` run. */
+            capacity?: components["schemas"]["NodeCapacity"];
             last?: {
                 action?: string;
                 running?: boolean;
@@ -17953,6 +18031,33 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    testNodeCapacity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeCapacity"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     killNodeProcess: {

@@ -19,7 +19,7 @@ const props = defineProps<{
   code?: string
   label: string
 }>()
-const emit = defineEmits<{ done: [ok: boolean] }>()
+const emit = defineEmits<{ done: [ok: boolean]; capacity: [c: NonNullable<SetupStepMessage['capacity']>] }>()
 const { t } = useI18n()
 
 const state = ref<'idle' | 'running' | 'waiting' | 'ok' | 'failed'>('idle')
@@ -71,6 +71,7 @@ async function run() {
       { action: props.action, params: props.params?.() ?? {} },
       (m: SetupStepMessage) => {
         if (m.line !== undefined) push(m.line)
+        if (m.capacity) emit('capacity', m.capacity)
         if (m.done) {
           finished = true
           end(Boolean(m.ok), m.error)

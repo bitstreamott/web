@@ -1,0 +1,33 @@
+{
+  "capacity": {
+    "title": "Capacidad",
+    "hint": "Lo que este servidor puede servir, según una prueba hecha en él.",
+    "none": "Aún no hay prueba. Haz una para ver cuántos espectadores y canales aguanta este servidor.",
+    "headline": "Unos {clients} espectadores y {channels} canales",
+    "limit": {
+      "clients": {
+        "upload": "Los espectadores están limitados por la velocidad de subida.",
+        "cpu": "Los espectadores están limitados por la CPU.",
+        "memory": "Los espectadores están limitados por la memoria."
+      },
+      "channels": {
+        "memory": "Los canales están limitados por la memoria.",
+        "cpu": "Los canales están limitados por la CPU.",
+        "download": "Los canales están limitados por la velocidad de bajada."
+      }
+    },
+    "upload": "Subida",
+    "download": "Bajada",
+    "card": "Tarjeta de red",
+    "cores": "Núcleos de CPU",
+    "memory": "Memoria",
+    "reserved": "({size} reservados para el sistema)",
+    "reservedPanel": "({size} reservados para el sistema, el panel, PostgreSQL y Redis)",
+    "disk": "Disco libre",
+    "speedFailed": "La prueba de velocidad no se hizo, así que se usó la velocidad de la tarjeta de red. Vuelve a probar más tarde.",
+    "rules": "Cómo contamos: 3 Mb/s por espectador y por canal, 50 MB de memoria por canal, 20 % de reserva. Los espectadores se cuentan con la mitad de los canales activos. El disco para películas y el archivo de TV no se cuenta.",
+    "manual": "El máximo de espectadores está puesto a mano en {n}, así que la prueba no lo cambia.",
+    "again": "Probar de nuevo",
+    "testing": "Probando, unos 20 segundos"
+  }
+}

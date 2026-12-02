@@ -3,7 +3,8 @@
     "steps": {
       "cloudflare": "Cloudflare",
       "server": "Base de datos",
-      "security": "Seguridad"
+      "security": "Seguridad",
+      "capacity": "Prueba del servidor"
     },
     "welcome": {
       "points": {
@@ -150,7 +151,13 @@
       "failed": "Este paso no terminó. Lee las últimas líneas de abajo, corrige la causa e inténtalo de nuevo.",
       "lost": "Perdimos contacto con el panel. Recarga esta página. Si no vuelve, ejecuta: journalctl -u bs-setupd -n 100",
       "retry": "Intentar de nuevo",
-      "log": "Qué está pasando"
+      "log": "Qué está pasando",
+      "assess": "Probar este servidor"
+    },
+    "capacity": {
+      "title": "¿Cuánto aguanta este servidor?",
+      "body": "Medimos este servidor para que sepas cuántos espectadores y canales puede servir.",
+      "what": "La prueba revisa la CPU, la memoria, el disco y la tarjeta de red, y luego envía y recibe datos con Cloudflare durante unos 20 segundos. No se instala nada."
     }
   }
 }

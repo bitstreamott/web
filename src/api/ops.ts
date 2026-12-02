@@ -57,6 +57,7 @@ import type {
   NodeStats,
   NodeStreamRow,
   NodeSystemTuning,
+  NodeCapacity,
   NodeUpdate,
   Package,
   PackageCreate,
@@ -220,6 +221,8 @@ export const opsNodesApi = {
   systemTuning: (id: number) => api<NodeSystemTuning>(`/nodes/${id}/system-tuning`),
   /** Stops a ghost ffmpeg on the node's machine (SIGTERM, then SIGKILL after 3 s). */
   killProcess: (id: number, pid: number) => api<void>(`/nodes/${id}/processes/${pid}/kill`, { method: 'POST' }),
+  /** Runs the capacity test on the node again (about 20 s). */
+  capacityTest: (id: number) => api<NodeCapacity>(`/nodes/${id}/capacity-test`, { method: 'POST' }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),

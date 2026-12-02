@@ -1,0 +1,33 @@
+{
+  "capacity": {
+    "title": "Capacity",
+    "hint": "What this server can serve, from a test run on it.",
+    "none": "No test yet. Run one to see how many viewers and channels this server can take.",
+    "headline": "About {clients} viewers and {channels} channels",
+    "limit": {
+      "clients": {
+        "upload": "Viewers are limited by the upload speed.",
+        "cpu": "Viewers are limited by the CPU.",
+        "memory": "Viewers are limited by the memory."
+      },
+      "channels": {
+        "memory": "Channels are limited by the memory.",
+        "cpu": "Channels are limited by the CPU.",
+        "download": "Channels are limited by the download speed."
+      }
+    },
+    "upload": "Upload",
+    "download": "Download",
+    "card": "Network card",
+    "cores": "CPU cores",
+    "memory": "Memory",
+    "reserved": "({size} set aside for the system)",
+    "reservedPanel": "({size} set aside for the system, the panel, PostgreSQL and Redis)",
+    "disk": "Free disk",
+    "speedFailed": "The speed test did not run, so the network card speed was used. Run the test again later.",
+    "rules": "How we count: 3 Mb/s per viewer and per channel, 50 MB of memory per channel, 20 % kept spare. Viewers count with half of the channels running. Disk for movies and the TV archive is not counted.",
+    "manual": "Max viewers is set by hand to {n}, so the test does not change it.",
+    "again": "Test again",
+    "testing": "Testing, about 20 seconds"
+  }
+}

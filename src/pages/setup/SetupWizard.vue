@@ -10,7 +10,7 @@ import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { GET_LICENSE_URL, LICENSE_KEY, settingsApi } from '@/api/ops'
 import { setupApi } from '@/api/setup'
-import type { SetupCloudflare, SetupRequest } from '@/api/types'
+import type { NodeCapacity, SetupCloudflare, SetupRequest } from '@/api/types'
 import PreferenceMenus from '@/components/app/PreferenceMenus.vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import FormInput from '@/components/form/FormInput.vue'
@@ -20,6 +20,7 @@ import { LOCALES, setLocale, type Locale } from '@/i18n'
 import { msg, zodForm } from '@/lib/zod-form'
 import { markSetupDone } from '@/router'
 import { DEMO, useAuthStore } from '@/stores/auth'
+import CapacitySummary from '@/components/common/CapacitySummary.vue'
 import ManagedServicesTips from './ManagedServicesTips.vue'
 import ProvisionStep from './ProvisionStep.vue'
 import SetupCloudflareStep from './SetupCloudflareStep.vue'
@@ -36,7 +37,7 @@ const { t, te, locale } = useI18n()
 const router = useRouter()
 const auth = useAuthStore()
 
-const STEPS = ['welcome', 'server', 'admin', 'locale', 'domain', 'node', 'security', 'cloudflare', 'domains', 'done'] as const
+const STEPS = ['locale', 'welcome', 'capacity', 'server', 'admin', 'domain', 'node', 'security', 'cloudflare', 'domains', 'done'] as const
 type Step = (typeof STEPS)[number]
 const index = ref(0)
 const step = computed<Step>(() => STEPS[index.value] ?? 'welcome')
@@ -134,6 +135,7 @@ const blocked = computed(
 )
 function skipStep(s: Step) {
   if (s === 'server') return !bootstrap.value
+  if (s === 'capacity') return !canProvision.value
   if (s === 'security') return !canProvision.value
   return false
 }
@@ -152,6 +154,10 @@ const onServerDone = (ok: boolean) => stepDone('server', ok)
 const onNodeDone = (ok: boolean) => stepDone('node', ok)
 const onSecurityDone = (ok: boolean) => stepDone('security', ok)
 const securityParams = () => ({ firewall: true })
+const capacity = ref<NodeCapacity | null>(null)
+function onCapacity(c: NodeCapacity) {
+  capacity.value = c
+}
 // In the script: an @ inside a template attribute confuses the template type checker.
 const dbPlaceholder = 'postgres://user:password@host:5432/bitstream?sslmode=require'
 function onCheck(name: 'server.pgbouncer' | 'server.redis_tls', e: Event) {
@@ -262,7 +268,7 @@ const finish = handleSubmit(async (v) => {
   } catch (e) {
     if (e instanceof ApiError && e.code === 'setup_code_required') {
       // Missing or wrong code: send them back to the first step, where the field is.
-      index.value = 0
+      index.value = STEPS.indexOf('welcome')
       await nextTick()
       setFieldError('setup_code', 'errors.setup_code_wrong')
       return
@@ -399,6 +405,12 @@ const cardBase =
                 </ul>
               </div>
               <ManagedServicesTips />
+            </template>
+
+            <template v-else-if="step === 'capacity'">
+              <p class="text-sm text-muted-foreground">{{ t('setup.capacity.what') }}</p>
+              <ProvisionStep action="assess" :code="values.setup_code" :label="t('setup.run.assess')" @capacity="onCapacity" />
+              <CapacitySummary v-if="capacity" :capacity="capacity" />
             </template>
 
             <template v-else-if="step === 'server'">
