@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Cpu, FilterX, Pause, Play } from '@lucide/vue'
+import { Cpu, FilterX, Ghost, Pause, Play, X } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { toast } from 'vue-sonner'
 import { opsNodesApi } from '@/api/ops'
 import type { HostProcess, ProcessMachine } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
@@ -15,6 +16,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useListState } from '@/composables/useListState'
 import ListFilter from '../security/ListFilter.vue'
@@ -68,9 +70,9 @@ const names = useQuery({
 })
 const streamName = (id: number) => names.data.value?.get(id) || t('ops.procs.streamId', { id })
 
-type Kind = 'bitstream' | 'ffmpeg' | 'system'
+type Kind = 'bitstream' | 'ffmpeg' | 'ghost' | 'system'
 type Row = HostProcess & { key: string; machine: string; io: number | null; kind: Kind }
-const kindOf = (p: HostProcess): Kind => (p.role && p.role !== 'ffmpeg' ? 'bitstream' : p.role === 'ffmpeg' || p.name.startsWith('ffmpeg') ? 'ffmpeg' : 'system')
+const kindOf = (p: HostProcess): Kind => (p.ghost ? 'ghost' : p.role && p.role !== 'ffmpeg' ? 'bitstream' : p.role === 'ffmpeg' || p.name.startsWith('ffmpeg') ? 'ffmpeg' : 'system')
 
 const all = computed<Row[]>(() =>
   online.value.flatMap((m) =>
@@ -132,6 +134,32 @@ const now = computed(() => (q.data.value ? Date.parse(q.data.value.generated_at)
 const upFor = (iso: string | null) => (iso ? fmt.duration(Math.max(0, (now.value - Date.parse(iso)) / 1000)) : '-')
 const perSec = (v: number) => fmt.bytes(v)
 
+// Ghosts: an ffmpeg no node runs (crash leftovers, an old install, other software). The node
+// stops the ones of its own user; it is not root, so others only show up.
+const ghosts = computed(() => all.value.filter((p) => p.ghost))
+const killable = computed(() => ghosts.value.filter((p) => p.killable))
+const killing = ref(new Set<string>())
+const nodeOf = (p: Row) => byId.value.get(p.machine)?.node_ids[0]
+async function kill(rows: Row[]) {
+  for (const p of rows) killing.value.add(p.key)
+  try {
+    const res = await Promise.allSettled(rows.map((p) => opsNodesApi.killProcess(nodeOf(p)!, p.pid)))
+    const ok = res.filter((r) => r.status === 'fulfilled').length
+    if (ok) toast.success(t('ops.procs.killed', { count: ok }, ok))
+  } finally {
+    for (const p of rows) killing.value.delete(p.key)
+    setTimeout(() => void q.refetch(), 3500) // SIGKILL follows SIGTERM after 3 s
+  }
+}
+async function killOne(p: Row) {
+  if (await confirm({ title: t('ops.procs.killTitle', { pid: p.pid }), description: t('ops.procs.killBody'), confirmText: t('ops.procs.kill'), destructive: true })) await kill([p])
+}
+async function killAll() {
+  const n = killable.value.length
+  if (await confirm({ title: t('ops.procs.killAllTitle', { count: n }, n), description: t('ops.procs.killBody'), confirmText: t('ops.procs.killAll'), destructive: true }))
+    await kill(killable.value)
+}
+
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('ops.procs.name'), sortable: true, mobile: 'title', hideable: false, class: 'min-w-40' },
   { key: 'cpu_pct', label: t('ops.procs.cpu'), sortable: true, align: 'right', mobile: 'badge', hideable: false },
@@ -153,6 +181,9 @@ const columns = computed<Column[]>(() => [
         <Play v-if="paused" /><Pause v-else />
         {{ paused ? t('ops.common.resumeUpdates') : t('ops.common.pauseUpdates') }}
       </Button>
+      <Button v-if="killable.length" variant="destructive" class="h-10 md:h-8" @click="killAll">
+        <Ghost /> {{ t('ops.procs.killAllCount', { count: killable.length }, killable.length) }}
+      </Button>
     </template>
   </PageHeader>
 
@@ -163,6 +194,15 @@ const columns = computed<Column[]>(() => [
   </div>
   <EmptyState v-else-if="!online.length" :icon="Cpu" :title="t('ops.procs.noOnline')" :description="t('ops.procs.noOnlineBody')" />
   <div v-else class="flex flex-col gap-4">
+    <button
+      v-if="ghosts.length"
+      type="button"
+      class="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/8 p-3 text-left text-sm text-warning-foreground hover:bg-warning/12 dark:text-warning"
+      @click="list.set({ type: 'ghost', page: undefined })"
+    >
+      <Ghost class="mt-0.5 size-4 shrink-0" />
+      <span>{{ t('ops.procs.ghostsFound', { count: ghosts.length }, ghosts.length) }}</span>
+    </button>
     <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="proc-machines">
       <li v-for="m in online" :key="m.id">
         <button
@@ -210,7 +250,7 @@ const columns = computed<Column[]>(() => [
         <ListFilter
           v-model="f.type.value"
           :label="t('ops.procs.kind')"
-          :options="(['bitstream', 'ffmpeg', 'system'] as const).map((k) => ({ value: k, label: t(`ops.procs.types.${k}`) }))"
+          :options="(['bitstream', 'ffmpeg', 'ghost', 'system'] as const).map((k) => ({ value: k, label: t(`ops.procs.types.${k}`) }))"
         />
         <ListFilter v-model="f.user.value" :label="t('ops.procs.user')" :options="users.map((u) => ({ value: u, label: u }))" />
         <ListFilter v-model="f.state.value" :label="t('ops.procs.state')" :options="STATES.map((s) => ({ value: s, label: t(`ops.procs.states.${s}`) }))" />
@@ -229,6 +269,19 @@ const columns = computed<Column[]>(() => [
         <span class="flex min-w-0 flex-wrap items-center gap-1.5">
           <span class="truncate font-medium">{{ row.name }}</span>
           <Badge v-if="row.role" variant="default">{{ t(`ops.procs.roles.${row.role}`) }}</Badge>
+          <Badge v-if="row.ghost" variant="destructive" :title="t('ops.procs.ghostHint')"><Ghost /> {{ t('ops.procs.ghost') }}</Badge>
+          <Button
+            v-if="row.ghost && row.killable"
+            variant="outline"
+            size="sm"
+            class="h-8 md:h-6"
+            :disabled="killing.has(row.key)"
+            :aria-label="t('ops.procs.killFor', { pid: row.pid })"
+            @click="killOne(row)"
+          >
+            <X /> {{ t('ops.procs.kill') }}
+          </Button>
+          <span v-else-if="row.ghost" class="text-xs text-muted-foreground">{{ t('ops.procs.notKillable') }}</span>
           <RouterLink v-if="row.stream_id" :to="`/streams/${row.stream_id}`" class="text-xs text-primary hover:underline">{{ streamName(row.stream_id) }}</RouterLink>
         </span>
       </template>

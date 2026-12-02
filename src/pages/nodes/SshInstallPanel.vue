@@ -8,20 +8,19 @@ import { opsNodesApi } from '@/api/ops'
 import type { SSHHostKey, SSHInstallJob } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
-// Split so the repo secrets scan does not take the hint text for a real key.
-const keyPlaceholder = '-----BEGIN OPENSSH ' + 'PRIVATE KEY-----'
 
 /**
- * Installs the new server over SSH with the join key just created. The control connects,
- * shows the host key for the admin to confirm (trust on first use), then runs the installer
- * that ships with this panel and streams its log here. Credentials are sent once and cleared.
+ * Installs the new server with its login and password (root, or a user with sudo) and the join
+ * key just created. The control connects, shows the host key for the admin to confirm (trust on
+ * first use), checks for root, then runs the installer that ships with this panel and streams
+ * its log here. Credentials are sent once and cleared.
  */
 const props = defineProps<{ token: string; domain?: string; role: 'node' | 'proxy' | 'edge' }>()
 const { t, te } = useI18n()
 const auth = useAuthStore()
 const needsCode = computed(() => auth.user?.totp_enabled ?? false)
 
-const f = reactive({ host: '', port: 22, user: 'root', method: 'password', sshPassword: '', key: '', passphrase: '', sudoPassword: '' })
+const f = reactive({ host: '', port: 22, user: 'root', sshPassword: '' })
 const panelPassword = ref('')
 const code = ref('')
 const hostKey = ref<SSHHostKey | null>(null)
@@ -34,14 +33,13 @@ const logEl = ref<HTMLElement | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(timer))
 
-const isRoot = computed(() => f.user.trim() === 'root')
 const canCheck = computed(() => f.host.trim() !== '' && f.port > 0)
 const canInstall = computed(
   () =>
     hostKey.value !== null &&
     confirmed.value &&
     f.user.trim() !== '' &&
-    (f.method === 'password' ? f.sshPassword !== '' : f.key.trim() !== '') &&
+    f.sshPassword !== '' &&
     panelPassword.value !== '' &&
     (!needsCode.value || code.value.trim() !== ''),
 )
@@ -66,7 +64,7 @@ async function checkKey() {
 
 // Secrets leave the page with the request and are cleared right after.
 function clearSecrets() {
-  f.sshPassword = f.key = f.passphrase = f.sudoPassword = ''
+  f.sshPassword = ''
   panelPassword.value = code.value = ''
 }
 
@@ -79,10 +77,7 @@ async function install() {
       host: f.host.trim(),
       port: f.port,
       user: f.user.trim(),
-      ssh_password: f.method === 'password' ? f.sshPassword : undefined,
-      private_key: f.method === 'key' ? f.key : undefined,
-      passphrase: f.method === 'key' && f.passphrase ? f.passphrase : undefined,
-      sudo_password: !isRoot.value && f.sudoPassword ? f.sudoPassword : undefined,
+      ssh_password: f.sshPassword,
       host_key: hostKey.value.fingerprint,
       join_token: props.token,
       domain: props.domain || undefined,
@@ -150,38 +145,10 @@ const inputCls =
         </div>
       </div>
 
-      <fieldset class="flex flex-col gap-2">
-        <legend class="mb-1 text-sm font-medium">{{ t('ops.nodes.ssh.method') }}</legend>
-        <div class="flex gap-4 text-sm">
-          <label class="flex items-center gap-2"><input v-model="f.method" type="radio" value="password" /> {{ t('ops.nodes.ssh.password') }}</label>
-          <label class="flex items-center gap-2"><input v-model="f.method" type="radio" value="key" /> {{ t('ops.nodes.ssh.key') }}</label>
-        </div>
-        <input
-          v-if="f.method === 'password'"
-          v-model="f.sshPassword"
-          type="password"
-          autocomplete="off"
-          :aria-label="t('ops.nodes.ssh.password')"
-          :class="inputCls"
-        />
-        <template v-else>
-          <textarea
-            v-model="f.key"
-            rows="4"
-            spellcheck="false"
-            autocomplete="off"
-            :aria-label="t('ops.nodes.ssh.key')"
-            :placeholder="keyPlaceholder"
-            class="w-full rounded-lg border border-input bg-card px-3 py-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-          />
-          <input v-model="f.passphrase" type="password" autocomplete="off" :placeholder="t('ops.nodes.ssh.passphrase')" :aria-label="t('ops.nodes.ssh.passphrase')" :class="inputCls" />
-        </template>
-      </fieldset>
-
-      <div v-if="!isRoot" class="flex flex-col gap-1.5">
-        <label for="ssh-sudo" class="text-sm font-medium">{{ t('ops.nodes.ssh.sudo') }}</label>
-        <input id="ssh-sudo" v-model="f.sudoPassword" type="password" autocomplete="off" aria-describedby="ssh-sudo-hint" :class="inputCls" />
-        <p id="ssh-sudo-hint" class="text-[13px] text-muted-foreground">{{ t('ops.nodes.ssh.sudoHint') }}</p>
+      <div class="flex flex-col gap-1.5">
+        <label for="ssh-password" class="text-sm font-medium">{{ t('ops.nodes.ssh.password') }}</label>
+        <input id="ssh-password" v-model="f.sshPassword" type="password" autocomplete="off" aria-describedby="ssh-root-hint" :class="inputCls" />
+        <p id="ssh-root-hint" class="text-[13px] text-muted-foreground">{{ t('ops.nodes.ssh.rootHint') }}</p>
       </div>
 
       <Button v-if="!hostKey" variant="outline" :disabled="!canCheck || busy" @click="checkKey">
