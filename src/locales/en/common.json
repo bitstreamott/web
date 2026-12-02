@@ -362,7 +362,10 @@
     "ssh_unreachable": "Could not reach the server over SSH. Check the address, the port and the firewall.",
     "install_running": "An install is already running on this server. Wait for it to end.",
     "install_bundle_missing": "This panel has no node installer to send. Install the panel from a release.",
-    "join_token_invalid": "This join key was used or has expired. Create a new one."
+    "join_token_invalid": "This join key was used or has expired. Create a new one.",
+    "license_key_required": "Enter your license key. Get a free one at bitstreamott.com/get-license.",
+    "license_key_unknown": "This license key does not exist. Check it, or get a free one at bitstreamott.com/get-license.",
+    "license_key_in_use": "This license key is already used by another panel. Get a new free one at bitstreamott.com/get-license."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

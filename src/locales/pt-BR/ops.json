@@ -6,7 +6,6 @@
       "username": "Usuário",
       "password": "Senha",
       "xtream": "Login Xtream",
-      "playlist": "Link da lista",
       "format": "Formato",
       "m3uPlus": "M3U Plus",
       "output": "Saída",
@@ -19,7 +18,6 @@
       "showQr": "Mostrar QR code",
       "qrLabel": "QR code com o acesso de {name}",
       "qrXtream": "Leia com um app que aceita login Xtream.",
-      "qrPlaylist": "Leia para abrir o link da lista no celular.",
       "message": "Mensagem do WhatsApp",
       "editMessage": "Editar mensagem",
       "share": "Compartilhar",
@@ -27,8 +25,7 @@
       "sendWhatsapp": "Enviar no WhatsApp",
       "waTemplate": "Olá {name}! Seu acesso está pronto.\nServidor: {server}\nUsuário: {username}\nSenha: {password}\nVence em: {expires}\nLista M3U: {m3u}",
       "sendTo": "Vai para {phone}.",
-      "noPhone": "Sem telefone salvo: o WhatsApp pergunta para quem enviar.",
-      "outputMpdHint": "Links DASH para canais com saída DASH. Os outros canais recebem links TS. A linha precisa ter DASH nas saídas permitidas."
+      "noPhone": "Sem telefone salvo: o WhatsApp pergunta para quem enviar."
     },
     "backups": {
       "title": "Backups",
@@ -500,10 +497,9 @@
       "noPlansAdmin": "Crie um plano antes, ou crie a linha sem plano.",
       "goPackages": "Abrir planos",
       "noPackage": "Criar sem plano",
-      "regenerate": "Novo login aleatório",
       "newPassword": "Nova senha aleatória",
-      "clientNote": "Nome ou telefone do cliente (opcional)",
-      "clientNoteHint": "Só você vê. Um telefone aqui já preenche o contato do WhatsApp.",
+      "clientNote": "Notas da revenda",
+      "clientNoteHint": "Só você e o admin veem. O cliente nunca vê.",
       "moreOptions": "Mais opções",
       "balanceAfter": "Saldo depois: {count} crédito | Saldo depois: {count} créditos",
       "created": "Cliente criado. Envie o acesso agora.",
@@ -557,7 +553,12 @@
       "undo": "Desfazer",
       "online": "Online",
       "hideAdult": "Ocultar conteúdo adulto",
-      "hideAdultHint": "Categorias adultas não aparecem no app e não tocam. Bom para contas de família."
+      "hideAdultHint": "Categorias adultas não aparecem no app e não tocam. Bom para contas de família.",
+      "clientTitle": "Cliente",
+      "clientHint": "Quem usa esta linha. Opcional, para o seu contato e para a mensagem do WhatsApp.",
+      "clientTelegram": "Telegram do cliente",
+      "clientTelegramHint": "Opcional. Por exemplo @maria_tv ou t.me/maria_tv.",
+      "newUsername": "Novo usuário aleatório"
     },
     "nodes": {
       "subtitle": "Seus servidores. Veja a carga e receba dicas de ajuste.",
@@ -583,27 +584,9 @@
       "join": {
         "title": "Adicionar um servidor",
         "description": "Criamos uma chave de uso único. Você roda um comando no servidor novo e ele entra no painel.",
-        "step1": "Abra um terminal no servidor novo como root.",
-        "step2": "Cole o comando abaixo e aperte Enter.",
-        "step3": "Espere um minuto. O servidor aparece na lista como Online.",
-        "command": "Comando de instalação",
-        "token": "Chave de entrada",
-        "expires": "A chave vence {when}.",
-        "once": "Ela funciona uma vez só.",
         "note": "Observação",
         "notePlaceholder": "Por exemplo: edge em Frankfurt",
-        "ttl": "Chave válida por",
-        "ttl1h": "1 hora",
-        "ttl24h": "24 horas",
         "ttl7d": "7 dias",
-        "pending": "Chaves ainda não usadas",
-        "noPending": "Nenhuma chave aberta.",
-        "noNote": "Sem observação",
-        "revoke": "Revogar chave",
-        "revokeTitle": "Revogar esta chave?",
-        "revokeBody": "Um servidor que ainda não entrou não poderá mais usá-la.",
-        "revoked": "Chave revogada.",
-        "revokeFor": "Revogar a chave {name}",
         "create": "Criar comando",
         "created": "Chave criada. Rode o comando no servidor novo.",
         "domain": "Domínio público do novo servidor (opcional)",
@@ -963,17 +946,12 @@
         }
       },
       "ssh": {
-        "title": "Instalar por SSH",
-        "intro": "Ou deixe o painel instalar para você. Ele entra por SSH e roda o mesmo instalador.",
+        "title": "Instalar com login e senha",
+        "intro": "O painel entra no servidor com o login e a senha e instala tudo. Você acompanha cada passo aqui.",
         "host": "Endereço do servidor",
         "port": "Porta SSH",
         "user": "Usuário",
-        "method": "Entrar com",
         "password": "Senha",
-        "key": "Chave privada",
-        "passphrase": "Senha da chave (se tiver)",
-        "sudo": "Senha do sudo",
-        "sudoHint": "O instalador precisa de root, então roda com sudo. Deixe vazio para usar a senha do SSH, ou para sudo sem senha.",
         "checkKey": "Conferir a chave do servidor",
         "fingerprint": "O servidor mostra esta chave {type}:",
         "fingerprintHint": "Compare com o servidor. No servidor, rode: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub",
@@ -988,7 +966,7 @@
         "retry": "Tentar de novo",
         "err": {
           "host_key_mismatch": "A chave do servidor mudou. Não é a chave que você conferiu. Nada foi executado.",
-          "ssh_auth_failed": "O servidor recusou o login. Confira o usuário, a senha ou a chave.",
+          "ssh_auth_failed": "O servidor recusou o login. Confira o usuário e a senha.",
           "ssh_key_invalid": "Não deu para ler a chave privada. Confira a chave e a senha dela.",
           "ssh_unreachable": "Não deu para chegar no servidor por SSH. Confira o endereço, a porta e o firewall.",
           "arch_mismatch": "Este servidor tem outro tipo de CPU que o instalador deste painel.",
@@ -996,8 +974,10 @@
           "upload_failed": "Não deu para enviar o instalador para o servidor.",
           "install_failed": "O instalador parou com erro. Veja o log.",
           "install_timeout": "A instalação demorou demais e foi parada.",
-          "ssh_failed": "A instalação por SSH falhou. Veja o log."
-        }
+          "ssh_failed": "A instalação por SSH falhou. Veja o log.",
+          "not_root": "Este login não tem acesso root. Entre como root, ou use um usuário com sudo."
+        },
+        "rootHint": "Use root, ou um usuário com sudo. Sem acesso root a instalação para antes de mudar qualquer coisa."
       }
     },
     "packages": {
@@ -1192,6 +1172,20 @@
         "serverNote": "Salva na sua conta, funciona em qualquer aparelho."
       }
     },
+    "playlist": {
+      "title": "Playlist de {name}",
+      "download": "Baixar playlist",
+      "downloadFor": "Baixar playlist de {name}",
+      "custom": "Link personalizado",
+      "quick": "Links rápidos",
+      "m3uStandard": "M3U padrão",
+      "content": "Conteúdo",
+      "contentHint": "Sem marcar nada, vem tudo.",
+      "linkForm": "Link",
+      "full": "Completo",
+      "short": "Curto",
+      "port": "Porta"
+    },
     "renew": {
       "title": "Renovar {name}",
       "subtitle": "Escolha o tempo. Você vê a nova data e o custo antes de confirmar.",
@@ -1204,7 +1198,9 @@
       "forCredits": "Renovar por {count} crédito | Renovar por {count} créditos",
       "done": "{name} renovado até {date}.",
       "planChange": "O plano novo substitui os canais, as telas e os formatos deste cliente.",
-      "missing": "Falta {count} crédito | Faltam {count} créditos"
+      "missing": "Falta {count} crédito | Faltam {count} créditos",
+      "cost": "Custo",
+      "adminFree": "Admins não pagam. Este é o preço para revendas."
     },
     "security": {
       "title": "Segurança",
@@ -1745,9 +1741,8 @@
         "activatedAt": "Ativada em",
         "neverStops": "A licença nunca limita linhas, servidores ou conexões. Se o servidor de licença estiver fora do ar, nada para e nada é bloqueado.",
         "panelId": "ID do painel",
-        "activateTitle": "Ativar de novo",
-        "activateBody": "Registra este painel de novo e verifica o status agora. A chave continua a mesma.",
-        "email": "Email para avisos da licença (opcional)",
+        "activateTitle": "Trocar a chave ou verificar de novo",
+        "activateBody": "Deixe o campo vazio para verificar sua chave atual agora, ou informe uma chave nova para trocar.",
         "activate": "Ativar",
         "status": {
           "active": "Ativa",
@@ -1756,10 +1751,16 @@
         },
         "explain": {
           "active": "Sua licença gratuita está ativa. Gratuito, sem limites.",
-          "unregistered": "A licença gratuita ainda não foi ativada. O painel tenta de novo todo dia, ou você pode ativar abaixo. Nada fica bloqueado enquanto isso.",
+          "unregistered": "Este painel ainda não tem chave de licença. Pegue uma grátis no nosso site e informe abaixo. Enquanto isso, nada é bloqueado.",
           "skipped": "Este é um laboratório de testes (BS_LICENSE_SKIP). A licença não é ativada de propósito.",
           "revoked": "A plataforma revogou esta licença, por abuso ou uso ilegal. Canais e linhas continuam funcionando, mas não dá para criar novos. Fale com a equipe do Bitstream se achar que é um engano."
-        }
+        },
+        "enterTitle": "Informe sua chave de licença",
+        "enterBody": "Pegue uma chave grátis no nosso site e informe aqui.",
+        "get": "Pegue sua chave grátis em bitstreamott.com",
+        "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX.",
+        "keyHintChange": "Opcional. Só para trocar de chave.",
+        "keyInvalid": "Essa chave não é válida. Ela tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
       }
     },
     "tickets": {
@@ -2036,7 +2037,8 @@
       "types": {
         "bitstream": "Bitstream",
         "ffmpeg": "ffmpeg e canais",
-        "system": "Sistema e outros"
+        "system": "Sistema e outros",
+        "ghost": "ffmpeg fantasma"
       },
       "states": {
         "running": "Rodando",
@@ -2057,7 +2059,19 @@
         "control": "Painel",
         "node": "Node",
         "proxy": "Proxy"
-      }
+      },
+      "ghost": "Fantasma",
+      "ghostHint": "Um ffmpeg que nenhum canal ou tarefa usa. Gasta CPU e memória.",
+      "ghostsFound": "{count} ffmpeg fantasma encontrado. Clique para ver. | {count} ffmpeg fantasmas encontrados. Clique para ver.",
+      "kill": "Encerrar",
+      "killFor": "Encerrar o processo {pid}",
+      "killTitle": "Encerrar o processo {pid}?",
+      "killBody": "Nenhum canal ou tarefa usa este ffmpeg. Encerrar libera CPU e memória. Quem assiste não é afetado.",
+      "killAll": "Fechar fantasmas",
+      "killAllCount": "Fechar {count} fantasma | Fechar {count} fantasmas",
+      "killAllTitle": "Fechar {count} ffmpeg fantasma? | Fechar {count} ffmpeg fantasmas?",
+      "killed": "{count} processo encerrado. | {count} processos encerrados.",
+      "notKillable": "Outro usuário: encerre no servidor."
     },
     "bw": {
       "subtitle": "Tráfego, sessões e tempo assistido por dia.",

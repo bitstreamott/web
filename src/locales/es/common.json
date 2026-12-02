@@ -362,7 +362,10 @@
     "ssh_unreachable": "No se pudo llegar al servidor por SSH. Revise la dirección, el puerto y el firewall.",
     "install_running": "Ya hay una instalación en curso en este servidor. Espere a que termine.",
     "install_bundle_missing": "Este panel no tiene el instalador de node para enviar. Instale el panel desde un release.",
-    "join_token_invalid": "Esta clave ya se usó o venció. Cree una nueva."
+    "join_token_invalid": "Esta clave ya se usó o venció. Cree una nueva.",
+    "license_key_required": "Ingresa tu clave de licencia. Obtén una gratis en bitstreamott.com/get-license.",
+    "license_key_unknown": "Esta clave de licencia no existe. Revísala u obtén una gratis en bitstreamott.com/get-license.",
+    "license_key_in_use": "Esta clave de licencia ya la usa otro panel. Obtén una nueva gratis en bitstreamott.com/get-license."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

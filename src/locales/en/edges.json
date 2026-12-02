@@ -27,11 +27,9 @@
       "ip": "Server IP (optional)",
       "ipHint": "Leave it empty. The proxy reports its IP when it joins.",
       "create": "Create",
-      "created": "Proxy created. Install it with the command below.",
+      "created": "Proxy created. Install it below with the server login and password.",
       "replaced": "Old proxy stopped. Install the new one below.",
-      "run": "Run this on the new server as root, or install it over SSH below.",
-      "command": "Install command",
-      "token": "Join key",
+      "run": "Enter the new server's address, user and password. The panel signs in and installs the proxy for you.",
       "expires": "The key expires {when}.",
       "joined": "The proxy joined. It goes into the DNS record now.",
       "waiting": "Waiting for the proxy to join."

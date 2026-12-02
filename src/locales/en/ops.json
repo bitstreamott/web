@@ -6,7 +6,6 @@
       "username": "Username",
       "password": "Password",
       "xtream": "Xtream login",
-      "playlist": "Playlist link",
       "format": "Format",
       "m3uPlus": "M3U Plus",
       "output": "Output",
@@ -19,7 +18,6 @@
       "showQr": "Show QR code",
       "qrLabel": "QR code with the access for {name}",
       "qrXtream": "Scan it with an app that reads Xtream logins.",
-      "qrPlaylist": "Scan it to open the playlist link on the phone.",
       "message": "WhatsApp message",
       "editMessage": "Edit message",
       "share": "Share",
@@ -27,8 +25,7 @@
       "sendWhatsapp": "Send on WhatsApp",
       "waTemplate": "Hi {name}! Your access is ready.\nServer: {server}\nUsername: {username}\nPassword: {password}\nExpires: {expires}\nM3U list: {m3u}",
       "sendTo": "Sends to {phone}.",
-      "noPhone": "No phone saved: WhatsApp asks who to send it to.",
-      "outputMpdHint": "DASH links for channels that have DASH output. Other channels get TS links. The line needs DASH in its allowed outputs."
+      "noPhone": "No phone saved: WhatsApp asks who to send it to."
     },
     "backups": {
       "title": "Backups",
@@ -500,10 +497,9 @@
       "noPlansAdmin": "Create a plan first, or create the line without one.",
       "goPackages": "Open plans",
       "noPackage": "Create without a plan",
-      "regenerate": "New random login",
       "newPassword": "New random password",
-      "clientNote": "Client name or phone (optional)",
-      "clientNoteHint": "Only you see it. A phone here fills the WhatsApp contact.",
+      "clientNote": "Reseller notes",
+      "clientNoteHint": "Only you and the admin see this. The client never sees it.",
       "moreOptions": "More options",
       "balanceAfter": "Balance after: {count} credit | Balance after: {count} credits",
       "created": "Client created. Send the access now.",
@@ -557,7 +553,12 @@
       "undo": "Undo",
       "online": "Online",
       "hideAdult": "Hide adult content",
-      "hideAdultHint": "Adult categories do not show up in the app and cannot be played. Good for family accounts."
+      "hideAdultHint": "Adult categories do not show up in the app and cannot be played. Good for family accounts.",
+      "clientTitle": "Client",
+      "clientHint": "Who uses this line. Optional, for your contact and for the WhatsApp message.",
+      "clientTelegram": "Client Telegram",
+      "clientTelegramHint": "Optional. Like @maria_tv or t.me/maria_tv.",
+      "newUsername": "New random username"
     },
     "nodes": {
       "subtitle": "Your servers. Check their load and get tuning tips.",
@@ -583,27 +584,9 @@
       "join": {
         "title": "Add a server",
         "description": "We create a one-time key. You run one command on the new server and it joins the panel.",
-        "step1": "Open a terminal on the new server as root.",
-        "step2": "Paste the command below and press Enter.",
-        "step3": "Wait a minute. The server shows up in the list as Online.",
-        "command": "Install command",
-        "token": "Join key",
-        "expires": "The key expires {when}.",
-        "once": "It works only once.",
         "note": "Note",
         "notePlaceholder": "For example: edge in Frankfurt",
-        "ttl": "Key valid for",
-        "ttl1h": "1 hour",
-        "ttl24h": "24 hours",
         "ttl7d": "7 days",
-        "pending": "Keys not used yet",
-        "noPending": "No open keys.",
-        "noNote": "No note",
-        "revoke": "Revoke key",
-        "revokeTitle": "Revoke this key?",
-        "revokeBody": "A server that has not joined yet can no longer use it.",
-        "revoked": "Key revoked.",
-        "revokeFor": "Revoke the key {name}",
         "create": "Create command",
         "created": "Key created. Run the command on the new server.",
         "domain": "Public domain of the new server (optional)",
@@ -963,17 +946,12 @@
         }
       },
       "ssh": {
-        "title": "Install over SSH",
-        "intro": "Or let the panel install it for you. It connects over SSH and runs the same installer.",
+        "title": "Install with login and password",
+        "intro": "The panel signs in to the server with its login and password and installs everything. You follow each step here.",
         "host": "Server address",
         "port": "SSH port",
         "user": "User",
-        "method": "Sign in with",
         "password": "Password",
-        "key": "Private key",
-        "passphrase": "Key passphrase (if it has one)",
-        "sudo": "sudo password",
-        "sudoHint": "The installer needs root, so it runs with sudo. Leave empty to use the SSH password, or for sudo without a password.",
         "checkKey": "Check the server key",
         "fingerprint": "The server shows this {type} key:",
         "fingerprintHint": "Compare it with the server. On the server, run: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub",
@@ -988,7 +966,7 @@
         "retry": "Try again",
         "err": {
           "host_key_mismatch": "The server key changed. It is not the key you confirmed. Nothing was run.",
-          "ssh_auth_failed": "The server refused the login. Check the user, the password or the key.",
+          "ssh_auth_failed": "The server refused the login. Check the user and the password.",
           "ssh_key_invalid": "The private key could not be read. Check it and its passphrase.",
           "ssh_unreachable": "Could not reach the server over SSH. Check the address, the port and the firewall.",
           "arch_mismatch": "This server has another CPU type than the installer in this panel.",
@@ -996,8 +974,10 @@
           "upload_failed": "Could not send the installer to the server.",
           "install_failed": "The installer stopped with an error. See the log.",
           "install_timeout": "The install took too long and was stopped.",
-          "ssh_failed": "The install over SSH failed. See the log."
-        }
+          "ssh_failed": "The install over SSH failed. See the log.",
+          "not_root": "This login has no root access. Sign in as root, or use a user with sudo."
+        },
+        "rootHint": "Use root, or a user with sudo. Without root access the install stops before it changes anything."
       }
     },
     "packages": {
@@ -1192,6 +1172,20 @@
         "serverNote": "Saved to your account, so it works on any device."
       }
     },
+    "playlist": {
+      "title": "Playlist for {name}",
+      "download": "Download playlist",
+      "downloadFor": "Download playlist for {name}",
+      "custom": "Custom link",
+      "quick": "Quick links",
+      "m3uStandard": "M3U standard",
+      "content": "Content",
+      "contentHint": "Pick none to get everything.",
+      "linkForm": "Link",
+      "full": "Full",
+      "short": "Short",
+      "port": "Port"
+    },
     "renew": {
       "title": "Renew {name}",
       "subtitle": "Pick how long. You see the new date and the cost before you confirm.",
@@ -1204,7 +1198,9 @@
       "forCredits": "Renew for {count} credit | Renew for {count} credits",
       "done": "{name} renewed until {date}.",
       "planChange": "The new plan replaces this client's channels, screens and outputs.",
-      "missing": "{count} credit short | {count} credits short"
+      "missing": "{count} credit short | {count} credits short",
+      "cost": "Cost",
+      "adminFree": "Admins do not pay. This is the price for resellers."
     },
     "security": {
       "title": "Security",
@@ -1745,9 +1741,8 @@
         "activatedAt": "Activated",
         "neverStops": "The license never limits lines, servers or connections. If the license server is offline, nothing stops or gets blocked.",
         "panelId": "Panel ID",
-        "activateTitle": "Activate again",
-        "activateBody": "Registers this panel again and checks the status now. You keep the same key.",
-        "email": "Email for license notices (optional)",
+        "activateTitle": "Change key or check again",
+        "activateBody": "Leave the field empty to check your current key now, or enter a new key to switch.",
         "activate": "Activate",
         "status": {
           "active": "Active",
@@ -1756,10 +1751,16 @@
         },
         "explain": {
           "active": "Your free license is active. Free, no limits.",
-          "unregistered": "The free license is not activated yet. The panel tries again every day, or you can activate it below. Nothing is blocked meanwhile.",
+          "unregistered": "This panel has no license key yet. Get a free one on our site and enter it below. Nothing is blocked meanwhile.",
           "skipped": "This is a test lab (BS_LICENSE_SKIP). The license is not activated on purpose.",
           "revoked": "The platform revoked this license, for abuse or illegal use. Channels and lines keep working, but you cannot create new ones. Contact the Bitstream team if you think this is a mistake."
-        }
+        },
+        "enterTitle": "Enter your license key",
+        "enterBody": "Get a free key on our site, then enter it here.",
+        "get": "Get your free key at bitstreamott.com",
+        "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX.",
+        "keyHintChange": "Optional. Only to switch to another key.",
+        "keyInvalid": "This is not a valid key. It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX."
       }
     },
     "tickets": {
@@ -2036,7 +2037,8 @@
       "types": {
         "bitstream": "Bitstream",
         "ffmpeg": "ffmpeg and streams",
-        "system": "System and other"
+        "system": "System and other",
+        "ghost": "Ghost ffmpeg"
       },
       "states": {
         "running": "Running",
@@ -2057,7 +2059,19 @@
         "control": "Panel",
         "node": "Node",
         "proxy": "Proxy"
-      }
+      },
+      "ghost": "Ghost",
+      "ghostHint": "An ffmpeg that no channel or job uses. It wastes CPU and memory.",
+      "ghostsFound": "{count} ghost ffmpeg found. Click to see it. | {count} ghost ffmpeg found. Click to see them.",
+      "kill": "Stop",
+      "killFor": "Stop process {pid}",
+      "killTitle": "Stop process {pid}?",
+      "killBody": "This ffmpeg is not used by any channel or job. Stopping it frees CPU and memory. Viewers are not affected.",
+      "killAll": "Stop ghosts",
+      "killAllCount": "Stop {count} ghost | Stop {count} ghosts",
+      "killAllTitle": "Stop {count} ghost ffmpeg? | Stop {count} ghost ffmpeg?",
+      "killed": "{count} process stopped. | {count} processes stopped.",
+      "notKillable": "Another user: stop it on the server."
     },
     "bw": {
       "subtitle": "Traffic, sessions and watch time per day.",

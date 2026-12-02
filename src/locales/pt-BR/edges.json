@@ -27,11 +27,9 @@
       "ip": "IP do servidor (opcional)",
       "ipHint": "Deixe vazio. O proxy informa o IP quando entrar.",
       "create": "Criar",
-      "created": "Proxy criado. Instale com o comando abaixo.",
+      "created": "Proxy criado. Instale abaixo com o login e a senha do servidor.",
       "replaced": "Proxy antigo parado. Instale o novo abaixo.",
-      "run": "Rode isto no novo servidor como root, ou instale por SSH abaixo.",
-      "command": "Comando de instalação",
-      "token": "Chave de entrada",
+      "run": "Informe o endereço, o usuário e a senha do novo servidor. O painel entra e instala o proxy para você.",
       "expires": "A chave expira {when}.",
       "joined": "O proxy entrou. Ele vai para o registro DNS agora.",
       "waiting": "Aguardando o proxy entrar."

@@ -54,7 +54,7 @@
     "series": "Séries",
     "radio": "Rádios",
     "categories": "Categorias",
-    "bouquets": "Bouquets (pacotes de conteúdo)",
+    "bouquets": "Pacotes/Bouquets",
     "epg": "Guia (EPG)",
     "lines": "Linhas",
     "connections": "Conexões ao vivo",
@@ -63,9 +63,9 @@
     "packages": "Planos",
     "credits": "Créditos",
     "groups": "Grupos e permissões",
-    "nodes": "Servidores (nodes)",
+    "nodes": "Nodes/LBs",
     "processes": "Processos",
-    "panelEdges": "Proxies do painel",
+    "panelEdges": "Proxies",
     "bandwidth": "Consumo de banda",
     "blockedIps": "IPs bloqueados",
     "blockedGeo": "Países e ASN bloqueados",
@@ -362,7 +362,10 @@
     "ssh_unreachable": "Não deu para chegar no servidor por SSH. Confira o endereço, a porta e o firewall.",
     "install_running": "Já tem uma instalação rodando neste servidor. Espere ela terminar.",
     "install_bundle_missing": "Este painel não tem o instalador de node para enviar. Instale o painel a partir de um release.",
-    "join_token_invalid": "Esta chave já foi usada ou expirou. Crie uma nova."
+    "join_token_invalid": "Esta chave já foi usada ou expirou. Crie uma nova.",
+    "license_key_required": "Informe sua chave de licença. Pegue uma grátis em bitstreamott.com/get-license.",
+    "license_key_unknown": "Essa chave de licença não existe. Confira, ou pegue uma grátis em bitstreamott.com/get-license.",
+    "license_key_in_use": "Essa chave de licença já está em uso em outro painel. Pegue uma nova grátis em bitstreamott.com/get-license."
   },
   "toast": {
     "copied": "Copiado. É só colar."
