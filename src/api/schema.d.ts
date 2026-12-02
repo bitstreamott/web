@@ -298,6 +298,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/setup/provision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install something on this server (setup)
+         * @description Unauthenticated, and only while setup is not complete. Protected like `/setup/complete`: `X-BS-Setup-Code` unless loopback, same rate limit. Asks the setup helper (bs-setupd, root) to run one step and streams its log as NDJSON: lines `{"line": "..."}`, then `{"done": true, "ok": true|false, "error": "..."}`.
+         *
+         *     Steps: `install` (PostgreSQL and Redis, here or external, then the panel restarts out of setup mode), `local_node` (this server streams too), `security` (`firewall: true` turns the firewall and the panel lockdown on), `last` (the result and last log lines of the latest step, for a wizard whose stream was cut by the restart). The helper refuses everything once setup is done.
+         *
+         *     Roles: `admin`.
+         */
+        post: operations["runSetupStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/setup/cloudflare/zones": {
         parameters: {
             query?: never;
@@ -4903,7 +4927,7 @@ export interface paths {
          *
          *     Roles: `admin`. API key scopes: `logs:read`.
          */
-        get: operations["listVodJobs"];
+        get: operations["listVodJobLogs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8953,7 +8977,11 @@ export interface components {
             welcome_seen?: boolean;
             /**
              * @description The user's own WhatsApp/share message for line access. Null when not set. Placeholders `{name}` `{server}` `{url}` `{username}` `{password}` `{m3u}` `{expires}`.
-             * @example Hi {name} User: {username} Password: {password} Server: {url} Valid until {expires}
+             * @example Hi {name}
+             *     User: {username}
+             *     Password: {password}
+             *     Server: {url}
+             *     Valid until {expires}
              */
             share_template?: string | null;
             /** @description Panel-wide share message (settings `general.share_template`), used when `share_template` is null. Null means the panel's built-in text in the user's language. */
@@ -11209,6 +11237,43 @@ export interface components {
             ipv4?: string | null;
             ipv6?: string | null;
         };
+        SetupStepRequest: {
+            /** @enum {string} */
+            action: "install" | "local_node" | "security" | "last";
+            params?: {
+                /** @description Empty `url` installs PostgreSQL on this server. */
+                db?: {
+                    /** @example postgres://bitstream:secret@db.example.com:5432/bitstream?sslmode=require */
+                    url?: string;
+                    /** @description Needed with PgBouncer, for migrations and backups. */
+                    direct_url?: string;
+                    pgbouncer?: boolean;
+                };
+                /** @description Empty `addr` installs Redis on this server (recommended). */
+                redis?: {
+                    /** @example redis.example.com:6379 */
+                    addr?: string;
+                    user?: string;
+                    password?: string;
+                    tls?: boolean;
+                };
+                /** @description For `security`. */
+                firewall?: boolean;
+            };
+        };
+        SetupStepMessage: {
+            line?: string;
+            done?: boolean;
+            ok?: boolean;
+            error?: string;
+            last?: {
+                action?: string;
+                running?: boolean;
+                ok?: boolean;
+                error?: string;
+                lines?: string[];
+            };
+        };
         SetupStatus: {
             /** @example false */
             setup_complete: boolean;
@@ -11239,7 +11304,18 @@ export interface components {
              */
             cloudflare_required?: boolean;
             /**
-             * @description False only when the control runs with `BS_LICENSE_SKIP=1` (test labs). When true, complete registers the panel for its free license first.
+             * @description `bootstrap` right after deploy/install.sh: there is no database yet and only the setup endpoints answer. The `install` step of `/setup/provision` installs it and the panel restarts in `normal`.
+             * @example bootstrap
+             * @enum {string}
+             */
+            mode?: "bootstrap" | "normal";
+            /**
+             * @description The setup helper (bs-setupd) is running, so `/setup/provision` can install things on this server.
+             * @example true
+             */
+            provision_available?: boolean;
+            /**
+             * @description False only in test builds. When true, complete registers the panel for its free license first.
              * @example true
              */
             license_required?: boolean;
@@ -13284,6 +13360,46 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    runSetupStep: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description One time code printed by the installer. */
+                "X-BS-Setup-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupStepRequest"];
+            };
+        };
+        responses: {
+            /** @description NDJSON stream of the step's log, ending with a `done` line. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": components["schemas"]["SetupStepMessage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The setup helper is not running on this server. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listSetupCloudflareZones: {
@@ -21765,7 +21881,7 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    listVodJobs: {
+    listVodJobLogs: {
         parameters: {
             query?: {
                 /** @description Page number, starting at 1. */

@@ -1,11 +1,15 @@
 {
   "setup": {
     "steps": {
-      "cloudflare": "Cloudflare"
+      "cloudflare": "Cloudflare",
+      "server": "Database",
+      "security": "Security"
     },
     "welcome": {
       "points": {
-        "cloudflare": "Connect Cloudflare. It sets up the address, DNS and HTTPS for you."
+        "cloudflare": "Connect Cloudflare. It sets up the address, DNS and HTTPS for you.",
+        "server": "Install the database on this server, or connect your own.",
+        "security": "Protect this server with a firewall."
       },
       "cloudflareReady": "Have a Cloudflare API token ready. The Cloudflare step shows how to create one."
     },
@@ -80,6 +84,73 @@
       "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX. One key works on one panel.",
       "keyRequired": "Enter your license key.",
       "keyInvalid": "This is not a valid key. It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+    },
+    "server": {
+      "title": "Database and cache",
+      "body": "Bitstream keeps your data in PostgreSQL and live state in Redis. We install both on this server for you.",
+      "what": "Installing takes 2 to 5 minutes. The panel restarts at the end and this page carries on by itself.",
+      "db": {
+        "title": "PostgreSQL (your data)",
+        "local": {
+          "title": "Install it here (recommended)",
+          "body": "Fast and simple. We tune it for this server and keep the password safe."
+        },
+        "external": {
+          "title": "Use my own database",
+          "body": "A managed PostgreSQL (Neon, Supabase, RDS...) or another server. It must be close to this one."
+        },
+        "url": "Database address",
+        "urlHint": "The full postgres:// address with user and password. Use sslmode=require for a managed database.",
+        "direct": "Direct address (optional)",
+        "directHint": "Only when the address above goes through a pooler like PgBouncer. Updates and backups need a direct connection.",
+        "pgbouncer": "The address above is PgBouncer in transaction mode"
+      },
+      "redis": {
+        "title": "Redis (live state)",
+        "local": {
+          "title": "Install it here (recommended)",
+          "body": "Every viewer waits for Redis when a channel opens, so the closer the better."
+        },
+        "external": {
+          "title": "Use my own Redis",
+          "body": "A managed Redis or another server in the same data center."
+        },
+        "addr": "Redis address (host:port)",
+        "user": "User (optional)",
+        "password": "Password",
+        "tls": "Use TLS"
+      }
+    },
+    "security": {
+      "title": "Protect this server",
+      "body": "A firewall closes every port Bitstream does not use. Your SSH port stays open, so you never lock yourself out.",
+      "on": {
+        "title": "Turn on the firewall (recommended)",
+        "body": "Opens only SSH, the panel and the streaming ports. Also turns on the panel lockdown you control in Settings."
+      },
+      "skip": {
+        "title": "Not now",
+        "body": "Pick this if your provider already filters traffic. You can turn it on later."
+      }
+    },
+    "node": {
+      "options": {
+        "local": {
+          "install": "We install the streaming part (ffmpeg and bs-node) on this server now. It takes a few minutes."
+        }
+      }
+    },
+    "run": {
+      "install": "Install now",
+      "local_node": "Install streaming here",
+      "security": "Turn on the firewall",
+      "running": "Working on it. Keep this page open.",
+      "waiting": "The panel is restarting. This page continues by itself.",
+      "ok": "Done.",
+      "failed": "This step did not finish. Read the last lines below, fix the cause and try again.",
+      "lost": "We lost contact with the panel. Reload this page. If it does not come back, run: journalctl -u bs-setupd -n 100",
+      "retry": "Try again",
+      "log": "What is happening"
     }
   }
 }

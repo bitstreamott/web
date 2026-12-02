@@ -1,11 +1,15 @@
 {
   "setup": {
     "steps": {
-      "cloudflare": "Cloudflare"
+      "cloudflare": "Cloudflare",
+      "server": "Base de datos",
+      "security": "Seguridad"
     },
     "welcome": {
       "points": {
-        "cloudflare": "Conecta Cloudflare. Se encarga de la dirección, el DNS y el HTTPS."
+        "cloudflare": "Conecta Cloudflare. Se encarga de la dirección, el DNS y el HTTPS.",
+        "server": "Instala la base de datos en este servidor, o conecta la tuya.",
+        "security": "Protege este servidor con un firewall."
       },
       "cloudflareReady": "Ten a mano un token de API de Cloudflare. El paso de Cloudflare explica cómo crearlo."
     },
@@ -80,6 +84,73 @@
       "keyHint": "Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Una clave sirve para un panel.",
       "keyRequired": "Ingresa tu clave de licencia.",
       "keyInvalid": "Esta clave no es válida. Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+    },
+    "server": {
+      "title": "Base de datos y caché",
+      "body": "Bitstream guarda tus datos en PostgreSQL y el estado en vivo en Redis. Instalamos los dos en este servidor por ti.",
+      "what": "La instalación toma de 2 a 5 minutos. El panel se reinicia al final y esta página sigue sola.",
+      "db": {
+        "title": "PostgreSQL (tus datos)",
+        "local": {
+          "title": "Instalar aquí (recomendado)",
+          "body": "Rápido y simple. Lo ajustamos para este servidor y guardamos la contraseña de forma segura."
+        },
+        "external": {
+          "title": "Usar mi propia base de datos",
+          "body": "Un PostgreSQL administrado (Neon, Supabase, RDS...) u otro servidor. Debe estar cerca de este."
+        },
+        "url": "Dirección de la base de datos",
+        "urlHint": "La dirección postgres:// completa con usuario y contraseña. Usa sslmode=require para una base administrada.",
+        "direct": "Dirección directa (opcional)",
+        "directHint": "Solo si la dirección de arriba pasa por un pooler como PgBouncer. Las actualizaciones y las copias necesitan una conexión directa.",
+        "pgbouncer": "La dirección de arriba es PgBouncer en modo transacción"
+      },
+      "redis": {
+        "title": "Redis (estado en vivo)",
+        "local": {
+          "title": "Instalar aquí (recomendado)",
+          "body": "Cada espectador espera a Redis al abrir un canal, así que cuanto más cerca, mejor."
+        },
+        "external": {
+          "title": "Usar mi propio Redis",
+          "body": "Un Redis administrado u otro servidor en el mismo centro de datos."
+        },
+        "addr": "Dirección de Redis (host:puerto)",
+        "user": "Usuario (opcional)",
+        "password": "Contraseña",
+        "tls": "Usar TLS"
+      }
+    },
+    "security": {
+      "title": "Protege este servidor",
+      "body": "Un firewall cierra todos los puertos que Bitstream no usa. Tu puerto SSH queda abierto, así nunca te quedas fuera.",
+      "on": {
+        "title": "Activar el firewall (recomendado)",
+        "body": "Abre solo SSH, el panel y los puertos de streaming. También activa el bloqueo del panel que controlas en Ajustes."
+      },
+      "skip": {
+        "title": "Ahora no",
+        "body": "Elige esto si tu proveedor ya filtra el tráfico. Puedes activarlo después."
+      }
+    },
+    "node": {
+      "options": {
+        "local": {
+          "install": "Instalamos la parte de streaming (ffmpeg y bs-node) en este servidor ahora. Toma unos minutos."
+        }
+      }
+    },
+    "run": {
+      "install": "Instalar ahora",
+      "local_node": "Instalar streaming aquí",
+      "security": "Activar el firewall",
+      "running": "Trabajando. Deja esta página abierta.",
+      "waiting": "El panel se está reiniciando. Esta página sigue sola.",
+      "ok": "Listo.",
+      "failed": "Este paso no terminó. Lee las últimas líneas de abajo, corrige la causa e inténtalo de nuevo.",
+      "lost": "Perdimos contacto con el panel. Recarga esta página. Si no vuelve, ejecuta: journalctl -u bs-setupd -n 100",
+      "retry": "Intentar de nuevo",
+      "log": "Qué está pasando"
     }
   }
 }

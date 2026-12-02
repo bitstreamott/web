@@ -317,3 +317,28 @@ export async function apiStream(
     }
   }
 }
+
+/** POST that answers with NDJSON (setup steps): onLine gets each parsed line. No session needed. */
+export async function apiLines(path: string, opts: RequestOptions, onLine: (data: unknown) => void): Promise<void> {
+  const res = await send(path, { ...opts, headers: { ...opts.headers, Accept: 'application/x-ndjson' } })
+  if (!res.ok) throw await toApiError(res)
+  if (!res.body) return
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += value
+    let i: number
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim()
+      buf = buf.slice(i + 1)
+      if (!line) continue
+      try {
+        onLine(JSON.parse(line))
+      } catch {
+        // a malformed line is skipped
+      }
+    }
+  }
+}

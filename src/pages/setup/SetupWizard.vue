@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, ExternalLink, LoaderCircle, Lock, PartyPopper, Server, Timer } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, Cloud, Database, ExternalLink, HardDrive, LoaderCircle, Lock, PartyPopper, Server, Shield, SkipForward, Timer } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -21,6 +21,7 @@ import { msg, zodForm } from '@/lib/zod-form'
 import { markSetupDone } from '@/router'
 import { DEMO, useAuthStore } from '@/stores/auth'
 import ManagedServicesTips from './ManagedServicesTips.vue'
+import ProvisionStep from './ProvisionStep.vue'
 import SetupCloudflareStep from './SetupCloudflareStep.vue'
 import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
 import YourLinks from '@/pages/domains/YourLinks.vue'
@@ -35,7 +36,7 @@ const { t, te, locale } = useI18n()
 const router = useRouter()
 const auth = useAuthStore()
 
-const STEPS = ['welcome', 'admin', 'locale', 'domain', 'node', 'cloudflare', 'domains', 'done'] as const
+const STEPS = ['welcome', 'server', 'admin', 'locale', 'domain', 'node', 'security', 'cloudflare', 'domains', 'done'] as const
 type Step = (typeof STEPS)[number]
 const index = ref(0)
 const step = computed<Step>(() => STEPS[index.value] ?? 'welcome')
@@ -63,6 +64,19 @@ const schema = z
       server_name: z.string().trim().min(1, 'validation.required'),
     }),
     first_node: z.object({ mode: z.enum(['local', 'later']) }),
+    // Install steps (setup helper). The server checks these values again.
+    server: z.object({
+      db: z.enum(['local', 'external']),
+      db_url: z.string().trim().optional(),
+      db_direct_url: z.string().trim().optional(),
+      pgbouncer: z.boolean().optional(),
+      redis: z.enum(['local', 'external']),
+      redis_addr: z.string().trim().optional(),
+      redis_user: z.string().trim().optional(),
+      redis_password: z.string().optional(),
+      redis_tls: z.boolean().optional(),
+    }),
+    security: z.enum(['on', 'skip']),
     // Checked by the server through the step's test button, not here.
     cloudflare: z
       .object({
@@ -98,12 +112,51 @@ const { values, validateField, setFieldValue, setFieldError, handleSubmit, isSub
     timezone: browserTz,
     domain: { server_name: '' },
     first_node: { mode: 'local' as 'local' | 'later' },
+    server: { db: 'local' as 'local' | 'external', db_url: '', db_direct_url: '', pgbouncer: false, redis: 'local' as 'local' | 'external', redis_addr: '', redis_user: '', redis_password: '', redis_tls: false },
+    security: 'on' as 'on' | 'skip',
     cloudflare: { api_token: '', zone_id: '', panel_proxied: true, node_sub: '', node_proxied: false, ipv4: '', ipv6: '' },
   },
 })
 
 const codeRequired = computed(() => !DEMO && status.data.value?.code_required !== false)
-const localAvailable = computed(() => DEMO || status.data.value?.local_node_available === true)
+// Right after install.sh there is no database yet: the "server" step installs it through the setup helper.
+const bootstrap = computed(() => !DEMO && status.data.value?.mode === 'bootstrap')
+const canProvision = computed(() => !DEMO && status.data.value?.provision_available === true)
+const localInstalled = computed(() => DEMO || status.data.value?.local_node_available === true)
+const localAvailable = computed(() => localInstalled.value || canProvision.value)
+// Steps that must succeed before Continue (install steps run on this server).
+const stepOk = ref({ server: false, node: false, security: false })
+const blocked = computed(
+  () =>
+    (step.value === 'server' && !stepOk.value.server) ||
+    (step.value === 'node' && values.first_node?.mode === 'local' && !localInstalled.value && !stepOk.value.node) ||
+    (step.value === 'security' && values.security === 'on' && !stepOk.value.security),
+)
+function skipStep(s: Step) {
+  if (s === 'server') return !bootstrap.value
+  if (s === 'security') return !canProvision.value
+  return false
+}
+function serverParams() {
+  const v = values.server
+  return {
+    db: v?.db === 'external' ? { url: v.db_url ?? '', direct_url: v.db_direct_url ?? '', pgbouncer: Boolean(v.pgbouncer) } : { url: '' },
+    redis: v?.redis === 'external' ? { addr: v.redis_addr ?? '', user: v.redis_user ?? '', password: v.redis_password ?? '', tls: Boolean(v.redis_tls) } : { addr: '' },
+  }
+}
+async function stepDone(k: 'server' | 'node' | 'security', ok: boolean) {
+  stepOk.value[k] = ok
+  if (ok) await status.refetch()
+}
+const onServerDone = (ok: boolean) => stepDone('server', ok)
+const onNodeDone = (ok: boolean) => stepDone('node', ok)
+const onSecurityDone = (ok: boolean) => stepDone('security', ok)
+const securityParams = () => ({ firewall: true })
+// In the script: an @ inside a template attribute confuses the template type checker.
+const dbPlaceholder = 'postgres://user:password@host:5432/bitstream?sslmode=require'
+function onCheck(name: 'server.pgbouncer' | 'server.redis_tls', e: Event) {
+  setFieldValue(name, (e.target as HTMLInputElement).checked)
+}
 // "Use this server" only works when the installer put a node on this machine.
 // Wait for the status: before it loads, "not available" is only "not known yet".
 watch(
@@ -124,7 +177,8 @@ const cfSent = ref(false)
 const panelHost = ref('')
 const canFinish = computed(() => cfReady.value || !cfRequired.value)
 
-const failedChecks = computed(() => status.data.value?.checks.filter((c) => !c.ok) ?? [])
+// In setup mode the database is not installed yet: that is the next step, not an error.
+const failedChecks = computed(() => (bootstrap.value ? [] : (status.data.value?.checks.filter((c) => !c.ok) ?? [])))
 
 const fieldsByStep: Partial<Record<Step, string[]>> = {
   admin: ['admin.username', 'admin.email', 'admin.password', 'admin.confirm'],
@@ -171,7 +225,9 @@ async function go(delta: number) {
     const results = await Promise.all(names.map((n) => validateField(n as never)))
     if (results.some((r) => !r.valid)) return
   }
-  index.value = Math.min(STEPS.length - 1, Math.max(0, index.value + delta))
+  let i = Math.min(STEPS.length - 1, Math.max(0, index.value + delta))
+  while (i > 0 && i < STEPS.length - 1 && skipStep(STEPS[i]!)) i += delta > 0 ? 1 : -1
+  index.value = i
   await nextTick()
   heading.value?.focus()
 }
@@ -232,6 +288,16 @@ function pickLocale(code: Locale) {
   setFieldValue('locale', code)
   setLocale(code)
 }
+
+const dbOptions = [
+  { value: 'local', icon: HardDrive },
+  { value: 'external', icon: Cloud },
+] as const
+
+const securityOptions = [
+  { value: 'on', icon: Shield },
+  { value: 'skip', icon: SkipForward },
+] as const
 
 const nodeOptions = [
   { value: 'local', icon: Server },
@@ -302,7 +368,11 @@ const cardBase =
           <div class="mt-8 flex flex-col gap-5">
             <template v-if="step === 'welcome'">
               <ul class="flex flex-col gap-3 text-sm">
-                <li v-for="k in ['admin', 'domain', 'node', 'cloudflare'] as const" :key="k" class="flex items-start gap-3">
+                <li
+                  v-for="k in (canProvision ? ['server', 'admin', 'domain', 'node', 'security', 'cloudflare'] : ['admin', 'domain', 'node', 'cloudflare'])"
+                  :key="k"
+                  class="flex items-start gap-3"
+                >
                   <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
                     <Check class="size-3" aria-hidden="true" />
                   </span>
@@ -329,6 +399,89 @@ const cardBase =
                 </ul>
               </div>
               <ManagedServicesTips />
+            </template>
+
+            <template v-else-if="step === 'server'">
+              <fieldset class="flex flex-col gap-2">
+                <legend class="mb-2 flex items-center gap-2 text-sm font-medium"><Database class="size-4" aria-hidden="true" /> {{ t('setup.server.db.title') }}</legend>
+                <button
+                  v-for="o in dbOptions"
+                  :key="o.value"
+                  type="button"
+                  role="radio"
+                  :aria-checked="values.server?.db === o.value"
+                  :disabled="stepOk.server"
+                  :class="[cardBase, values.server?.db === o.value && 'border-primary bg-accent/50', 'disabled:cursor-not-allowed disabled:opacity-60']"
+                  @click="setFieldValue('server.db', o.value)"
+                >
+                  <component :is="o.icon" class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    <span class="block text-sm font-medium">{{ t(`setup.server.db.${o.value}.title`) }}</span>
+                    <span class="mt-0.5 block text-[13px] text-muted-foreground">{{ t(`setup.server.db.${o.value}.body`) }}</span>
+                  </span>
+                </button>
+              </fieldset>
+              <template v-if="values.server?.db === 'external'">
+                <FormInput name="server.db_url" :label="t('setup.server.db.url')" :description="t('setup.server.db.urlHint')" :placeholder="dbPlaceholder" autocomplete="off" spellcheck="false" plain />
+                <FormInput name="server.db_direct_url" :label="t('setup.server.db.direct')" :description="t('setup.server.db.directHint')" autocomplete="off" spellcheck="false" plain />
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" :checked="values.server?.pgbouncer" class="size-4 accent-primary" @change="onCheck('server.pgbouncer', $event)" /> {{ t('setup.server.db.pgbouncer') }}</label>
+              </template>
+              <fieldset class="flex flex-col gap-2">
+                <legend class="mb-2 flex items-center gap-2 text-sm font-medium"><Server class="size-4" aria-hidden="true" /> {{ t('setup.server.redis.title') }}</legend>
+                <button
+                  v-for="o in dbOptions"
+                  :key="o.value"
+                  type="button"
+                  role="radio"
+                  :aria-checked="values.server?.redis === o.value"
+                  :disabled="stepOk.server"
+                  :class="[cardBase, values.server?.redis === o.value && 'border-primary bg-accent/50', 'disabled:cursor-not-allowed disabled:opacity-60']"
+                  @click="setFieldValue('server.redis', o.value)"
+                >
+                  <component :is="o.icon" class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    <span class="block text-sm font-medium">{{ t(`setup.server.redis.${o.value}.title`) }}</span>
+                    <span class="mt-0.5 block text-[13px] text-muted-foreground">{{ t(`setup.server.redis.${o.value}.body`) }}</span>
+                  </span>
+                </button>
+              </fieldset>
+              <template v-if="values.server?.redis === 'external'">
+                <FormInput name="server.redis_addr" :label="t('setup.server.redis.addr')" placeholder="redis.example.com:6379" autocomplete="off" spellcheck="false" plain />
+                <FormInput name="server.redis_user" :label="t('setup.server.redis.user')" autocomplete="off" spellcheck="false" plain />
+                <FormInput name="server.redis_password" type="password" :label="t('setup.server.redis.password')" autocomplete="new-password" plain />
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-primary" :checked="values.server?.redis_tls" @change="onCheck('server.redis_tls', $event)" /> {{ t('setup.server.redis.tls') }}</label>
+              </template>
+              <p class="text-sm text-muted-foreground">{{ t('setup.server.what') }}</p>
+              <ProvisionStep action="install" :params="serverParams" :code="values.setup_code" :label="t('setup.run.install')" @done="onServerDone" />
+            </template>
+
+            <template v-else-if="step === 'security'">
+              <div class="flex flex-col gap-2" role="radiogroup" :aria-label="t('setup.security.title')">
+                <button
+                  v-for="o in securityOptions"
+                  :key="o.value"
+                  type="button"
+                  role="radio"
+                  :aria-checked="values.security === o.value"
+                  :disabled="stepOk.security"
+                  :class="[cardBase, values.security === o.value && 'border-primary bg-accent/50', 'disabled:cursor-not-allowed disabled:opacity-60']"
+                  @click="setFieldValue('security', o.value)"
+                >
+                  <component :is="o.icon" class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    <span class="block text-sm font-medium">{{ t(`setup.security.${o.value}.title`) }}</span>
+                    <span class="mt-0.5 block text-[13px] text-muted-foreground">{{ t(`setup.security.${o.value}.body`) }}</span>
+                  </span>
+                </button>
+              </div>
+              <ProvisionStep
+                v-if="values.security === 'on'"
+                action="security"
+                :params="securityParams"
+                :code="values.setup_code"
+                :label="t('setup.run.security')"
+                @done="onSecurityDone"
+              />
             </template>
 
             <template v-else-if="step === 'admin'">
@@ -403,6 +556,10 @@ const cardBase =
                   </span>
                 </button>
               </div>
+              <template v-if="values.first_node?.mode === 'local' && !localInstalled && canProvision">
+                <p class="text-sm text-muted-foreground">{{ t('setup.node.options.local.install') }}</p>
+                <ProvisionStep action="local_node" :code="values.setup_code" :label="t('setup.run.local_node')" @done="onNodeDone" />
+              </template>
             </template>
 
             <template v-else-if="step === 'cloudflare'">
@@ -482,7 +639,7 @@ const cardBase =
             <Button v-if="step === 'done'" type="button" size="lg" class="h-10 px-4" @click="router.push('/welcome')">
               {{ t('setup.done.signIn') }} <ArrowRight aria-hidden="true" />
             </Button>
-            <Button v-else type="submit" size="lg" class="h-10 px-4" :disabled="isSubmitting || checking || (step === 'cloudflare' && !canFinish)">
+            <Button v-else type="submit" size="lg" class="h-10 px-4" :disabled="isSubmitting || checking || blocked || (step === 'cloudflare' && !canFinish)">
               <LoaderCircle v-if="isSubmitting || checking" class="animate-spin" aria-hidden="true" />
               {{ step === 'welcome' ? t('setup.welcome.start') : step === 'cloudflare' ? t('setup.finish') : t('common.continue') }}
               <ArrowRight v-if="!isSubmitting && !checking" aria-hidden="true" />

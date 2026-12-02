@@ -15,6 +15,8 @@ export type LoginRequest = S['LoginRequest']
 export type TokenResponse = S['TokenResponse']
 export type SetupStatus = S['SetupStatus']
 export type SetupRequest = S['SetupRequest']
+export type SetupStepRequest = S['SetupStepRequest']
+export type SetupStepMessage = S['SetupStepMessage']
 export type SetupCloudflare = S['SetupCloudflare']
 export type SetupZones = paths['/setup/cloudflare/zones']['post']['responses']['200']['content']['application/json']
 export type SetupCloudflareTest =
@@ -226,5 +228,7 @@ export type ChannelOrderItem = S['ChannelOrderItem']
 export type ListOp = S['ListOp']
 export type StreamMassEdit = S['StreamMassEdit']
 export type VodMassEdit = S['VodMassEdit']
-export type SourceReplaceResult = paths['/tools/source-replace']['post']['responses']['200']['content']['application/json']
-export type StreamHealthSummary = paths['/tools/quick/stream-health']['get']['responses']['200']['content']['application/json']
+export type SourceReplaceResult =
+  paths['/tools/source-replace']['post']['responses']['200']['content']['application/json']
+export type StreamHealthSummary =
+  paths['/tools/quick/stream-health']['get']['responses']['200']['content']['application/json']

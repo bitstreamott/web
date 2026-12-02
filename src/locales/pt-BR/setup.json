@@ -1,11 +1,15 @@
 {
   "setup": {
     "steps": {
-      "cloudflare": "Cloudflare"
+      "cloudflare": "Cloudflare",
+      "server": "Banco de dados",
+      "security": "Segurança"
     },
     "welcome": {
       "points": {
-        "cloudflare": "Conecte a Cloudflare. Ela cuida do endereço, do DNS e do HTTPS."
+        "cloudflare": "Conecte a Cloudflare. Ela cuida do endereço, do DNS e do HTTPS.",
+        "server": "Instale o banco de dados neste servidor, ou conecte o seu.",
+        "security": "Proteja este servidor com um firewall."
       },
       "cloudflareReady": "Tenha um token de API da Cloudflare em mãos. A etapa da Cloudflare mostra como criar."
     },
@@ -80,6 +84,73 @@
       "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Uma chave vale para um painel.",
       "keyRequired": "Informe sua chave de licença.",
       "keyInvalid": "Essa chave não é válida. Ela tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+    },
+    "server": {
+      "title": "Banco de dados e cache",
+      "body": "O Bitstream guarda seus dados no PostgreSQL e o estado ao vivo no Redis. Instalamos os dois neste servidor para você.",
+      "what": "A instalação leva de 2 a 5 minutos. O painel reinicia no fim e esta página continua sozinha.",
+      "db": {
+        "title": "PostgreSQL (seus dados)",
+        "local": {
+          "title": "Instalar aqui (recomendado)",
+          "body": "Rápido e simples. Ajustamos para este servidor e guardamos a senha com segurança."
+        },
+        "external": {
+          "title": "Usar meu próprio banco",
+          "body": "Um PostgreSQL gerenciado (Neon, Supabase, RDS...) ou outro servidor. Ele precisa estar perto deste."
+        },
+        "url": "Endereço do banco",
+        "urlHint": "O endereço postgres:// completo, com usuário e senha. Use sslmode=require para um banco gerenciado.",
+        "direct": "Endereço direto (opcional)",
+        "directHint": "Só quando o endereço acima passa por um pooler como o PgBouncer. Atualizações e backups precisam de uma conexão direta.",
+        "pgbouncer": "O endereço acima é um PgBouncer em modo transação"
+      },
+      "redis": {
+        "title": "Redis (estado ao vivo)",
+        "local": {
+          "title": "Instalar aqui (recomendado)",
+          "body": "Todo espectador espera o Redis ao abrir um canal, então quanto mais perto, melhor."
+        },
+        "external": {
+          "title": "Usar meu próprio Redis",
+          "body": "Um Redis gerenciado ou outro servidor no mesmo data center."
+        },
+        "addr": "Endereço do Redis (host:porta)",
+        "user": "Usuário (opcional)",
+        "password": "Senha",
+        "tls": "Usar TLS"
+      }
+    },
+    "security": {
+      "title": "Proteja este servidor",
+      "body": "Um firewall fecha todas as portas que o Bitstream não usa. Sua porta SSH fica aberta, então você nunca fica trancado do lado de fora.",
+      "on": {
+        "title": "Ligar o firewall (recomendado)",
+        "body": "Abre só o SSH, o painel e as portas de streaming. Também liga o bloqueio do painel, que você controla em Configurações."
+      },
+      "skip": {
+        "title": "Agora não",
+        "body": "Escolha isto se o seu provedor já filtra o tráfego. Você pode ligar depois."
+      }
+    },
+    "node": {
+      "options": {
+        "local": {
+          "install": "Instalamos a parte de streaming (ffmpeg e bs-node) neste servidor agora. Leva alguns minutos."
+        }
+      }
+    },
+    "run": {
+      "install": "Instalar agora",
+      "local_node": "Instalar streaming aqui",
+      "security": "Ligar o firewall",
+      "running": "Trabalhando. Deixe esta página aberta.",
+      "waiting": "O painel está reiniciando. Esta página continua sozinha.",
+      "ok": "Pronto.",
+      "failed": "Este passo não terminou. Leia as últimas linhas abaixo, corrija a causa e tente de novo.",
+      "lost": "Perdemos contato com o painel. Recarregue esta página. Se ele não voltar, rode: journalctl -u bs-setupd -n 100",
+      "retry": "Tentar de novo",
+      "log": "O que está acontecendo"
     }
   }
 }
