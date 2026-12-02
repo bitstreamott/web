@@ -7533,8 +7533,12 @@ export interface components {
                  * @example node_offline
                  * @enum {string}
                  */
-                code?: "node_offline" | "streams_error" | "license_revoked" | "license_unregistered";
-                /** @description Values for the translated text (name, count, nodes, lines). */
+                code?: "node_offline" | "streams_error" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth";
+                /**
+                 * @description Values for the translated text (name, count, nodes, lines). `node_near_clients` and `node_near_bandwidth`
+                 *     carry name, the current value, max and pct: they fire at 80 % of the node's `max_clients` or of the upload
+                 *     its capacity test measured (critical from 100 %). They only warn: nothing is refused.
+                 */
                 params?: {
                     [key: string]: string;
                 };

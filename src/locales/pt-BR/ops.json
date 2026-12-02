@@ -261,7 +261,9 @@
         "node_offline": "O servidor {name} está fora do ar.",
         "streams_error": "{count} canal não está tocando. | {count} canais não estão tocando.",
         "license_revoked": "A plataforma revogou a licença deste painel. Canais e linhas continuam funcionando, mas não dá para criar novos.",
-        "license_unregistered": "A licença gratuita ainda não foi ativada. O painel tenta de novo todo dia. Nada fica bloqueado."
+        "license_unregistered": "A licença gratuita ainda não foi ativada. O painel tenta de novo todo dia. Nada fica bloqueado.",
+        "node_near_clients": "O servidor {name} tem {clients} de {max} espectadores ({pct} %).",
+        "node_near_bandwidth": "O servidor {name} envia {mbps} de {max} Mb/s ({pct} % do upload dele)."
       },
       "dailyNote": "Uma sessão entra aqui quando termina."
     },

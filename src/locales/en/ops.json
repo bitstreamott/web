@@ -261,7 +261,9 @@
         "node_offline": "Server {name} is offline.",
         "streams_error": "{count} channel is not playing. | {count} channels are not playing.",
         "license_revoked": "The platform revoked this panel's license. Channels and lines keep working, but you cannot create new ones.",
-        "license_unregistered": "The free license is not activated yet. The panel tries again every day. Nothing is blocked."
+        "license_unregistered": "The free license is not activated yet. The panel tries again every day. Nothing is blocked.",
+        "node_near_clients": "Server {name} has {clients} of {max} viewers ({pct} %).",
+        "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload)."
       },
       "dailyNote": "A session is counted here when it ends."
     },

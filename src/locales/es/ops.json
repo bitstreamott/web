@@ -261,7 +261,9 @@
         "node_offline": "El servidor {name} está caído.",
         "streams_error": "{count} canal no se reproduce. | {count} canales no se reproducen.",
         "license_revoked": "La plataforma revocó la licencia de este panel. Los canales y las líneas siguen funcionando, pero no puedes crear nuevos.",
-        "license_unregistered": "La licencia gratuita aún no está activada. El panel lo intenta de nuevo cada día. Nada queda bloqueado."
+        "license_unregistered": "La licencia gratuita aún no está activada. El panel lo intenta de nuevo cada día. Nada queda bloqueado.",
+        "node_near_clients": "El servidor {name} tiene {clients} de {max} espectadores ({pct} %).",
+        "node_near_bandwidth": "El servidor {name} envía {mbps} de {max} Mb/s ({pct} % de su subida)."
       },
       "dailyNote": "Una sesión se cuenta aquí cuando termina."
     },
