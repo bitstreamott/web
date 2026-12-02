@@ -7,6 +7,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { z } from 'zod'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
+import { splashOn } from '@/components/brand/BootSplash.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import { Button } from '@/components/ui/button'
 import { msg, zodForm } from '@/lib/zod-form'
@@ -47,16 +48,22 @@ function loginError(e: unknown) {
   return errorMessage(e)
 }
 
-function done() {
+async function done() {
   const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/'
-  void router.replace(redirect)
+  // Welcome splash while the panel opens. ponytail: fixed 1.2 s minimum so it never just flashes.
+  splashOn.value = true
+  try {
+    await Promise.all([router.replace(redirect), new Promise((r) => setTimeout(r, 1200))])
+  } finally {
+    splashOn.value = false
+  }
 }
 
 const signIn = form.handleSubmit(async (v) => {
   error.value = ''
   try {
     needCode.value = await auth.login(v.username, v.password)
-    if (!needCode.value) done()
+    if (!needCode.value) await done()
   } catch (e) {
     error.value = loginError(e)
   }
@@ -66,7 +73,7 @@ const verify = form.handleSubmit(async (v) => {
   error.value = ''
   try {
     await auth.login(v.username, v.password, v.code.trim())
-    done()
+    await done()
   } catch (e) {
     error.value = loginError(e)
     form.setFieldValue('code', '')

@@ -102,6 +102,8 @@ const proc = (pid: number, name: string, cmd: string, cpu: number, memMb: number
   write_bps: null,
   role,
   stream_id,
+  ghost: false,
+  killable: false,
 })
 
 const base = [proc(1, 'systemd', '/sbin/init', 0.1, 12, null, null, 'root'), proc(712, 'sshd', '/usr/sbin/sshd -D', 0, 8, null, null, 'root')]
@@ -140,6 +142,8 @@ export function processMachines(): ProcessMachine[] {
         ...nodeStreams(n.id)
           .filter((s) => s.stats.pid)
           .map((s) => proc(s.stats.pid ?? 0, 'ffmpeg', `ffmpeg -i <source> -c copy -f mpegts pipe:1`, s.stats.cpu_pct ?? 1, Math.round((s.stats.mem_bytes ?? 0) / 1024 / 1024), 'ffmpeg', s.stream_id ?? null)),
+        // A ghost left by a crash: no channel, not a child of bs-node.
+        ...(n.id === nodes[0]?.id ? [{ ...proc(48213, 'ffmpeg', 'ffmpeg -i http://old-source -c copy -f mpegts pipe:1', 6.5, 90), ghost: true, killable: true }] : []),
       ],
     }))
   return [control, ...machines]

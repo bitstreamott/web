@@ -12,6 +12,6 @@ import './style.css'
 void loadRuntimeConfig().then(() => {
   const app = createApp(App).use(createPinia()).use(i18n).use(router).use(VueQueryPlugin, { queryClient })
   // Mount once the first navigation (setup check, session refresh, page chunk) is done.
-  // Until then index.html shows a static shell skeleton, so there is never a blank frame.
+  // Until then index.html shows the welcome splash, so there is never a blank frame.
   void router.isReady().finally(() => app.mount('#app'))
 })

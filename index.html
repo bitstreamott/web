@@ -17,55 +17,41 @@
       } catch (e) {}
     </script>
     <style>
-      /* Boot shell: shown until the first route is ready (see main.ts), replaced on mount.
-         Colors mirror the tokens in src/style.css. Plain CSS so it paints before any JS. */
+      /* Splash: shown on first load until the first route is ready (see main.ts), replaced on mount.
+         BootSplash.vue reuses these classes after login. Plain CSS so it paints before any JS.
+         Colors mirror the tokens in src/style.css. */
       html { background: oklch(0.974 0.014 92); }
       html.dark { background: oklch(0.175 0.022 163); }
-      .bs-boot { --b: oklch(0.885 0.018 95); --m: oklch(0.935 0.016 95); --s: oklch(0.955 0.018 92); --c: oklch(0.993 0.007 92); display: flex; min-height: 100vh; }
-      .dark .bs-boot { --b: oklch(0.95 0.02 92 / 11%); --m: oklch(0.25 0.026 163); --s: oklch(0.155 0.02 163); --c: oklch(0.205 0.024 163); }
-      .bs-boot i { display: block; border-radius: 6px; background: var(--m); animation: bs-boot 1.6s ease-in-out infinite; }
-      .bs-boot-side { display: none; width: 16rem; flex-shrink: 0; flex-direction: column; gap: 10px; padding: 0 12px; background: var(--s); border-right: 1px solid var(--b); }
-      .bs-boot-main { flex: 1; min-width: 0; }
-      .bs-boot-top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px; border-bottom: 1px solid var(--b); }
-      .bs-boot-page { max-width: 1600px; margin: 0 auto; padding: 24px 16px; }
-      .bs-boot-card { margin-top: 24px; border: 1px solid var(--b); border-radius: 14px; background: var(--c); padding: 0 12px; }
-      .bs-boot-row { display: flex; gap: 24px; align-items: center; height: 48px; border-bottom: 1px solid var(--b); }
-      .bs-boot-row:last-child { border-bottom: 0; }
-      .bs-boot-row i { flex: 1; height: 14px; }
-      @media (min-width: 768px) {
-        .bs-boot-side { display: flex; }
-        .bs-boot-top { padding: 0 16px; }
-        .bs-boot-page { padding: 24px; }
+      .bs-splash { --bg: oklch(0.974 0.014 92); --fg: oklch(0.23 0.03 160); --p: oklch(0.41 0.088 158); --pf: oklch(0.98 0.012 92); --dot: #9fe0ae; --track: oklch(0.885 0.018 95);
+        position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        background: var(--bg); color: var(--fg); font: 500 18px/1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+      .dark .bs-splash { --bg: oklch(0.175 0.022 163); --fg: oklch(0.95 0.02 92); --p: oklch(0.8 0.12 152); --pf: oklch(0.2 0.04 160); --dot: #1e5a43; --track: oklch(0.95 0.02 92 / 14%); }
+      .bs-splash-logo { width: 64px; height: 64px; animation: bs-breathe 2.4s ease-in-out infinite; }
+      .bs-splash-words { position: relative; width: 240px; height: 24px; }
+      .bs-splash-words span { position: absolute; inset: 0; text-align: center; opacity: 0; animation: bs-word 4.5s ease-in-out infinite; }
+      .bs-splash-words span:nth-child(2) { animation-delay: 1.5s; }
+      .bs-splash-words span:nth-child(3) { animation-delay: 3s; }
+      .bs-splash-bar { position: relative; width: 96px; height: 2px; overflow: hidden; border-radius: 2px; background: var(--track); }
+      .bs-splash-bar i { position: absolute; inset: 0 auto 0 0; width: 40%; background: var(--p); animation: bs-slide 1.2s ease-in-out infinite; }
+      @keyframes bs-word { 0% { opacity: 0; transform: translateY(8px); } 6%, 28% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: translateY(-8px); } }
+      @keyframes bs-breathe { 50% { transform: scale(0.94); } }
+      @keyframes bs-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .bs-splash-logo, .bs-splash-bar i, .bs-splash-words span { animation: none; }
+        .bs-splash-words span:first-child { opacity: 1; }
       }
-      @media (min-width: 1024px) { .bs-boot-page { padding: 24px 32px; } }
-      @keyframes bs-boot { 50% { opacity: 0.55; } }
-      @media (prefers-reduced-motion: reduce) { .bs-boot i { animation: none; } }
     </style>
   </head>
   <body>
-    <div id="app"><div class="bs-boot" aria-busy="true" aria-label="Bitstream">
-      <div class="bs-boot-side">
-        <div style="height: 56px; display: flex; align-items: center"><i style="width: 132px; height: 28px"></i></div>
-        <i style="width: 60px; height: 10px; margin-top: 8px"></i>
-        <i style="height: 28px"></i><i style="height: 28px; width: 80%"></i><i style="height: 28px; width: 70%"></i><i style="height: 28px; width: 85%"></i>
-        <i style="width: 60px; height: 10px; margin-top: 12px"></i>
-        <i style="height: 28px; width: 75%"></i><i style="height: 28px; width: 65%"></i><i style="height: 28px; width: 80%"></i>
-      </div>
-      <div class="bs-boot-main">
-        <div class="bs-boot-top"><i style="width: 36px; height: 36px"></i><i style="width: 140px; height: 16px"></i></div>
-        <div class="bs-boot-page">
-          <i style="width: 192px; height: 32px"></i>
-          <i style="width: min(320px, 100%); height: 20px; margin-top: 4px"></i>
-          <div class="bs-boot-card">
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-            <div class="bs-boot-row"><i></i><i></i><i></i><i></i></div>
-          </div>
-        </div>
-      </div>
+    <div id="app"><div class="bs-splash" role="status" aria-label="Bitstream">
+      <svg class="bs-splash-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="8" style="fill: var(--p)" />
+        <path d="M11 8v16" style="stroke: var(--pf)" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="16.5" cy="18.5" r="5.5" style="stroke: var(--pf)" stroke-width="3.5" />
+        <circle cx="23.25" cy="9.25" r="2.5" style="fill: var(--dot)" />
+      </svg>
+      <div class="bs-splash-words" aria-hidden="true"><span lang="en">Welcome</span><span lang="es">Bienvenido</span><span lang="pt-BR">Bem-vindo</span></div>
+      <div class="bs-splash-bar" aria-hidden="true"><i></i></div>
     </div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

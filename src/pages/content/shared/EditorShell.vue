@@ -24,6 +24,8 @@ const props = defineProps<{
   saveLabel?: string
   /** Nothing saved yet (a "new" form): the save bar must not say "All changes saved". */
   isNew?: boolean
+  /** Phones with the reseller bottom bar: the save bar sits above it. */
+  aboveBottomNav?: boolean
 }>()
 const emit = defineEmits<{ save: [] }>()
 const { t } = useI18n()
@@ -149,7 +151,8 @@ onBeforeUnmount(() => io?.disconnect())
 
     <!-- Sticky save bar -->
     <div
-      class="sticky bottom-0 z-30 -mx-4 mt-6 -mb-6 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:-mx-6 lg:-mx-8"
+      :class="aboveBottomNav ? 'bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0' : 'bottom-0'"
+      class="sticky z-30 -mx-4 mt-6 -mb-6 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:-mx-6 lg:-mx-8"
     >
       <div
         class="flex flex-wrap items-center justify-end gap-2 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6 lg:px-8"

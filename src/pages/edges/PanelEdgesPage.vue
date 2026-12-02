@@ -6,7 +6,6 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { edgesApi } from '@/api/edges'
 import type { PanelEdge, PanelEdgeCreated, PanelEdgeSettings, PanelEdgeView } from '@/api/types'
-import CopyField from '@/components/common/CopyField.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
@@ -294,9 +293,7 @@ const numCls =
   >
     <div v-if="created" class="space-y-4">
       <p class="text-sm text-muted-foreground">{{ t('edges.add.run') }}</p>
-      <CopyField :label="t('edges.add.command')" :value="created.install_command" mono wrap />
-      <CopyField :label="t('edges.add.token')" :value="created.join_token" mono secret />
-      <!-- Same SSH install as nodes and proxies: the token decides the role (edge). -->
+      <!-- Proxies install only with login and password: the panel connects and runs the installer. -->
       <SshInstallPanel :token="created.join_token" role="edge" />
       <p class="text-[13px] text-muted-foreground">{{ t('edges.add.expires', { when: fmt.relative(created.expires_at) }) }}</p>
       <p v-if="joined" class="flex items-center gap-2 rounded-lg border border-success/40 bg-success/10 px-3 py-2 text-sm" role="status">

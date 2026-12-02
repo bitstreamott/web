@@ -117,8 +117,8 @@ export const adminNav: NavGroup[] = [
     id: 'servers',
     items: [
       { name: 'nodes', path: '/nodes', icon: Server, tour: 'nav-nodes', permission: 'nodes:read' },
-      { name: 'processes', path: '/processes', icon: Cpu, permission: 'nodes:read' },
       { name: 'panelEdges', path: '/panel-proxies', icon: Waypoints, permission: 'nodes:read' },
+      { name: 'processes', path: '/processes', icon: Cpu, permission: 'nodes:read' },
       { name: 'bandwidth', path: '/bandwidth', icon: Gauge, permission: 'stats:read' },
     ],
   },
