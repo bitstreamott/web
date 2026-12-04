@@ -43,6 +43,41 @@ const zones = computed(() => {
 const SUB: Record<(typeof FIELDS)[number], string> = { admin_panel: 'panel', admin_api: 'api', reseller_panel: 'reseller', client_api: '' }
 const hostFor = (f: (typeof FIELDS)[number], zone: string) => (SUB[f] ? `${SUB[f]}.${zone}` : zone)
 const placeholder = (f: (typeof FIELDS)[number]) => (zones.value[0] ? hostFor(f, zones.value[0]) : t(`domainsPlan.placeholders.${f}`))
+
+// With domains from Cloudflare each host is picked as [subdomain] . [domain from the list]. "Other" types it freely.
+type Field = (typeof FIELDS)[number]
+const OPTIONAL: Field[] = ['admin_api', 'reseller_panel']
+const OTHER = '*'
+const typed = reactive(new Set<Field>())
+/** The domain of the list that holds the host (longest first), '' when empty, OTHER when none does. */
+function zoneOf(f: Field) {
+  const h = plan[f].toLowerCase()
+  if (!h) return ''
+  const z = [...zones.value].sort((a, b) => b.length - a.length).find((z) => h === z || h.endsWith(`.${z}`))
+  return z ?? OTHER
+}
+const listMode = (f: Field) => zones.value.length > 0 && !typed.has(f) && zoneOf(f) !== OTHER
+const subOf = (f: Field) => {
+  const z = zoneOf(f)
+  return z && z !== OTHER ? plan[f].slice(0, Math.max(0, plan[f].length - z.length - 1)) : ''
+}
+function setSub(f: Field, v: string) {
+  const z = zoneOf(f)
+  if (!z || z === OTHER) return
+  const sub = v.trim().toLowerCase().replace(/^\.+|\.+$/g, '')
+  plan[f] = sub ? `${sub}.${z}` : z
+}
+function setZone(f: Field, z: string) {
+  if (z === OTHER) return typed.add(f)
+  if (!z) return (plan[f] = '')
+  const cur = zoneOf(f)
+  const sub = cur && cur !== OTHER ? subOf(f) : SUB[f]
+  plan[f] = sub ? `${sub}.${z}` : z
+}
+function useList(f: Field) {
+  typed.delete(f)
+  if (zoneOf(f) === OTHER) plan[f] = ''
+}
 const plan = reactive<DomainsPlan>({
   admin_panel: '',
   admin_api: '',
@@ -116,7 +151,11 @@ const dns = useMutation({
 })
 
 const FIELDS = ['admin_panel', 'admin_api', 'reseller_panel', 'client_api'] as const
-const visible = computed(() => FIELDS.filter((f) => f !== 'admin_api' || plan.panel_hosting === 'external'))
+// Resellers sign in on the admin address. The reseller field stays only to clear an old value.
+const savedReseller = computed(() => Boolean(view.data.value?.plan.reseller_panel))
+const visible = computed(() =>
+  FIELDS.filter((f) => (f !== 'admin_api' || plan.panel_hosting === 'external') && (f !== 'reseller_panel' || savedReseller.value)),
+)
 const fieldError = (f: string) => {
   const code = fieldErrors.value[f]
   return code ? (te(`domainsPlan.errors.${code}`) ? t(`domainsPlan.errors.${code}`) : code) : ''
@@ -169,8 +208,37 @@ const input =
         </fieldset>
 
         <div v-for="f in visible" :key="f" class="flex flex-col gap-1.5">
-          <label :for="`dom-${f}`" class="text-sm font-medium">{{ t(`domainsPlan.fields.${f}`) }}</label>
+          <label :for="listMode(f) ? `dom-${f}-zone` : `dom-${f}`" class="text-sm font-medium">{{ t(`domainsPlan.fields.${f}`) }}</label>
+          <div v-if="listMode(f)" class="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
+            <input
+              :id="`dom-${f}`"
+              :value="subOf(f)"
+              :disabled="!zoneOf(f)"
+              :placeholder="SUB[f] || t('domainsPlan.pick.apex')"
+              :aria-label="t('domainsPlan.pick.sub')"
+              :aria-invalid="Boolean(fieldError(f))"
+              :aria-describedby="`dom-${f}-hint`"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              :class="[input, 'sm:w-44 disabled:opacity-50']"
+              @change="setSub(f, ($event.target as HTMLInputElement).value)"
+            />
+            <span class="font-mono text-muted-foreground" aria-hidden="true">.</span>
+            <select
+              :id="`dom-${f}-zone`"
+              :value="zoneOf(f)"
+              :aria-describedby="`dom-${f}-hint`"
+              :class="[input, 'flex-1 pr-2']"
+              @change="setZone(f, ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="" :disabled="!OPTIONAL.includes(f)">{{ OPTIONAL.includes(f) ? t('domainsPlan.pick.none') : t('domainsPlan.pick.choose') }}</option>
+              <option v-for="z in zones" :key="z" :value="z">{{ z }}</option>
+              <option :value="OTHER">{{ t('domainsPlan.pick.other') }}</option>
+            </select>
+          </div>
           <input
+            v-else
             :id="`dom-${f}`"
             v-model.trim="plan[f]"
             :placeholder="placeholder(f)"
@@ -183,9 +251,13 @@ const input =
             inputmode="url"
             :class="input"
           />
-          <datalist v-if="zones.length" :id="`dom-${f}-list`">
+          <datalist v-if="zones.length && !listMode(f)" :id="`dom-${f}-list`">
             <option v-for="z in zones" :key="z" :value="hostFor(f, z)" />
           </datalist>
+          <button v-if="zones.length && !listMode(f)" type="button" class="self-start text-[13px] text-primary underline-offset-4 hover:underline" @click="useList(f)">
+            {{ t('domainsPlan.pick.useList') }}
+          </button>
+          <p v-if="listMode(f) && plan[f]" class="font-mono text-[13px] text-muted-foreground">{{ plan[f] }}</p>
           <p :id="`dom-${f}-hint`" :class="['text-[13px]', fieldError(f) ? 'text-destructive' : 'text-muted-foreground']">
             {{ fieldError(f) || t(`domainsPlan.hints.${f}`) }}
           </p>
@@ -248,9 +320,20 @@ const input =
         <p class="text-sm font-medium">{{ t('domainsPlan.dns.title') }}</p>
         <p v-if="!dnsResult.length" class="text-sm text-muted-foreground">{{ t('domainsPlan.nothingSaved') }}</p>
         <ul v-else class="flex flex-col gap-1 text-sm">
-          <li v-for="c in dnsResult" :key="c.host">
-            <span class="font-mono text-[13px]">{{ c.host }}</span>:
-            {{ c.result === 'synced' ? t('domainsPlan.dns.synced') : t(`domainsPlan.dns.reasons.${c.reason ?? 'outside_zone'}`) }}
+          <li v-for="c in dnsResult" :key="c.role + c.host">
+            <template v-if="c.result === 'removed'">
+              <TriangleAlert class="mr-1 inline size-4 text-amber-600" aria-hidden="true" />
+              {{ t('domainsPlan.dns.redirectRemoved', { target: c.target || '?' }) }}
+              <span class="block font-mono text-[12px] break-all text-muted-foreground">{{ c.host }}</span>
+            </template>
+            <template v-else-if="c.role === 'standard_ports'">
+              <CircleCheck class="mr-1 inline size-4 text-primary" aria-hidden="true" />
+              {{ t('domainsPlan.dns.standardPorts', { hosts: c.host }) }}
+            </template>
+            <template v-else>
+              <span class="font-mono text-[13px]">{{ c.host }}</span>:
+              {{ c.result === 'synced' ? t('domainsPlan.dns.synced') : t(`domainsPlan.dns.reasons.${c.reason ?? 'outside_zone'}`) }}
+            </template>
           </li>
         </ul>
       </div>

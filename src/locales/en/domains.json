@@ -90,7 +90,9 @@
         "external_panel": "skipped. Your static host gives you this record.",
         "outside_zone": "skipped. It is not in your Cloudflare domain.",
         "no_public_ip": "skipped. The public IP is not known yet."
-      }
+      },
+      "redirectRemoved": "A Cloudflare redirect to {target} was removed. It sent your domains there before they reached the server.",
+      "standardPorts": "Apps and browsers can use {hosts} without a port (80 and 443). Cloudflare passes them on to the panel ports."
     },
     "links": {
       "title": "Your links",
@@ -100,9 +102,18 @@
       "admin_api": "Admin API",
       "client_api": "Client API for apps",
       "node": "Server {name}",
-      "docs": "Documentation"
+      "docs": "Documentation",
+      "open": "Open"
     },
-    "nothingSaved": "No domain is saved yet. Fill in the fields, click Save, then try again."
+    "nothingSaved": "No domain is saved yet. Fill in the fields, click Save, then try again.",
+    "pick": {
+      "sub": "Subdomain",
+      "apex": "(none)",
+      "choose": "Choose a domain",
+      "none": "Do not use",
+      "other": "Other domain (type it)",
+      "useList": "Pick from my Cloudflare domains"
+    }
   },
   "setup": {
     "steps": {

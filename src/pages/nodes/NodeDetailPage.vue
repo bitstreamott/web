@@ -154,7 +154,14 @@ async function remove() {
 const now = ref(Date.now())
 useIntervalFn(() => (now.value = Date.now()), 1000)
 // Where viewers are sent: a wrong port shows up here at a glance (persona-owner bug 4).
-const clientUrl = computed(() => (n.value ? `http://${n.value.public_host || n.value.hostname || '127.0.0.1'}:${n.value.http_port ?? 8090}` : ''))
+// Apps reach the client API over https (Cloudflare), so play links point to
+// the node's https port; no port when it is the standard one.
+const clientUrl = computed(() => {
+  if (!n.value) return ''
+  const host = n.value.public_host || n.value.hostname || '127.0.0.1'
+  const p = n.value.https_port
+  return p ? `https://${host}${p === 443 ? '' : `:${p}`}` : `http://${host}:${n.value.http_port ?? 80}`
+})
 const linkSpeed = computed(() => (live.value.interfaces ?? []).reduce((a, i) => a + (i.speed_mbps ?? 0), 0))
 </script>
 

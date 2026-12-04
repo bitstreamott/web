@@ -7097,11 +7097,16 @@ export interface components {
         DomainDnsChange: {
             host: string;
             role: string;
-            /** @enum {string} */
-            result: "synced" | "skipped";
+            /**
+             * @description `removed` is a Cloudflare redirect (Redirect Rule or forwarding Page Rule, role `redirect`) that covered one of these hosts. `host` is then its expression or URL pattern. Role `standard_ports`: Origin Rules now pass ports 80 and 443 of the hosts in `host` (comma separated) to the panel ports.
+             * @enum {string}
+             */
+            result: "synced" | "skipped" | "removed";
             /** @enum {string} */
             reason?: "external_panel" | "outside_zone" | "no_public_ip";
             proxied: boolean;
+            /** @description Where the removed redirect sent people. */
+            target?: string;
         };
         DomainLink: {
             /** @enum {string} */
@@ -9859,6 +9864,8 @@ export interface components {
             /** @description More ports the node also serves plain HTTP on. Open them in the node firewall. */
             extra_http_ports?: number[];
             extra_https_ports?: number[];
+            /** @description Viewers that come over plain http are redirected to https, and play links are always https. Off accepts both. */
+            https_only?: boolean;
             /**
              * @description Interface whose traffic counts for bandwidth routing. Empty means all of them.
              * @example eth0
@@ -10337,6 +10344,8 @@ export interface components {
             /** @description More ports the node also serves plain HTTP on. Open them in the node firewall. */
             extra_http_ports?: number[];
             extra_https_ports?: number[];
+            /** @description Viewers that come over plain http are redirected to https, and play links are always https. Off accepts both. */
+            https_only?: boolean;
             /**
              * @description Interface whose traffic counts for bandwidth routing. Empty means all of them.
              * @example eth0
@@ -11742,7 +11751,7 @@ export interface components {
                 name: string;
                 /** @example true */
                 ok: boolean;
-                /** @example PostgreSQL 16.4 */
+                /** @example PostgreSQL 18.1 */
                 message?: string;
             }[];
             /**
@@ -13951,7 +13960,7 @@ export interface operations {
                             content: string;
                             proxied: boolean;
                         }[];
-                        /** @description Web records (A, AAAA, CNAME) of the zone that setup deletes before writing its own. Mail (MX, TXT) and NS records stay. */
+                        /** @description Web records (A, AAAA, CNAME) of the zone that setup deletes before writing its own, and redirects (type `REDIRECT`, name the rule expression or URL pattern, content the target) that would answer for these hosts. Mail (MX, TXT) and NS records stay. */
                         remove: {
                             name: string;
                             type: string;

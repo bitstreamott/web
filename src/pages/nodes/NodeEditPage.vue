@@ -42,6 +42,7 @@ function toForm(x: Node) {
     domains: [...(x.domains?.length ? x.domains : x.public_host ? [x.public_host] : [])],
     random_domain: x.random_domain ?? false,
     domain_proxied: x.domain_proxied ?? false,
+    https_only: x.https_only ?? false,
     public_ipv4: x.public_ipv4 ?? '',
     public_ipv6: x.public_ipv6 ?? '',
     internal_url: x.internal_url ?? '',
@@ -99,6 +100,7 @@ function payload(): Partial<NodeUpdate> {
     domains: form.domains,
     random_domain: form.random_domain,
     domain_proxied: form.domain_proxied,
+    https_only: form.https_only,
     public_ipv4: form.public_ipv4.trim() || null,
     public_ipv6: form.public_ipv6.trim() || null,
     internal_url: form.internal_url.trim(),
@@ -369,6 +371,13 @@ const bad = 'text-[13px] font-medium text-destructive'
             {{ t('ops.nodes.edit.extraHint') }}
             <code v-if="extraPorts" class="rounded bg-muted px-1 font-mono">sudo ufw allow {{ extraPorts }}/tcp</code>
           </p>
+          <label class="flex items-start justify-between gap-4 sm:col-span-2">
+            <span>
+              <span class="block text-sm font-medium">{{ t('ops.nodes.edit.httpsOnly') }}</span>
+              <span :class="['block', hint]">{{ t('ops.nodes.edit.httpsOnlyHint') }}</span>
+            </span>
+            <Switch v-model="form.https_only" />
+          </label>
         </CardContent>
       </Card>
 

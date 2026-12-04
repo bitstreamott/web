@@ -12,7 +12,7 @@
         "server": "Instala la base de datos en este servidor, o conecta la tuya.",
         "security": "Protege este servidor con un firewall."
       },
-      "cloudflareReady": "Ten a mano un token de API de Cloudflare. El paso de Cloudflare explica cómo crearlo."
+      "cloudflareReady": "Ten a mano el email y la Global API Key de tu cuenta de Cloudflare, y una clave de licencia gratuita. El paso de Cloudflare explica dónde encontrarlos."
     },
     "cloudflare": {
       "title": "Conecta Cloudflare",
@@ -36,7 +36,7 @@
       "panelProxied": "Usar el proxy de Cloudflare en el panel",
       "panelProxiedHint": "Recomendado. Oculta la IP del servidor y protege el panel.",
       "nodeSub": "Dirección de streaming (opcional)",
-      "nodeSubHint": "Los clientes reciben los canales por esta dirección. Déjala vacía para usar la del panel.",
+      "nodeSubHint": "Los clientes reciben los canales por esta dirección. Sugerimos s1. Vacío usa la dirección del panel, que no está hecha para video.",
       "nodeSubPreview": "Los canales saldrán de {url}",
       "nodeProxied": "Usar el proxy de Cloudflare en el streaming",
       "nodeProxiedHint": "Déjalo apagado. El proxy de Cloudflare no está pensado para video en la mayoría de los planes.",
@@ -68,7 +68,8 @@
         "ip_required": "Escribe la IP pública de este servidor.",
         "ip_invalid": "Esta no es una IP pública. Revísala y prueba de nuevo.",
         "required": "Conecta Cloudflare para terminar la instalación.",
-        "email_invalid": "Escribe el email de la cuenta de Cloudflare."
+        "email_invalid": "Escribe el email de la cuenta de Cloudflare.",
+        "redirect_not_removed": "No se pudo quitar una redirección de este dominio. Bórrala en Cloudflare, en Rules, Redirect Rules (o Page Rules)."
       },
       "cert": {
         "title": "Certificado HTTPS",
@@ -80,7 +81,7 @@
       },
       "email": "Email de la cuenta de Cloudflare",
       "willRemove": "Registros antiguos que se borrarán al terminar ({n}):",
-      "removeHint": "El dominio pasa a ser solo de este panel. Los registros de correo (MX, TXT) y NS quedan como están."
+      "removeHint": "El dominio pasa a ser solo de este panel. También se quitan las redirecciones (REDIRECT). Los registros de correo (MX, TXT) y NS quedan como están."
     },
     "license": {
       "body": "Bitstream es gratis, sin límites. Para terminar, ingresa tu clave de licencia gratuita. Obtenla en nuestro sitio: toma un minuto. Solo recibimos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
@@ -98,7 +99,7 @@
         "title": "PostgreSQL (tus datos)",
         "local": {
           "title": "Instalar aquí (recomendado)",
-          "body": "Rápido y simple. Lo ajustamos para este servidor y guardamos la contraseña de forma segura."
+          "body": "Rápido y simple. Lo ajustamos para este servidor. Solo acepta conexiones de esta máquina y no necesita contraseña."
         },
         "external": {
           "title": "Usar mi propia base de datos",
@@ -131,7 +132,7 @@
       "body": "El firewall cierra todos los puertos que Bitstream no usa. El puerto SSH sigue abierto, así no pierdes el acceso al servidor.",
       "on": {
         "title": "Activar el firewall (recomendado)",
-        "body": "Solo quedan abiertos el SSH, el panel (2082 y 2083) y el puerto de los nodos (8443). Cuando el dominio del panel esté activo en Cloudflare, el panel acepta conexiones solo de Cloudflare. Desde entonces, abre el panel por su dominio, no por la IP."
+        "body": "Solo quedan abiertos el SSH, el panel (2082 y 2083), el enlace de los nodes (8443) y los puertos de streaming (80 y 443). Cuando el dominio del panel esté activo en Cloudflare, el panel acepta conexiones solo de Cloudflare. Desde entonces, abre el panel por su dominio, no por la IP."
       },
       "skip": {
         "title": "Ahora no",
@@ -163,7 +164,7 @@
     "capacity": {
       "title": "¿Cuánto aguanta este servidor?",
       "body": "Medimos este servidor para que sepas cuántos espectadores y canales puede servir.",
-      "what": "La prueba revisa la CPU, la memoria, el disco y la tarjeta de red, y luego envía y recibe datos con Cloudflare durante unos 20 segundos. No se instala nada."
+      "what": "La prueba revisa la CPU, la memoria, el disco y la tarjeta de red, y luego envía y recibe datos con Cloudflare durante unos 20 segundos (o con un servidor Speedtest.net cercano si Cloudflare no responde). No se instala nada."
     }
   }
 }

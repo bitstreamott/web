@@ -798,7 +798,9 @@
         "archivePath": "Archive folder",
         "archivePathHint": "Where catch-up recordings are stored. Leave empty to use the server default.",
         "archiveQuota": "Archive limit (GB)",
-        "archiveQuotaHint": "Most space recordings may use. 0 means no limit. The oldest hours are deleted first."
+        "archiveQuotaHint": "Most space recordings may use. 0 means no limit. The oldest hours are deleted first.",
+        "httpsOnly": "HTTPS only",
+        "httpsOnlyHint": "Off: viewers can use http and https. On: http is redirected to https and apps always get https links. Some old players and TV boxes do not handle https."
       },
       "sys": {
         "machine": "Machine",

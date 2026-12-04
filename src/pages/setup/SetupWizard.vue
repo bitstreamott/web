@@ -158,7 +158,12 @@ async function stepDone(k: 'server' | 'node' | 'security', ok: boolean) {
   if (ok) await status.refetch()
 }
 const onServerDone = (ok: boolean) => stepDone('server', ok)
-const onNodeDone = (ok: boolean) => stepDone('node', ok)
+// Keeps the install log on screen after the node comes up (status then says it is installed).
+const nodeRan = ref(false)
+const onNodeDone = (ok: boolean) => {
+  nodeRan.value = true
+  void stepDone('node', ok)
+}
 const onSecurityDone = (ok: boolean) => stepDone('security', ok)
 const securityParams = () => ({ firewall: true })
 const capacity = ref<NodeCapacity | null>(null)
@@ -302,6 +307,13 @@ const finish = handleSubmit(async (v) => {
       index.value = STEPS.indexOf('cloudflare')
       await nextTick()
       cfStep.value?.showError(e)
+      return
+    }
+    if (e instanceof ApiError && e.code.startsWith('license_')) {
+      // The key field is on the Cloudflare step.
+      index.value = STEPS.indexOf('cloudflare')
+      await nextTick()
+      setFieldError('license_key', errorMessage(e))
       return
     }
     submitError.value = errorMessage(e)
@@ -597,7 +609,7 @@ const cardBase =
                   </span>
                 </button>
               </div>
-              <template v-if="values.first_node?.mode === 'local' && !localInstalled && canProvision">
+              <template v-if="values.first_node?.mode === 'local' && (!localInstalled || nodeRan) && canProvision">
                 <p class="text-sm text-muted-foreground">{{ t('setup.node.options.local.install') }}</p>
                 <ProvisionStep action="local_node" :code="values.setup_code" :label="t('setup.run.local_node')" :params="portParams" @done="onNodeDone" />
               </template>
@@ -634,7 +646,6 @@ const cardBase =
                   class="font-mono"
                 />
               </div>
-              <p v-if="submitError" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{{ submitError }}</p>
             </template>
 
             <template v-else-if="step === 'domains'">
@@ -672,6 +683,8 @@ const cardBase =
             </template>
           </div>
 
+          <!-- Finish errors: the last step may be Security, so they show here, on any step. -->
+          <p v-if="submitError" role="alert" class="mt-6 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{{ submitError }}</p>
           <div class="mt-10 flex items-center justify-between gap-3 border-t pt-6">
             <Button v-if="index > 0 && step !== 'done' && step !== 'domains'" type="button" variant="ghost" size="lg" @click="go(-1)">
               <ArrowLeft aria-hidden="true" /> {{ t('common.back') }}

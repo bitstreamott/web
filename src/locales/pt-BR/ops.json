@@ -798,7 +798,9 @@
         "archivePath": "Pasta do arquivo",
         "archivePathHint": "Onde ficam as gravações de catch-up. Deixe vazio para usar o padrão do servidor.",
         "archiveQuota": "Limite do arquivo (GB)",
-        "archiveQuotaHint": "Espaço máximo das gravações. 0 é sem limite. As horas mais antigas são apagadas primeiro."
+        "archiveQuotaHint": "Espaço máximo das gravações. 0 é sem limite. As horas mais antigas são apagadas primeiro.",
+        "httpsOnly": "Somente HTTPS",
+        "httpsOnlyHint": "Desligado: os clientes podem usar http e https. Ligado: o http é redirecionado para o https e os apps recebem sempre links https. Alguns players e TV boxes antigos não funcionam com https."
       },
       "sys": {
         "machine": "Máquina",

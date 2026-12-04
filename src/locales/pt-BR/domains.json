@@ -90,7 +90,9 @@
         "external_panel": "pulado. A sua hospedagem estática fornece este registro.",
         "outside_zone": "pulado. Não está no seu domínio da Cloudflare.",
         "no_public_ip": "pulado. O IP público ainda não é conhecido."
-      }
+      },
+      "redirectRemoved": "Removemos um redirecionamento da Cloudflare para {target}. Ele mandava seus domínios para lá antes de chegar ao servidor.",
+      "standardPorts": "Apps e navegadores podem usar {hosts} sem porta (80 e 443). A Cloudflare repassa para as portas do painel."
     },
     "links": {
       "title": "Seus links",
@@ -100,9 +102,18 @@
       "admin_api": "API admin",
       "client_api": "API de clientes para apps",
       "node": "Servidor {name}",
-      "docs": "Documentação"
+      "docs": "Documentação",
+      "open": "Abrir"
     },
-    "nothingSaved": "Nenhum domínio salvo ainda. Preencha os campos, clique em Salvar e tente de novo."
+    "nothingSaved": "Nenhum domínio salvo ainda. Preencha os campos, clique em Salvar e tente de novo.",
+    "pick": {
+      "sub": "Subdomínio",
+      "apex": "(nenhum)",
+      "choose": "Escolha um domínio",
+      "none": "Não usar",
+      "other": "Outro domínio (digitar)",
+      "useList": "Escolher entre meus domínios da Cloudflare"
+    }
   },
   "setup": {
     "steps": {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Link } from '@lucide/vue'
+import { ExternalLink, Link } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { domainsApi } from '@/api/domains'
 import CopyField from '@/components/common/CopyField.vue'
 import QueryError from '@/components/common/QueryError.vue'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DOCS_URL } from '@/config/docs'
@@ -14,12 +15,14 @@ import { DOCS_URL } from '@/config/docs'
 const { t } = useI18n()
 const links = useQuery({ queryKey: ['domain-links'], queryFn: domainsApi.links, meta: { silent: true } })
 const rows = computed(() => {
-  const out = (links.data.value ?? []).map((l) => ({
+  // The admin API address is for developers: it stays in the API docs, not here.
+  const out = (links.data.value ?? []).filter((l) => l.key !== 'admin_api').map((l) => ({
     key: `${l.key}-${l.node_id ?? ''}-${l.url}`,
     label: l.key === 'node' ? t('domainsPlan.links.node', { name: l.name ?? '' }) : t(`domainsPlan.links.${l.key}`),
     url: l.url,
+    open: l.key === 'admin_panel',
   }))
-  if (DOCS_URL) out.push({ key: 'docs', label: t('domainsPlan.links.docs'), url: DOCS_URL })
+  if (DOCS_URL) out.push({ key: 'docs', label: t('domainsPlan.links.docs'), url: DOCS_URL, open: true })
   return out
 })
 </script>
@@ -36,7 +39,12 @@ const rows = computed(() => {
         <Skeleton v-for="i in 4" :key="i" class="h-9 w-full" />
       </template>
       <template v-else>
-        <CopyField v-for="r in rows" :key="r.key" :label="r.label" :value="r.url" mono />
+        <div v-for="r in rows" :key="r.key" class="flex items-end gap-2">
+          <CopyField :label="r.label" :value="r.url" mono class="min-w-0 flex-1" />
+          <Button v-if="r.open" as="a" :href="r.url" target="_blank" rel="noopener" variant="outline" class="h-10 md:h-9">
+            <ExternalLink aria-hidden="true" /> {{ t('domainsPlan.links.open') }}
+          </Button>
+        </div>
       </template>
     </CardContent>
   </Card>

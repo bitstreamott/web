@@ -56,7 +56,13 @@ const host = (sub?: string) => {
   const s = (sub ?? '').trim().toLowerCase().replace(/\.$/, '')
   return s ? `${s}.${zoneName.value}` : zoneName.value
 }
-const panelUrl = computed(() => (zoneName.value ? `https://${host(cf.value.panel_sub)}:2083` : '')) // the TLS port of new installs
+// Behind the proxy, Origin Rules take 443 to the panel's TLS port (2083 on new
+// installs). The path keeps the access code this page was opened with.
+const panelUrl = computed(() => {
+  if (!zoneName.value) return ''
+  const port = cf.value.panel_proxied === false ? ':2083' : ''
+  return `https://${host(cf.value.panel_sub)}${port}${new URL(document.baseURI).pathname}`
+})
 const nodeHost = computed(() => (props.localNode && zoneName.value && cf.value.node_sub?.trim() ? host(cf.value.node_sub) : ''))
 
 /** The SetupCloudflare block sent to /test and /complete. */
@@ -159,6 +165,8 @@ watch(
 onMounted(() => {
   ready.value = false
   if (!cf.value.panel_sub && cf.value.panel_sub !== '') setValue('cloudflare.panel_sub', t('setup.cloudflare.panelSubDefault'))
+  // Streaming on its own name, not through the panel address (proxied, not for video).
+  if (props.localNode && cf.value.node_sub === undefined) setValue('cloudflare.node_sub', 's1')
   // Coming back to this step: the zone list is not kept, load it again.
   if (cf.value.api_token?.trim()) void loadZones()
 })
@@ -207,7 +215,7 @@ defineExpose({ block, showError, zoneName })
         name="cloudflare.node_sub"
         :label="t('setup.cloudflare.nodeSub')"
         :description="nodeHost ? t('setup.cloudflare.nodeSubPreview', { url: nodeHost }) : t('setup.cloudflare.nodeSubHint')"
-        placeholder="tv"
+        placeholder="s1"
         plain
       />
       <template v-if="nodeHost">

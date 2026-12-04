@@ -90,7 +90,9 @@
         "external_panel": "omitido. Tu hosting estático te da este registro.",
         "outside_zone": "omitido. No está en tu dominio de Cloudflare.",
         "no_public_ip": "omitido. Todavía no se conoce la IP pública."
-      }
+      },
+      "redirectRemoved": "Quitamos una redirección de Cloudflare hacia {target}. Enviaba tus dominios allí antes de llegar al servidor.",
+      "standardPorts": "Las apps y los navegadores pueden usar {hosts} sin puerto (80 y 443). Cloudflare los pasa a los puertos del panel."
     },
     "links": {
       "title": "Tus enlaces",
@@ -100,9 +102,18 @@
       "admin_api": "API admin",
       "client_api": "API de clientes para apps",
       "node": "Servidor {name}",
-      "docs": "Documentación"
+      "docs": "Documentación",
+      "open": "Abrir"
     },
-    "nothingSaved": "Todavía no hay dominios guardados. Completa los campos, haz clic en Guardar y vuelve a intentarlo."
+    "nothingSaved": "Todavía no hay dominios guardados. Completa los campos, haz clic en Guardar y vuelve a intentarlo.",
+    "pick": {
+      "sub": "Subdominio",
+      "apex": "(ninguno)",
+      "choose": "Elige un dominio",
+      "none": "No usar",
+      "other": "Otro dominio (escribirlo)",
+      "useList": "Elegir entre mis dominios de Cloudflare"
+    }
   },
   "setup": {
     "steps": {

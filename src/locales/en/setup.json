@@ -12,7 +12,7 @@
         "server": "Install the database on this server, or connect your own.",
         "security": "Protect this server with a firewall."
       },
-      "cloudflareReady": "Have a Cloudflare API token ready. The Cloudflare step shows how to create one."
+      "cloudflareReady": "Have ready the email and Global API Key of your Cloudflare account, and a free license key. The Cloudflare step shows where to find them."
     },
     "cloudflare": {
       "title": "Connect Cloudflare",
@@ -36,7 +36,7 @@
       "panelProxied": "Use the Cloudflare proxy for the panel",
       "panelProxiedHint": "Recommended. It hides the server IP and protects the panel.",
       "nodeSub": "Streaming address (optional)",
-      "nodeSubHint": "Viewers get channels from this address. Leave it empty to stream through the panel address.",
+      "nodeSubHint": "Viewers get channels from this address. We suggest s1. Empty means the panel address, which is not made for video.",
       "nodeSubPreview": "Streams will come from {url}",
       "nodeProxied": "Use the Cloudflare proxy for streaming",
       "nodeProxiedHint": "Keep this off. The Cloudflare proxy is not meant for video on most plans.",
@@ -68,7 +68,8 @@
         "ip_required": "Enter the public IP of this server.",
         "ip_invalid": "This is not a public IP address. Check it and try again.",
         "required": "Connect Cloudflare to finish setup.",
-        "email_invalid": "Type the email of the Cloudflare account."
+        "email_invalid": "Type the email of the Cloudflare account.",
+        "redirect_not_removed": "A redirect on this domain could not be removed. Delete it in Cloudflare, in Rules, Redirect Rules (or Page Rules)."
       },
       "cert": {
         "title": "HTTPS certificate",
@@ -80,7 +81,7 @@
       },
       "email": "Cloudflare account email",
       "willRemove": "Old records that will be deleted when you finish ({n}):",
-      "removeHint": "The domain becomes this panel's only. Mail records (MX, TXT) and NS stay as they are."
+      "removeHint": "The domain becomes this panel's only. Redirects (REDIRECT) are removed too. Mail records (MX, TXT) and NS stay as they are."
     },
     "license": {
       "body": "Bitstream is free, with no limits. To finish, enter your free license key. Get it on our site: it takes a minute. We only receive this panel's ID, address and version. Nothing about your clients.",
@@ -98,7 +99,7 @@
         "title": "PostgreSQL (your data)",
         "local": {
           "title": "Install it here (recommended)",
-          "body": "Fast and simple. We tune it for this server and keep the password safe."
+          "body": "Fast and simple. We tune it for this server. It only accepts connections from this machine and needs no password."
         },
         "external": {
           "title": "Use my own database",
@@ -131,7 +132,7 @@
       "body": "The firewall closes every port Bitstream does not use. The SSH port stays open, so you keep access to the server.",
       "on": {
         "title": "Turn on the firewall (recommended)",
-        "body": "Only SSH, the panel (2082 and 2083) and the node port (8443) stay open. Once the panel domain is active on Cloudflare, the panel accepts connections only from Cloudflare. From then on, open the panel by its domain, not by the IP."
+        "body": "Only SSH, the panel (2082 and 2083), the node link (8443) and the streaming ports (80 and 443) stay open. Once the panel domain is active on Cloudflare, the panel accepts connections from Cloudflare only. From then on, open the panel by its domain, not by IP."
       },
       "skip": {
         "title": "Not now",
@@ -163,7 +164,7 @@
     "capacity": {
       "title": "What can this server take?",
       "body": "We measure this server so you know how many viewers and channels it can serve.",
-      "what": "The test checks the CPU, memory, disk and network card, then sends and receives data with Cloudflare for about 20 seconds. Nothing is installed."
+      "what": "The test checks the CPU, memory, disk and network card, then sends and receives data with Cloudflare for about 20 seconds (or with a nearby Speedtest.net server if Cloudflare does not answer). Nothing is installed."
     }
   }
 }
