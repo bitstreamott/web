@@ -161,6 +161,7 @@ export type DatabaseAccess = S['DatabaseAccess']
 export type DatabaseAccessCreate = S['DatabaseAccessCreate']
 export type DatabaseAccessCreated = S['DatabaseAccessCreated']
 export type Reauth = S['Reauth']
+export type HostService = S['HostService']
 export type Settings = S['Settings']
 export type SettingsGroup = keyof Settings
 export type CloudflareStatus = S['CloudflareStatus']

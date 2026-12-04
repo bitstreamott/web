@@ -18,16 +18,16 @@
       "title": "Conecta Cloudflare",
       "body": "Cloudflare le da al panel su dirección y HTTPS. Nosotros creamos los registros DNS.",
       "guide": {
-        "title": "Crea el token primero",
-        "s1": "Abre la página de tokens de API de Cloudflare.",
-        "s2": "Haz clic en Create Token y luego en Create Custom Token.",
-        "s3": "Agrega dos permisos: Zone, Zone, Read y Zone, DNS, Edit.",
-        "s4": "En Zone Resources, elige Include, Specific zone y tu dominio.",
-        "s5": "Crea el token, cópialo y pégalo abajo.",
+        "title": "Usa una cuenta de Cloudflare solo para este panel",
+        "s1": "Por seguridad, crea una cuenta nueva en Cloudflare, sin otros dominios, y agrega en ella solo el dominio de este panel.",
+        "s2": "Abre tu perfil de Cloudflare, en API Tokens.",
+        "s3": "En Global API Key, haz clic en View y confirma tu contraseña.",
+        "s4": "Copia la clave y pégala abajo, junto con el email de la cuenta.",
+        "s5": "El panel configura el DNS, el HTTPS y el modo SSL Full (strict) por ti.",
         "link": "Abrir dash.cloudflare.com/profile/api-tokens"
       },
-      "token": "Token de API",
-      "tokenHint": "Lo guardamos cifrado. Nadie puede leerlo de vuelta.",
+      "token": "Global API Key",
+      "tokenHint": "La guardamos cifrada. Nadie puede leerla de vuelta.",
       "loadZones": "Cargar mis dominios",
       "zone": "Dominio (zona)",
       "panelSub": "Dirección del panel",
@@ -67,7 +67,8 @@
         "record_conflict": "Cloudflare ya tiene otro registro con este nombre. Bórralo en Cloudflare o elige otro nombre.",
         "ip_required": "Escribe la IP pública de este servidor.",
         "ip_invalid": "Esta no es una IP pública. Revísala y prueba de nuevo.",
-        "required": "Conecta Cloudflare para terminar la instalación."
+        "required": "Conecta Cloudflare para terminar la instalación.",
+        "email_invalid": "Escribe el email de la cuenta de Cloudflare."
       },
       "cert": {
         "title": "Certificado HTTPS",
@@ -76,7 +77,8 @@
         "valid": "Listo.",
         "expiring": "Listo.",
         "failed": "No funcionó. Abre Ajustes, Certificados para ver el motivo y probar de nuevo."
-      }
+      },
+      "email": "Email de la cuenta de Cloudflare"
     },
     "license": {
       "body": "Bitstream es gratis, sin límites. Para terminar, ingresa tu clave de licencia gratuita. Obtenla en nuestro sitio: toma un minuto. Solo recibimos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
@@ -152,6 +154,8 @@
       "lost": "Perdimos contacto con el panel. Recarga esta página. Si no vuelve, ejecuta: journalctl -u bs-setupd -n 100",
       "retry": "Intentar de nuevo",
       "log": "Qué está pasando",
+      "again": "Intento {n}",
+      "starting": "Iniciando...",
       "assess": "Probar este servidor"
     },
     "capacity": {

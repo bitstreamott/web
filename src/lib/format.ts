@@ -1,3 +1,4 @@
+import { BASE } from '@/config/base'
 /**
  * Locale-aware formatters. All of them use Intl, so units and separators follow
  * the active locale ("1.234,5 Mbps" in pt-BR, "1,234.5 Mbps" in en).
@@ -127,5 +128,5 @@ export function countryName(code: string, locale: string): string {
 
 /** "BR" -> URL of the bundled SVG flag (public/flags). Use CountryFlag.vue in templates. */
 export function flagUrl(code: string): string {
-  return `${import.meta.env.BASE_URL}flags/${code.toLowerCase()}.svg`
+  return `${BASE}flags/${code.toLowerCase()}.svg`
 }

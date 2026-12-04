@@ -1,7 +1,7 @@
 /**
  * The only place that talks HTTP to the backend.
  *
- * - Base URL from VITE_API_BASE (default "/api/v1", proxied to :4580 in dev), or at runtime from
+ * - Base URL from VITE_API_BASE (default "/api/v1", proxied to :2082 in dev), or at runtime from
  *   config.json next to index.html (see config/runtime.ts), so one build works on any host.
  * - Access token lives in memory only. The refresh token is an httpOnly cookie
  *   the browser sends to POST /auth/refresh (credentials: 'include').
@@ -16,7 +16,9 @@
  * - Errors use the envelope {"error":{"code","message"}} and become ApiError.
  */
 
-export let API_BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/$/, '')
+import { BASE } from '@/config/base'
+
+export let API_BASE = (import.meta.env.VITE_API_BASE || `${BASE}api/v1`).replace(/\/$/, '')
 
 /** Runtime override (config.json). Call before the first request. */
 export function setApiBase(base: string) {

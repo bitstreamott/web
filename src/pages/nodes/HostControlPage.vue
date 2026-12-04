@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import { Power, RotateCcw, TriangleAlert } from '@lucide/vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { ApiError } from '@/api/client'
+import { errorMessage } from '@/api/errors'
+import { hostApi } from '@/api/ops'
+import PageHeader from '@/components/common/PageHeader.vue'
+import QueryError from '@/components/common/QueryError.vue'
+import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import ReauthFields from '@/pages/modules/ReauthFields.vue'
+import { inputCls } from '@/pages/modules/words'
+import { useAuthStore } from '@/stores/auth'
+
+/** Owner only: restart a Bitstream service of the panel server, or the whole machine. */
+const { t } = useI18n()
+const auth = useAuthStore()
+const qc = useQueryClient()
+const isOwner = computed(() => auth.user?.group.builtin === 'owner')
+const has2fa = computed(() => auth.user?.totp_enabled ?? false)
+const q = useQuery({ queryKey: ['host', 'services'], queryFn: hostApi.services, enabled: isOwner, refetchInterval: 15000 })
+
+const WORD = 'REBOOT'
+type Pending = { kind: 'service'; name: string } | { kind: 'reboot' }
+const pending = ref<Pending | null>(null)
+const password = ref('')
+const code = ref('')
+const typed = ref('')
+const errs = reactive({ password: '', code: '', form: '' })
+const open = computed({ get: () => pending.value !== null, set: (v) => !v && (pending.value = null) })
+function ask(p: Pending) {
+  password.value = code.value = typed.value = ''
+  errs.password = errs.code = errs.form = ''
+  pending.value = p
+}
+const ready = computed(
+  () => password.value !== '' && code.value.trim() !== '' && (pending.value?.kind !== 'reboot' || typed.value.trim().toUpperCase() === WORD),
+)
+
+const run = useMutation({
+  mutationFn: (p: Pending) => {
+    const body = { password: password.value, totp_code: code.value.trim() }
+    return p.kind === 'reboot' ? hostApi.reboot(body) : hostApi.restart(p.name, body)
+  },
+  meta: { silent: true },
+  onSuccess: (_r, p) => {
+    pending.value = null
+    toast.success(p.kind === 'reboot' ? t('host.rebooting') : t('host.restarted', { name: p.name }))
+    setTimeout(() => void qc.invalidateQueries({ queryKey: ['host', 'services'] }), 6000)
+  },
+  onError: (e) => {
+    const c = e instanceof ApiError ? e.code : ''
+    if (c === 'invalid_password') errs.password = t('errors.invalid_password')
+    else if (c === 'totp_invalid' || c === 'invalid_totp') errs.code = t('errors.totp_invalid')
+    else if (c === 'totp_required') errs.form = t('dbsec.need2fa')
+    else errs.form = errorMessage(e)
+  },
+})
+
+const stateCls = (s: string) =>
+  s === 'active' ? 'bg-primary/10 text-primary' : s === 'failed' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
+const title = computed(() =>
+  pending.value?.kind === 'reboot' ? t('host.reboot.confirmTitle') : pending.value ? t('host.confirmTitle', { name: pending.value.name }) : '',
+)
+</script>
+
+<template>
+  <PageHeader :title="t('host.title')" :description="t('host.description')" />
+  <p v-if="!isOwner" class="rounded-lg border p-4 text-sm">{{ t('dbsec.ownerOnly') }}</p>
+  <template v-else>
+    <p v-if="!has2fa" class="mb-4 flex gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+      <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span>
+        {{ t('dbsec.need2fa') }}
+        <RouterLink :to="{ name: 'account' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
+      </span>
+    </p>
+    <div class="grid gap-6 xl:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>{{ t('host.services') }}</CardTitle>
+          <CardDescription>{{ t('host.servicesHint') }}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <QueryError v-if="q.isError.value" :error="q.error.value" @retry="q.refetch()" />
+          <Skeleton v-else-if="!q.data.value" class="h-40 w-full" />
+          <ul v-else class="divide-y text-sm">
+            <li v-for="s in q.data.value" :key="s.name" class="flex flex-wrap items-center gap-3 py-2.5">
+              <span class="font-mono">{{ s.name }}</span>
+              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', stateCls(s.active)]">{{ s.active }}</span>
+              <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{{ s.since }}</span>
+              <Button variant="outline" size="sm" :disabled="!has2fa" @click="ask({ kind: 'service', name: s.name })">
+                <RotateCcw /> {{ t('host.restart') }}
+              </Button>
+            </li>
+          </ul>
+          <p class="mt-3 text-xs text-muted-foreground">{{ t('host.effects') }}</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle class="flex items-center gap-2"><Power class="size-4" aria-hidden="true" /> {{ t('host.reboot.title') }}</CardTitle>
+          <CardDescription>{{ t('host.reboot.description') }}</CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-3 text-sm">
+          <p>{{ t('host.reboot.effects') }}</p>
+          <div>
+            <Button variant="destructive" :disabled="!has2fa" @click="ask({ kind: 'reboot' })"><Power /> {{ t('host.reboot.button') }}</Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  </template>
+
+  <ResponsiveDialog v-model:open="open" role="alertdialog" :title="title" :description="t('dbsec.confirm.body')">
+    <form id="host-confirm" class="flex flex-col gap-4" @submit.prevent="ready && pending && run.mutate(pending)">
+      <div v-if="pending?.kind === 'reboot'" class="flex flex-col gap-1.5">
+        <label for="host-word" class="text-sm font-medium">{{ t('host.reboot.type', { word: WORD }) }}</label>
+        <input id="host-word" v-model="typed" autocomplete="off" spellcheck="false" :placeholder="WORD" :class="[inputCls, 'font-mono']" />
+      </div>
+      <ReauthFields v-model:password="password" v-model:code="code" id-prefix="host" :password-error="errs.password" :code-error="errs.code" />
+      <p v-if="errs.form" class="text-sm font-medium text-destructive" aria-live="assertive">{{ errs.form }}</p>
+    </form>
+    <template #footer>
+      <Button variant="outline" size="lg" @click="pending = null">{{ t('common.cancel') }}</Button>
+      <Button type="submit" form="host-confirm" size="lg" :variant="pending?.kind === 'reboot' ? 'destructive' : 'default'" :disabled="!ready || run.isPending.value">{{
+        t('dbsec.confirm.go')
+      }}</Button>
+    </template>
+  </ResponsiveDialog>
+</template>

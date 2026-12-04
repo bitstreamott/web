@@ -18,6 +18,7 @@ export const opsPages: Record<string, () => Promise<unknown>> = {
   connectionHistory: () => import('@/pages/connections/HistoryPage.vue'),
   alerts: () => import('@/pages/alerts/AlertsPage.vue'),
   processes: () => import('@/pages/nodes/ProcessesPage.vue'),
+  hostControl: () => import('@/pages/nodes/HostControlPage.vue'),
   bandwidth: () => import('@/pages/stats/BandwidthPage.vue'),
   resellers: users,
   admins: users,

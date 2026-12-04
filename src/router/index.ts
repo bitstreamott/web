@@ -1,3 +1,4 @@
+import { BASE } from '@/config/base'
 import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { setupApi } from '@/api/setup'
@@ -103,7 +104,7 @@ const routes: RouteRecordRaw[] = [
 ]
 
 export const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(BASE),
   routes,
   scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
 })
@@ -176,7 +177,7 @@ router.onError((err, to) => {
   } catch {
     // no storage: still try once
   }
-  window.location.assign(to.fullPath)
+  window.location.assign(router.resolve(to.fullPath).href) // keeps the access code base
 })
 router.afterEach(() => {
   try {

@@ -3258,6 +3258,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/host/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Services of the panel server
+         * @description The Bitstream services on the server that runs the panel (bs-control, bs-node, bs-edge, postgresql, redis-server, bs-setupd), the ones installed there.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        get: operations["listHostServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/host/services/{name}/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart one service
+         * @description Restarts one service of the list. bs-control and bs-setupd restart a few seconds after the answer. Needs `password` and `totp_code`; 2FA must be on.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["restartHostService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/host/reboot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart the panel server
+         * @description Restarts the machine that runs the panel, a few seconds after the answer. Viewers on a node of this machine lose the stream until it is back. Needs `confirm: REBOOT`, `password` and `totp_code`; 2FA must be on.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["rebootHost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/security/login-attempts": {
         parameters: {
             query?: never;
@@ -9034,6 +9100,17 @@ export interface components {
             /** @enum {string} */
             mode: "peer" | "password";
         };
+        HostService: {
+            name: string;
+            /** @description systemd state, like active, inactive or failed. */
+            active: string;
+            /** @description When it entered that state, as systemd prints it. */
+            since?: string;
+        };
+        HostReboot: components["schemas"]["Reauth"] & {
+            /** @enum {string} */
+            confirm: "REBOOT";
+        };
         LoginAttempt: {
             /** Format: int64 */
             id: number;
@@ -11453,6 +11530,8 @@ export interface components {
         };
         /** @description Cloudflare connection made by the setup wizard. Required to finish setup. */
         SetupCloudflare: {
+            /** @description Email of the Cloudflare account. With it, api_token is the account Global API Key; without it, an API token. */
+            email?: string;
             /** @description API token with Zone, Zone, Read and Zone, DNS, Edit on the zone. Stored encrypted, never returned. */
             api_token: string;
             zone_id: string;
@@ -13734,6 +13813,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Email of the Cloudflare account. With it, api_token is the account Global API Key; without it, an API token. */
+                    email?: string;
                     api_token: string;
                 };
             };
@@ -19249,6 +19330,91 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    listHostServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HostService"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    restartHostService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: "bs-control" | "bs-node" | "bs-edge" | "postgresql" | "redis-server" | "bs-setupd";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauth"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    rebootHost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostReboot"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listLoginAttempts: {
         parameters: {
             query?: {
@@ -19982,6 +20148,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Email of the Cloudflare account. With it, api_token is the account Global API Key; without it, an API token. */
+                    email?: string;
                     api_token: string;
                 };
             };

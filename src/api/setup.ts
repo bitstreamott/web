@@ -18,8 +18,8 @@ export const setupApi = {
   checkCode: (code?: string) =>
     api<void>('/setup/check-code', { method: 'POST', noRefresh: true, headers: codeHeader(code) }),
   /** Checks the token and lists its zones, plus the public IP the server guesses for itself. */
-  cloudflareZones: (api_token: string, code?: string) =>
-    api<SetupZones>('/setup/cloudflare/zones', { body: { api_token }, noRefresh: true, headers: codeHeader(code) }),
+  cloudflareZones: (api_token: string, email: string, code?: string) =>
+    api<SetupZones>('/setup/cloudflare/zones', { body: { api_token, email }, noRefresh: true, headers: codeHeader(code) }),
   /** Every check /setup/complete runs, without changing DNS. */
   testCloudflare: (body: SetupCloudflare, code?: string) =>
     api<SetupCloudflareTest>('/setup/cloudflare/test', { body, noRefresh: true, headers: codeHeader(code) }),

@@ -18,15 +18,15 @@
       "title": "Connect Cloudflare",
       "body": "Cloudflare gives your panel its address and HTTPS. We create the DNS records for you.",
       "guide": {
-        "title": "Create the token first",
-        "s1": "Open your Cloudflare API tokens page.",
-        "s2": "Click Create Token, then Create Custom Token.",
-        "s3": "Add two permissions: Zone, Zone, Read and Zone, DNS, Edit.",
-        "s4": "Under Zone Resources, pick Include, Specific zone and your domain.",
-        "s5": "Create the token, copy it and paste it below.",
+        "title": "Use a Cloudflare account just for this panel",
+        "s1": "For safety, create a new Cloudflare account with no other domains, and add only the domain of this panel to it.",
+        "s2": "Open your Cloudflare profile, API Tokens.",
+        "s3": "Under Global API Key, click View and confirm your password.",
+        "s4": "Copy the key and paste it below, with the email of the account.",
+        "s5": "The panel then sets DNS, HTTPS and the SSL mode Full (strict) for you.",
         "link": "Open dash.cloudflare.com/profile/api-tokens"
       },
-      "token": "API token",
+      "token": "Global API Key",
       "tokenHint": "We store it encrypted. Nobody can read it back.",
       "loadZones": "Load my domains",
       "zone": "Domain (zone)",
@@ -67,7 +67,8 @@
         "record_conflict": "Cloudflare already has a different record with this name. Delete it in Cloudflare or pick another name.",
         "ip_required": "Enter the public IP of this server.",
         "ip_invalid": "This is not a public IP address. Check it and try again.",
-        "required": "Connect Cloudflare to finish setup."
+        "required": "Connect Cloudflare to finish setup.",
+        "email_invalid": "Type the email of the Cloudflare account."
       },
       "cert": {
         "title": "HTTPS certificate",
@@ -76,7 +77,8 @@
         "valid": "Ready.",
         "expiring": "Ready.",
         "failed": "It did not work. Open Settings, Certificates to see why and try again."
-      }
+      },
+      "email": "Cloudflare account email"
     },
     "license": {
       "body": "Bitstream is free, with no limits. To finish, enter your free license key. Get it on our site: it takes a minute. We only receive this panel's ID, address and version. Nothing about your clients.",
@@ -152,6 +154,8 @@
       "lost": "We lost contact with the panel. Reload this page. If it does not come back, run: journalctl -u bs-setupd -n 100",
       "retry": "Try again",
       "log": "What is happening",
+      "again": "Try {n}",
+      "starting": "Starting...",
       "assess": "Test this server"
     },
     "capacity": {

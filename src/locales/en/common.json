@@ -70,6 +70,7 @@
     "blockedIps": "Blocked IPs",
     "blockedGeo": "Blocked countries & ASN",
     "database": "Database and Redis",
+    "hostControl": "Restart server",
     "apiKeys": "API keys",
     "auditLog": "Audit log",
     "admins": "Admins",

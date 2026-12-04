@@ -1,0 +1,21 @@
+{
+  "host": {
+    "title": "Reiniciar servidor",
+    "description": "Reinicie un servicio de Bitstream o toda la máquina que ejecuta el panel.",
+    "services": "Servicios",
+    "servicesHint": "Los servicios de Bitstream instalados en el servidor del panel. La lista se actualiza cada 15 segundos.",
+    "restart": "Reiniciar",
+    "effects": "Reiniciar bs-control o bs-setupd recarga el panel en unos segundos. Reiniciar postgresql o redis-server impide nuevos accesos e inicios de canal durante unos segundos. Reiniciar bs-node detiene los canales de esta máquina hasta que vuelvan a iniciar.",
+    "confirmTitle": "Reiniciar {name}",
+    "restarted": "{name} se está reiniciando.",
+    "rebooting": "El servidor se reinicia en unos segundos. El panel vuelve cuando la máquina esté arriba de nuevo.",
+    "reboot": {
+      "title": "Reiniciar la máquina",
+      "description": "Envía la señal de reinicio al sistema operativo del servidor del panel.",
+      "effects": "Todos los servicios de esta máquina se detienen. Quien mira por un nodo de esta máquina pierde la señal hasta que vuelva, normalmente de uno a tres minutos. Los demás nodos siguen funcionando.",
+      "button": "Reiniciar la máquina",
+      "confirmTitle": "Reiniciar el servidor del panel",
+      "type": "Escriba {word} para confirmar"
+    }
+  }
+}

@@ -24,6 +24,8 @@ const { t } = useI18n()
 
 const state = ref<'idle' | 'running' | 'waiting' | 'ok' | 'failed'>('idle')
 const lines = ref<string[]>([])
+/** Logs of the earlier tries, kept on screen above the current one. */
+const past = ref<{ lines: string[]; ok: boolean }[]>([])
 const error = ref('')
 const box = ref<HTMLElement | null>(null)
 
@@ -39,6 +41,14 @@ function end(ok: boolean, err?: string) {
   emit('done', ok)
 }
 
+/** Console colors: steps of the installer, warnings, errors. */
+function lineCls(l: string) {
+  if (/^error|failed|cannot|"ok": false/i.test(l)) return 'text-red-400'
+  if (/^warning|^warn:/i.test(l)) return 'text-amber-300'
+  if (l.startsWith('==>')) return 'font-semibold text-emerald-400'
+  return ''
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** The panel restarted (or the network blinked): wait for it, then ask for the result. */
@@ -52,7 +62,7 @@ async function recover() {
       await setupApi.runStep({ action: 'last' }, (m: SetupStepMessage) => (last = m.last ?? last), props.code)
       if (!last || last.action !== props.action) continue
       if (last.running) continue
-      lines.value = [...(last.lines ?? [])]
+      if ((last.lines?.length ?? 0) >= lines.value.length) lines.value = [...(last.lines ?? [])]
       return end(Boolean(last.ok), last.error)
     } catch {
       // still restarting
@@ -62,6 +72,7 @@ async function recover() {
 }
 
 async function run() {
+  if (lines.value.length) past.value.push({ lines: lines.value, ok: state.value === 'ok' })
   state.value = 'running'
   lines.value = []
   error.value = ''
@@ -111,13 +122,23 @@ async function run() {
     >
       <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ error }}
     </p>
-    <div v-if="lines.length" class="flex flex-col gap-1">
+    <div v-if="state !== 'idle' || past.length" class="flex flex-col gap-1">
       <span class="text-xs text-muted-foreground">{{ t('setup.run.log') }}</span>
-      <pre
+      <div
         ref="box"
-        class="max-h-64 overflow-auto rounded-lg border bg-muted/40 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+        class="max-h-96 min-h-40 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-300"
         aria-live="off"
-        >{{ lines.join('\n') }}</pre>
+      >
+        <template v-for="(p, i) in past" :key="i">
+          <div v-for="(l, j) in p.lines" :key="j" :class="lineCls(l)" class="whitespace-pre-wrap">{{ l }}</div>
+          <div class="my-2 border-t border-zinc-700 pt-2 text-zinc-500">{{ t('setup.run.again', { n: i + 2 }) }}</div>
+        </template>
+        <div v-for="(l, j) in lines" :key="`c${j}`" :class="lineCls(l)" class="whitespace-pre-wrap">{{ l }}</div>
+        <div v-if="state === 'running' || state === 'waiting'" class="text-zinc-500">
+          <span class="inline-block animate-pulse motion-reduce:animate-none">_</span>
+          {{ lines.length ? '' : t('setup.run.starting') }}
+        </div>
+      </div>
     </div>
   </div>
 </template>

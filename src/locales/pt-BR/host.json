@@ -1,0 +1,21 @@
+{
+  "host": {
+    "title": "Reiniciar servidor",
+    "description": "Reinicie um serviço do Bitstream ou a máquina inteira que roda o painel.",
+    "services": "Serviços",
+    "servicesHint": "Os serviços do Bitstream instalados no servidor do painel. A lista atualiza a cada 15 segundos.",
+    "restart": "Reiniciar",
+    "effects": "Reiniciar bs-control ou bs-setupd recarrega o painel em alguns segundos. Reiniciar postgresql ou redis-server impede novos logins e inícios de canal por alguns segundos. Reiniciar bs-node para os canais desta máquina até eles iniciarem de novo.",
+    "confirmTitle": "Reiniciar {name}",
+    "restarted": "{name} está reiniciando.",
+    "rebooting": "O servidor reinicia em alguns segundos. O painel volta quando a máquina subir de novo.",
+    "reboot": {
+      "title": "Reiniciar a máquina",
+      "description": "Envia o sinal de reinício para o sistema operacional do servidor do painel.",
+      "effects": "Todos os serviços desta máquina param. Quem assiste por um node desta máquina perde o sinal até ela voltar, em geral de um a três minutos. Os outros nodes continuam funcionando.",
+      "button": "Reiniciar a máquina",
+      "confirmTitle": "Reiniciar o servidor do painel",
+      "type": "Digite {word} para confirmar"
+    }
+  }
+}

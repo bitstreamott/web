@@ -22,6 +22,7 @@ const ready = defineModel<boolean>('ready', { required: true })
 const { t, te } = useI18n()
 
 interface CfValues {
+  email?: string
   api_token?: string
   zone_id?: string
   panel_sub?: string
@@ -35,7 +36,7 @@ const all = useFormValues<{ cloudflare?: CfValues }>()
 const cf = computed<CfValues>(() => all.value.cloudflare ?? {})
 // vee-validate setters are bound to one path each.
 const setters = Object.fromEntries(
-  ['api_token', 'zone_id', 'panel_sub', 'node_sub', 'ipv4', 'ipv6'].map((f) => {
+  ['email', 'api_token', 'zone_id', 'panel_sub', 'node_sub', 'ipv4', 'ipv6'].map((f) => {
     const name = `cloudflare.${f}`
     return [name, { value: useSetFieldValue<string>(name), error: useSetFieldError(name) }]
   }),
@@ -55,13 +56,14 @@ const host = (sub?: string) => {
   const s = (sub ?? '').trim().toLowerCase().replace(/\.$/, '')
   return s ? `${s}.${zoneName.value}` : zoneName.value
 }
-const panelUrl = computed(() => (zoneName.value ? `https://${host(cf.value.panel_sub)}` : ''))
+const panelUrl = computed(() => (zoneName.value ? `https://${host(cf.value.panel_sub)}:2083` : '')) // the TLS port of new installs
 const nodeHost = computed(() => (props.localNode && zoneName.value && cf.value.node_sub?.trim() ? host(cf.value.node_sub) : ''))
 
 /** The SetupCloudflare block sent to /test and /complete. */
 function block(): SetupCloudflare {
   const c = cf.value
   return {
+    email: (c.email ?? '').trim(),
     api_token: (c.api_token ?? '').trim(),
     zone_id: c.zone_id ?? '',
     panel_domain: host(c.panel_sub),
@@ -74,6 +76,7 @@ function block(): SetupCloudflare {
 }
 
 const FIELD: Record<string, string> = {
+  email: 'cloudflare.email',
   api_token: 'cloudflare.api_token',
   zone_id: 'cloudflare.zone_id',
   panel_domain: 'cloudflare.panel_sub',
@@ -109,7 +112,7 @@ async function loadZones() {
   }
   loading.value = true
   try {
-    const r = await setupApi.cloudflareZones(tok, props.code)
+    const r = await setupApi.cloudflareZones(tok, (cf.value.email ?? '').trim(), props.code)
     zones.value = r.data
     setError('cloudflare.api_token', undefined)
     if (!r.data.some((z) => z.id === cf.value.zone_id)) setValue('cloudflare.zone_id', r.data.length === 1 ? r.data[0]!.id : '')
@@ -182,6 +185,7 @@ defineExpose({ block, showError })
   </section>
 
   <div class="flex flex-col gap-2">
+    <FormInput name="cloudflare.email" type="email" :label="t('setup.cloudflare.email')" autocomplete="off" plain />
     <FormInput name="cloudflare.api_token" type="password" :label="t('setup.cloudflare.token')" :description="t('setup.cloudflare.tokenHint')" autocomplete="off" />
     <Button type="button" variant="outline" class="self-start" :disabled="loading" @click="loadZones">
       <LoaderCircle v-if="loading" class="animate-spin" aria-hidden="true" />

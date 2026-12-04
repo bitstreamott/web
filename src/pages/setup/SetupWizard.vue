@@ -82,6 +82,7 @@ const schema = z
     // Checked by the server through the step's test button, not here.
     cloudflare: z
       .object({
+        email: z.string().optional(),
         api_token: z.string().optional(),
         zone_id: z.string().optional(),
         panel_sub: z.string().optional(),
@@ -116,7 +117,7 @@ const { values, validateField, setFieldValue, setFieldError, handleSubmit, isSub
     first_node: { mode: 'local' as 'local' | 'later' },
     server: { db: 'local' as 'local' | 'external', db_url: '', db_direct_url: '', pgbouncer: false, redis: 'local' as 'local' | 'external', redis_addr: '', redis_user: '', redis_password: '', redis_tls: false },
     security: 'on' as 'on' | 'skip',
-    cloudflare: { api_token: '', zone_id: '', panel_proxied: true, node_sub: '', node_proxied: false, ipv4: '', ipv6: '' },
+    cloudflare: { email: '', api_token: '', zone_id: '', panel_proxied: true, node_sub: '', node_proxied: false, ipv4: '', ipv6: '' },
   },
 })
 

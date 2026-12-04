@@ -20,6 +20,7 @@ import type {
   DatabaseAccessCreate,
   DatabaseAccessCreated,
   DatabaseSecurity,
+  HostService,
   Reauth,
   BlockedAsn,
   BlockedCountry,
@@ -266,6 +267,13 @@ export const databaseApi = {
   redisPassword: (body: Reauth) => api<{ restarting?: boolean }>('/security/redis/password', { body }),
 }
 
+/** Owner only: services of the panel server and a machine restart. Password and 2FA code each time. */
+export const hostApi = {
+  services: () => api<{ data: HostService[] }>('/system/host/services').then((r) => r.data),
+  restart: (name: string, body: Reauth) => api<{ restarting?: boolean }>(`/system/host/services/${name}/restart`, { body }),
+  reboot: (body: Reauth) => api<{ restarting?: boolean }>('/system/host/reboot', { body: { confirm: 'REBOOT', ...body } }),
+}
+
 export const ticketsApi = {
   list: list<Ticket>('/tickets'),
   get: (id: number) => api<Ticket>(`/tickets/${id}`),
@@ -309,8 +317,8 @@ export const settingsApi = {
     panel_proxied?: boolean
     auto_sync?: boolean
   }) => patch<CloudflareStatus>('/cloudflare', body),
-  setCloudflareToken: (api_token: string) =>
-    api<CloudflareStatus>('/cloudflare/token', { method: 'PUT', body: { api_token } }),
+  setCloudflareToken: (api_token: string, email: string) =>
+    api<CloudflareStatus>('/cloudflare/token', { method: 'PUT', body: { api_token, email } }),
   removeCloudflareToken: () => del('/cloudflare/token'),
   cloudflareZones: () => api<{ data: CloudflareZone[] }>('/cloudflare/zones').then((r) => r.data),
   cloudflareSync: (dry_run: boolean) => api<{ changes: CloudflareChange[] }>('/cloudflare/sync', { body: { dry_run } }),

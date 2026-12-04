@@ -31,11 +31,12 @@ const setStatus = (s: CloudflareStatus) => qc.setQueryData(['cloudflare'], s)
 
 // Token (write only)
 const token = ref('')
+const email = ref('')
 const saveToken = useMutation({
-  mutationFn: () => settingsApi.setCloudflareToken(token.value.trim()),
+  mutationFn: () => settingsApi.setCloudflareToken(token.value.trim(), email.value.trim()),
   onSuccess: (s) => {
     setStatus(s)
-    token.value = ''
+    token.value = email.value = ''
     void qc.invalidateQueries({ queryKey: ['cloudflare-zones'] })
     toast.success(t('ops.settings.cf.tokenSaved'))
   },
@@ -108,7 +109,11 @@ const pending = computed(() => (preview.value ?? []).filter((c) => c.action !== 
       <CardDescription>{{ t('ops.settings.cf.subtitle') }}</CardDescription>
     </CardHeader>
     <CardContent class="flex flex-col gap-5">
-      <!-- Token -->
+      <!-- Global API Key with the account email (or an API token, email empty) -->
+      <div class="flex flex-col gap-1.5">
+        <label for="cf-email" class="text-sm font-medium">{{ t('ops.settings.cf.email') }}</label>
+        <input id="cf-email" v-model="email" type="email" autocomplete="off" spellcheck="false" class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9 md:text-sm dark:bg-input/30" />
+      </div>
       <div class="flex flex-col gap-1.5">
         <label for="cf-token" class="text-sm font-medium">{{ t('ops.settings.cf.token') }}</label>
         <div class="flex flex-col gap-2 sm:flex-row">

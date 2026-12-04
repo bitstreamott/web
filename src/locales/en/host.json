@@ -1,0 +1,21 @@
+{
+  "host": {
+    "title": "Restart server",
+    "description": "Restart a Bitstream service or the whole machine that runs the panel.",
+    "services": "Services",
+    "servicesHint": "The Bitstream services installed on the panel server. The list refreshes every 15 seconds.",
+    "restart": "Restart",
+    "effects": "Restarting bs-control or bs-setupd reloads the panel in a few seconds. Restarting postgresql or redis-server stops new logins and channel starts for a few seconds. Restarting bs-node stops the channels of this machine until they start again.",
+    "confirmTitle": "Restart {name}",
+    "restarted": "{name} is restarting.",
+    "rebooting": "The server restarts in a few seconds. The panel comes back when the machine is up again.",
+    "reboot": {
+      "title": "Restart the machine",
+      "description": "Sends the restart signal to the operating system of the panel server.",
+      "effects": "Every service on this machine stops. Viewers on a node of this machine lose the stream until it is back, usually one to three minutes. Other nodes keep running.",
+      "button": "Restart the machine",
+      "confirmTitle": "Restart the panel server",
+      "type": "Type {word} to confirm"
+    }
+  }
+}

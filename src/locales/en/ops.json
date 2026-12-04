@@ -1512,15 +1512,15 @@
       },
       "cf": {
         "subtitle": "Creates DNS records for your panel and servers on its own.",
-        "token": "API token",
-        "tokenHint": "Create a token with Zone DNS edit permission in your Cloudflare account.",
-        "tokenSet": "A token is saved, ending in {hint}.",
-        "tokenReplace": "Paste a new token to replace it",
-        "saveToken": "Save token",
-        "replaceToken": "Replace token",
-        "removeToken": "Remove token",
-        "tokenSaved": "Token saved.",
-        "tokenRemoved": "Token removed.",
+        "token": "Global API Key",
+        "tokenHint": "The Global API Key of a Cloudflare account used only for this panel, with its email.",
+        "tokenSet": "A key is saved, ending in {hint}.",
+        "tokenReplace": "Paste a new key to replace it",
+        "saveToken": "Save key",
+        "replaceToken": "Replace key",
+        "removeToken": "Remove key",
+        "tokenSaved": "Key saved.",
+        "tokenRemoved": "Key removed.",
         "removeTitle": "Remove the Cloudflare token?",
         "removeBody": "DNS records stay as they are, but they will not update when servers change.",
         "zone": "Zone",
@@ -1543,7 +1543,8 @@
           "update": "Update",
           "delete": "Delete",
           "none": "Same"
-        }
+        },
+        "email": "Cloudflare account email"
       },
       "cert": {
         "title": "HTTPS certificates",

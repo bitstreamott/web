@@ -1,3 +1,4 @@
+import { BASE } from '@/config/base'
 import { setApiBase } from '@/api/client'
 import { setDocsUrl } from '@/config/docs'
 
@@ -18,7 +19,7 @@ export interface RuntimeConfig {
 
 export async function loadRuntimeConfig(): Promise<void> {
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}config.json`, { cache: 'no-cache', credentials: 'omit' })
+    const res = await fetch(`${BASE}config.json`, { cache: 'no-cache', credentials: 'omit' })
     if (!res.ok || !res.headers.get('content-type')?.includes('json')) return
     const c = (await res.json()) as RuntimeConfig
     if (typeof c.apiBase === 'string' && c.apiBase) setApiBase(c.apiBase)

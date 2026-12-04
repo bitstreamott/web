@@ -1512,15 +1512,15 @@
       },
       "cf": {
         "subtitle": "Crea solo los registros DNS del panel y de los servidores.",
-        "token": "Token de API",
-        "tokenHint": "Crea un token con permiso para editar el DNS de la zona en tu cuenta de Cloudflare.",
-        "tokenSet": "Hay un token guardado que termina en {hint}.",
-        "tokenReplace": "Pega un token nuevo para cambiarlo",
-        "saveToken": "Guardar token",
-        "replaceToken": "Cambiar token",
-        "removeToken": "Quitar token",
-        "tokenSaved": "Token guardado.",
-        "tokenRemoved": "Token quitado.",
+        "token": "Global API Key",
+        "tokenHint": "La Global API Key de una cuenta de Cloudflare usada solo para este panel, con su email.",
+        "tokenSet": "Hay una clave guardada, que termina en {hint}.",
+        "tokenReplace": "Pega una clave nueva para reemplazarla",
+        "saveToken": "Guardar clave",
+        "replaceToken": "Reemplazar clave",
+        "removeToken": "Quitar clave",
+        "tokenSaved": "Clave guardada.",
+        "tokenRemoved": "Clave quitada.",
         "removeTitle": "¿Quitar el token de Cloudflare?",
         "removeBody": "Los registros DNS quedan como están, pero no se actualizan cuando cambien los servidores.",
         "zone": "Zona",
@@ -1543,7 +1543,8 @@
           "update": "Actualizar",
           "delete": "Eliminar",
           "none": "Igual"
-        }
+        },
+        "email": "Email de la cuenta de Cloudflare"
       },
       "cert": {
         "title": "Certificados HTTPS",

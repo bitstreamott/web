@@ -3,9 +3,12 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    // Relative asset paths plus <base href> in index.html: bs-control rewrites the base to
+    // /<access code>/, so one build runs at / and under the panel access code.
+    base: command === 'build' ? './' : '/',
     plugins: [vue(), tailwindcss()],
     define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(process.env.npm_package_version ?? '') },
     resolve: {
@@ -19,7 +22,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         '/api': {
-          target: env.VITE_DEV_PROXY_TARGET || 'http://localhost:4580',
+          target: env.VITE_DEV_PROXY_TARGET || 'http://localhost:2082',
           changeOrigin: true,
         },
       },
