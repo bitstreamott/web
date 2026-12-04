@@ -1416,6 +1416,8 @@
         "security": {
           "panel_allowed_ips": "Who can open the panel",
           "panel_allowed_ipsHint": "One IP or range per line. Empty lets anyone reach the login page. Add the IP you use now first, or you lock yourself out. It is listed under Profile, Sessions.",
+          "panel_domain_only": "Open the panel only by its domain",
+          "panel_domain_onlyHint": "Refuses the panel on the IP address of the server, so scanners that try IPs find nothing. Turn it on from the domain, not from the IP. If the domain goes down, run on the server: bs-access allow YOUR_IP 2h",
           "login_max_attempts": "Failed logins before a lockout",
           "login_lockout_minutes": "Lockout length (minutes)",
           "login_attempts_retention_days": "Keep login history (days)",

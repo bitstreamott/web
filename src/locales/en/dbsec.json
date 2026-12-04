@@ -1,0 +1,94 @@
+{
+  "dbsec": {
+    "title": "Database and Redis",
+    "description": "Who may log in to the database of this server, and the passwords the panel uses.",
+    "ownerOnly": "Only an owner can open this page.",
+    "need2fa": "Turn on two-factor sign in for your account first. A password alone never changes database access.",
+    "open2fa": "Open my account",
+    "notHere": "The database is not on this server, so the panel cannot manage it here.",
+    "restarting": "Saved. The panel restarts now and is back in a few seconds.",
+    "copied": "Copied.",
+    "copy": "Copy",
+    "local": {
+      "title": "How the panel logs in to its database",
+      "now": {
+        "peer": "Now: without a password, over the local socket.",
+        "password": "Now: with a password, over 127.0.0.1."
+      },
+      "peer": "Without a password: the database checks the system user of the panel service. It works only on this server, and there is no password to leak. This is the safer choice.",
+      "password": "With a password: the panel uses a random password kept in /opt/bitstream/etc/control.env. Use it only if a tool on this server needs the same login.",
+      "restart": "The new way is tested before it is saved. The panel restarts after the change.",
+      "toPassword": "Use a password",
+      "toPeer": "Use no password"
+    },
+    "redis": {
+      "title": "Redis password",
+      "description": "Redis listens on 127.0.0.1 only. Nodes and other servers never reach it.",
+      "how": "Creates a new random password. Redis takes it at once and keeps open connections, so viewers are not affected. The panel restarts.",
+      "notLocal": "Redis is not on this server. Change its password where it runs.",
+      "rotate": "Create a new password"
+    },
+    "access": {
+      "title": "External access to the database",
+      "description": "Lets one fixed IP address log in to the database, for reports or a backup tool. Ranges and blocks are not allowed.",
+      "noFirewall": "The firewall of this server is off. The database port answers every address and only the login rules protect it.",
+      "none": "No external access. The database accepts only this server.",
+      "name": "Name",
+      "namePlaceholder": "Office reports",
+      "ip": "IP address",
+      "ipHint": "One fixed address, like 203.0.113.10. Ranges like /24 are refused.",
+      "ipError": "Type one IP address, without / or ranges.",
+      "mode": "Access",
+      "until": "Valid for",
+      "new": "New access",
+      "accept": "I read the risks. I will keep this password private and remove the access when it is no longer needed.",
+      "create": "Create access",
+      "revoke": "Remove",
+      "revoked": "Access removed."
+    },
+    "mode": {
+      "read": "Read only",
+      "write": "Read and write"
+    },
+    "modeHint": {
+      "read": "Can read every table, including lines and passwords of clients. Cannot change anything.",
+      "write": "Can change and delete data. A mistake here can break the panel. Prefer read only."
+    },
+    "days": {
+      "0": "Until removed",
+      "1": "1 day",
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days",
+      "365": "1 year"
+    },
+    "risks": {
+      "title": "Before you open the database",
+      "data": "The database holds every client line, reseller, password hash and setting. Whoever has this login can read all of it.",
+      "write": "With read and write, a wrong query can delete data or stop the panel. Take a backup first.",
+      "ip": "Only the IP you type can connect. If that address is shared, everyone behind it can try to log in.",
+      "password": "The password is shown once. Anyone who gets it and the IP can use it until it ends or you remove it.",
+      "firewall": "The database listens on every address while any access exists. The firewall and the login rules allow only the IPs listed here."
+    },
+    "confirm": {
+      "grant": "Create database access",
+      "revoke": "Remove database access",
+      "local": "Change how the panel logs in",
+      "redis": "New Redis password",
+      "body": "Type your password and the code from your authenticator app.",
+      "go": "Confirm"
+    },
+    "created": {
+      "title": "Access created",
+      "once": "Copy the password now. It is not stored and will not be shown again.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Database",
+      "user": "User",
+      "password": "Password",
+      "cert": "Certificate SHA-256",
+      "hostHint": "Use the public IP of this server as host if the address below is a domain behind a proxy.",
+      "done": "I copied it"
+    }
+  }
+}

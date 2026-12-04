@@ -69,6 +69,7 @@
     "bandwidth": "Consumo de ancho de banda",
     "blockedIps": "IPs bloqueadas",
     "blockedGeo": "Países y ASN bloqueados",
+    "database": "Base de datos y Redis",
     "apiKeys": "Claves de API",
     "auditLog": "Registro de acciones",
     "admins": "Administradores",

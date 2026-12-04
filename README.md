@@ -21,7 +21,7 @@ Vue 3, TypeScript (strict), Vite, Tailwind CSS v4, shadcn-vue (reka-ui), vue-rou
 
 ```sh
 pnpm install
-pnpm dev          # needs the API on http://localhost:8080
+pnpm dev          # needs the API on http://localhost:4580
 pnpm dev:demo     # no backend needed, uses fake data
 ```
 
@@ -31,7 +31,7 @@ Demo mode accepts any username and password. A username that starts with `resell
 
 | Script | What it does |
 |---|---|
-| `pnpm dev` | Dev server. `/api` is proxied to `http://localhost:8080` (change with `VITE_DEV_PROXY_TARGET`). |
+| `pnpm dev` | Dev server. `/api` is proxied to `http://localhost:4580` (change with `VITE_DEV_PROXY_TARGET`). |
 | `pnpm dev:demo` | Dev server with fake data and a fake session. |
 | `pnpm build` | Type check, then production build into `dist/`. |
 | `pnpm build:demo` | Production build in demo mode, for a static preview. |
@@ -49,7 +49,7 @@ Copy `.env.example` to `.env.local` and change what you need.
 | Variable | Default | Meaning |
 |---|---|---|
 | `VITE_API_BASE` | `/api/v1` | Base URL of the API. Use a full URL when the panel is served from another origin. |
-| `VITE_DEV_PROXY_TARGET` | `http://localhost:8080` | Where `pnpm dev` sends `/api` requests. |
+| `VITE_DEV_PROXY_TARGET` | `http://localhost:4580` | Where `pnpm dev` sends `/api` requests. |
 | `VITE_DEMO` | `false` | `true` turns on demo mode. |
 
 ## Deploying

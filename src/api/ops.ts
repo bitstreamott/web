@@ -17,6 +17,10 @@ import type {
   ApiKeyUpdate,
   AuditEntry,
   Backup,
+  DatabaseAccessCreate,
+  DatabaseAccessCreated,
+  DatabaseSecurity,
+  Reauth,
   BlockedAsn,
   BlockedCountry,
   BlockedIp,
@@ -250,6 +254,16 @@ export const securityApi = {
   addUserAgent: (body: BlockedUserAgentCreate) => api<BlockedUserAgent>('/security/blocked-user-agents', { body }),
   removeUserAgent: (id: number) => del(`/security/blocked-user-agents/${id}`),
   loginAttempts: list<LoginAttempt>('/security/login-attempts'),
+}
+
+/** Owner only. Every change needs the password and a 2FA code. */
+export const databaseApi = {
+  status: () => api<DatabaseSecurity>('/security/database'),
+  grant: (body: DatabaseAccessCreate) => api<DatabaseAccessCreated>('/security/database/accesses', { body }),
+  revoke: (id: number, body: Reauth) => api<void>(`/security/database/accesses/${id}/revoke`, { body }),
+  localAuth: (mode: 'peer' | 'password', body: Reauth) =>
+    api<{ restarting?: boolean }>('/security/database/local-auth', { method: 'PUT', body: { mode, ...body } }),
+  redisPassword: (body: Reauth) => api<{ restarting?: boolean }>('/security/redis/password', { body }),
 }
 
 export const ticketsApi = {

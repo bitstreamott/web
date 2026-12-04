@@ -1416,6 +1416,8 @@
         "security": {
           "panel_allowed_ips": "Quem pode abrir o painel",
           "panel_allowed_ipsHint": "Um IP ou faixa por linha. Vazio deixa qualquer um ver o login. Coloque primeiro o IP que você usa agora, ou você se tranca fora. Ele aparece em Perfil, Sessões.",
+          "panel_domain_only": "Abrir o painel só pelo domínio",
+          "panel_domain_onlyHint": "Recusa o painel pelo IP do servidor, então robôs que testam IPs não encontram nada. Ative pelo domínio, não pelo IP. Se o domínio cair, rode no servidor: bs-access allow SEU_IP 2h",
           "login_max_attempts": "Logins errados antes de bloquear",
           "login_lockout_minutes": "Tempo de bloqueio (minutos)",
           "login_attempts_retention_days": "Guardar histórico de login (dias)",

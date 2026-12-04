@@ -10,6 +10,7 @@ import {
   Clapperboard,
   Coins,
   Cpu,
+  Database,
   DatabaseBackup,
   Film,
   Gauge,
@@ -127,6 +128,7 @@ export const adminNav: NavGroup[] = [
     items: [
       { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read' },
       { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read' },
+      { name: 'database', path: '/security/database', icon: Database, permission: 'security:write' },
       { name: 'apiKeys', path: '/security/api-keys', icon: KeyRound, permission: 'apikeys:read', menuHidden: true },
       { name: 'auditLog', path: '/security/audit', icon: ScrollText, permission: 'audit:read', menuHidden: true },
       { name: 'admins', path: '/security/admins', icon: Shield, permission: 'users:read' },

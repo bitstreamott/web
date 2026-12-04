@@ -1416,6 +1416,8 @@
         "security": {
           "panel_allowed_ips": "Quién puede abrir el panel",
           "panel_allowed_ipsHint": "Una IP o rango por línea. Vacío deja que cualquiera vea el acceso. Agrega primero la IP que usas ahora, o te quedas fuera. Aparece en Perfil, Sesiones.",
+          "panel_domain_only": "Abrir el panel solo por su dominio",
+          "panel_domain_onlyHint": "Rechaza el panel por la IP del servidor, así los robots que prueban IP no encuentran nada. Actívelo desde el dominio, no desde la IP. Si el dominio cae, ejecute en el servidor: bs-access allow SU_IP 2h",
           "login_max_attempts": "Accesos fallidos antes de bloquear",
           "login_lockout_minutes": "Duración del bloqueo (minutos)",
           "login_attempts_retention_days": "Guardar historial de accesos (días)",

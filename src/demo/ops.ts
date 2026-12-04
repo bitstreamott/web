@@ -502,6 +502,7 @@ export const settings: Settings = {
   },
   security: {
     panel_allowed_ips: [],
+    panel_domain_only: false,
     login_max_attempts: 5,
     login_lockout_minutes: 15,
     session_days: 14,

@@ -1,0 +1,94 @@
+{
+  "dbsec": {
+    "title": "Banco de dados e Redis",
+    "description": "Quem pode entrar no banco de dados deste servidor e as senhas que o painel usa.",
+    "ownerOnly": "Só um proprietário pode abrir esta página.",
+    "need2fa": "Ative primeiro a verificação em duas etapas na sua conta. Só a senha nunca muda o acesso ao banco.",
+    "open2fa": "Abrir minha conta",
+    "notHere": "O banco de dados não está neste servidor, então o painel não o gerencia daqui.",
+    "restarting": "Salvo. O painel reinicia agora e volta em alguns segundos.",
+    "copied": "Copiado.",
+    "copy": "Copiar",
+    "local": {
+      "title": "Como o painel entra no banco",
+      "now": {
+        "peer": "Agora: sem senha, pelo socket local.",
+        "password": "Agora: com senha, por 127.0.0.1."
+      },
+      "peer": "Sem senha: o banco confere o usuário do sistema do serviço do painel. Funciona só neste servidor e não existe senha para vazar. É a opção mais segura.",
+      "password": "Com senha: o painel usa uma senha aleatória guardada em /opt/bitstream/etc/control.env. Use só se alguma ferramenta neste servidor precisar do mesmo login.",
+      "restart": "A nova forma é testada antes de ser salva. O painel reinicia depois da mudança.",
+      "toPassword": "Usar senha",
+      "toPeer": "Usar sem senha"
+    },
+    "redis": {
+      "title": "Senha do Redis",
+      "description": "O Redis escuta só em 127.0.0.1. Nodes e outros servidores nunca chegam nele.",
+      "how": "Cria uma nova senha aleatória. O Redis aceita na hora e mantém as conexões abertas, então os clientes não são afetados. O painel reinicia.",
+      "notLocal": "O Redis não está neste servidor. Troque a senha onde ele roda.",
+      "rotate": "Criar nova senha"
+    },
+    "access": {
+      "title": "Acesso externo ao banco",
+      "description": "Permite que um IP fixo entre no banco, para relatórios ou uma ferramenta de backup. Faixas e blocos não são permitidos.",
+      "noFirewall": "O firewall deste servidor está desligado. A porta do banco responde a qualquer endereço e só as regras de login protegem.",
+      "none": "Nenhum acesso externo. O banco aceita só este servidor.",
+      "name": "Nome",
+      "namePlaceholder": "Relatórios do escritório",
+      "ip": "Endereço IP",
+      "ipHint": "Um endereço fixo, como 203.0.113.10. Faixas como /24 são recusadas.",
+      "ipError": "Digite um único IP, sem / nem faixas.",
+      "mode": "Acesso",
+      "until": "Válido por",
+      "new": "Novo acesso",
+      "accept": "Li os riscos. Vou manter esta senha em sigilo e remover o acesso quando não precisar mais.",
+      "create": "Criar acesso",
+      "revoke": "Remover",
+      "revoked": "Acesso removido."
+    },
+    "mode": {
+      "read": "Só leitura",
+      "write": "Leitura e escrita"
+    },
+    "modeHint": {
+      "read": "Pode ler todas as tabelas, incluindo linhas e senhas de clientes. Não pode mudar nada.",
+      "write": "Pode alterar e apagar dados. Um erro aqui pode quebrar o painel. Prefira só leitura."
+    },
+    "days": {
+      "0": "Até remover",
+      "1": "1 dia",
+      "7": "7 dias",
+      "30": "30 dias",
+      "90": "90 dias",
+      "365": "1 ano"
+    },
+    "risks": {
+      "title": "Antes de abrir o banco",
+      "data": "O banco guarda todas as linhas de clientes, revendas, hashes de senha e configurações. Quem tiver este login pode ler tudo.",
+      "write": "Com leitura e escrita, uma consulta errada pode apagar dados ou parar o painel. Faça um backup antes.",
+      "ip": "Só o IP digitado consegue conectar. Se esse endereço for compartilhado, todos atrás dele podem tentar entrar.",
+      "password": "A senha aparece uma vez só. Quem tiver a senha e o IP pode usar até o acesso vencer ou você remover.",
+      "firewall": "Enquanto existir algum acesso, o banco escuta em todos os endereços. O firewall e as regras de login liberam só os IPs desta lista."
+    },
+    "confirm": {
+      "grant": "Criar acesso ao banco",
+      "revoke": "Remover acesso ao banco",
+      "local": "Mudar como o painel entra no banco",
+      "redis": "Nova senha do Redis",
+      "body": "Digite sua senha e o código do app autenticador.",
+      "go": "Confirmar"
+    },
+    "created": {
+      "title": "Acesso criado",
+      "once": "Copie a senha agora. Ela não é guardada e não aparece de novo.",
+      "host": "Host",
+      "port": "Porta",
+      "database": "Banco",
+      "user": "Usuário",
+      "password": "Senha",
+      "cert": "SHA-256 do certificado",
+      "hostHint": "Use o IP público deste servidor como host se o endereço abaixo for um domínio atrás de proxy.",
+      "done": "Já copiei"
+    }
+  }
+}

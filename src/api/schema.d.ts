@@ -3141,6 +3141,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security/database": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Database and Redis security
+         * @description How the panel logs in to the local PostgreSQL, whether TLS and the firewall are on, and the external accesses.
+         *     `available` is false when PostgreSQL is not on this server or the setup helper (bs-setupd) is not running here.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
+         */
+        get: operations["getDatabaseSecurity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/database/accesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let one IP log in to the database
+         * @description Creates a PostgreSQL login for one IP address only (never a range), read only or read and write, until a date
+         *     or until revoked. Needs `password` and a 2FA `totp_code`; 2FA must be on (`403 totp_required`). The first access
+         *     turns on TLS and makes PostgreSQL listen on every address; pg_hba (`hostssl`, `scram-sha-256`) and, when the
+         *     firewall is on, a rule for that IP alone limit who gets in. The password is in this answer only and never stored.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
+         */
+        post: operations["grantDatabaseAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/database/accesses/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove a database access
+         * @description Ends its sessions and removes the login, its pg_hba line and its firewall rule. Needs `password` and `totp_code`.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
+         */
+        post: operations["revokeDatabaseAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/database/local-auth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * How the panel logs in to the local database
+         * @description `peer`: bs-control logs in over the local socket as its system user, with no password anywhere (the default for new
+         *     installs). `password`: a new random password over 127.0.0.1, kept in control.env. The new way is tried before it is
+         *     saved, then the panel restarts (`202`). Needs `password` and `totp_code`.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
+         */
+        put: operations["setDatabaseLocalAuth"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/redis/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New password for the local Redis
+         * @description Redis takes the new password at once and keeps open connections, so no session is lost. The panel restarts (`202`).
+         *     Redis always listens on 127.0.0.1 only. Needs `password` and `totp_code`.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
+         */
+        post: operations["rotateRedisPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/security/login-attempts": {
         parameters: {
             query?: never;
@@ -8845,6 +8962,78 @@ export interface components {
             code?: string;
             health?: components["schemas"]["HealthDiag"];
         };
+        Reauth: {
+            /** Format: password */
+            password: string;
+            /** @description A code from the authenticator app, or a recovery code. */
+            totp_code: string;
+        };
+        Restarting: {
+            restarting?: boolean;
+        };
+        DatabaseAccess: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @example 203.0.113.10 */
+            ip: string;
+            /** @enum {string} */
+            mode: "read" | "write";
+            /**
+             * @description The PostgreSQL user name.
+             * @example bs_ext_1a2b3c4d
+             */
+            role: string;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DatabaseSecurity: {
+            available: boolean;
+            reason?: string;
+            /** @enum {string} */
+            local_auth?: "peer" | "password";
+            /** Format: int32 */
+            port?: number;
+            tls: boolean;
+            /** @description The firewall (ufw) is on. When off, the database port answers every address and only pg_hba limits it. */
+            firewall: boolean;
+            redis_local: boolean;
+            accesses: components["schemas"]["DatabaseAccess"][];
+        };
+        DatabaseAccessCreate: components["schemas"]["Reauth"] & {
+            /** @example Office BI */
+            name: string;
+            /** @description One IPv4 or IPv6 address. Ranges and blocks like /24 are refused. */
+            ip: string;
+            /** @enum {string} */
+            mode: "read" | "write";
+            /**
+             * @description 0 = until revoked.
+             * @enum {integer}
+             */
+            days: 0 | 1 | 7 | 30 | 90 | 365;
+            /** @description Must be true. */
+            accept_risks: boolean;
+        };
+        DatabaseAccessCreated: {
+            access: components["schemas"]["DatabaseAccess"];
+            user: string;
+            /** @description Shown once. Not stored anywhere. */
+            password: string;
+            /** Format: int32 */
+            port: number;
+            /** @example require */
+            sslmode: string;
+            /** @description Fingerprint of the server certificate, to check the first connection. */
+            cert_sha256: string;
+            firewall: boolean;
+        };
+        DatabaseLocalAuth: components["schemas"]["Reauth"] & {
+            /** @enum {string} */
+            mode: "peer" | "password";
+        };
         LoginAttempt: {
             /** Format: int64 */
             id: number;
@@ -11096,6 +11285,8 @@ export interface components {
         SettingsSecurity: {
             /** @description Empty means any. */
             panel_allowed_ips?: string[];
+            /** @description Refuse the panel when it is opened by IP address; only its domain works. Loopback and IPs let in with `bs-access allow` on the server still pass. Can be turned on only from a session opened by domain. */
+            panel_domain_only?: boolean;
             /**
              * Format: int32
              * @example 5
@@ -18920,6 +19111,140 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getDatabaseSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseSecurity"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    grantDatabaseAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatabaseAccessCreate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseAccessCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    revokeDatabaseAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauth"];
+            };
+        };
+        responses: {
+            204: components["responses"]["NoContent"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    setDatabaseLocalAuth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatabaseLocalAuth"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    rotateRedisPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauth"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };

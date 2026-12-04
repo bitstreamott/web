@@ -129,6 +129,7 @@ const clientApi = computed<SettingsField[]>(() => [
 ])
 const security = computed<SettingsField[]>(() => [
   { key: 'panel_allowed_ips', kind: 'lines', cidr: true },
+  { key: 'panel_domain_only', kind: 'switch' },
   { key: 'login_max_attempts', kind: 'number' },
   { key: 'login_lockout_minutes', kind: 'number' },
   { key: 'login_attempts_retention_days', kind: 'number' },
