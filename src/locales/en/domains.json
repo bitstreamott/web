@@ -101,7 +101,8 @@
       "client_api": "Client API for apps",
       "node": "Server {name}",
       "docs": "Documentation"
-    }
+    },
+    "nothingSaved": "No domain is saved yet. Fill in the fields, click Save, then try again."
   },
   "setup": {
     "steps": {

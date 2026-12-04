@@ -20,11 +20,11 @@
       "guide": {
         "title": "Use uma conta da Cloudflare só para este painel",
         "s1": "Por segurança, crie uma conta nova na Cloudflare, sem outros domínios, e adicione nela só o domínio deste painel.",
-        "s2": "Abra o seu perfil na Cloudflare, em API Tokens.",
+        "s2": "Abra a página API Keys do seu perfil na Cloudflare (link abaixo).",
         "s3": "Em Global API Key, clique em View e confirme a sua senha.",
         "s4": "Copie a chave e cole aqui embaixo, junto com o email da conta.",
         "s5": "O painel configura o DNS, o HTTPS e o modo SSL Full (strict) para você.",
-        "link": "Abrir dash.cloudflare.com/profile/api-tokens"
+        "link": "Abrir dash.cloudflare.com/profile/api-keys"
       },
       "token": "Global API Key",
       "tokenHint": "Guardamos criptografado. Ninguém consegue ler de volta.",
@@ -32,7 +32,7 @@
       "zone": "Domínio (zona)",
       "panelSub": "Endereço do painel",
       "panelSubHint": "O painel vai abrir em {url}",
-      "panelSubDefault": "painel",
+      "panelSubDefault": "panel",
       "panelProxied": "Usar o proxy da Cloudflare no painel",
       "panelProxiedHint": "Recomendado. Esconde o IP do servidor e protege o painel.",
       "nodeSub": "Endereço de streaming (opcional)",
@@ -78,13 +78,15 @@
         "expiring": "Pronto.",
         "failed": "Não deu certo. Abra Configurações, Certificados para ver o motivo e tentar de novo."
       },
-      "email": "Email da conta da Cloudflare"
+      "email": "Email da conta da Cloudflare",
+      "willRemove": "Registros antigos que serão apagados ao concluir ({n}):",
+      "removeHint": "O domínio passa a ser só deste painel. Registros de email (MX, TXT) e NS ficam como estão."
     },
     "license": {
       "body": "O Bitstream é gratuito, sem limites. Para concluir, informe sua chave de licença gratuita. Pegue no nosso site: leva um minuto. Recebemos só o ID, o endereço e a versão deste painel. Nada sobre seus clientes.",
       "get": "Pegue sua chave grátis em bitstreamott.com",
       "key": "Chave de licença",
-      "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Uma chave vale para um painel.",
+      "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Uma chave vale para um painel e nodes ilimitados.",
       "keyRequired": "Informe sua chave de licença.",
       "keyInvalid": "Essa chave não é válida. Ela tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     },
@@ -126,10 +128,10 @@
     },
     "security": {
       "title": "Proteja este servidor",
-      "body": "Um firewall fecha todas as portas que o Bitstream não usa. Sua porta SSH fica aberta, então você nunca fica trancado do lado de fora.",
+      "body": "O firewall fecha todas as portas que o Bitstream não usa. A porta SSH continua aberta, então você não perde o acesso ao servidor.",
       "on": {
         "title": "Ligar o firewall (recomendado)",
-        "body": "Abre só o SSH, o painel e as portas de streaming. Também liga o bloqueio do painel, que você controla em Configurações."
+        "body": "Ficam abertas só o SSH, o painel (2082 e 2083) e a porta dos nodes (8443). Quando o domínio do painel estiver ativo na Cloudflare, o painel aceita conexões só da Cloudflare. Daí em diante, acesse o painel pelo domínio, não pelo IP."
       },
       "skip": {
         "title": "Agora não",

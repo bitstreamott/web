@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
+import { nodesApi } from '@/api/content'
 import { hostApi } from '@/api/ops'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
@@ -24,9 +25,15 @@ const qc = useQueryClient()
 const isOwner = computed(() => auth.user?.group.builtin === 'owner')
 const has2fa = computed(() => auth.user?.totp_enabled ?? false)
 const q = useQuery({ queryKey: ['host', 'services'], queryFn: hostApi.services, enabled: isOwner, refetchInterval: 15000 })
+const nodes = useQuery({ queryKey: ['nodes', 'all'], queryFn: nodesApi.all, enabled: isOwner, refetchInterval: 15000 })
 
 const WORD = 'REBOOT'
-type Pending = { kind: 'service'; name: string } | { kind: 'reboot' }
+type Pending =
+  | { kind: 'service'; name: string }
+  | { kind: 'reboot' }
+  | { kind: 'nodeRestart'; id: number; name: string }
+  | { kind: 'nodeReboot'; id: number; name: string }
+const needsWord = (p: Pending | null) => p?.kind === 'reboot' || p?.kind === 'nodeReboot'
 const pending = ref<Pending | null>(null)
 const password = ref('')
 const code = ref('')
@@ -39,18 +46,21 @@ function ask(p: Pending) {
   pending.value = p
 }
 const ready = computed(
-  () => password.value !== '' && code.value.trim() !== '' && (pending.value?.kind !== 'reboot' || typed.value.trim().toUpperCase() === WORD),
+  () => password.value !== '' && code.value.trim() !== '' && (!needsWord(pending.value) || typed.value.trim().toUpperCase() === WORD),
 )
 
 const run = useMutation({
   mutationFn: (p: Pending) => {
     const body = { password: password.value, totp_code: code.value.trim() }
-    return p.kind === 'reboot' ? hostApi.reboot(body) : hostApi.restart(p.name, body)
+    if (p.kind === 'reboot') return hostApi.reboot(body)
+    if (p.kind === 'nodeRestart') return hostApi.nodeRestart(p.id, body)
+    if (p.kind === 'nodeReboot') return hostApi.nodeReboot(p.id, body)
+    return hostApi.restart(p.name, body)
   },
   meta: { silent: true },
   onSuccess: (_r, p) => {
     pending.value = null
-    toast.success(p.kind === 'reboot' ? t('host.rebooting') : t('host.restarted', { name: p.name }))
+    toast.success(p.kind === 'reboot' || p.kind === 'nodeReboot' ? t('host.rebooting') : t('host.restarted', { name: p.name }))
     setTimeout(() => void qc.invalidateQueries({ queryKey: ['host', 'services'] }), 6000)
   },
   onError: (e) => {
@@ -64,9 +74,13 @@ const run = useMutation({
 
 const stateCls = (s: string) =>
   s === 'active' ? 'bg-primary/10 text-primary' : s === 'failed' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
-const title = computed(() =>
-  pending.value?.kind === 'reboot' ? t('host.reboot.confirmTitle') : pending.value ? t('host.confirmTitle', { name: pending.value.name }) : '',
-)
+const title = computed(() => {
+  const p = pending.value
+  if (!p) return ''
+  if (p.kind === 'reboot') return t('host.reboot.confirmTitle')
+  if (p.kind === 'nodeReboot') return t('host.nodes.rebootTitle', { name: p.name })
+  return t('host.confirmTitle', { name: p.kind === 'nodeRestart' ? `bs-node (${p.name})` : p.name })
+})
 </script>
 
 <template>
@@ -115,12 +129,37 @@ const title = computed(() =>
           </div>
         </CardContent>
       </Card>
+
+      <Card class="xl:col-span-2">
+        <CardHeader>
+          <CardTitle>{{ t('host.nodes.title') }}</CardTitle>
+          <CardDescription>{{ t('host.nodes.description') }}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <QueryError v-if="nodes.isError.value" :error="nodes.error.value" @retry="nodes.refetch()" />
+          <Skeleton v-else-if="!nodes.data.value" class="h-24 w-full" />
+          <p v-else-if="!nodes.data.value.length" class="text-sm text-muted-foreground">{{ t('host.nodes.none') }}</p>
+          <ul v-else class="divide-y text-sm">
+            <li v-for="n in nodes.data.value" :key="n.id" class="flex flex-wrap items-center gap-3 py-2.5">
+              <span class="font-medium">{{ n.name }}</span>
+              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', n.status === 'online' ? stateCls('active') : stateCls('')]">{{ n.status }}</span>
+              <span class="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{{ n.hostname }}</span>
+              <Button variant="outline" size="sm" :disabled="!has2fa || n.status !== 'online'" @click="ask({ kind: 'nodeRestart', id: n.id, name: n.name ?? n.hostname })">
+                <RotateCcw /> {{ t('host.nodes.restart') }}
+              </Button>
+              <Button variant="outline" size="sm" :disabled="!has2fa || n.status !== 'online'" @click="ask({ kind: 'nodeReboot', id: n.id, name: n.name ?? n.hostname })">
+                <Power /> {{ t('host.nodes.reboot') }}
+              </Button>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   </template>
 
   <ResponsiveDialog v-model:open="open" role="alertdialog" :title="title" :description="t('dbsec.confirm.body')">
     <form id="host-confirm" class="flex flex-col gap-4" @submit.prevent="ready && pending && run.mutate(pending)">
-      <div v-if="pending?.kind === 'reboot'" class="flex flex-col gap-1.5">
+      <div v-if="needsWord(pending)" class="flex flex-col gap-1.5">
         <label for="host-word" class="text-sm font-medium">{{ t('host.reboot.type', { word: WORD }) }}</label>
         <input id="host-word" v-model="typed" autocomplete="off" spellcheck="false" :placeholder="WORD" :class="[inputCls, 'font-mono']" />
       </div>
@@ -129,7 +168,7 @@ const title = computed(() =>
     </form>
     <template #footer>
       <Button variant="outline" size="lg" @click="pending = null">{{ t('common.cancel') }}</Button>
-      <Button type="submit" form="host-confirm" size="lg" :variant="pending?.kind === 'reboot' ? 'destructive' : 'default'" :disabled="!ready || run.isPending.value">{{
+      <Button type="submit" form="host-confirm" size="lg" :variant="needsWord(pending) ? 'destructive' : 'default'" :disabled="!ready || run.isPending.value">{{
         t('dbsec.confirm.go')
       }}</Button>
     </template>

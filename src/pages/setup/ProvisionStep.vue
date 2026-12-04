@@ -51,6 +51,18 @@ function lineCls(l: string) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/** What the helper has for the last step ("last" answers at once, also while a step runs). */
+async function readLast() {
+  let last: SetupStepMessage['last']
+  await setupApi.runStep({ action: 'last' }, (m: SetupStepMessage) => (last = m.last ?? last), props.code)
+  return last?.action === props.action ? last : undefined
+}
+
+function showLines(got: string[]) {
+  lines.value = [...got]
+  void nextTick(() => box.value?.scrollTo({ top: box.value.scrollHeight }))
+}
+
 /** The panel restarted (or the network blinked): wait for it, then ask for the result. */
 async function recover() {
   state.value = 'waiting'
@@ -58,11 +70,9 @@ async function recover() {
     await sleep(3000)
     try {
       await setupApi.status()
-      let last: SetupStepMessage['last']
-      await setupApi.runStep({ action: 'last' }, (m: SetupStepMessage) => (last = m.last ?? last), props.code)
-      if (!last || last.action !== props.action) continue
-      if (last.running) continue
-      if ((last.lines?.length ?? 0) >= lines.value.length) lines.value = [...(last.lines ?? [])]
+      const last = await readLast()
+      if (!last || last.running) continue
+      if ((last.lines?.length ?? 0) >= lines.value.length) showLines(last.lines ?? [])
       return end(Boolean(last.ok), last.error)
     } catch {
       // still restarting
@@ -76,25 +86,61 @@ async function run() {
   state.value = 'running'
   lines.value = []
   error.value = ''
-  let finished = false
+  let done: SetupStepMessage | undefined
+  // Some networks (antivirus web shields, ISP proxies on plain http) hold a streamed answer until it
+  // ends. When the stream is quiet for 3 s, read the lines so far from the helper every 2 s. Once that
+  // happens the stream lines are ignored, so a late burst does not show them twice.
+  let heard = Date.now()
+  let polled = false
+  let busy = false
+  const tick = async () => {
+    if (busy || Date.now() - heard < 3000) return
+    busy = true
+    try {
+      const last = await readLast()
+      const got = last?.lines ?? []
+      if (state.value === 'running' && last?.running && got.length && got.at(-1) !== lines.value.at(-1)) {
+        polled = true
+        showLines(got)
+      }
+    } catch {
+      // the panel may be restarting; recover() takes over
+    } finally {
+      busy = false
+    }
+  }
+  const poll = setInterval(() => void tick(), 2000)
   try {
     await setupApi.runStep(
       { action: props.action, params: props.params?.() ?? {} },
       (m: SetupStepMessage) => {
-        if (m.line !== undefined) push(m.line)
-        if (m.capacity) emit('capacity', m.capacity)
-        if (m.done) {
-          finished = true
-          end(Boolean(m.ok), m.error)
+        if (m.line !== undefined) {
+          heard = Date.now()
+          if (!polled) push(m.line)
         }
+        if (m.capacity) emit('capacity', m.capacity)
+        if (m.done) done = m
       },
       props.code,
     )
   } catch (e) {
     // A refused request (wrong code, helper missing) is final; a cut stream is not.
-    if (e instanceof ApiError && e.status > 0) return end(false, errorMessage(e))
+    if (e instanceof ApiError && e.status > 0) {
+      clearInterval(poll)
+      return end(false, errorMessage(e))
+    }
   }
-  if (!finished) await recover()
+  clearInterval(poll)
+  if (!done) return recover()
+  if (polled) {
+    try {
+      const last = await readLast()
+      if (last?.lines) showLines(last.lines)
+    } catch {
+      // keep what is on screen
+    }
+  }
+  end(Boolean(done.ok), done.error)
 }
 </script>
 

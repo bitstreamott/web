@@ -1326,7 +1326,8 @@
         "cache": "Caché",
         "account": "Mi cuenta",
         "tmdb": "TMDB",
-        "license": "Licencia"
+        "license": "Licencia",
+        "server": "Reiniciar"
       },
       "about": {
         "general": "Nombre, direcciones y el mensaje que las apps muestran a los clientes.",

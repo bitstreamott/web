@@ -12,6 +12,7 @@ import {
   ScrollText,
   Settings2,
   Shield,
+  Power,
   Zap,
 } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -27,6 +28,7 @@ import TmdbSection from './TmdbSection.vue'
 import ApiKeysSection from './ApiKeysSection.vue'
 import AuditSection from './AuditSection.vue'
 import CacheSection from './CacheSection.vue'
+import HostControlPage from '@/pages/nodes/HostControlPage.vue'
 import CertificatesCard from './CertificatesCard.vue'
 import CloudflareCard from './CloudflareCard.vue'
 import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
@@ -53,11 +55,12 @@ const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'apiKeys', icon: KeyRound },
   { id: 'auditLog', icon: ScrollText },
   { id: 'cache', icon: Zap },
+  { id: 'server', icon: Power },
   { id: 'license', icon: BadgeCheck },
   { id: 'account', icon: CircleUser },
 ]
 // Nav items that open this page on their own section (see src/router/ops.ts).
-const fromRoute: Record<string, string> = { domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
+const fromRoute: Record<string, string> = { domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', hostControl: 'server', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
 
 const section = computed({
   get: () => {
@@ -205,6 +208,7 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
       <ApiKeysSection v-else-if="section === 'apiKeys'" />
       <AuditSection v-else-if="section === 'auditLog'" />
       <CacheSection v-else-if="section === 'cache'" />
+      <HostControlPage v-else-if="section === 'server'" />
       <LicenseSection v-else-if="section === 'license'" />
       <RouterLink
         v-else-if="section === 'account'"

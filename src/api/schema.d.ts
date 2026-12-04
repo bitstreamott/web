@@ -3324,6 +3324,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/nodes/{id}/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart bs-node on a streaming server
+         * @description bs-node answers, then exits and systemd starts it again. Its channels stop for a moment and start again on their own. Needs `password` and `totp_code`; 2FA must be on. 409 `node_offline` or `node_too_old` when the node cannot do it.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["restartNodeService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/nodes/{id}/reboot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reboot a streaming server
+         * @description Reboots the machine of the node through its root power helper. Needs `confirm: REBOOT`, `password` and `totp_code`; 2FA must be on. 409 `node_offline`, `node_too_old` or `power_refused`.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["rebootNode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/security/login-attempts": {
         parameters: {
             query?: never;
@@ -10763,6 +10807,11 @@ export interface components {
              * @description Machine memory in bytes (0 = unknown).
              */
             mem_total: number;
+            /**
+             * Format: int64
+             * @description Memory the machine really uses (total minus available). The sum of the processes counts shared memory, like PostgreSQL's, many times. Absent from older nodes.
+             */
+            mem_used?: number;
             processes: components["schemas"]["HostProcess"][];
         };
         HostProcess: {
@@ -11607,9 +11656,19 @@ export interface components {
             panel_here?: boolean;
             /**
              * Format: int64
-             * @description Memory set aside for the system, bs-node and, with `panel_here`, the panel stack.
+             * @description Memory set aside. The larger of the fixed sizes (system, bs-node and, with `panel_here`, the panel stack) and `used_bytes`, plus `free_bytes`.
              */
             reserved_bytes?: number;
+            /**
+             * Format: int64
+             * @description Memory other programs used during the test (the machine's channels not counted). Absent on results from before v0.1.1.
+             */
+            used_bytes?: number;
+            /**
+             * Format: int64
+             * @description Memory kept free for the operating system, 10 % of RAM between 256 MB and 2 GB.
+             */
+            free_bytes?: number;
             /**
              * Format: int32
              * @description The most channels this machine can run with no viewers.
@@ -13883,7 +13942,7 @@ export interface operations {
                     "application/json": {
                         /** @example example.com */
                         zone_name: string;
-                        /** @example https://painel.example.com */
+                        /** @example https://panel.example.com:2083 */
                         panel_url: string;
                         records: {
                             name: string;
@@ -13891,6 +13950,12 @@ export interface operations {
                             type: "A" | "AAAA";
                             content: string;
                             proxied: boolean;
+                        }[];
+                        /** @description Web records (A, AAAA, CNAME) of the zone that setup deletes before writing its own. Mail (MX, TXT) and NS records stay. */
+                        remove: {
+                            name: string;
+                            type: string;
+                            content: string;
                         }[];
                     };
                 };
@@ -19411,6 +19476,72 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    restartNodeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauth"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    rebootNode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HostReboot"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restarting"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };

@@ -574,10 +574,11 @@
       "body": "This is the main account. It can do everything in the panel.",
       "username": "Username",
       "email": "Email (optional)",
-      "emailHint": "Used for alerts and password reset.",
+      "emailHint": "Used for alerts, if you set them up.",
       "password": "Password",
       "passwordHint": "At least 10 characters. A short sentence works well.",
-      "confirm": "Type the password again"
+      "confirm": "Type the password again",
+      "usernameHint": "At least 10 characters: letters, digits, dots, dashes or underscores."
     },
     "locale": {
       "title": "Language and time zone",
@@ -588,9 +589,9 @@
     },
     "domain": {
       "title": "Name your service",
-      "body": "Clients see this name in their apps and playlists.",
+      "body": "The name of your panel. It shows only in the panel.",
       "serverName": "Service name",
-      "serverNameHint": "Clients see it in their apps and playlists."
+      "serverNameHint": "It shows only in the panel."
     },
     "node": {
       "title": "Your first server",
@@ -598,12 +599,12 @@
       "options": {
         "local": {
           "title": "Use this server",
-          "body": "Best for a start. This machine runs the panel and the channels.",
+          "body": "Good for a small setup: this machine runs the panel and the channels. For a large service, and to keep the panel safer, run the channels on separate machines.",
           "unavailable": "Not available here. The installer did not set up channels on this machine. Pick \"Add a server later\"."
         },
         "later": {
           "title": "Add a server later",
-          "body": "Pick this if channels will run on another machine. You will get a command to connect it."
+          "body": "Pick this if the channels will run on other machines. After setup, you install the streaming servers (nodes) from the panel."
         }
       }
     },

@@ -219,7 +219,7 @@ const columns = computed<Column[]>(() => [
             <span class="truncate text-sm font-semibold">{{ machineLabel(m) }}</span>
           </span>
           <span class="text-xs text-muted-foreground tabular">
-            {{ t('ops.procs.summary', { count: m.processes.length, cpu: fmt.percent(totals(m).cpu / 100, 1), mem: fmt.bytes(totals(m).mem) }, m.processes.length) }}
+            {{ t('ops.procs.summary', { count: m.processes.length, cpu: fmt.percent(totals(m).cpu / 100, 1), mem: fmt.bytes(m.mem_used || totals(m).mem) }, m.processes.length) }}
           </span>
           <span v-if="!m.full" class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ t('ops.procs.oldNode') }}</span>
         </button>

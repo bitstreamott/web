@@ -272,6 +272,9 @@ export const hostApi = {
   services: () => api<{ data: HostService[] }>('/system/host/services').then((r) => r.data),
   restart: (name: string, body: Reauth) => api<{ restarting?: boolean }>(`/system/host/services/${name}/restart`, { body }),
   reboot: (body: Reauth) => api<{ restarting?: boolean }>('/system/host/reboot', { body: { confirm: 'REBOOT', ...body } }),
+  /** Streaming servers: restart bs-node, or reboot the machine. */
+  nodeRestart: (id: number, body: Reauth) => api<{ restarting?: boolean }>(`/system/nodes/${id}/restart`, { body }),
+  nodeReboot: (id: number, body: Reauth) => api<{ restarting?: boolean }>(`/system/nodes/${id}/reboot`, { body: { confirm: 'REBOOT', ...body } }),
 }
 
 export const ticketsApi = {

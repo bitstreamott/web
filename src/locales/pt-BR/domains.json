@@ -101,7 +101,8 @@
       "client_api": "API de clientes para apps",
       "node": "Servidor {name}",
       "docs": "Documentação"
-    }
+    },
+    "nothingSaved": "Nenhum domínio salvo ainda. Preencha os campos, clique em Salvar e tente de novo."
   },
   "setup": {
     "steps": {

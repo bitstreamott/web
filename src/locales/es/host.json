@@ -16,6 +16,14 @@
       "button": "Reiniciar la máquina",
       "confirmTitle": "Reiniciar el servidor del panel",
       "type": "Escriba {word} para confirmar"
+    },
+    "nodes": {
+      "title": "Servidores de streaming",
+      "description": "Reinicia el bs-node de un servidor, o reinicia su máquina. Los canales paran un momento y vuelven solos.",
+      "none": "Todavía no hay servidores de streaming.",
+      "restart": "Reiniciar bs-node",
+      "reboot": "Reiniciar máquina",
+      "rebootTitle": "¿Reiniciar la máquina {name}?"
     }
   }
 }

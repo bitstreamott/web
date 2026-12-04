@@ -20,11 +20,11 @@
       "guide": {
         "title": "Usa una cuenta de Cloudflare solo para este panel",
         "s1": "Por seguridad, crea una cuenta nueva en Cloudflare, sin otros dominios, y agrega en ella solo el dominio de este panel.",
-        "s2": "Abre tu perfil de Cloudflare, en API Tokens.",
+        "s2": "Abre la página API Keys de tu perfil de Cloudflare (enlace abajo).",
         "s3": "En Global API Key, haz clic en View y confirma tu contraseña.",
         "s4": "Copia la clave y pégala abajo, junto con el email de la cuenta.",
         "s5": "El panel configura el DNS, el HTTPS y el modo SSL Full (strict) por ti.",
-        "link": "Abrir dash.cloudflare.com/profile/api-tokens"
+        "link": "Abrir dash.cloudflare.com/profile/api-keys"
       },
       "token": "Global API Key",
       "tokenHint": "La guardamos cifrada. Nadie puede leerla de vuelta.",
@@ -78,13 +78,15 @@
         "expiring": "Listo.",
         "failed": "No funcionó. Abre Ajustes, Certificados para ver el motivo y probar de nuevo."
       },
-      "email": "Email de la cuenta de Cloudflare"
+      "email": "Email de la cuenta de Cloudflare",
+      "willRemove": "Registros antiguos que se borrarán al terminar ({n}):",
+      "removeHint": "El dominio pasa a ser solo de este panel. Los registros de correo (MX, TXT) y NS quedan como están."
     },
     "license": {
       "body": "Bitstream es gratis, sin límites. Para terminar, ingresa tu clave de licencia gratuita. Obtenla en nuestro sitio: toma un minuto. Solo recibimos el ID, la dirección y la versión de este panel. Nada sobre tus clientes.",
       "get": "Obtén tu clave gratis en bitstreamott.com",
       "key": "Clave de licencia",
-      "keyHint": "Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Una clave sirve para un panel.",
+      "keyHint": "Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Una clave vale para un panel y nodos ilimitados.",
       "keyRequired": "Ingresa tu clave de licencia.",
       "keyInvalid": "Esta clave no es válida. Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     },
@@ -126,10 +128,10 @@
     },
     "security": {
       "title": "Protege este servidor",
-      "body": "Un firewall cierra todos los puertos que Bitstream no usa. Tu puerto SSH queda abierto, así nunca te quedas fuera.",
+      "body": "El firewall cierra todos los puertos que Bitstream no usa. El puerto SSH sigue abierto, así no pierdes el acceso al servidor.",
       "on": {
         "title": "Activar el firewall (recomendado)",
-        "body": "Abre solo SSH, el panel y los puertos de streaming. También activa el bloqueo del panel que controlas en Ajustes."
+        "body": "Solo quedan abiertos el SSH, el panel (2082 y 2083) y el puerto de los nodos (8443). Cuando el dominio del panel esté activo en Cloudflare, el panel acepta conexiones solo de Cloudflare. Desde entonces, abre el panel por su dominio, no por la IP."
       },
       "skip": {
         "title": "Ahora no",

@@ -574,10 +574,11 @@
       "body": "Esta é a conta principal. Ela pode fazer tudo no painel.",
       "username": "Usuário",
       "email": "E-mail (opcional)",
-      "emailHint": "Usado para alertas e para redefinir a senha.",
+      "emailHint": "Usado para alertas, caso configurados.",
       "password": "Senha",
       "passwordHint": "Pelo menos 10 caracteres. Uma frase curta funciona bem.",
-      "confirm": "Digite a senha de novo"
+      "confirm": "Digite a senha de novo",
+      "usernameHint": "Pelo menos 10 caracteres: letras, números, ponto, hífen ou sublinhado."
     },
     "locale": {
       "title": "Idioma e fuso horário",
@@ -588,9 +589,9 @@
     },
     "domain": {
       "title": "Dê um nome ao serviço",
-      "body": "Os clientes veem esse nome nos apps e nas listas.",
+      "body": "O nome do seu painel. Ele aparece só no painel.",
       "serverName": "Nome do serviço",
-      "serverNameHint": "Os clientes veem esse nome nos apps e nas listas."
+      "serverNameHint": "Aparece só no painel."
     },
     "node": {
       "title": "Seu primeiro servidor",
@@ -598,12 +599,12 @@
       "options": {
         "local": {
           "title": "Usar este servidor",
-          "body": "O melhor para começar. Esta máquina roda o painel e os canais.",
+          "body": "Bom para uma estrutura pequena: esta máquina roda o painel e os canais. Para um serviço grande, e para manter o painel mais seguro, o ideal é rodar os canais em máquinas separadas.",
           "unavailable": "Não disponível aqui. O instalador não preparou canais nesta máquina. Escolha \"Adicionar um servidor depois\"."
         },
         "later": {
           "title": "Adicionar um servidor depois",
-          "body": "Escolha esta opção se os canais vão rodar em outra máquina. Depois você recebe um comando para ligar essa máquina."
+          "body": "Escolha esta opção se os canais vão rodar em outras máquinas. Depois da configuração, você instala os servidores de streaming (nodes) pelo painel."
         }
       }
     },

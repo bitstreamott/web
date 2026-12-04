@@ -16,6 +16,14 @@
       "button": "Restart the machine",
       "confirmTitle": "Restart the panel server",
       "type": "Type {word} to confirm"
+    },
+    "nodes": {
+      "title": "Streaming servers",
+      "description": "Restart bs-node on a server, or reboot that machine. Its channels stop for a moment and start again on their own.",
+      "none": "No streaming server yet.",
+      "restart": "Restart bs-node",
+      "reboot": "Reboot",
+      "rebootTitle": "Reboot {name}?"
     }
   }
 }

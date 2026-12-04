@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { domainsApi } from '@/api/domains'
+import { settingsApi } from '@/api/ops'
 import { errorMessage } from '@/api/errors'
 import type { DomainCheck, DomainDnsChange, DomainIssue, DomainsPlan } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
@@ -18,14 +19,30 @@ import { Switch } from '@/components/ui/switch'
  * Domains plan: which host serves the admin panel, admin API, reseller panel and client API.
  * Used in Settings > Domains and as a setup wizard step. Warnings come from the server and never block;
  * only setups that cannot work are refused on save (field codes in the 400 details).
- * `suggestPanel` fills the admin panel host on a fresh install (the wizard passes the Cloudflare panel domain).
+ * `suggestPanel` fills the admin panel host on a fresh install (the wizard passes the Cloudflare panel domain),
+ * `suggestClient` the client API host (the wizard passes the zone itself, like example.com).
  */
-const props = defineProps<{ suggestPanel?: string }>()
+const props = defineProps<{ suggestPanel?: string; suggestClient?: string }>()
 const emit = defineEmits<{ saved: [] }>()
 const { t, te } = useI18n()
 const qc = useQueryClient()
 
 const view = useQuery({ queryKey: ['domains'], queryFn: domainsApi.get, meta: { silent: true } })
+// Suggestions come from the domains in Cloudflare: the zone of the panel first, then the others.
+const cf = useQuery({ queryKey: ['cloudflare'], queryFn: settingsApi.cloudflare, meta: { silent: true } })
+const cfZones = useQuery({
+  queryKey: ['cloudflare-zones'],
+  queryFn: settingsApi.cloudflareZones,
+  enabled: computed(() => cf.data.value?.token_set ?? false),
+  meta: { silent: true },
+})
+const zones = computed(() => {
+  const all = [props.suggestClient, cf.data.value?.zone_name, ...(cfZones.data.value ?? []).map((z) => z.name)]
+  return [...new Set(all.filter((z): z is string => Boolean(z)))]
+})
+const SUB: Record<(typeof FIELDS)[number], string> = { admin_panel: 'panel', admin_api: 'api', reseller_panel: 'reseller', client_api: '' }
+const hostFor = (f: (typeof FIELDS)[number], zone: string) => (SUB[f] ? `${SUB[f]}.${zone}` : zone)
+const placeholder = (f: (typeof FIELDS)[number]) => (zones.value[0] ? hostFor(f, zones.value[0]) : t(`domainsPlan.placeholders.${f}`))
 const plan = reactive<DomainsPlan>({
   admin_panel: '',
   admin_api: '',
@@ -42,6 +59,7 @@ watch(
     if (!v) return
     Object.assign(plan, v.plan)
     if (!plan.admin_panel && props.suggestPanel) plan.admin_panel = props.suggestPanel
+    if (!plan.client_api && props.suggestClient) plan.client_api = props.suggestClient
   },
   { immediate: true },
 )
@@ -58,6 +76,9 @@ const save = useMutation({
     void qc.invalidateQueries({ queryKey: ['domain-links'] })
     toast.success(t('domainsPlan.saved'))
     emit('saved')
+    // Confirm right away: with Cloudflare, write the records first, then check them.
+    if (cf.data.value?.token_set) dns.mutate()
+    else void confirmDns()
   },
   onError: (e) => {
     const fields = e instanceof ApiError ? (e.details as { fields?: Record<string, string> } | undefined)?.fields : undefined
@@ -67,17 +88,29 @@ const save = useMutation({
 })
 
 const checks = ref<DomainCheck[] | null>(null)
-const verify = useMutation({
-  mutationFn: domainsApi.verify,
-  onSuccess: (r) => (checks.value = r),
-  onError: (e) => toast.error(errorMessage(e)),
-})
+const confirming = ref(false)
+/** Checks the DNS of every saved domain. New records can take a few seconds: up to 4 tries, 5 s apart. */
+async function confirmDns() {
+  confirming.value = true
+  try {
+    for (let i = 0; i < 4; i++) {
+      checks.value = await domainsApi.verify()
+      if (checks.value.every((c) => c.status !== 'missing')) break
+      await new Promise((r) => setTimeout(r, 5000))
+    }
+  } catch (e) {
+    toast.error(errorMessage(e))
+  } finally {
+    confirming.value = false
+  }
+}
 const dnsResult = ref<DomainDnsChange[] | null>(null)
 const dns = useMutation({
   mutationFn: () => domainsApi.dns(),
   onSuccess: (r) => {
     dnsResult.value = r
     toast.success(t('domainsPlan.dns.done', { count: r.filter((c) => c.result === 'synced').length }))
+    void confirmDns()
   },
   onError: (e) => toast.error(errorMessage(e)),
 })
@@ -140,7 +173,8 @@ const input =
           <input
             :id="`dom-${f}`"
             v-model.trim="plan[f]"
-            :placeholder="t(`domainsPlan.placeholders.${f}`)"
+            :placeholder="placeholder(f)"
+            :list="zones.length ? `dom-${f}-list` : undefined"
             :aria-invalid="Boolean(fieldError(f))"
             :aria-describedby="`dom-${f}-hint`"
             autocapitalize="off"
@@ -149,6 +183,9 @@ const input =
             inputmode="url"
             :class="input"
           />
+          <datalist v-if="zones.length" :id="`dom-${f}-list`">
+            <option v-for="z in zones" :key="z" :value="hostFor(f, z)" />
+          </datalist>
           <p :id="`dom-${f}-hint`" :class="['text-[13px]', fieldError(f) ? 'text-destructive' : 'text-muted-foreground']">
             {{ fieldError(f) || t(`domainsPlan.hints.${f}`) }}
           </p>
@@ -191,8 +228,12 @@ const input =
 
       <!-- DNS check -->
       <div v-if="checks" class="flex flex-col gap-2 border-t pt-5">
-        <p class="text-sm font-medium">{{ t('domainsPlan.verify.title') }}</p>
-        <ul class="flex flex-col gap-1.5 text-sm">
+        <p class="flex items-center gap-2 text-sm font-medium">
+          {{ t('domainsPlan.verify.title') }}
+          <LoaderCircle v-if="confirming" class="size-4 animate-spin" aria-hidden="true" />
+        </p>
+        <p v-if="!checks.length" class="text-sm text-muted-foreground">{{ t('domainsPlan.nothingSaved') }}</p>
+        <ul v-else class="flex flex-col gap-1.5 text-sm">
           <li v-for="c in checks" :key="c.host" class="flex items-start gap-2">
             <component :is="statusIcon[c.status]" :class="['mt-0.5 size-4 shrink-0', c.status === 'ok' ? 'text-primary' : 'text-amber-600']" aria-hidden="true" />
             <span>
@@ -205,7 +246,8 @@ const input =
       </div>
       <div v-if="dnsResult" class="flex flex-col gap-2 border-t pt-5">
         <p class="text-sm font-medium">{{ t('domainsPlan.dns.title') }}</p>
-        <ul class="flex flex-col gap-1 text-sm">
+        <p v-if="!dnsResult.length" class="text-sm text-muted-foreground">{{ t('domainsPlan.nothingSaved') }}</p>
+        <ul v-else class="flex flex-col gap-1 text-sm">
           <li v-for="c in dnsResult" :key="c.host">
             <span class="font-mono text-[13px]">{{ c.host }}</span>:
             {{ c.result === 'synced' ? t('domainsPlan.dns.synced') : t(`domainsPlan.dns.reasons.${c.reason ?? 'outside_zone'}`) }}
@@ -214,8 +256,8 @@ const input =
       </div>
     </CardContent>
     <CardFooter class="flex flex-wrap justify-end gap-2">
-      <Button variant="outline" class="h-10 md:h-9" :disabled="verify.isPending.value" @click="verify.mutate()">
-        <LoaderCircle v-if="verify.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.verify.button') }}
+      <Button variant="outline" class="h-10 md:h-9" :disabled="confirming" @click="confirmDns()">
+        <LoaderCircle v-if="confirming" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.verify.button') }}
       </Button>
       <Button variant="outline" class="h-10 md:h-9" :disabled="dns.isPending.value" @click="dns.mutate()">
         <LoaderCircle v-if="dns.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.dns.button') }}

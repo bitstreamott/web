@@ -38,7 +38,7 @@ const { t, te, locale } = useI18n()
 const router = useRouter()
 const auth = useAuthStore()
 
-const STEPS = ['locale', 'welcome', 'capacity', 'server', 'admin', 'domain', 'node', 'security', 'cloudflare', 'domains', 'done'] as const
+const STEPS = ['locale', 'welcome', 'capacity', 'server', 'admin', 'domain', 'node', 'cloudflare', 'security', 'domains', 'done'] as const
 type Step = (typeof STEPS)[number]
 const index = ref(0)
 const step = computed<Step>(() => STEPS[index.value] ?? 'welcome')
@@ -53,7 +53,8 @@ const schema = z
       username: z
         .string()
         .trim()
-        .min(3, msg('validation.minLength', { min: 3 }))
+        .min(10, msg('validation.minLength', { min: 10 }))
+        .max(64, msg('content.validation.maxLength', { max: 64 }))
         .regex(/^[a-z0-9._-]+$/i, 'validation.username'),
       email: z.union([z.literal(''), z.email('validation.email')]).optional(),
       password: z.string().min(10, msg('validation.minLength', { min: 10 })),
@@ -109,7 +110,7 @@ const { values, validateField, setFieldValue, setFieldError, handleSubmit, isSub
   keepValuesOnUnmount: true,
   initialValues: {
     setup_code: new URLSearchParams(location.search).get('code') ?? '',
-    admin: { username: 'admin', email: '', password: '', confirm: '' },
+    admin: { username: '', email: '', password: '', confirm: '' },
     locale: locale.value,
     license_key: '',
     timezone: browserTz,
@@ -133,8 +134,12 @@ const blocked = computed(
   () =>
     (step.value === 'server' && !stepOk.value.server) ||
     (step.value === 'node' && values.first_node?.mode === 'local' && !localInstalled.value && !stepOk.value.node) ||
-    (step.value === 'security' && values.security === 'on' && !stepOk.value.security),
+    (step.value === 'security' && values.security === 'on' && !stepOk.value.security) ||
+    // Leaving Cloudflare needs its test passed: the firewall step comes after it.
+    (step.value === 'cloudflare' && lastStep.value !== 'cloudflare' && !canFinish.value),
 )
+// Setup finishes on the firewall step, or on Cloudflare when this server cannot run install steps.
+const lastStep = computed<Step>(() => (skipStep('security') ? 'cloudflare' : 'security'))
 function skipStep(s: Step) {
   if (s === 'server') return !bootstrap.value
   if (s === 'capacity') return !canProvision.value
@@ -182,11 +187,16 @@ const licenseRequired = computed(() => !DEMO && status.data.value?.license_requi
 // The key comes only from our site; the panel address is pre-filled there.
 const getLicenseHref = `${GET_LICENSE_URL}?panel=${encodeURIComponent(location.host)}`
 const cfReady = ref(false)
-const cfStep = ref<{ block: () => SetupCloudflare; showError: (e: unknown) => void } | null>(null)
+const cfStep = ref<{ block: () => SetupCloudflare; showError: (e: unknown) => void; zoneName: string } | null>(null)
 const cfSent = ref(false)
 // Domains step (after Finish, signed in): suggested admin panel host.
 const panelHost = ref('')
+// and the client API host: the domain itself (example.com), the default address of the apps.
+const clientHost = ref('')
+const cfZone = ref('')
 const canFinish = computed(() => cfReady.value || !cfRequired.value)
+// The tested Cloudflare block, kept when the wizard moves on to the firewall step.
+const cfBlock = ref<SetupCloudflare | undefined>()
 
 // In setup mode the database is not installed yet: that is the next step, not an error.
 const failedChecks = computed(() => (bootstrap.value ? [] : (status.data.value?.checks.filter((c) => !c.ok) ?? [])))
@@ -236,6 +246,10 @@ async function go(delta: number) {
     const results = await Promise.all(names.map((n) => validateField(n as never)))
     if (results.some((r) => !r.valid)) return
   }
+  if (step.value === 'cloudflare') {
+    cfBlock.value = cfReady.value ? cfStep.value?.block() : undefined
+    cfZone.value = cfStep.value?.zoneName ?? ''
+  }
   let i = Math.min(STEPS.length - 1, Math.max(0, index.value + delta))
   while (i > 0 && i < STEPS.length - 1 && skipStep(STEPS[i]!)) i += delta > 0 ? 1 : -1
   index.value = i
@@ -249,7 +263,11 @@ const finish = handleSubmit(async (v) => {
     if (DEMO) await auth.login(v.admin.username, 'demo')
     else {
       // Test labs (BS_SETUP_SKIP_CLOUDFLARE) may finish without Cloudflare; then the panel keeps this address.
-      const cloudflare = cfReady.value ? cfStep.value?.block() : undefined
+      if (step.value === 'cloudflare') {
+        cfBlock.value = cfReady.value ? cfStep.value?.block() : undefined
+        cfZone.value = cfStep.value?.zoneName ?? ''
+      }
+      const cloudflare = cfBlock.value
       auth.start(
         await setupApi.complete(
           {
@@ -267,6 +285,7 @@ const finish = handleSubmit(async (v) => {
       )
       cfSent.value = Boolean(cloudflare)
       panelHost.value = cloudflare?.panel_domain ?? (location.hostname.includes('.') ? location.hostname : '')
+      clientHost.value = cloudflare ? cfZone.value : ''
     }
     markSetupDone()
     await go(1)
@@ -278,7 +297,10 @@ const finish = handleSubmit(async (v) => {
       setFieldError('setup_code', 'errors.setup_code_wrong')
       return
     }
-    if (e instanceof ApiError && e.code === 'validation_failed' && step.value === 'cloudflare') {
+    if (e instanceof ApiError && e.code === 'validation_failed' && cfBlock.value) {
+      // A Cloudflare field: back to that step, which shows the error on the field.
+      index.value = STEPS.indexOf('cloudflare')
+      await nextTick()
       cfStep.value?.showError(e)
       return
     }
@@ -370,7 +392,7 @@ const cardBase =
 
       <!-- Step content -->
       <section class="max-w-xl">
-        <form novalidate @submit.prevent="step === 'cloudflare' ? canFinish && finish() : go(1)">
+        <form novalidate @submit.prevent="step === lastStep ? canFinish && finish() : go(1)">
           <h1 ref="heading" tabindex="-1" class="text-2xl font-semibold tracking-[-0.02em] outline-none">
             {{ t(`setup.${step}.title`) }}
           </h1>
@@ -380,7 +402,7 @@ const cardBase =
             <template v-if="step === 'welcome'">
               <ul class="flex flex-col gap-3 text-sm">
                 <li
-                  v-for="k in (canProvision ? ['server', 'admin', 'domain', 'node', 'security', 'cloudflare'] : ['admin', 'domain', 'node', 'cloudflare'])"
+                  v-for="k in (canProvision ? ['server', 'admin', 'domain', 'node', 'cloudflare', 'security'] : ['admin', 'domain', 'node', 'cloudflare'])"
                   :key="k"
                   class="flex items-start gap-3"
                 >
@@ -503,7 +525,7 @@ const cardBase =
             </template>
 
             <template v-else-if="step === 'admin'">
-              <FormInput name="admin.username" :label="t('setup.admin.username')" autocomplete="username" plain />
+              <FormInput name="admin.username" :label="t('setup.admin.username')" :description="t('setup.admin.usernameHint')" autocomplete="username" plain />
               <FormInput
                 name="admin.email"
                 type="email"
@@ -519,8 +541,9 @@ const cardBase =
                 :label="t('setup.admin.password')"
                 :description="t('setup.admin.passwordHint')"
                 autocomplete="new-password"
+                reveal-untabbable
               />
-              <FormInput name="admin.confirm" type="password" :label="t('setup.admin.confirm')" autocomplete="new-password" />
+              <FormInput name="admin.confirm" type="password" :label="t('setup.admin.confirm')" autocomplete="new-password" reveal-untabbable />
             </template>
 
             <template v-else-if="step === 'locale'">
@@ -615,7 +638,7 @@ const cardBase =
             </template>
 
             <template v-else-if="step === 'domains'">
-              <DomainsPlanCard v-if="!DEMO" :suggest-panel="panelHost" />
+              <DomainsPlanCard v-if="!DEMO" :suggest-panel="panelHost" :suggest-client="clientHost" />
             </template>
 
             <template v-else-if="step === 'done'">
@@ -657,9 +680,9 @@ const cardBase =
             <Button v-if="step === 'done'" type="button" size="lg" class="h-10 px-4" @click="router.push('/welcome')">
               {{ t('setup.done.signIn') }} <ArrowRight aria-hidden="true" />
             </Button>
-            <Button v-else type="submit" size="lg" class="h-10 px-4" :disabled="isSubmitting || checking || blocked || (step === 'cloudflare' && !canFinish)">
+            <Button v-else type="submit" size="lg" class="h-10 px-4" :disabled="isSubmitting || checking || blocked || (step === lastStep && !canFinish)">
               <LoaderCircle v-if="isSubmitting || checking" class="animate-spin" aria-hidden="true" />
-              {{ step === 'welcome' ? t('setup.welcome.start') : step === 'cloudflare' ? t('setup.finish') : t('common.continue') }}
+              {{ step === 'welcome' ? t('setup.welcome.start') : step === lastStep ? t('setup.finish') : t('common.continue') }}
               <ArrowRight v-if="!isSubmitting && !checking" aria-hidden="true" />
             </Button>
           </div>

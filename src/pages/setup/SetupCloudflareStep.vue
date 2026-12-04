@@ -163,7 +163,7 @@ onMounted(() => {
   if (cf.value.api_token?.trim()) void loadZones()
 })
 
-defineExpose({ block, showError })
+defineExpose({ block, showError, zoneName })
 </script>
 
 <template>
@@ -175,7 +175,7 @@ defineExpose({ block, showError })
       <li v-for="s in ['s1', 's2', 's3', 's4', 's5']" :key="s">{{ t(`setup.cloudflare.guide.${s}`) }}</li>
     </ol>
     <a
-      href="https://dash.cloudflare.com/profile/api-tokens"
+      href="https://dash.cloudflare.com/profile/api-keys"
       target="_blank"
       rel="noopener noreferrer"
       class="mt-3 inline-flex items-center gap-1.5 break-all font-medium text-primary underline-offset-4 hover:underline"
@@ -236,6 +236,15 @@ defineExpose({ block, showError })
           <span class="font-sans text-muted-foreground">({{ r.proxied ? t('setup.cloudflare.proxied') : t('setup.cloudflare.dnsOnly') }})</span>
         </li>
       </ul>
+      <template v-if="result.remove.length">
+        <p class="mt-3 flex items-center gap-2 font-medium text-amber-700 dark:text-amber-400">
+          <TriangleAlert class="size-4" aria-hidden="true" /> {{ t('setup.cloudflare.willRemove', { n: result.remove.length }) }}
+        </p>
+        <ul class="mt-2 flex flex-col gap-1 font-mono text-[13px]">
+          <li v-for="r in result.remove" :key="r.name + r.type + r.content" class="break-all">{{ r.type }} {{ r.name }} → {{ r.content }}</li>
+        </ul>
+        <p class="mt-2 text-[13px] text-muted-foreground">{{ t('setup.cloudflare.removeHint') }}</p>
+      </template>
     </div>
     <p v-else-if="alert" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{{ alert }}</p>
     <p v-else-if="required && zones.length" class="text-[13px] text-muted-foreground">

@@ -574,10 +574,11 @@
       "body": "Es la cuenta principal. Puede hacer todo en el panel.",
       "username": "Usuario",
       "email": "Correo (opcional)",
-      "emailHint": "Lo usamos para alertas y para restablecer la contraseña.",
+      "emailHint": "Se usa para alertas, si las configuras.",
       "password": "Contraseña",
       "passwordHint": "Al menos 10 caracteres. Una frase corta funciona bien.",
-      "confirm": "Escribe la contraseña otra vez"
+      "confirm": "Escribe la contraseña otra vez",
+      "usernameHint": "Al menos 10 caracteres: letras, números, punto, guion o guion bajo."
     },
     "locale": {
       "title": "Idioma y zona horaria",
@@ -588,9 +589,9 @@
     },
     "domain": {
       "title": "Ponle nombre a tu servicio",
-      "body": "Los clientes ven este nombre en sus apps y listas.",
+      "body": "El nombre de tu panel. Solo aparece en el panel.",
       "serverName": "Nombre del servicio",
-      "serverNameHint": "Los clientes lo ven en sus apps y listas."
+      "serverNameHint": "Solo aparece en el panel."
     },
     "node": {
       "title": "Tu primer servidor",
@@ -598,12 +599,12 @@
       "options": {
         "local": {
           "title": "Usar este servidor",
-          "body": "Lo mejor para empezar. Esta máquina corre el panel y los canales.",
+          "body": "Bueno para una estructura pequeña: esta máquina corre el panel y los canales. Para un servicio grande, y para mantener el panel más seguro, lo ideal es correr los canales en máquinas separadas.",
           "unavailable": "No disponible aquí. El instalador no preparó canales en esta máquina. Elige \"Agregar un servidor después\"."
         },
         "later": {
           "title": "Agregar un servidor después",
-          "body": "Elige esto si los canales van a correr en otra máquina. Después recibes un comando para conectarla."
+          "body": "Elige esto si los canales van a correr en otras máquinas. Después de la configuración, instalas los servidores de streaming (nodos) desde el panel."
         }
       }
     },

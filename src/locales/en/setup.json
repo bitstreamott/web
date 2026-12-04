@@ -20,11 +20,11 @@
       "guide": {
         "title": "Use a Cloudflare account just for this panel",
         "s1": "For safety, create a new Cloudflare account with no other domains, and add only the domain of this panel to it.",
-        "s2": "Open your Cloudflare profile, API Tokens.",
+        "s2": "Open the API Keys page of your Cloudflare profile (link below).",
         "s3": "Under Global API Key, click View and confirm your password.",
         "s4": "Copy the key and paste it below, with the email of the account.",
         "s5": "The panel then sets DNS, HTTPS and the SSL mode Full (strict) for you.",
-        "link": "Open dash.cloudflare.com/profile/api-tokens"
+        "link": "Open dash.cloudflare.com/profile/api-keys"
       },
       "token": "Global API Key",
       "tokenHint": "We store it encrypted. Nobody can read it back.",
@@ -78,13 +78,15 @@
         "expiring": "Ready.",
         "failed": "It did not work. Open Settings, Certificates to see why and try again."
       },
-      "email": "Cloudflare account email"
+      "email": "Cloudflare account email",
+      "willRemove": "Old records that will be deleted when you finish ({n}):",
+      "removeHint": "The domain becomes this panel's only. Mail records (MX, TXT) and NS stay as they are."
     },
     "license": {
       "body": "Bitstream is free, with no limits. To finish, enter your free license key. Get it on our site: it takes a minute. We only receive this panel's ID, address and version. Nothing about your clients.",
       "get": "Get your free key at bitstreamott.com",
       "key": "License key",
-      "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX. One key works on one panel.",
+      "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX. One key covers one panel and unlimited nodes.",
       "keyRequired": "Enter your license key.",
       "keyInvalid": "This is not a valid key. It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     },
@@ -126,10 +128,10 @@
     },
     "security": {
       "title": "Protect this server",
-      "body": "A firewall closes every port Bitstream does not use. Your SSH port stays open, so you never lock yourself out.",
+      "body": "The firewall closes every port Bitstream does not use. The SSH port stays open, so you keep access to the server.",
       "on": {
         "title": "Turn on the firewall (recommended)",
-        "body": "Opens only SSH, the panel and the streaming ports. Also turns on the panel lockdown you control in Settings."
+        "body": "Only SSH, the panel (2082 and 2083) and the node port (8443) stay open. Once the panel domain is active on Cloudflare, the panel accepts connections only from Cloudflare. From then on, open the panel by its domain, not by the IP."
       },
       "skip": {
         "title": "Not now",

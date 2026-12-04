@@ -101,7 +101,8 @@
       "client_api": "API de clientes para apps",
       "node": "Servidor {name}",
       "docs": "Documentación"
-    }
+    },
+    "nothingSaved": "Todavía no hay dominios guardados. Completa los campos, haz clic en Guardar y vuelve a intentarlo."
   },
   "setup": {
     "steps": {

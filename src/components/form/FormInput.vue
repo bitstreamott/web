@@ -19,6 +19,8 @@ const props = defineProps<{
   /** Usernames, hosts, tokens: no autocapitalize or spellcheck. */
   plain?: boolean
   autofocus?: boolean
+  /** Tab skips the show/hide button (forms where Tab should go straight to the next field). */
+  revealUntabbable?: boolean
 }>()
 const { t } = useI18n()
 const reveal = ref(false)
@@ -51,6 +53,7 @@ const inputCls =
         class="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-muted-foreground hover:text-foreground"
         :aria-label="reveal ? t('common.hidePassword') : t('common.showPassword')"
         :aria-pressed="reveal"
+        :tabindex="revealUntabbable ? -1 : undefined"
         @click="reveal = !reveal"
       >
         <EyeOff v-if="reveal" class="size-4" /><Eye v-else class="size-4" />
