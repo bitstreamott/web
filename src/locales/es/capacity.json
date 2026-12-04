@@ -3,7 +3,8 @@
     "title": "Capacidad",
     "hint": "Lo que este servidor puede servir, según una prueba hecha en él.",
     "none": "Aún no hay prueba. Haz una para ver cuántos espectadores y canales aguanta este servidor.",
-    "headline": "Unos {clients} espectadores y {channels} canales",
+    "headline": "Estimación: unos {clients} espectadores y {channels} canales",
+    "estimate": "Esto es una estimación. El número real depende de tu ancho de banda y del bitrate de tus canales.",
     "limit": {
       "clients": {
         "upload": "Los espectadores están limitados por la velocidad de subida.",
@@ -19,15 +20,23 @@
     "upload": "Subida",
     "download": "Bajada",
     "card": "Tarjeta de red",
+    "portRow": "Puerto del plan",
     "cores": "Núcleos de CPU",
     "memory": "Memoria",
     "reserved": "({size} reservados para el sistema)",
     "reservedPanel": "({size} reservados para el sistema, el panel, PostgreSQL y Redis)",
     "disk": "Disco libre",
+    "diskOf": "{free} libres de {total}",
     "speedFailed": "La prueba de velocidad no se hizo, así que se usó la velocidad de la tarjeta de red. Vuelve a probar más tarde.",
-    "rules": "Cómo contamos: 3 Mb/s por espectador y por canal, 50 MB de memoria por canal, 20 % de reserva. Los espectadores se cuentan con la mitad de los canales activos. El disco para películas y el archivo de TV no se cuenta.",
+    "speedAssumed": "No se pudo medir el ancho de banda, y este servidor no informa la velocidad de su puerto. Contamos con 1 Gb/s, un puerto común de VPS. Revisa la velocidad del puerto en tu plan y vuelve a probar más tarde.",
+    "rules": "Cómo contamos: 3 Mb/s por espectador y por canal, 50 MB de memoria por canal, 50 KB por espectador, 20 % de margen. Con el panel, PostgreSQL y Redis en este servidor, cada espectador cuesta unos 16 KB más. Los espectadores cuentan con la mitad de los canales encendidos. El disco para películas y el archivo de TV no se cuenta.",
     "manual": "El máximo de espectadores está puesto a mano en {n}, así que la prueba no lo cambia.",
     "again": "Probar de nuevo",
-    "testing": "Probando, unos 20 segundos"
+    "testing": "Probando, unos 20 segundos",
+    "port": {
+      "label": "Velocidad del puerto de tu plan (Mb/s), opcional",
+      "hint": "Tu proveedor la muestra en el plan, por ejemplo 1000 para 1 Gb/s. La prueba la usa cuando la prueba de velocidad o la tarjeta de red no la informan.",
+      "save": "Guardar velocidad del puerto"
+    }
   }
 }

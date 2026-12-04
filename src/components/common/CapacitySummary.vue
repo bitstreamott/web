@@ -11,6 +11,16 @@ const { t } = useI18n()
 const fmt = useFormat()
 const c = computed(() => props.capacity)
 const mbps = (v?: number) => (v ? fmt.bitrate(v * 1e6) : '-')
+// No speed test and no card speed: the backend counted with 1 Gb/s.
+const assumed = computed(() => !c.value.up_mbps && !c.value.link_mbps && !c.value.port_mbps)
+const limits = computed(() =>
+  [
+    c.value.clients_limited_by && t(`capacity.limit.clients.${c.value.clients_limited_by}`),
+    c.value.channels_limited_by && t(`capacity.limit.channels.${c.value.channels_limited_by}`),
+  ]
+    .filter(Boolean)
+    .join(' '),
+)
 </script>
 
 <template>
@@ -19,10 +29,8 @@ const mbps = (v?: number) => (v ? fmt.bitrate(v * 1e6) : '-')
       <Gauge class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
       <div>
         <p class="text-base font-semibold">{{ t('capacity.headline', { clients: c.clients, channels: c.channels }) }}</p>
-        <p class="mt-1 text-sm text-muted-foreground">
-          <template v-if="c.clients_limited_by">{{ t(`capacity.limit.clients.${c.clients_limited_by}`) }}</template>
-          <template v-if="c.channels_limited_by"> {{ t(`capacity.limit.channels.${c.channels_limited_by}`) }}</template>
-        </p>
+        <p v-if="limits" class="mt-1 text-sm text-muted-foreground">{{ limits }}</p>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('capacity.estimate') }}</p>
       </div>
     </div>
     <dl class="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1.5 text-sm">
@@ -30,6 +38,10 @@ const mbps = (v?: number) => (v ? fmt.bitrate(v * 1e6) : '-')
       <dd>{{ mbps(c.up_mbps) }}</dd>
       <dt class="text-muted-foreground">{{ t('capacity.download') }}</dt>
       <dd>{{ mbps(c.down_mbps) }}</dd>
+      <template v-if="c.port_mbps">
+        <dt class="text-muted-foreground">{{ t('capacity.portRow') }}</dt>
+        <dd>{{ mbps(c.port_mbps) }}</dd>
+      </template>
       <template v-if="c.link_mbps">
         <dt class="text-muted-foreground">{{ t('capacity.card') }}</dt>
         <dd>{{ mbps(c.link_mbps) }}</dd>
@@ -44,9 +56,17 @@ const mbps = (v?: number) => (v ? fmt.bitrate(v * 1e6) : '-')
         </span>
       </dd>
       <dt class="text-muted-foreground">{{ t('capacity.disk') }}</dt>
-      <dd>{{ c.disk_free_bytes ? fmt.bytes(c.disk_free_bytes) : '-' }}</dd>
+      <dd>
+        <template v-if="c.disk_free_bytes && c.disk_total_bytes">
+          {{ t('capacity.diskOf', { free: fmt.bytes(c.disk_free_bytes), total: fmt.bytes(c.disk_total_bytes) }) }}
+        </template>
+        <template v-else>{{ c.disk_free_bytes ? fmt.bytes(c.disk_free_bytes) : '-' }}</template>
+      </dd>
     </dl>
-    <p v-if="c.speed_error" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+    <p v-if="assumed" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+      {{ t('capacity.speedAssumed') }}
+    </p>
+    <p v-else-if="c.speed_error" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
       {{ t('capacity.speedFailed') }}
     </p>
     <p class="text-xs text-muted-foreground">{{ t('capacity.rules') }}</p>

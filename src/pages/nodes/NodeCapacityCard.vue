@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Gauge, LoaderCircle } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { errorMessage } from '@/api/errors'
 import { opsNodesApi } from '@/api/ops'
 import type { Node } from '@/api/types'
 import CapacitySummary from '@/components/common/CapacitySummary.vue'
+import PortSpeedInput from '@/components/common/PortSpeedInput.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -17,6 +18,14 @@ const cap = computed(() => props.node.inventory?.capacity)
 
 const run = useMutation({
   mutationFn: () => opsNodesApi.capacityTest(props.node.id),
+  onSuccess: () => qc.invalidateQueries({ queryKey: ['node', props.node.id] }),
+  meta: { silent: true },
+})
+
+const port = ref<number>()
+watch(() => cap.value?.port_mbps, (v) => (port.value = v ?? undefined), { immediate: true })
+const savePort = useMutation({
+  mutationFn: (n: number) => opsNodesApi.setPortSpeed(props.node.id, n),
   onSuccess: () => qc.invalidateQueries({ queryKey: ['node', props.node.id] }),
   meta: { silent: true },
 })
@@ -34,6 +43,13 @@ const run = useMutation({
       <p v-if="cap && node.max_clients !== cap.clients" class="text-sm text-muted-foreground">
         {{ t('capacity.manual', { n: node.max_clients }) }}
       </p>
+      <div v-if="cap" class="flex flex-wrap items-end gap-3">
+        <PortSpeedInput v-model="port" />
+        <Button type="button" variant="outline" :disabled="!port || port === cap.port_mbps || savePort.isPending.value" @click="port && savePort.mutate(port)">
+          {{ t('capacity.port.save') }}
+        </Button>
+      </div>
+      <p v-if="savePort.isError.value" role="alert" class="text-sm text-destructive">{{ errorMessage(savePort.error.value) }}</p>
       <p v-if="run.isError.value" role="alert" class="text-sm text-destructive">{{ errorMessage(run.error.value) }}</p>
       <div>
         <Button type="button" variant="outline" :disabled="run.isPending.value" @click="run.mutate()">

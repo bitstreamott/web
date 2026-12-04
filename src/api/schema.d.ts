@@ -311,7 +311,7 @@ export interface paths {
          * Install something on this server (setup)
          * @description Unauthenticated, and only while setup is not complete. Protected like `/setup/complete`: `X-BS-Setup-Code` unless loopback, same rate limit. Asks the setup helper (bs-setupd, root) to run one step and streams its log as NDJSON: lines `{"line": "..."}`, then `{"done": true, "ok": true|false, "error": "..."}`.
          *
-         *     Steps: `install` (PostgreSQL and Redis, here or external, then the panel restarts out of setup mode), `local_node` (this server streams too), `security` (`firewall: true` turns the firewall and the panel lockdown on), `last` (the result and last log lines of the latest step, for a wizard whose stream was cut by the restart). The helper refuses everything once setup is done.
+         *     Steps: `install` (PostgreSQL and Redis, here or external, then the panel restarts out of setup mode), `assess` (the capacity test, ends with `capacity`), `local_node` (this server streams too), `security` (`firewall: true` turns the firewall and the panel lockdown on), `last` (the result and last log lines of the latest step, for a wizard whose stream was cut by the restart). The helper refuses everything once setup is done.
          *
          *     Roles: `admin`.
          */
@@ -2590,6 +2590,31 @@ export interface paths {
          *     Roles: `admin`. API key scopes: `nodes:write`.
          */
         post: operations["testNodeCapacity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nodes/{id}/port-speed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the port speed of a server's hosting plan
+         * @description For when the speed test cannot run and the network card does not tell. The last capacity test is counted again
+         *     with this speed (nothing is measured) and stored in the node's `inventory.capacity`. The node's `max_clients`
+         *     follows, unless someone typed it by hand. Later tests keep this speed. `409 no_capacity_test` when the node has
+         *     no test yet.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        put: operations["setNodePortSpeed"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11269,10 +11294,12 @@ export interface components {
         };
         /**
          * @description What one machine can serve, from a test run on it: CPU, memory, free disk, network card and a speed test
-         *     against Cloudflare (speed.cloudflare.com). The standard numbers: 3 Mb/s per viewer and per channel downloaded,
-         *     50 MB of memory and 0.02 core per channel, 50 KB per viewer, about 1000 viewers per core, 20 % kept spare.
-         *     Memory for the system and bs-node is set aside first, and for the panel, PostgreSQL and Redis when they run
-         *     on the same machine. Disk for movies and the TV archive is not counted.
+         *     against Cloudflare (speed.cloudflare.com). It is an estimate. The standard numbers: 3 Mb/s per viewer and per
+         *     channel downloaded, 50 MB of memory and 0.01 core per channel, 50 KB per viewer (66 KB with the panel, PostgreSQL
+         *     and Redis on the same machine), about 1000 viewers per core, 20 % kept spare. Memory for the system and bs-node
+         *     is set aside first, and for the panel, PostgreSQL and Redis when they run on the same machine. The network
+         *     speed is the measured one, capped by `port_mbps` (or the card). When nothing tells, 1 Gb/s is assumed.
+         *     Disk for movies and the TV archive is not counted.
          */
         NodeCapacity: {
             /** Format: date-time */
@@ -11281,13 +11308,26 @@ export interface components {
             cores?: number;
             /** Format: int64 */
             mem_bytes?: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Free space on the root filesystem for bs-node, without the blocks kept for root.
+             */
             disk_free_bytes?: number;
+            /**
+             * Format: int64
+             * @description Size of the root filesystem.
+             */
+            disk_total_bytes?: number;
             /**
              * Format: int32
              * @description Network card speed. Missing when unknown, common on virtual machines.
              */
             link_mbps?: number;
+            /**
+             * Format: int32
+             * @description Port speed of the hosting plan, typed by a person (setup wizard or `PUT /nodes/{id}/port-speed`). Wins over the card.
+             */
+            port_mbps?: number;
             /** @description Measured download, 0 when the speed test did not run. */
             down_mbps?: number;
             /** @description Measured upload, 0 when the speed test did not run. */
@@ -11339,6 +11379,12 @@ export interface components {
                 };
                 /** @description For `security`. */
                 firewall?: boolean;
+                /**
+                 * Format: int32
+                 * @description For `assess` and `local_node`. The port speed of the hosting plan in Mb/s, typed by the person. The capacity test counts with it, and the local node keeps it.
+                 * @example 1000
+                 */
+                port_mbps?: number;
             };
         };
         SetupStepMessage: {
@@ -18058,6 +18104,44 @@ export interface operations {
                     "application/json": components["schemas"]["NodeCapacity"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    setNodePortSpeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: int32
+                     * @example 1000
+                     */
+                    port_mbps: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The capacity counted again. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeCapacity"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

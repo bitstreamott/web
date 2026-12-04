@@ -36,17 +36,13 @@ function isLocale(v: unknown): v is Locale {
   return LOCALES.some((l) => l.code === v)
 }
 
+// English until the person picks a language.
 function initialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (isLocale(saved)) return saved
   } catch {
-    // storage blocked, fall through to the browser language
-  }
-  for (const lang of navigator.languages ?? [navigator.language]) {
-    if (lang.toLowerCase().startsWith('pt')) return 'pt-BR'
-    if (lang.toLowerCase().startsWith('es')) return 'es'
-    if (lang.toLowerCase().startsWith('en')) return 'en'
+    // storage blocked, stay in English
   }
   return 'en'
 }

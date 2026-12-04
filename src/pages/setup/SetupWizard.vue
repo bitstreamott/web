@@ -14,6 +14,7 @@ import type { NodeCapacity, SetupCloudflare, SetupRequest } from '@/api/types'
 import PreferenceMenus from '@/components/app/PreferenceMenus.vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import FormInput from '@/components/form/FormInput.vue'
+import PortSpeedInput from '@/components/common/PortSpeedInput.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { LOCALES, setLocale, type Locale } from '@/i18n'
@@ -155,6 +156,9 @@ const onNodeDone = (ok: boolean) => stepDone('node', ok)
 const onSecurityDone = (ok: boolean) => stepDone('security', ok)
 const securityParams = () => ({ firewall: true })
 const capacity = ref<NodeCapacity | null>(null)
+// The plan's port speed: counts in the capacity test and stays with the local node.
+const portMbps = ref<number>()
+const portParams = () => ({ port_mbps: portMbps.value })
 function onCapacity(c: NodeCapacity) {
   capacity.value = c
 }
@@ -409,7 +413,8 @@ const cardBase =
 
             <template v-else-if="step === 'capacity'">
               <p class="text-sm text-muted-foreground">{{ t('setup.capacity.what') }}</p>
-              <ProvisionStep action="assess" :code="values.setup_code" :label="t('setup.run.assess')" @capacity="onCapacity" />
+              <PortSpeedInput v-model="portMbps" />
+              <ProvisionStep action="assess" :code="values.setup_code" :label="t('setup.run.assess')" :params="portParams" @capacity="onCapacity" />
               <CapacitySummary v-if="capacity" :capacity="capacity" />
             </template>
 
@@ -570,7 +575,7 @@ const cardBase =
               </div>
               <template v-if="values.first_node?.mode === 'local' && !localInstalled && canProvision">
                 <p class="text-sm text-muted-foreground">{{ t('setup.node.options.local.install') }}</p>
-                <ProvisionStep action="local_node" :code="values.setup_code" :label="t('setup.run.local_node')" @done="onNodeDone" />
+                <ProvisionStep action="local_node" :code="values.setup_code" :label="t('setup.run.local_node')" :params="portParams" @done="onNodeDone" />
               </template>
             </template>
 

@@ -223,6 +223,7 @@ export const opsNodesApi = {
   killProcess: (id: number, pid: number) => api<void>(`/nodes/${id}/processes/${pid}/kill`, { method: 'POST' }),
   /** Runs the capacity test on the node again (about 20 s). */
   capacityTest: (id: number) => api<NodeCapacity>(`/nodes/${id}/capacity-test`, { method: 'POST' }),
+  setPortSpeed: (id: number, port_mbps: number) => api<NodeCapacity>(`/nodes/${id}/port-speed`, { method: 'PUT', body: { port_mbps } }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),
