@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PoweredBy from '@/components/brand/PoweredBy.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationNormalized } from 'vue-router'
@@ -62,14 +63,14 @@ onUnmounted(() => {
       <main
         id="main"
         tabindex="-1"
-        :class="[
-          'mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 outline-none md:px-6 lg:px-8',
-          auth.role === 'reseller' && 'pb-24 md:pb-6',
-        ]"
+        class="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 outline-none md:px-6 lg:px-8"
       >
         <PageSkeleton v-if="loadingTo" :variant="loadingTo.meta.skeleton ?? (loadingTo.meta.parent ? 'form' : 'table')" />
         <div v-show="!loadingTo" class="contents"><RouterView /></div>
       </main>
+      <footer :class="['flex justify-center border-t px-4 py-3', auth.role === 'reseller' && 'pb-24 md:pb-3']">
+        <PoweredBy />
+      </footer>
     </SidebarInset>
     <MobileBottomNav v-if="auth.role === 'reseller'" />
     <CommandPalette v-model:open="searchOpen" />

@@ -113,7 +113,7 @@ const connString = computed(() =>
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>
         {{ t('dbsec.need2fa') }}
-        <RouterLink :to="{ name: 'account' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
+        <RouterLink :to="{ name: 'profile' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
       </span>
     </p>
     <QueryError v-if="q.isError.value" :error="q.error.value" @retry="q.refetch()" />

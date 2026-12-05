@@ -2,13 +2,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import PoweredBy from '@/components/brand/PoweredBy.vue'
 import ServiceLogo from '@/components/brand/ServiceLogo.vue'
 import ServiceMark from '@/components/brand/ServiceMark.vue'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -76,9 +74,6 @@ const activePath = computed(() => {
         </SidebarMenu>
       </SidebarGroup>
     </SidebarContent>
-    <SidebarFooter class="border-t border-sidebar-border px-2 py-1.5">
-      <PoweredBy />
-    </SidebarFooter>
     <SidebarRail />
   </Sidebar>
 </template>

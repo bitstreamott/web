@@ -1208,6 +1208,7 @@
     },
     "security": {
       "title": "Segurança",
+      "no2fa": "Falta configurar o login em duas etapas na sua conta. Ative para que uma senha roubada sozinha não abra o painel.",
       "description": "Bloqueie endereços, países, redes e apps. Os bloqueios valem para o painel e para os apps dos clientes.",
       "tabs": {
         "ips": "IPs",

@@ -91,7 +91,7 @@ const title = computed(() => {
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>
         {{ t('dbsec.need2fa') }}
-        <RouterLink :to="{ name: 'account' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
+        <RouterLink :to="{ name: 'profile' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
       </span>
     </p>
     <div class="grid gap-6 xl:grid-cols-2">

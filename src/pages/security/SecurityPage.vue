@@ -2,7 +2,9 @@
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { TriangleAlert } from '@lucide/vue'
 import PageHeader from '@/components/common/PageHeader.vue'
+import { useAuthStore } from '@/stores/auth'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import AsnsCard from './AsnsCard.vue'
 import CountriesCard from './CountriesCard.vue'
@@ -14,6 +16,7 @@ import UserAgentsTab from './UserAgentsTab.vue'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 
 const TABS = ['ips', 'geo', 'userAgents', 'attempts'] as const
 type Tab = (typeof TABS)[number]
@@ -34,6 +37,13 @@ async function blockIp(ip: string) {
 
 <template>
   <PageHeader :title="t('ops.security.title')" :description="t('ops.security.description')" />
+  <p v-if="auth.user && !auth.user.totp_enabled" class="mb-4 flex gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+    <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+    <span>
+      {{ t('ops.security.no2fa') }}
+      <RouterLink :to="{ name: 'profile' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
+    </span>
+  </p>
   <Tabs v-model="tab" class="gap-4">
     <div class="-mx-4 overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] md:mx-0 md:px-0">
       <TabsList>

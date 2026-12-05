@@ -43,7 +43,7 @@
     "reason": {
       "admin_2fa": {
         "ok": "Every admin uses two-step login.",
-        "fail": "Without two-step login: {names}."
+        "fail": "Two-step login is not set up yet: {names}. Turn it on in the account page."
       },
       "https": {
         "ok": "The panel is served over HTTPS.",
@@ -75,7 +75,7 @@
       },
       "nodes_on_control": {
         "ok": "No node runs on the panel machine.",
-        "fail": "Running on the panel machine: {names}. Viewers learn its address."
+        "fail": "Running on the panel machine: {names}. Viewers can find its address. Run the channels on a machine apart from the panel."
       },
       "shared_host": {
         "ok": "Each node and panel proxy has its own machine.",
@@ -83,7 +83,7 @@
       },
       "panel_edges": {
         "ok": "Panel proxies are online and hide the panel address.",
-        "none": "No panel proxy. The panel address is public.",
+        "none": "No panel proxy. Viewers and attackers can reach the panel machine directly. Protect it so its real IP stays hidden.",
         "offline": "Every panel proxy is offline.",
         "exposed": "The panel address points to the control IP."
       },

@@ -1208,6 +1208,7 @@
     },
     "security": {
       "title": "Security",
+      "no2fa": "Two-step login is not set up on your account yet. Turn it on so a stolen password alone cannot open the panel.",
       "description": "Block addresses, countries, networks and apps. Blocks apply to the panel and to client apps.",
       "tabs": {
         "ips": "IPs",

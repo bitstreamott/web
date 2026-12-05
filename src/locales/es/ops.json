@@ -1208,6 +1208,7 @@
     },
     "security": {
       "title": "Seguridad",
+      "no2fa": "Falta configurar el acceso en dos pasos en su cuenta. Actívelo para que una contraseña robada no abra el panel por sí sola.",
       "description": "Bloquea direcciones, países, redes y apps. Los bloqueos aplican al panel y a las apps de los clientes.",
       "tabs": {
         "ips": "IPs",

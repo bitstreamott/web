@@ -19,10 +19,10 @@ const version = computed(() => status.data.value?.version || (build ? `v${build}
     href="https://bitstreamott.com"
     target="_blank"
     rel="noopener"
-    class="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-foreground/60 hover:text-sidebar-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+    class="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
   >
     <BrandMark class="size-4" />
-    <span class="truncate group-data-[collapsible=icon]:sr-only">{{ t('shell.poweredBy') }}</span>
-    <span v-if="version" class="ms-auto tabular-nums group-data-[collapsible=icon]:hidden">{{ version }}</span>
+    <span>{{ t('shell.poweredBy') }}</span>
+    <span v-if="version" class="tabular-nums">{{ version }}</span>
   </a>
 </template>

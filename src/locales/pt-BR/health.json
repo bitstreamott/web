@@ -43,7 +43,7 @@
     "reason": {
       "admin_2fa": {
         "ok": "Todos os admins usam login em duas etapas.",
-        "fail": "Sem login em duas etapas: {names}."
+        "fail": "Falta configurar o login em duas etapas: {names}. Ative na página da conta."
       },
       "https": {
         "ok": "O painel abre em HTTPS.",
@@ -75,7 +75,7 @@
       },
       "nodes_on_control": {
         "ok": "Nenhum node roda na máquina do painel.",
-        "fail": "Rodando na máquina do painel: {names}. Quem assiste descobre o endereço dela."
+        "fail": "Rodando na máquina do painel: {names}. Quem assiste consegue descobrir o endereço dela. O ideal é rodar os canais fora do painel."
       },
       "shared_host": {
         "ok": "Cada node e proxy do painel tem a sua máquina.",
@@ -83,7 +83,7 @@
       },
       "panel_edges": {
         "ok": "Os proxies do painel estão online e escondem o endereço do painel.",
-        "none": "Nenhum proxy do painel. O endereço do painel é público.",
+        "none": "Nenhum proxy do painel. O painel pode ser acessado direto pelo IP da máquina. O ideal é proteger, para que ninguém chegue ao seu IP final.",
         "offline": "Todos os proxies do painel estão offline.",
         "exposed": "O endereço do painel aponta para o IP do controle."
       },
