@@ -77,13 +77,13 @@
     },
     "healthChecks": {
       "title": "Controles de salud",
-      "hint": "El servidor cambia a la siguiente fuente tras 60 segundos sin video nuevo, como XC_VM. Una fuente atrasada o lenta nunca se corta: sigue reproduciéndose y muestra un aviso.",
+      "hint": "El servidor cambia a la siguiente fuente tras 60 segundos sin video nuevo. Una fuente atrasada o lenta nunca se corta: sigue reproduciéndose y muestra un aviso.",
       "fast": "Detección rápida",
       "fastHint": "Cambia tras 15 segundos en lugar de 60. Úsala solo en canales con buenas fuentes: una fuente que envía a ráfagas puede cortarse.",
       "priority": "Volver a la fuente principal",
       "priorityHint": "Mientras suena una reserva, vuelve a una fuente mejor cuando funcione de nuevo.",
       "fps": "Reiniciar si baja la tasa de cuadros",
-      "fpsHint": "Tras 10 minutos, reinicia la fuente cuando su tasa de cuadros baje del límite de abajo.",
+      "fpsHint": "Tras 10 minutos, reinicia la fuente cuando su tasa de cuadros baje del mínimo definido aquí.",
       "fpsThreshold": "Límite de cuadros (%)",
       "fpsThresholdHint": "Porcentaje de la tasa de cuadros del inicio. Por defecto 90.",
       "audio": "Reiniciar si se pierde el audio",
@@ -147,7 +147,7 @@
       "notSavedYet": "Aún sin guardar.",
       "restartTitle": "Guardar reinicia el canal",
       "restartBody": "Cambiaste lo que el canal reproduce (fuentes, modo o flags). Quien está mirando pierde la imagen unos segundos mientras se reinicia.",
-      "adultHint": "Se oculta en las líneas sin acceso a contenido para adultos, aunque la categoría no lo sea.",
+      "adultHint": "Se oculta en los clientes sin acceso a contenido para adultos, aunque la categoría no lo sea.",
       "internalNotes": "Notas internas"
     },
     "validation": {
@@ -303,7 +303,7 @@
       },
       "llod": {
         "name": "LLOD sin FFmpeg",
-        "hint": "El servidor lee la fuente directamente, sin FFmpeg. Abre más rápido y usa menos CPU. Solo fuentes HTTP TS. Igual al LLOD 2 de XC_VM."
+        "hint": "El servidor lee la fuente directamente, sin FFmpeg. Abre más rápido y usa menos CPU. Solo fuentes HTTP TS. También conocido como LLOD 2."
       },
       "direct": {
         "name": "Directo",
@@ -317,7 +317,7 @@
       "llodOffHint": "El canal abre con FFmpeg normal.",
       "llod_ffmpeg": {
         "name": "LLOD con FFmpeg",
-        "hint": "FFmpeg abre la fuente sin un análisis largo. Funciona con cualquier fuente. Igual al LLOD 1 de XC_VM."
+        "hint": "FFmpeg abre la fuente sin un análisis largo. Funciona con cualquier fuente. También conocido como LLOD 1."
       }
     },
     "onDemand": {
@@ -506,7 +506,7 @@
       "delete": "Eliminar categoría",
       "new": "Nueva categoría",
       "adult": "Contenido para adultos",
-      "adultHint": "Las apps marcan estos ítems como para adultos y pueden pedir un PIN. Las líneas que ocultan contenido para adultos no los ven.",
+      "adultHint": "Las apps marcan estos ítems como para adultos y pueden pedir un PIN. Los clientes que ocultan contenido para adultos no los ven.",
       "adultShort": "Adultos",
       "adultName": "Contenido para adultos: {name}",
       "adultOn": "{name} ahora es para adultos.",
@@ -514,7 +514,7 @@
     },
     "bouquets": {
       "title": "Bouquets (paquetes de contenido)",
-      "subtitle": "Un bouquet es un conjunto de contenido (canales, películas, series, radios). Los planes y las líneas eligen qué bouquets ve el cliente.",
+      "subtitle": "Un bouquet es un conjunto de contenido (canales, películas, series, radios). Los planes y los clientes eligen qué bouquets ve el cliente.",
       "add": "Crear paquete",
       "newName": "Nombre del nuevo paquete",
       "newPlaceholder": "Nombre, como Deportes o Infantil",
@@ -543,7 +543,7 @@
       "addedFromCategory": "{count} elemento agregado. | {count} elementos agregados.",
       "emptyTab": "Aún no hay nada. Agrega elementos arriba.",
       "confirmDelete": "¿Eliminar {name}?",
-      "confirmDeleteBody": "Líneas y planes pierden el acceso a este contenido. El contenido en sí se mantiene.",
+      "confirmDeleteBody": "Clientes y planes pierden el acceso a este contenido. El contenido en sí se mantiene.",
       "delete": "Eliminar paquete",
       "plansLink": "Ver los planes que usan bouquets",
       "removeSelected": "Quitar seleccionados ({count})",
@@ -604,7 +604,7 @@
       "originalName": "Título original",
       "collection": "Colección",
       "collectionHint": "La saga a la que pertenece, como Matrix: Colección.",
-      "adultHint": "Se oculta en las líneas sin acceso a contenido para adultos, aunque la categoría no lo sea."
+      "adultHint": "Se oculta en los clientes sin acceso a contenido para adultos, aunque la categoría no lo sea."
     },
     "series": {
       "title": "Series",
@@ -736,8 +736,8 @@
         "cancelled": "Cancelada"
       },
       "openStreams": "Abrir canales en vivo",
-      "noBouquet": "Ninguna línea verá estos canales hasta que los pongas en un bouquet.",
-      "noBouquetItems": "Ninguna línea verá estos elementos hasta que los agregues a un bouquet.",
+      "noBouquet": "Ningún cliente verá estos canales hasta que los pongas en un bouquet.",
+      "noBouquetItems": "Ningún cliente verá estos elementos hasta que los agregues a un bouquet.",
       "addToBouquet": "Ponerlos en un bouquet",
       "another": "Importar otra lista",
       "recent": "Importaciones recientes",
@@ -795,7 +795,7 @@
       "subs": "Canales creados a partir de este",
       "output": {
         "label": "Salida DASH",
-        "hint": "También ofrece este canal en DASH (.mpd). Las líneas necesitan DASH en sus salidas permitidas.",
+        "hint": "También ofrece este canal en DASH (.mpd). Los clientes necesitan DASH en sus salidas permitidas.",
         "off": "Apagada",
         "on": "Encendida",
         "all_qualities": "Encendida, con todas las calidades"
@@ -886,8 +886,8 @@
     },
     "bouquetsField": {
       "label": "Bouquets",
-      "none": "Este ítem no está en ningún bouquet, así que ninguna línea lo ve.",
-      "hint": "El cliente ve este ítem cuando su plan o línea tiene uno de estos bouquets. Los cambios se guardan al momento.",
+      "none": "Este ítem no está en ningún bouquet, así que ningún cliente lo ve.",
+      "hint": "El cliente ve este ítem cuando él o su plan tiene uno de estos bouquets. Los cambios se guardan al momento.",
       "hintNew": "Se guarda junto con el ítem.",
       "open": "Crear un bouquet",
       "saved": "Bouquets actualizados.",
@@ -932,7 +932,7 @@
       "copy": "Copiar enlace",
       "open": "Abrir",
       "copied": "Enlace copiado.",
-      "linkHint": "El enlace sirve por 2 minutos y no usa ninguna línea."
+      "linkHint": "El enlace sirve por 2 minutos y no usa ningún cliente."
     },
     "duplicate": {
       "title": "Duplicar {name}",

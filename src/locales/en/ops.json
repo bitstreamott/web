@@ -79,13 +79,14 @@
         "when": "When",
         "presets": {
           "off": "Off",
-          "daily": "Every day at 03:00",
-          "weekly": "Every Sunday at 03:00",
-          "custom": "Custom"
+          "daily": "Every day at 04:00",
+          "twice": "Twice a day (04:00 and 16:00)",
+          "weekly": "Every Sunday at 04:00",
+          "custom": "Custom (cron)"
         },
         "cron": "Cron expression",
-        "cronHint": "Minute, hour, day, month, weekday. Example: 0 3 * * * runs at 03:00 every day.",
-        "cronInvalid": "Use 5 parts, like 0 3 * * *.",
+        "cronHint": "Minute, hour, day, month, weekday. Example: 0 4 * * * runs at 04:00 every day.",
+        "cronInvalid": "Use 5 parts, like 0 4 * * *.",
         "keep": "Copies to keep",
         "keepHint": "How many automatic copies to keep. Older ones are deleted.",
         "save": "Save schedule",
@@ -130,7 +131,7 @@
       "summary": "Summary",
       "total": "{count} watching | {count} watching",
       "paused": "Updates paused",
-      "line": "Line",
+      "line": "Client",
       "watching": "Watching",
       "node": "Server",
       "ip": "IP and network",
@@ -154,13 +155,13 @@
       "clearCountry": "Remove the country filter",
       "hideIps": "Hide IPs",
       "ipHidden": "Hidden",
-      "searchPlaceholder": "Search line, IP or player",
+      "searchPlaceholder": "Search client, IP or player",
       "kill": "Kill",
       "killFor": "Kill the connection of {name}",
       "killed": "Connection closed.",
       "killMany": "Kill {count} connection | Kill {count} connections",
       "killManyTitle": "Kill {count} connection? | Kill {count} connections?",
-      "killManyBody": "The players stop now. They can connect again unless the line is blocked.",
+      "killManyBody": "The players stop now. They can connect again unless the client is blocked.",
       "killedMany": "{count} connection closed. | {count} connections closed.",
       "block": "Block IP",
       "blockFor": "Block IP {ip}",
@@ -216,15 +217,15 @@
         "after": "Balance after",
         "by": "By",
         "note": "Note",
-        "line": "Line",
-        "openLine": "Open line {id}",
+        "line": "Client",
+        "openLine": "Open client {id}",
         "added": "Added {value}",
         "spent": "Spent {value}",
         "empty": "No credit moves yet.",
         "reasons": {
           "admin_adjust": "Admin change",
           "transfer": "Transfer",
-          "line_create": "New line",
+          "line_create": "New client",
           "line_renew": "Renewal",
           "refund": "Refund",
           "subreseller_create": "New sub-reseller"
@@ -241,12 +242,12 @@
       "vs24h": "vs 24h ago",
       "withErrors": "{count} with errors | {count} with errors",
       "nodesOnline": "Servers online",
-      "activeLines": "Active lines",
+      "activeLines": "Active clients",
       "onTrial": "{count} on trial",
       "viewers": "{count} viewer | {count} viewers",
       "expiringTitle": "Expiring soon",
-      "expiringSubtitle": "The next lines to expire",
-      "noExpiring": "No lines expire in the next days.",
+      "expiringSubtitle": "The next clients to expire",
+      "noExpiring": "No clients expire in the next days.",
       "ranges": {
         "24h": "24 hours",
         "7d": "7 days",
@@ -260,7 +261,7 @@
       "alerts": {
         "node_offline": "Server {name} is offline.",
         "streams_error": "{count} channel is not playing. | {count} channels are not playing.",
-        "license_revoked": "The platform revoked this panel's license. Channels and lines keep working, but you cannot create new ones.",
+        "license_revoked": "The platform revoked this panel's license. Channels and clients keep working, but you cannot create new ones.",
         "license_unregistered": "The free license is not activated yet. The panel tries again every day. Nothing is blocked.",
         "node_near_clients": "Server {name} has {clients} of {max} viewers ({pct} %).",
         "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload)."
@@ -326,7 +327,7 @@
         "fullAccessHint": "This group can do everything. It is the built in admin group.",
         "selectAll": "Select all in {area}",
         "limits": "Reseller limits",
-        "limitsHint": "Rules for selling lines.",
+        "limitsHint": "Rules for selling access.",
         "maxTrials": "Trials per day",
         "maxTrialsHint": "How many free trials they can create each day. 0 means no trials.",
         "canCreateSub": "Can create sub-resellers",
@@ -334,20 +335,20 @@
         "subPrice": "Price of a sub-reseller",
         "subPriceHint": "Credits charged each time they create one.",
         "changeBouquets": "Can change bouquets",
-        "changeBouquetsHint": "They can give a line channels outside its package.",
-        "lineRestrictions": "Can lock lines",
-        "lineRestrictionsHint": "They can set allowed IPs, user agents and a country on a line.",
+        "changeBouquetsHint": "They can give a client channels outside its package.",
+        "lineRestrictions": "Can lock clients",
+        "lineRestrictionsHint": "They can set allowed IPs, user agents and a country on a client.",
         "viewIps": "Can see client IPs",
         "viewIpsHint": "Shows the IP of each live connection.",
         "minUsername": "Shortest username",
-        "minUsernameHint": "Minimum length for line usernames. 0 uses the panel default.",
+        "minUsernameHint": "Minimum length for client usernames. 0 uses the panel default.",
         "minPassword": "Shortest password",
-        "minPasswordHint": "Minimum length for line passwords. 0 uses the panel default.",
+        "minPasswordHint": "Minimum length for client passwords. 0 uses the panel default.",
         "create": "Create group",
         "save": "Save group"
       },
       "areas": {
-        "lines": "Lines",
+        "lines": "Clients",
         "users": "Users and credits",
         "packages": "Packages",
         "catalog": "Categories and bouquets",
@@ -393,7 +394,7 @@
       }
     },
     "lines": {
-      "newLine": "New line",
+      "newLine": "New client",
       "newSubtitle": "Pick a plan, check the login and create. The access is ready to send right after.",
       "expiringSubtitle": "Clients close to the end. Renew them in two taps.",
       "searchPlaceholder": "Search by username or note",
@@ -406,7 +407,7 @@
       "anyPackage": "Any plan",
       "expires": "Expires",
       "expiresOn": "Expires {date}",
-      "noExpiry": "Never expires",
+      "noExpiry": "No expiry",
       "screensCol": "Screens",
       "screensUsed": "{used} of {max}",
       "lastSeen": "Last seen",
@@ -431,7 +432,7 @@
       "confirmDeleteBody": "The client loses access right away. This cannot be undone.",
       "bulkPartial": "Done for {ok}. {failed} failed: {reason}",
       "bulkDisableBody": "They stop working and anyone watching is disconnected.",
-      "bulkRenewBody": "Each one gets one more period of its plan. Credits are charged per line.",
+      "bulkRenewBody": "Each one gets one more period of its plan. Credits are charged per client.",
       "bulkKillBody": "Anyone watching is disconnected. They can connect again.",
       "bulk": {
         "renew": "Renew",
@@ -441,16 +442,16 @@
         "delete": "Delete"
       },
       "lines": {
-        "delete": "Delete line",
-        "bulkDone": "Done for {count} line. | Done for {count} lines.",
-        "bulkDeleteTitle": "Delete {count} line? | Delete {count} lines?",
-        "bulkDisableTitle": "Turn off {count} line? | Turn off {count} lines?",
-        "bulkRenewTitle": "Renew {count} line? | Renew {count} lines?",
-        "bulkKillTitle": "Close connections of {count} line? | Close connections of {count} lines?",
-        "noMatch": "No lines match these filters",
-        "emptyTitle": "No lines yet",
-        "emptyBody": "Create the first line and test it in an IPTV app.",
-        "emptyAction": "Create line"
+        "delete": "Delete client",
+        "bulkDone": "Done for {count} client. | Done for {count} clients.",
+        "bulkDeleteTitle": "Delete {count} client? | Delete {count} clients?",
+        "bulkDisableTitle": "Turn off {count} client? | Turn off {count} clients?",
+        "bulkRenewTitle": "Renew {count} client? | Renew {count} clients?",
+        "bulkKillTitle": "Close connections of {count} client? | Close connections of {count} clients?",
+        "noMatch": "No clients match these filters",
+        "emptyTitle": "No clients yet",
+        "emptyBody": "Create the first client and test it in an IPTV app.",
+        "emptyAction": "Create client"
       },
       "clients": {
         "delete": "Delete client",
@@ -496,7 +497,7 @@
       "plan": "Plan",
       "noPlans": "No plans for this type",
       "noPlansReseller": "Ask the panel owner to give your account a plan.",
-      "noPlansAdmin": "Create a plan first, or create the line without one.",
+      "noPlansAdmin": "Create a plan first, or create the client without one.",
       "goPackages": "Open plans",
       "noPackage": "Create without a plan",
       "newPassword": "New random password",
@@ -505,7 +506,7 @@
       "moreOptions": "More options",
       "balanceAfter": "Balance after: {count} credit | Balance after: {count} credits",
       "created": "Client created. Send the access now.",
-      "createLine": "Create line",
+      "createLine": "Create client",
       "createFree": "Create for free",
       "createFor": "Create for {count} credit | Create for {count} credits",
       "createTrialFree": "Create trial (free)",
@@ -513,7 +514,7 @@
       "loginTitle": "Login",
       "loginHint": "What the client types in the app. Changing it logs out their apps.",
       "accessRules": "Access rules",
-      "accessRulesHint": "Screens, channels and where the line can play from.",
+      "accessRulesHint": "Screens, channels and where the client can play from.",
       "expiryDate": "Expiry date",
       "expiryDateHint": "Leave empty for no expiry.",
       "maxConnections": "Screens at the same time",
@@ -539,7 +540,7 @@
       "adminNotesHint": "Only admins see these.",
       "watchingNow": "Watching now",
       "watchingHint": "Updates every few seconds.",
-      "notWatching": "Nobody is watching on this line right now.",
+      "notWatching": "Nobody is watching on this client right now.",
       "trialsNotAllowed": "Your account cannot create trials. Create a paid client or ask the panel owner.",
       "noTrialsLeft": "You used all your trials for today. Try again tomorrow.",
       "planChangeHint": "To move this client to another plan, renew with the new plan.",
@@ -557,7 +558,7 @@
       "hideAdult": "Hide adult content",
       "hideAdultHint": "Adult categories do not show up in the app and cannot be played. Good for family accounts.",
       "clientTitle": "Client",
-      "clientHint": "Who uses this line. Optional, for your contact and for the WhatsApp message.",
+      "clientHint": "Who uses this access. Optional, for your contact and for the WhatsApp message.",
       "clientTelegram": "Client Telegram",
       "clientTelegramHint": "Optional. Like @maria_tv or t.me/maria_tv.",
       "newUsername": "New random username"
@@ -991,13 +992,13 @@
       "label": "Packages",
       "empty": {
         "title": "No packages yet",
-        "body": "Create a package so resellers can sell lines, for example 1 month, 1 screen, 1 credit."
+        "body": "Create a package so resellers can sell access, for example 1 month, 1 screen, 1 credit."
       },
       "official": "Paid",
       "trial": "Trial",
       "noTrial": "No trial",
       "notSold": "Not sold as paid",
-      "lines": "{count} line | {count} lines",
+      "lines": "{count} client | {count} clients",
       "outputs": "Formats",
       "restreamer": "Restreamer",
       "country": "Only from {country}",
@@ -1026,7 +1027,7 @@
       "confirmDelete": {
         "title": "Delete the package {name}?",
         "body": "Resellers can no longer sell it.",
-        "bodyLines": "{count} line uses it. The line keeps working, but it can only be renewed with another package. | {count} lines use it. They keep working, but they can only be renewed with another package.",
+        "bodyLines": "{count} client uses it. The client keeps working, but it can only be renewed with another package. | {count} clients use it. They keep working, but they can only be renewed with another package.",
         "action": "Delete package"
       },
       "toast": {
@@ -1048,7 +1049,7 @@
         "duration": "Lasts",
         "durationUnit": "Unit",
         "cost": "Cost in credits",
-        "costHint": "Charged when the line is created or renewed.",
+        "costHint": "Charged when the client is created or renewed.",
         "trialCostHint": "Usually 0, so trials are free.",
         "limits": "Limits",
         "maxConnections": "Screens at the same time",
@@ -1060,7 +1061,7 @@
         "country": "Country lock",
         "countryHint": "Two letter code like BR. Leave empty to allow any country.",
         "bouquets": "Channel bouquets",
-        "bouquetsHint": "Lines get these bouquets, in this order.",
+        "bouquetsHint": "Clients get these bouquets, in this order.",
         "noBouquets": "No bouquets yet. You can add them later.",
         "groups": "Who can sell it",
         "groupsHint": "Resellers only see plans of the groups checked here. Check at least one.",
@@ -1224,7 +1225,10 @@
       "send": "Show fingerprint",
       "sent": "Fingerprint sent to {count} connection. | Fingerprint sent to {count} connections.",
       "none": "Nobody is watching a live channel right now.",
-      "action": "Fingerprint"
+      "action": "Fingerprint",
+      "pageHint": "Live channels people are watching now. Mark a channel to find which client passes the signal on.",
+      "noViewers": "Nobody is watching a live channel now.",
+      "viewers": "{count} person watching | {count} people watching"
     },
     "security": {
       "title": "Security",
@@ -1340,7 +1344,7 @@
         "general": "General",
         "streaming": "Delivery defaults",
         "clientApi": "Client apps",
-        "security": "Security",
+        "security": "Sign-in and access",
         "geoip": "IP location",
         "ai": "AI assistant",
         "domains": "Domains & HTTPS",
@@ -1374,7 +1378,7 @@
         "general": {
           "server_name": "Panel name",
           "timezone": "Time zone",
-          "timezoneHint": "Like America/Sao_Paulo. Used for schedules and reports.",
+          "timezoneHint": "Used for schedules and reports.",
           "panel_url": "Panel address",
           "client_url": "Address for client apps",
           "client_urlHint": "Goes into playlists and Xtream logins. Empty uses the panel address.",
@@ -1384,7 +1388,7 @@
           "maintenance_mode": "Maintenance mode",
           "maintenance_modeHint": "Only admins can sign in. Streams keep playing.",
           "maintenance_message": "Maintenance message",
-          "share_template": "WhatsApp message for new lines",
+          "share_template": "Default WhatsApp message for new clients",
           "share_templateHint": "The default for everyone who has not written their own. Empty uses the built-in message in each person's language.",
           "phone_country_code": "Country code for client phones",
           "phone_country_codeHint": "Added to client phones typed without one, for WhatsApp links. 55 is Brazil."
@@ -1405,22 +1409,25 @@
           "client_prebuffer_seconds": "Start buffer for clients (seconds)",
           "client_prebuffer_secondsHint": "New viewers start this far behind live and get it at once, so the picture shows right away. Each channel keeps this much in memory, shared by all its viewers. 0 starts at the newest frame.",
           "restreamer_prebuffer_seconds": "Start buffer for restreamers (seconds)",
-          "restreamer_prebuffer_secondsHint": "The same for restreamer lines. Keep it small so they stay close to live.",
+          "restreamer_prebuffer_secondsHint": "The same for restreamer clients. Keep it small so they stay close to live.",
           "hls_segment_seconds": "HLS segment length (seconds)",
           "hls_window_segments": "HLS segments in the list",
           "max_stream_buffer_mb": "Buffer per channel (MB)",
           "max_concurrent_starts_per_node": "Channels starting at once per server",
           "max_concurrent_starts_per_nodeHint": "0 means no limit. Lower it if servers struggle after a restart.",
           "vod_speed_limit": "Limit the speed of movies and series",
-          "vod_speed_limitHint": "After the first part of a file, send it a little faster than it plays, so downloads cannot take all the bandwidth. Restreamer lines are not limited.",
+          "vod_speed_limitHint": "After the first part of a file, send it a little faster than it plays, so downloads cannot take all the bandwidth. Restreamer clients are not limited.",
           "vod_limit_percent": "Full speed for the first (%)",
           "vod_limit_percentHint": "Percent of the file sent at full speed, so players start and seek fast.",
           "vod_bitrate_plus": "Speed above the bitrate after that (%)",
           "vod_bitrate_plusHint": "60 means 1.6 times the speed of the video.",
           "restreamer_bypass_proxy": "Restreamers skip the proxy",
-          "restreamer_bypass_proxyHint": "Off by default: restreamers go through the proxy like everyone else. Turn it on to let restreamer lines play straight from servers that only take viewers through a proxy. Those servers are then no longer hidden from your restreamers.",
+          "restreamer_bypass_proxyHint": "Off by default: restreamers go through the proxy like everyone else. Turn it on to let restreamer clients play straight from servers that only take viewers through a proxy. Those servers are then no longer hidden from your restreamers.",
           "default_headers": "Headers for sources",
-          "default_headersHint": "One per line, like Referer: https://example.com. A channel or source can replace them."
+          "default_headersHint": "One per line, like Referer: https://example.com. A channel or source can replace them.",
+          "ts_buffer_secondsHint": "How many seconds of each channel the server keeps in memory for TS viewers. A viewer that falls behind more than this jumps to live.",
+          "hls_window_segmentsHint": "How many segments the HLS playlist lists. More gives players room on slow links, fewer stays closer to live.",
+          "max_stream_buffer_mbHint": "Memory limit per channel on each server. The oldest part is dropped above it."
         },
         "client_api": {
           "ip_check": "Check the client IP",
@@ -1432,12 +1439,13 @@
           "playlist_enabledHint": "Turn off to allow only Xtream logins.",
           "legacy_urls": "Accept short URLs",
           "legacy_urlsHint": "Old style links like /user/pass/123. Some older apps need them.",
-          "show_category_duplicates": "Show a channel in every category it belongs to",
           "vod_sort_newest": "Show newest movies first",
           "expired_video_url": "Video for expired clients",
-          "expired_video_urlHint": "Played instead of the channel when a line has expired. Empty shows nothing.",
+          "expired_video_urlHint": "Played instead of the channel when a client has expired. Empty shows nothing.",
           "trusted_proxies": "Trusted proxies",
-          "trusted_proxiesHint": "One IP or range per line. Their forwarded header is used as the client IP."
+          "trusted_proxiesHint": "One IP or range per line. Their forwarded header is used as the client IP.",
+          "allow_tsHint": "Off, no client gets TS, even with TS in their allowed outputs.",
+          "allow_hlsHint": "Off, no client gets HLS, even with HLS in their allowed outputs."
         },
         "security": {
           "panel_allowed_ips": "Who can open the panel",
@@ -1556,9 +1564,9 @@
         "panelRecord": "Panel record",
         "panelRecordHint": "The name that points to this panel.",
         "proxied": "Proxy the panel through Cloudflare",
-        "proxiedHint": "Orange cloud for the panel only. Server records always stay DNS only so streams work.",
+        "proxiedHint": "Orange cloud on the panel record. Each server follows the proxy option in its own page.",
         "autoSync": "Keep server records in sync",
-        "autoSyncHint": "Creates and updates A and AAAA records when servers join or change.",
+        "autoSyncHint": "Creates and updates the server records when servers join or change. AAAA only when a server has IPv6.",
         "lastSync": "Last sync {when}.",
         "preview": "Preview DNS changes",
         "previewTitle": "DNS changes",
@@ -1645,7 +1653,7 @@
         "revealWarn": "Store it in a safe place now. You will not see it again. If you lose it, rotate the key.",
         "revealDone": "I saved the key",
         "groups": {
-          "lines": "Lines",
+          "lines": "Clients",
           "users": "Users",
           "packages": "Packages",
           "catalog": "Content",
@@ -1666,8 +1674,8 @@
         "saveKey": "Save key",
         "updated": "{name} saved.",
         "scopeDesc": {
-          "lines_read": "See lines and their playlist links.",
-          "lines_write": "Create, renew, change and delete lines.",
+          "lines_read": "See clients and their playlist links.",
+          "lines_write": "Create, renew, change and delete clients.",
           "users_read": "See panel users.",
           "users_write": "Create and change panel users and credits.",
           "packages_read": "See plans.",
@@ -1772,7 +1780,7 @@
         "lastCheck": "Last check",
         "lastCheckFailed": "{when}, the license server did not answer",
         "activatedAt": "Activated",
-        "neverStops": "The license never limits lines, servers or connections. If the license server is offline, nothing stops or gets blocked.",
+        "neverStops": "The license never limits clients, servers or connections. If the license server is offline, nothing stops or gets blocked.",
         "panelId": "Panel ID",
         "activateTitle": "Change key or check again",
         "activateBody": "Leave the field empty to check your current key now, or enter a new key to switch.",
@@ -1783,10 +1791,10 @@
           "revoked": "Revoked"
         },
         "explain": {
-          "active": "Your free license is active. Free, no limits.",
+          "active": "Your free license is active.",
           "unregistered": "This panel has no license key yet. Get a free one on our site and enter it below. Nothing is blocked meanwhile.",
           "skipped": "This is a test lab (BS_LICENSE_SKIP). The license is not activated on purpose.",
-          "revoked": "The platform revoked this license, for abuse or illegal use. Channels and lines keep working, but you cannot create new ones. Contact the Bitstream team if you think this is a mistake."
+          "revoked": "The platform revoked this license, for abuse or illegal use. Channels and clients keep working, but you cannot create new ones. Contact the Bitstream team if you think this is a mistake."
         },
         "enterTitle": "Enter your license key",
         "enterBody": "Get a free key on our site, then enter it here.",
@@ -1916,7 +1924,7 @@
       },
       "subtitle": {
         "admin": "People who run the panel with you.",
-        "reseller": "People who sell lines with their own credits.",
+        "reseller": "People who sell access with their own credits.",
         "sub": "Resellers who sell under you."
       },
       "new": {
@@ -1928,7 +1936,7 @@
         "username": "Username",
         "group": "Group",
         "credits": "Credits",
-        "lines": "Lines",
+        "lines": "Clients",
         "twoFactor": "2FA",
         "enabled": "Status",
         "lastLogin": "Last sign in",
@@ -1978,7 +1986,7 @@
       },
       "confirmDelete": {
         "title": "Delete {name}?",
-        "body": "They lose access to the panel right away. Their lines and history stay.",
+        "body": "They lose access to the panel right away. Their clients and history stay.",
         "action": "Delete user"
       },
       "confirmDisable": {
@@ -2027,7 +2035,7 @@
         "back": "Back to the list",
         "lastLogin": "Last sign in {when} from {ip}",
         "neverLoggedIn": "Has not signed in yet",
-        "lines": "{count} line | {count} lines",
+        "lines": "{count} client | {count} clients",
         "selfHint": "This is your own account. Change your email and password in My account. A new password needs your current one.",
         "openAccount": "Open My account"
       },
@@ -2052,7 +2060,7 @@
         "warning": "Warning",
         "info": "Info"
       },
-      "updated": "Checked at {time}.",
+      "updated": "Checked on {time}.",
       "streams": "Streams with problems",
       "streamsHint": "Offline or unstable, worst first.",
       "noStreams": "All streams are fine.",
@@ -2064,11 +2072,11 @@
       "notPlaying": "Not playing on {node}."
     },
     "history": {
-      "subtitle": "Sessions that already ended. Search by line.",
+      "subtitle": "Sessions that already ended. Search by client.",
       "started": "Started",
       "sent": "Sent",
       "ended": "Why it ended",
-      "searchPlaceholder": "Search line",
+      "searchPlaceholder": "Search client",
       "range": "Period",
       "ranges": {
         "1d": "Last 24 hours",
@@ -2084,10 +2092,11 @@
         "idle": "No activity",
         "killed": "Stopped by the panel",
         "kicked": "Replaced by a newer connection",
-        "line_disabled": "Line off, banned or expired",
-        "no_slot": "No free connection on the line",
+        "line_disabled": "Client off, banned or expired",
+        "no_slot": "No free connection on the client",
         "no_heartbeat": "Server stopped reporting",
-        "timeout": "Lost contact with the server"
+        "timeout": "Lost contact with the server",
+        "slow": "Connection too slow"
       }
     },
     "procs": {
@@ -2225,7 +2234,7 @@
       "builtin": {
         "owner": "Everything, including roles and sensitive settings.",
         "administrator": "Runs the whole panel, but cannot change roles.",
-        "support": "Helps clients: lines, connections, tickets and logs.",
+        "support": "Helps clients: access, connections, tickets and logs.",
         "finance": "Credits, plans, reseller balances and reports.",
         "content": "Channels, movies, series, categories, bouquets and EPG.",
         "operations": "Servers, stream status, logs and monitoring."
@@ -2239,7 +2248,7 @@
         "name": "Name",
         "namePlaceholder": "Night support",
         "description": "What it is for",
-        "descriptionPlaceholder": "Answers tickets and renews lines at night.",
+        "descriptionPlaceholder": "Answers tickets and renews clients at night.",
         "search": "Search permissions",
         "preview": "See as this role",
         "previewHint": "This is the menu a person with this role sees. The server checks every action again.",
@@ -2251,8 +2260,8 @@
     },
     "perms": {
       "lines": {
-        "read": "See lines and their playlist links.",
-        "write": "Create, renew, change and delete lines."
+        "read": "See clients and their playlist links.",
+        "write": "Create, renew, change and delete clients."
       },
       "users": {
         "read": "See resellers, staff and credit history.",

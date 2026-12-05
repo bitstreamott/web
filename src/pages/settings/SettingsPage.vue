@@ -37,7 +37,6 @@ import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
 import YourLinks from '@/pages/domains/YourLinks.vue'
 import GeoipSection from './GeoipSection.vue'
 import LicenseSection from './LicenseSection.vue'
-import ManagedServicesTips from '@/pages/setup/ManagedServicesTips.vue'
 import SettingsGroupForm, { type SettingsField } from './SettingsGroupForm.vue'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 
@@ -89,9 +88,11 @@ const opt = (group: string, key: string, values: string[], withHint = false) =>
     hint: withHint ? t(`ops.settings.o.${group}.${key}.${v}Hint`) : undefined,
   }))
 
+// Every IANA zone the browser knows, plus UTC (some browsers leave it out).
+const TIMEZONES = ['UTC', ...Intl.supportedValuesOf('timeZone').filter((z) => z !== 'UTC')].map((z) => ({ value: z, label: z.replaceAll('_', ' ') }))
 const general = computed<SettingsField[]>(() => [
   { key: 'server_name', kind: 'text' },
-  { key: 'timezone', kind: 'text', plain: true },
+  { key: 'timezone', kind: 'select', options: TIMEZONES },
   { key: 'panel_url', kind: 'text', plain: true, inputmode: 'url' },
   { key: 'client_url', kind: 'text', plain: true, inputmode: 'url' },
   { key: 'default_locale', kind: 'select', options: LOCALES.map((l) => ({ value: l.code, label: l.label })) },
@@ -128,7 +129,6 @@ const clientApi = computed<SettingsField[]>(() => [
   { key: 'allow_hls', kind: 'switch' },
   { key: 'playlist_enabled', kind: 'switch' },
   { key: 'legacy_urls', kind: 'switch' },
-  { key: 'show_category_duplicates', kind: 'switch' },
   { key: 'vod_sort_newest', kind: 'switch' },
   { key: 'expired_video_url', kind: 'text', plain: true, inputmode: 'url' },
   { key: 'trusted_proxies', kind: 'lines', cidr: true },
@@ -197,7 +197,6 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
           :title="t(`ops.settings.sections.${section}`)"
           :description="t(`ops.settings.about.${section}`)"
         />
-        <ManagedServicesTips v-if="section === 'general'" />
       </template>
       <BrandingSection v-else-if="section === 'branding'" />
       <AiSection v-else-if="section === 'ai'" />

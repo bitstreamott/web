@@ -323,7 +323,7 @@ const chip = (on: boolean) =>
     <template #cell-package_id="{ row }">{{ packageName(row.package_id) ?? '-' }}</template>
     <template #cell-exp_date="{ row }">
       <time v-if="row.exp_date" :datetime="row.exp_date" :title="fmt.dateTime(row.exp_date)" :class="expiryTone(row)">{{ fmt.relative(row.exp_date) }}</time>
-      <span v-else class="text-muted-foreground">{{ t('ops.common.never') }}</span>
+      <span v-else class="text-muted-foreground">{{ t('ops.lines.noExpiry') }}</span>
     </template>
     <template #cell-active_connections="{ row }">
       <span :class="row.active_connections >= (row.max_connections ?? 1) ? 'font-medium text-warning-foreground dark:text-warning' : ''">

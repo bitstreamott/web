@@ -45,6 +45,13 @@
       "title": "Registro DNS del panel",
       "subtitle": "Apunta a los proxies en línea, a través de Cloudflare. La IP del panel nunca se publica.",
       "record": "Registro",
+      "warn": {
+        "no_proxy_online": "Ningún proxy en línea. El DNS mantiene los últimos proxies conocidos.",
+        "no_panel_record": "Defina el registro del panel en los ajustes de Cloudflare para que el DNS apunte a los proxies.",
+        "no_proxy_enrolled": "Todavía no hay proxies. El registro del panel queda como está.",
+        "no_proxy_address": "Ningún proxy tiene dirección pública para publicar.",
+        "control_ip": "{name} ({type}) apunta a la IP del panel. Elimínelo o apúntelo a un proxy."
+      },
       "noRecord": "no hay dominio de Cloudflare configurado",
       "lastSync": "Actualizado {when}",
       "never": "Todavía no actualizado",

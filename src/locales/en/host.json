@@ -24,6 +24,20 @@
       "restart": "Restart bs-node",
       "reboot": "Reboot",
       "rebootTitle": "Reboot {name}?"
+    },
+    "need2fa": "Restarting needs two-step login. Turn it on in your account first.",
+    "since": "Started {when}",
+    "state": {
+      "active": "Running",
+      "inactive": "Stopped",
+      "failed": "Failed",
+      "activating": "Starting",
+      "deactivating": "Stopping",
+      "reloading": "Reloading",
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Waiting",
+      "disabled": "Disabled"
     }
   }
 }

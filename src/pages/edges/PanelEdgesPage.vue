@@ -25,7 +25,12 @@ import SshInstallPanel from '@/pages/nodes/SshInstallPanel.vue'
  * control IP is never published. Add, replace (burn) and remove them, see their health,
  * and turn on the lockdown that makes the control answer only through them.
  */
-const { t } = useI18n()
+const { t, te } = useI18n()
+// DNS warnings are codes ("control_ip <name> <type>"); older rows were English text.
+const warnText = (w: string) => {
+  const [code, name, type] = w.split(' ')
+  return te(`edges.dns.warn.${code}`) ? t(`edges.dns.warn.${code}`, { name, type }) : w
+}
 const fmt = useFormat()
 const auth = useAuthStore()
 const qc = useQueryClient()
@@ -218,7 +223,7 @@ const numCls =
           <p v-if="dns?.last_error" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2 text-destructive">{{ dns.last_error }}</p>
           <ul v-if="dns?.warnings.length" class="flex flex-col gap-2">
             <li v-for="w in dns.warnings" :key="w" class="flex gap-2 rounded-lg bg-warning/15 px-3 py-2">
-              <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ w }}
+              <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ warnText(w) }}
             </li>
           </ul>
         </CardContent>

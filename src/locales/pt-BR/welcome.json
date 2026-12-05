@@ -31,7 +31,7 @@
           "keys": "Chaves de API com escopo e assinatura de pedidos.",
           "block": "Bloqueio por IP, país e provedor.",
           "audit": "Auditoria de cada mudança no painel.",
-          "root": "Nodes rodam sem root.",
+          "root": "Servidores de streaming rodam sem root.",
           "https": "Cloudflare integrado à plataforma."
         }
       },

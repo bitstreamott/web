@@ -42,7 +42,7 @@ const qrValue = computed(() => {
   return l ? JSON.stringify({ server: l.server_url, username: l.username, password: l.password }) : ''
 })
 
-const expires = computed(() => (props.line?.exp_date ? fmt.date(props.line.exp_date) : t('ops.common.never')))
+const expires = computed(() => (props.line?.exp_date ? fmt.date(props.line.exp_date) : t('ops.lines.noExpiry')))
 const message = computed(() => {
   const l = links.data.value
   if (!l || !props.line) return ''

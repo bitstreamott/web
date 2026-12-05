@@ -15,6 +15,7 @@ import {
   Film,
   Gauge,
   Globe,
+  Fingerprint,
   Hammer,
   History,
   House,
@@ -144,6 +145,7 @@ export const adminNav: NavGroup[] = [
       { name: 'channelOrder', path: '/tools/channel-order', icon: ListOrdered, permission: 'tools:write' },
       { name: 'streamTools', path: '/tools/streams', icon: Wrench, permission: 'tools:write' },
       { name: 'quickTools', path: '/tools/quick', icon: Hammer, permission: 'tools:write' },
+      { name: 'fingerprint', path: '/tools/fingerprint', icon: Fingerprint, permission: 'connections:kill' },
     ],
   },
   {

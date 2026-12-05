@@ -31,14 +31,14 @@
       "backups": "Backups",
       "db_tls": "Criptografia do banco",
       "redis_auth": "Senha do Redis",
-      "nodes_on_control": "Nodes fora do painel",
+      "nodes_on_control": "Canais fora da máquina do painel",
       "shared_host": "Uma máquina por node",
       "panel_edges": "Proxies do painel",
       "clock_sync": "Relógio dos nodes",
       "disk_free": "Espaço em disco",
-      "node_tuning": "Ajuste dos nodes",
-      "ffmpeg": "ffmpeg nos nodes",
-      "nodes_offline": "Nodes online"
+      "node_tuning": "Ajuste dos servidores",
+      "ffmpeg": "ffmpeg nos servidores",
+      "nodes_offline": "Servidores online"
     },
     "reason": {
       "admin_2fa": {
@@ -56,7 +56,7 @@
       "license": {
         "ok": "A licença está ativa.",
         "unregistered": "A licença gratuita ainda não está ativa. Nada fica bloqueado.",
-        "revoked": "A licença foi revogada. Não dá para criar linhas nem canais."
+        "revoked": "A licença foi revogada. Não dá para criar clientes nem canais."
       },
       "backups": {
         "ok": "O último backup tem menos de um dia.",
@@ -100,7 +100,7 @@
         "fail": "Ajustes recomendados não aplicados: {names}."
       },
       "ffmpeg": {
-        "ok": "Todos os nodes têm um ffmpeg suportado.",
+        "ok": "Todos os servidores têm um ffmpeg suportado.",
         "fail": "Sem ffmpeg suportado (4.4 ou mais novo): {names}."
       },
       "nodes_offline": {
@@ -132,7 +132,7 @@
     "unknown": "Sem números neste sistema.",
     "kind": {
       "control": "Painel",
-      "node": "Node",
+      "node": "Servidor",
       "proxy": "Proxy",
       "edge": "Proxy do painel"
     },

@@ -13,6 +13,7 @@ import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
@@ -160,7 +161,12 @@ const inputCls =
           <Button variant="outline" :disabled="!ids.length" @click="act('probe')"><ScanSearch /> {{ t('tools.streams.action.probe') }}</Button>
         </div>
         <div class="flex flex-wrap items-end gap-2">
-          <FilterSelect v-model="moveTo" :label="t('tools.streams.moveTo')" :options="nodeOptions" />
+          <Select v-model="moveTo">
+            <SelectTrigger :aria-label="t('tools.streams.moveTo')" class="h-10 w-56 md:h-8"><SelectValue :placeholder="t('tools.streams.moveTo')" /></SelectTrigger>
+            <SelectContent class="max-h-72">
+              <SelectItem v-for="o in nodeOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+            </SelectContent>
+          </Select>
           <Button :disabled="!ids.length || !moveTo" @click="act('move')"><Server /> {{ t('tools.streams.action.move') }}</Button>
         </div>
         <p class="text-xs text-muted-foreground">{{ t('tools.streams.moreInEdit') }}</p>

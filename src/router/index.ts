@@ -36,6 +36,7 @@ const pages: Record<string, () => Promise<unknown>> = {
   channelOrder: () => import('@/pages/tools/ChannelOrderPage.vue'),
   streamTools: () => import('@/pages/tools/StreamToolsPage.vue'),
   quickTools: () => import('@/pages/tools/QuickToolsPage.vue'),
+  fingerprint: () => import('@/pages/tools/FingerprintPage.vue'),
 }
 
 /** Loading shape per nav page, for pages that are not a table. */

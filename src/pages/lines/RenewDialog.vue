@@ -67,7 +67,7 @@ const renew = useMutation({
     toast.success(
       t('ops.renew.done', {
         name: res.line.username ?? '',
-        date: res.line.exp_date ? fmt.date(res.line.exp_date) : t('ops.common.never'),
+        date: res.line.exp_date ? fmt.date(res.line.exp_date) : t('ops.lines.noExpiry'),
       }),
     )
     open.value = false

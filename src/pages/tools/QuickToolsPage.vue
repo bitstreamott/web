@@ -8,6 +8,7 @@ import { nodesApi, streamsApi } from '@/api/content'
 import { toastError } from '@/api/errors'
 import { inChunks, toolsApi, type Reauth } from '@/api/tools'
 import { api } from '@/api/client'
+import { linesApi } from '@/api/ops'
 import type { StreamHealthSummary } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
+import SearchSelect from '@/pages/content/shared/SearchSelect.vue'
 import StrongConfirm from './StrongConfirm.vue'
 
 /** XC_VM quick_tools: one card per action, each with a plain description and a confirm. */
@@ -50,8 +52,10 @@ async function runStrong(a: Reauth) {
 }
 const WORD = computed(() => t('tools.quick.word'))
 
-const lineId = ref<number | ''>('')
-const streamId = ref<number | ''>('')
+const lineId = ref<number | null>(null)
+const streamId = ref<number | null>(null)
+const findLine = (q: string) => linesApi.list({ q, per_page: 20 }).then((r) => r.data.map((l) => ({ value: l.id, label: l.username ?? `#${l.id}` })))
+const findStream = (q: string) => streamsApi.list({ q, per_page: 20 }).then((r) => r.data.map((s) => ({ value: s.id, label: s.name })))
 const restartNode = ref('')
 const logDays = ref(30)
 const health = ref<StreamHealthSummary | null>(null)
@@ -140,8 +144,8 @@ const inputCls =
       </CardHeader>
       <CardContent class="flex flex-1 flex-col gap-2">
         <template v-if="tool.key === 'killOne'">
-          <label class="flex flex-col gap-1 text-sm">{{ t('tools.quick.lineId') }}<input v-model.number="lineId" type="number" min="1" :class="inputCls" @input="streamId = ''" /></label>
-          <label class="flex flex-col gap-1 text-sm">{{ t('tools.quick.streamId') }}<input v-model.number="streamId" type="number" min="1" :class="inputCls" @input="lineId = ''" /></label>
+          <div class="flex flex-col gap-1 text-sm"><span id="qt-line">{{ t('tools.quick.lineId') }}</span><SearchSelect v-model="lineId" cache-key="qt-line" :fetch="findLine" described-by="qt-line" clearable @pick="streamId = null" /></div>
+          <div class="flex flex-col gap-1 text-sm"><span id="qt-stream">{{ t('tools.quick.streamId') }}</span><SearchSelect v-model="streamId" cache-key="qt-stream" :fetch="findStream" described-by="qt-stream" clearable @pick="lineId = null" /></div>
         </template>
         <FilterSelect v-else-if="tool.key === 'restart'" v-model="restartNode" :label="t('tools.common.node')" :options="nodeOptions" />
         <label v-else-if="tool.key === 'clearLogs'" class="flex flex-col gap-1 text-sm">

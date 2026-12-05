@@ -24,6 +24,20 @@
       "restart": "Reiniciar bs-node",
       "reboot": "Reiniciar máquina",
       "rebootTitle": "Reiniciar a máquina {name}?"
+    },
+    "need2fa": "Reiniciar pede o login em duas etapas. Ative na sua conta primeiro.",
+    "since": "Ligado {when}",
+    "state": {
+      "active": "Rodando",
+      "inactive": "Parado",
+      "failed": "Falhou",
+      "activating": "Iniciando",
+      "deactivating": "Parando",
+      "reloading": "Recarregando",
+      "online": "Online",
+      "offline": "Offline",
+      "pending": "Aguardando",
+      "disabled": "Desativado"
     }
   }
 }

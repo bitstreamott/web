@@ -56,7 +56,7 @@
       "license": {
         "ok": "La licencia está activa.",
         "unregistered": "La licencia gratuita aún no está activa. Nada queda bloqueado.",
-        "revoked": "La licencia fue revocada. No puedes crear líneas ni canales."
+        "revoked": "La licencia fue revocada. No puedes crear clientes ni canales."
       },
       "backups": {
         "ok": "La última copia tiene menos de un día.",

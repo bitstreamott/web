@@ -81,7 +81,9 @@
     "cache": "Caché",
     "tmdb": "TMDB",
     "roles": "Perfiles",
-    "license": "Licencia"
+    "license": "Licencia",
+    "profile": "Mi cuenta",
+    "fingerprint": "Fingerprint"
   },
   "navReseller": {
     "dashboard": "Inicio",
@@ -178,7 +180,7 @@
         "body": "Tus servidores. Revisa la carga y recibe consejos de ajuste."
       },
       "nav-lines": {
-        "title": "Líneas",
+        "title": "Clientes",
         "body": "Crea un cliente y envía el acceso en segundos."
       },
       "user-menu": {
@@ -319,12 +321,12 @@
     "invalid_sort": "Esta lista no se puede ordenar así.",
     "ip_not_allowed": "Esta clave de API no se puede usar desde tu IP.",
     "last_admin": "Este es el último admin activo. Crea otro admin primero.",
-    "line_banned": "Un admin bloqueó esta línea. Solo un admin puede cambiarlo.",
+    "line_banned": "Un admin bloqueó este cliente. Solo un admin puede cambiarlo.",
     "missing_scope": "Esta clave de API no puede hacer eso.",
     "no_trials_left": "Usaste todas tus pruebas de hoy. Inténtalo mañana.",
     "node_in_use": "Algunos canales toman su fuente solo por este servidor. Muévelos primero.",
     "pg_tools_missing": "La copia falló: pg_dump no está instalado en este servidor. Instala el paquete postgresql-client.",
-    "restrictions_not_allowed": "Tu grupo no puede fijar IPs, user agents ni un país en las líneas.",
+    "restrictions_not_allowed": "Tu grupo no puede fijar IPs, user agents ni un país en los clientes.",
     "setup_already_complete": "La instalación ya está hecha. Inicia sesión.",
     "subresellers_not_allowed": "Tu grupo no puede crear subrevendedores.",
     "too_large": "El archivo es demasiado grande.",
@@ -338,7 +340,7 @@
     "unauthorized": "Inicia sesión de nuevo para continuar.",
     "unsupported_protocol": "Este servidor tiene una versión antigua. Actualízalo.",
     "user_has_children": "Este usuario tiene subrevendedores. Muévelos primero.",
-    "user_has_lines": "Este usuario aún tiene líneas. Muévelas o bórralas primero.",
+    "user_has_lines": "Este usuario aún tiene clientes. Muévelos o bórralos primero.",
     "api_keys_not_allowed": "Las claves de API están apagadas para tu grupo. Pide al dueño del panel que las permita.",
     "bad_signature": "La firma del pedido es incorrecta. Revisa el secreto de la clave y los pasos de la firma.",
     "internal": "Algo salió mal en el servidor. Intenta de nuevo en un momento.",
@@ -358,7 +360,7 @@
     "tmdb_not_configured": "Agrega una clave de TMDB en Ajustes, TMDB.",
     "tmdb_unavailable": "TMDB no responde. Inténtalo más tarde. Tus cambios no se perdieron.",
     "tmdb_key_refused": "TMDB rechazó la clave guardada. Revísala en Ajustes, TMDB.",
-    "license_revoked": "La plataforma revocó la licencia de este panel, así que no puedes crear nuevas líneas ni canales. Todo lo que ya existe sigue funcionando. Mira la página Licencia.",
+    "license_revoked": "La plataforma revocó la licencia de este panel, así que no puedes crear nuevos clientes ni canales. Todo lo que ya existe sigue funcionando. Mira la página Licencia.",
     "license_server_unreachable": "No pudimos contactar con el servidor de licencias. Revisa que este servidor tenga acceso a internet e inténtalo de nuevo.",
     "license_rejected": "El servidor de licencias no aceptó la activación. Inténtalo de nuevo en unos minutos.",
     "tickets_staff_cannot_open": "El equipo del panel responde tickets, pero no puede abrir uno.",
@@ -445,7 +447,7 @@
     "attention": {
       "title": "Necesita tu atención",
       "count": "{count} elemento | {count} elementos",
-      "allGood": "Todo bien. Todos los canales están en línea.",
+      "allGood": "Todo bien. Ningún canal tiene problemas.",
       "items": {
         "offline": "{count} canal fuera del aire | {count} canales fuera del aire",
         "flapping": "{count} canal se reinicia sin parar | {count} canales se reinician sin parar",
@@ -463,7 +465,7 @@
       "ms": "{value} ms",
       "p95": "p95 {value} ms",
       "expiring": "Vencen en 7 días",
-      "newLines": "Líneas nuevas hoy"
+      "newLines": "Clientes nuevos hoy"
     },
     "charts": {
       "connections": "Conexiones",
@@ -506,7 +508,7 @@
         "streamUp": "{name} volvió al aire.",
         "sourceSwitch": "{name} pasó de la fuente {from} a la fuente {to}.",
         "nodeJoin": "El servidor {name} se unió al panel.",
-        "lineCreated": "{user} creó la línea {line}.",
+        "lineCreated": "{user} creó el cliente {line}.",
         "settingsChanged": "{user} cambió la configuración de {area}."
       }
     }
@@ -615,7 +617,7 @@
       "next": "Buenos próximos pasos",
       "items": {
         "channels": "Agrega canales, uno por uno o desde una lista M3U.",
-        "line": "Crea una línea de prueba y ábrela en una app de IPTV.",
+        "line": "Crea un cliente de prueba y ábrelo en una app de IPTV.",
         "epg": "Agrega una fuente de EPG para la guía de programación.",
         "reseller": "Crea tu primer revendedor.",
         "backups": "Activa las copias de seguridad automáticas."
@@ -668,7 +670,7 @@
     "created": "{name} creado."
   },
   "license": {
-    "banner": "La plataforma revocó la licencia de este panel. Los canales y las líneas siguen funcionando, pero no puedes crear nuevos.",
+    "banner": "La plataforma revocó la licencia de este panel. Los canales y los clientes siguen funcionando, pero no puedes crear nuevos.",
     "bannerLink": "Ver el motivo"
   }
 }

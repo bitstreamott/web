@@ -51,7 +51,7 @@
     "safeBanner": "Safe mode is on. No plugin runs and nothing they added is shown.",
     "system": {
       "title": "Plugin system",
-      "hint": "Switches that protect the panel.",
+      "hint": "Safe mode, developer mode and who can publish plugins.",
       "safe": "Safe mode",
       "safeHint": "Stops every plugin at once. Use it if a plugin breaks the panel.",
       "safeEnv": "Safe mode is forced on by the server setting BS_MODULES_SAFE_MODE. Remove it there to turn it off.",
@@ -100,8 +100,8 @@
       "failClosed": "If it fails, the request is refused"
     },
     "perm": {
-      "lines_read": "See your lines (clients)",
-      "lines_write": "Create, change and delete lines",
+      "lines_read": "See your clients",
+      "lines_write": "Create, change and delete clients",
       "users_read": "See users and resellers",
       "users_write": "Manage users, resellers and credits",
       "packages_read": "See packages",
@@ -144,7 +144,7 @@
       "play_authorize": "Can block a viewer from playing"
     },
     "event": {
-      "line_created": "A line is created",
+      "line_created": "A client is created",
       "stream_failed": "A channel fails",
       "stream_failover": "A channel switches to a backup source"
     },

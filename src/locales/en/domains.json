@@ -53,8 +53,8 @@
       "reseller_on_admin_domain": "The reseller panel is on your admin domain ({hosts}). Resellers will know your admin address.",
       "admin_not_proxied": "The Cloudflare proxy is off for the panel ({hosts}). Your server IP is public.",
       "client_not_proxied": "The Cloudflare proxy is off for the client API ({hosts}).",
-      "streaming_proxied": "Streaming goes through the Cloudflare proxy ({hosts}). Long streams break and it is against their terms.",
-      "streaming_on_admin_domain": "A streaming server uses your admin domain ({hosts}). Use a separate domain for streaming.",
+      "streaming_not_proxied": "Streaming is not behind the Cloudflare proxy ({hosts}). Viewers can see the server IP. Turn the proxy on in the server page.",
+      "streaming_on_admin_domain": "A streaming server uses the same domain as the admin panel ({hosts}). If that domain is blocked, streaming stops too. A separate domain is safer.",
       "panel_origin_not_allowed": "Add {hosts} to http.spa_origins in the control config, or the panel cannot sign in.",
       "panel_url_exposes_control": "Your panel or client URL ({hosts}) shows this server's own IP. Apps would learn it and skip the panel proxies. Use the domain that goes through Cloudflare."
     },

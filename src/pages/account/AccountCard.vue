@@ -10,6 +10,7 @@ import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { LOCALES, setLocale } from '@/i18n'
+import { groupName } from '@/lib/ops'
 import { zodForm } from '@/lib/zod-form'
 import { useAuthStore } from '@/stores/auth'
 
@@ -50,7 +51,7 @@ const submit = form.handleSubmit((v) => save.mutate({ email: v.email || null, lo
           </div>
           <div>
             <dt class="text-xs text-muted-foreground">{{ t('ops.profile.account.group') }}</dt>
-            <dd class="font-medium">{{ auth.user?.group.name }}</dd>
+            <dd class="font-medium">{{ groupName(auth.user?.group.name ?? '') }}</dd>
           </div>
         </dl>
         <div class="grid gap-5 sm:grid-cols-2">

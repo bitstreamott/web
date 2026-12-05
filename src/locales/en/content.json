@@ -77,13 +77,13 @@
     },
     "healthChecks": {
       "title": "Health checks",
-      "hint": "The server switches to the next source after 60 seconds without new video, like XC_VM. A late or slow source is never cut: it keeps playing and shows a warning.",
+      "hint": "The server switches to the next source after 60 seconds without new video. A late or slow source is never cut: it keeps playing and shows a warning.",
       "fast": "Fast detection",
       "fastHint": "Switch after 15 seconds instead of 60. Use it only for channels with good sources: a source that sends in bursts may be cut.",
       "priority": "Go back to the main source",
       "priorityHint": "While a backup plays, return to a better source once it works again.",
       "fps": "Restart when the frame rate drops",
-      "fpsHint": "After 10 minutes, restart the source when its frame rate falls below the limit below.",
+      "fpsHint": "After 10 minutes, restart the source when its frame rate falls below the minimum set here.",
       "fpsThreshold": "Frame rate limit (%)",
       "fpsThresholdHint": "Percent of the frame rate at the start. Default 90.",
       "audio": "Restart when the audio is lost",
@@ -147,7 +147,7 @@
       "notSavedYet": "Not saved yet.",
       "restartTitle": "Saving restarts the channel",
       "restartBody": "You changed what the channel plays (sources, mode or flags). Viewers lose the picture for a few seconds while it restarts.",
-      "adultHint": "Hidden from lines that do not allow adult content, even if the category is not adult.",
+      "adultHint": "Hidden from clients that do not allow adult content, even if the category is not adult.",
       "internalNotes": "Internal notes"
     },
     "validation": {
@@ -303,7 +303,7 @@
       },
       "llod": {
         "name": "LLOD without FFmpeg",
-        "hint": "The server reads the source itself, without FFmpeg. Opens fastest and uses less CPU. HTTP TS sources only. Same as XC_VM LLOD 2."
+        "hint": "The server reads the source itself, without FFmpeg. Opens fastest and uses less CPU. HTTP TS sources only. Also known as LLOD 2."
       },
       "direct": {
         "name": "Direct",
@@ -317,7 +317,7 @@
       "llodOffHint": "The channel opens with plain FFmpeg.",
       "llod_ffmpeg": {
         "name": "LLOD with FFmpeg",
-        "hint": "FFmpeg opens the source without a long analysis. Works with any source. Same as XC_VM LLOD 1."
+        "hint": "FFmpeg opens the source without a long analysis. Works with any source. Also known as LLOD 1."
       }
     },
     "onDemand": {
@@ -506,7 +506,7 @@
       "delete": "Delete category",
       "new": "New category",
       "adult": "Adult content",
-      "adultHint": "Apps mark these items as adult and can ask for a PIN. Lines set to hide adult content do not see them.",
+      "adultHint": "Apps mark these items as adult and can ask for a PIN. Clients set to hide adult content do not see them.",
       "adultShort": "Adult",
       "adultName": "Adult content: {name}",
       "adultOn": "{name} is now marked as adult.",
@@ -514,7 +514,7 @@
     },
     "bouquets": {
       "title": "Bouquets",
-      "subtitle": "A bouquet is a set of content (channels, movies, series, radios). Plans and lines pick which bouquets a client can see.",
+      "subtitle": "A bouquet is a set of content (channels, movies, series, radios). Plans and clients pick which bouquets a client can see.",
       "add": "Create bouquet",
       "newName": "New bouquet name",
       "newPlaceholder": "Name, like Sports or Kids",
@@ -543,7 +543,7 @@
       "addedFromCategory": "Added {count} item. | Added {count} items.",
       "emptyTab": "Nothing here yet. Add items above.",
       "confirmDelete": "Delete {name}?",
-      "confirmDeleteBody": "Lines and plans lose access to its content. The content itself stays.",
+      "confirmDeleteBody": "Clients and plans lose access to its content. The content itself stays.",
       "delete": "Delete bouquet",
       "plansLink": "See the plans that use bouquets",
       "removeSelected": "Remove selected ({count})",
@@ -604,7 +604,7 @@
       "originalName": "Original title",
       "collection": "Collection",
       "collectionHint": "The saga it belongs to, like The Matrix Collection.",
-      "adultHint": "Hidden from lines that do not allow adult content, even if the category is not adult."
+      "adultHint": "Hidden from clients that do not allow adult content, even if the category is not adult."
     },
     "series": {
       "title": "Series",
@@ -736,8 +736,8 @@
         "cancelled": "Cancelled"
       },
       "openStreams": "Open live streams",
-      "noBouquet": "No line will see these channels until you put them in a bouquet.",
-      "noBouquetItems": "No line will see these items until you add them to a bouquet.",
+      "noBouquet": "No client will see these channels until you put them in a bouquet.",
+      "noBouquetItems": "No client will see these items until you add them to a bouquet.",
       "addToBouquet": "Add them to a bouquet",
       "another": "Import another list",
       "recent": "Recent imports",
@@ -795,7 +795,7 @@
       "subs": "Channels made from this one",
       "output": {
         "label": "DASH output",
-        "hint": "Also offer this channel as DASH (.mpd). Lines need DASH in their allowed outputs.",
+        "hint": "Also offer this channel as DASH (.mpd). Clients need DASH in their allowed outputs.",
         "off": "Off",
         "on": "On",
         "all_qualities": "On, with all qualities"
@@ -886,8 +886,8 @@
     },
     "bouquetsField": {
       "label": "Bouquets",
-      "none": "This item is in no bouquet, so no line sees it.",
-      "hint": "Clients see this item when their plan or line has one of these bouquets. Changes save right away.",
+      "none": "This item is in no bouquet, so no client sees it.",
+      "hint": "Clients see this item when they or their plan have one of these bouquets. Changes save right away.",
       "hintNew": "Saved together with the item.",
       "open": "Create a bouquet",
       "saved": "Bouquets updated.",
@@ -932,7 +932,7 @@
       "copy": "Copy link",
       "open": "Open",
       "copied": "Link copied.",
-      "linkHint": "The link works for 2 minutes and does not use a line."
+      "linkHint": "The link works for 2 minutes and does not use a client."
     },
     "duplicate": {
       "title": "Duplicate {name}",

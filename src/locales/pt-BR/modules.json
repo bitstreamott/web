@@ -51,7 +51,7 @@
     "safeBanner": "O modo seguro está ligado. Nenhum plugin roda e nada do que eles adicionaram aparece.",
     "system": {
       "title": "Sistema de plugins",
-      "hint": "Chaves que protegem o painel.",
+      "hint": "Modo seguro, modo desenvolvedor e quem pode publicar plugins.",
       "safe": "Modo seguro",
       "safeHint": "Para todos os plugins de uma vez. Use se um plugin quebrar o painel.",
       "safeEnv": "O modo seguro está forçado pela configuração BS_MODULES_SAFE_MODE do servidor. Remova lá para desligar.",
@@ -100,12 +100,12 @@
       "failClosed": "Se ele falhar, o pedido é recusado"
     },
     "perm": {
-      "lines_read": "Ver suas linhas (clientes)",
-      "lines_write": "Criar, mudar e apagar linhas",
+      "lines_read": "Ver seus clientes",
+      "lines_write": "Criar, mudar e apagar clientes",
       "users_read": "Ver usuários e revendedores",
       "users_write": "Gerenciar usuários, revendedores e créditos",
-      "packages_read": "Ver pacotes",
-      "packages_write": "Gerenciar pacotes",
+      "packages_read": "Ver planos",
+      "packages_write": "Gerenciar planos",
       "catalog_read": "Ver bouquets e categorias",
       "catalog_write": "Gerenciar bouquets e categorias",
       "streams_read": "Ver canais e rádios",
@@ -144,7 +144,7 @@
       "play_authorize": "Pode impedir um espectador de assistir"
     },
     "event": {
-      "line_created": "Uma linha é criada",
+      "line_created": "Um cliente é criado",
       "stream_failed": "Um canal falha",
       "stream_failover": "Um canal passa para uma fonte reserva"
     },

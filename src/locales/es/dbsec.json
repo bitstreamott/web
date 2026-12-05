@@ -51,7 +51,7 @@
       "write": "Lectura y escritura"
     },
     "modeHint": {
-      "read": "Puede leer todas las tablas, incluidas las líneas y contraseñas de clientes. No puede cambiar nada.",
+      "read": "Puede leer todas las tablas, incluidos los datos y contraseñas de clientes. No puede cambiar nada.",
       "write": "Puede cambiar y borrar datos. Un error aquí puede romper el panel. Prefiera solo lectura."
     },
     "days": {
@@ -64,7 +64,7 @@
     },
     "risks": {
       "title": "Antes de abrir la base de datos",
-      "data": "La base de datos guarda todas las líneas de clientes, revendedores, hashes de contraseña y ajustes. Quien tenga este acceso puede leerlo todo.",
+      "data": "La base de datos guarda todos los clientes, revendedores, hashes de contraseña y ajustes. Quien tenga este acceso puede leerlo todo.",
       "write": "Con lectura y escritura, una consulta errónea puede borrar datos o detener el panel. Haga una copia antes.",
       "ip": "Solo la IP escrita puede conectar. Si esa dirección es compartida, todos detrás de ella pueden intentar entrar.",
       "password": "La contraseña se muestra una sola vez. Quien tenga la contraseña y la IP puede usarla hasta que venza o usted la quite.",

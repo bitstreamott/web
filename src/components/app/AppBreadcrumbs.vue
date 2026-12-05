@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/auth'
  * Detail pages set meta.parent to the list page name and pass their own title via the `current` prop.
  */
 const props = defineProps<{ current?: string }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
 
@@ -29,9 +29,14 @@ const crumbs = computed(() => {
   const group = groups.find((g) => g.items.some((i) => i.name === name))
   const item = group?.items.find((i) => i.name === name)
   const list: { label: string; to?: string }[] = []
-  if (group) list.push({ label: t(`navGroup.${group.id}`) })
-  if (item) list.push({ label: t(navLabelKey(item.name, auth.role)), to: route.meta.parent ? item.path : undefined })
-  if (props.current) list.push({ label: props.current })
+  const itemLabel = item ? t(navLabelKey(item.name, auth.role)) : ''
+  // A group named like its only page (Clients > Clients) shows once.
+  if (group && t(`navGroup.${group.id}`) !== itemLabel) list.push({ label: t(`navGroup.${group.id}`) })
+  if (item) list.push({ label: itemLabel, to: route.meta.parent ? item.path : undefined })
+  // A page outside the menu (like the profile) names itself through nav.<route name>.
+  const own = `nav.${String(route.name)}`
+  const current = props.current ?? (route.meta.parent && te(own) ? t(own) : undefined)
+  if (current) list.push({ label: current })
   return list
 })
 </script>

@@ -51,7 +51,7 @@
       "write": "Read and write"
     },
     "modeHint": {
-      "read": "Can read every table, including lines and passwords of clients. Cannot change anything.",
+      "read": "Can read every table, including client data and passwords. Cannot change anything.",
       "write": "Can change and delete data. A mistake here can break the panel. Prefer read only."
     },
     "days": {
@@ -64,7 +64,7 @@
     },
     "risks": {
       "title": "Before you open the database",
-      "data": "The database holds every client line, reseller, password hash and setting. Whoever has this login can read all of it.",
+      "data": "The database holds every client, reseller, password hash and setting. Whoever has this login can read all of it.",
       "write": "With read and write, a wrong query can delete data or stop the panel. Take a backup first.",
       "ip": "Only the IP you type can connect. If that address is shared, everyone behind it can try to log in.",
       "password": "The password is shown once. Anyone who gets it and the IP can use it until it ends or you remove it.",

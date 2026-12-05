@@ -16,13 +16,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton'
 import ReauthFields from '@/pages/modules/ReauthFields.vue'
 import { inputCls } from '@/pages/modules/words'
+import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
 
 /** Owner only: restart a Bitstream service of the panel server, or the whole machine. */
-const { t } = useI18n()
+const { t, te } = useI18n()
 const auth = useAuthStore()
+const fmt = useFormat()
 const qc = useQueryClient()
 const isOwner = computed(() => auth.user?.group.builtin === 'owner')
+// systemd prints "Sat 2026-12-05 18:21:37 UTC".
+const since = (v = '') => {
+  const m = /(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) UTC/.exec(v)
+  return m ? t('host.since', { when: fmt.relative(`${m[1]}T${m[2]}Z`) }) : v
+}
 const has2fa = computed(() => auth.user?.totp_enabled ?? false)
 const q = useQuery({ queryKey: ['host', 'services'], queryFn: hostApi.services, enabled: isOwner, refetchInterval: 15000 })
 const nodes = useQuery({ queryKey: ['nodes', 'all'], queryFn: nodesApi.all, enabled: isOwner, refetchInterval: 15000 })
@@ -90,7 +97,7 @@ const title = computed(() => {
     <p v-if="!has2fa" class="mb-4 flex gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>
-        {{ t('dbsec.need2fa') }}
+        {{ t('host.need2fa') }}
         <RouterLink :to="{ name: 'profile' }" class="font-medium underline">{{ t('dbsec.open2fa') }}</RouterLink>
       </span>
     </p>
@@ -106,8 +113,8 @@ const title = computed(() => {
           <ul v-else class="divide-y text-sm">
             <li v-for="s in q.data.value" :key="s.name" class="flex flex-wrap items-center gap-3 py-2.5">
               <span class="font-mono">{{ s.name }}</span>
-              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', stateCls(s.active)]">{{ s.active }}</span>
-              <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{{ s.since }}</span>
+              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', stateCls(s.active)]">{{ te(`host.state.${s.active}`) ? t(`host.state.${s.active}`) : s.active }}</span>
+              <span class="min-w-0 flex-1 truncate text-xs text-muted-foreground">{{ since(s.since) }}</span>
               <Button variant="outline" size="sm" :disabled="!has2fa" @click="ask({ kind: 'service', name: s.name })">
                 <RotateCcw /> {{ t('host.restart') }}
               </Button>
@@ -142,8 +149,8 @@ const title = computed(() => {
           <ul v-else class="divide-y text-sm">
             <li v-for="n in nodes.data.value" :key="n.id" class="flex flex-wrap items-center gap-3 py-2.5">
               <span class="font-medium">{{ n.name }}</span>
-              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', n.status === 'online' ? stateCls('active') : stateCls('')]">{{ n.status }}</span>
-              <span class="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{{ n.hostname }}</span>
+              <span :class="['rounded-full px-2 py-0.5 text-xs font-medium', n.status === 'online' ? stateCls('active') : stateCls('')]">{{ te(`host.state.${n.status}`) ? t(`host.state.${n.status}`) : n.status }}</span>
+              <span class="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{{ n.hostname !== n.name ? n.hostname : '' }}</span>
               <Button variant="outline" size="sm" :disabled="!has2fa || n.status !== 'online'" @click="ask({ kind: 'nodeRestart', id: n.id, name: n.name ?? n.hostname })">
                 <RotateCcw /> {{ t('host.nodes.restart') }}
               </Button>

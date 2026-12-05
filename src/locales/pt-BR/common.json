@@ -54,7 +54,7 @@
     "series": "Séries",
     "radio": "Rádios",
     "categories": "Categorias",
-    "bouquets": "Pacotes/Bouquets",
+    "bouquets": "Bouquets",
     "epg": "Guia (EPG)",
     "lines": "Clientes",
     "connections": "Conexões ao vivo",
@@ -62,8 +62,8 @@
     "resellers": "Revendedores",
     "packages": "Planos",
     "credits": "Créditos",
-    "groups": "Grupos e permissões",
-    "nodes": "Nodes/LBs",
+    "groups": "Grupos de revenda",
+    "nodes": "Servidores",
     "processes": "Processos",
     "panelEdges": "Proxies",
     "bandwidth": "Consumo de banda",
@@ -81,7 +81,9 @@
     "cache": "Cache",
     "tmdb": "TMDB",
     "roles": "Perfis",
-    "license": "Licença"
+    "license": "Licença",
+    "profile": "Minha conta",
+    "fingerprint": "Fingerprint"
   },
   "navReseller": {
     "dashboard": "Início",
@@ -178,7 +180,7 @@
         "body": "Seus servidores. Veja a carga e receba dicas de ajuste."
       },
       "nav-lines": {
-        "title": "Linhas",
+        "title": "Clientes",
         "body": "Crie um cliente e envie o acesso em segundos."
       },
       "user-menu": {
@@ -278,7 +280,7 @@
     "session_expired": "Sua sessão terminou. Entre de novo para continuar.",
     "validation_failed": "Alguns campos precisam de ajuste. Confira o formulário.",
     "setup_code_required": "O código de instalação está faltando ou errado. Copie de novo da saída do instalador.",
-    "2fa_enrollment_required": "Ative a verificação em duas etapas para continuar usando o painel.",
+    "2fa_enrollment_required": "Ative o login em duas etapas para continuar usando o painel.",
     "use_account_endpoint": "Mude seu email e sua senha em Minha conta.",
     "api_key_not_allowed": "Isso precisa de um usuário conectado. Uma chave de API não pode fazer isso.",
     "package_change_not_allowed": "Para trocar o plano, renove o cliente com o plano novo.",
@@ -302,7 +304,7 @@
     "backup_file_missing": "O arquivo do backup não está mais no servidor.",
     "backup_not_ready": "Este backup ainda não terminou.",
     "backup_running": "Este backup ainda está rodando. Espere terminar.",
-    "bouquets_not_allowed": "Seu grupo só pode usar os bouquets do pacote.",
+    "bouquets_not_allowed": "Seu grupo só pode usar os bouquets do plano.",
     "busy": "Outro backup ou restauração está rodando. Tente de novo quando terminar.",
     "cloudflare_error": "O Cloudflare retornou um erro. Confira as configurações do Cloudflare.",
     "cloudflare_not_configured": "Adicione o token da API do Cloudflare primeiro.",
@@ -319,12 +321,12 @@
     "invalid_sort": "Esta lista não pode ser ordenada assim.",
     "ip_not_allowed": "Esta chave de API não pode ser usada a partir do seu IP.",
     "last_admin": "Este é o último admin ativo. Crie outro admin primeiro.",
-    "line_banned": "Um admin bloqueou esta linha. Só um admin pode mudar isso.",
+    "line_banned": "Um admin bloqueou este cliente. Só um admin pode mudar isso.",
     "missing_scope": "Esta chave de API não pode fazer isso.",
     "no_trials_left": "Você usou todos os testes de hoje. Tente de novo amanhã.",
     "node_in_use": "Alguns canais puxam a fonte só por este servidor. Mova eles primeiro.",
     "pg_tools_missing": "O backup falhou: o pg_dump não está instalado neste servidor. Instale o pacote postgresql-client.",
-    "restrictions_not_allowed": "Seu grupo não pode definir IPs, user agents ou país fixo nas linhas.",
+    "restrictions_not_allowed": "Seu grupo não pode definir IPs, user agents ou país fixo nos clientes.",
     "setup_already_complete": "A instalação já foi feita. Entre com sua conta.",
     "subresellers_not_allowed": "Seu grupo não pode criar sub-revendedores.",
     "too_large": "O arquivo é grande demais.",
@@ -338,7 +340,7 @@
     "unauthorized": "Entre de novo para continuar.",
     "unsupported_protocol": "Este servidor está com uma versão antiga. Atualize ele.",
     "user_has_children": "Este usuário tem sub-revendedores. Mova eles primeiro.",
-    "user_has_lines": "Este usuário ainda tem linhas. Mova ou apague elas primeiro.",
+    "user_has_lines": "Este usuário ainda tem clientes. Mova ou apague eles primeiro.",
     "api_keys_not_allowed": "As chaves de API estão desligadas para o seu grupo. Peça ao dono do painel para liberar.",
     "bad_signature": "A assinatura do pedido está errada. Confira o segredo da chave e os passos da assinatura.",
     "internal": "Algo deu errado no servidor. Tente de novo daqui a pouco.",
@@ -445,7 +447,7 @@
     "attention": {
       "title": "Precisa de você",
       "count": "{count} item | {count} itens",
-      "allGood": "Tudo certo. Todos os canais estão no ar.",
+      "allGood": "Tudo certo. Nenhum canal com problema.",
       "items": {
         "offline": "{count} canal fora do ar | {count} canais fora do ar",
         "flapping": "{count} canal reiniciando sem parar | {count} canais reiniciando sem parar",
@@ -463,7 +465,7 @@
       "ms": "{value} ms",
       "p95": "p95 {value} ms",
       "expiring": "Vencem em 7 dias",
-      "newLines": "Linhas novas hoje"
+      "newLines": "Clientes novos hoje"
     },
     "charts": {
       "connections": "Conexões",
@@ -506,7 +508,7 @@
         "streamUp": "{name} voltou ao ar.",
         "sourceSwitch": "{name} trocou da fonte {from} para a fonte {to}.",
         "nodeJoin": "O servidor {name} entrou no painel.",
-        "lineCreated": "{user} criou a linha {line}.",
+        "lineCreated": "{user} criou o cliente {line}.",
         "settingsChanged": "{user} mudou as configurações de {area}."
       }
     }
@@ -615,7 +617,7 @@
       "next": "Bons próximos passos",
       "items": {
         "channels": "Adicione canais, um por um ou de uma lista M3U.",
-        "line": "Crie uma linha de teste e abra num app de IPTV.",
+        "line": "Crie um cliente de teste e abra num app de IPTV.",
         "epg": "Adicione uma fonte de EPG para o guia de programação.",
         "reseller": "Crie seu primeiro revendedor.",
         "backups": "Ligue os backups automáticos."
@@ -668,7 +670,7 @@
     "created": "{name} criado."
   },
   "license": {
-    "banner": "A plataforma revogou a licença deste painel. Canais e linhas continuam funcionando, mas não dá para criar novos.",
+    "banner": "A plataforma revogou a licença deste painel. Canais e clientes continuam funcionando, mas não dá para criar novos.",
     "bannerLink": "Ver o motivo"
   }
 }

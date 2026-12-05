@@ -37,7 +37,7 @@
       "category": "Categories",
       "bouquet": "Bouquets",
       "epg_source": "EPG sources",
-      "line": "Lines",
+      "line": "Clients",
       "reseller": "Resellers"
     },
     "detail": {
@@ -63,7 +63,7 @@
       "counting": "Counting what will be deleted...",
       "willDelete": "Nothing matches. | 1 item of {type} will be deleted. | {count} items of {type} will be deleted.",
       "alsoGoes": "This goes with them:",
-      "resellerNote": "Admin accounts and your own account are never deleted. Resellers who still own lines are skipped. Their credits go back to the parent.",
+      "resellerNote": "Admin accounts and your own account are never deleted. Resellers who still own clients are skipped. Their credits go back to the parent.",
       "backup": "Back up first",
       "backupHint": "A full backup runs before anything is deleted. If it fails, nothing is deleted.",
       "backupNone": "Backups are not available for you here.",
@@ -80,7 +80,8 @@
         "backup": "The backup failed, so nothing was deleted.",
         "other": "Something went wrong. What was deleted before the error stays deleted. Check the logs."
       },
-      "skipped": "No items skipped. | 1 item was skipped: | {count} items were skipped:"
+      "skipped": "No items skipped. | 1 item was skipped: | {count} items were skipped:",
+      "allHint": "Deletes every item in {type}, not only the checked ones. Asks for the confirmation word and your password."
     },
     "cascade": {
       "bouquet_entries": "no bouquet entries | 1 bouquet entry | {count} bouquet entries",
@@ -92,13 +93,13 @@
       "seasons": "no seasons | 1 season | {count} seasons",
       "episodes": "no episodes | 1 episode | {count} episodes",
       "uncategorized_items": "no items | 1 item loses its category, it stays | {count} items lose their category, they stay",
-      "line_links": "no line links | 1 line loses this bouquet | {count} line links to these bouquets",
+      "line_links": "no client links | 1 client loses this bouquet | {count} client links to these bouquets",
       "package_links": "no package links | 1 package link | {count} package links",
       "epg_channels": "no guide channels | 1 guide channel | {count} guide channels",
       "unmapped_streams": "no mapped streams | 1 stream loses its guide mapping | {count} streams lose their guide mapping",
       "bouquet_links": "no bouquet links | 1 bouquet link | {count} bouquet links",
       "connections": "no open connections | 1 open connection, closed | {count} open connections, closed",
-      "owned_lines": "no lines | 1 line still owned, that reseller is skipped | {count} lines still owned, those resellers are skipped",
+      "owned_lines": "no clients | 1 client still owned, that reseller is skipped | {count} clients still owned, those resellers are skipped",
       "other_sub_resellers": "no other sub-resellers | 1 sub-reseller not selected, its parent is skipped | {count} sub-resellers not selected, their parents are skipped",
       "credits_refunded": "no credits | 1 credit goes back to the parents | {count} credits go back to the parents"
     },
@@ -221,11 +222,11 @@
       "killed": "{count} connections closed.",
       "restarted": "{ok} channels restarted, {failed} failed.",
       "done": "Done.",
-      "lines": "No lines changed. | 1 line changed. | {count} lines changed.",
+      "lines": "No clients changed. | 1 client changed. | {count} clients changed.",
       "logsCleared": "{count} old log rows removed.",
       "unblocked": "{count} IPs unblocked.",
-      "lineId": "Line ID",
-      "streamId": "Or channel ID",
+      "lineId": "Client",
+      "streamId": "Channel",
       "days": "Older than (days)",
       "total": "Enabled channels",
       "state": {
@@ -243,7 +244,7 @@
         "confirm": "Close every connection now?"
       },
       "killOne": {
-        "title": "Close connections of a line or channel",
+        "title": "Close connections of a client or channel",
         "body": "Disconnect one client, or everyone watching one channel.",
         "button": "Close",
         "confirm": "Close these connections now?"
@@ -255,16 +256,16 @@
         "confirm": "Restart these channels now? Viewers see a short pause."
       },
       "expired": {
-        "title": "Expired lines",
-        "body": "Turn off or delete every line whose end date has passed."
+        "title": "Expired clients",
+        "body": "Turn off or delete every client whose end date has passed."
       },
       "expiredDisable": {
         "button": "Turn off",
-        "confirm": "Turn off every expired line?"
+        "confirm": "Turn off every expired client?"
       },
       "expiredDelete": {
         "button": "Delete",
-        "confirm": "Delete every expired line?"
+        "confirm": "Delete every expired client?"
       },
       "clearLogs": {
         "title": "Clear old logs",
@@ -274,7 +275,7 @@
       },
       "flush": {
         "title": "Flush the panel cache",
-        "body": "Rebuild cached catalog, playlists, guide and line data on the next request.",
+        "body": "Rebuild cached catalog, playlists, guide and client data on the next request.",
         "button": "Flush cache",
         "confirm": "Flush the whole panel cache?"
       },

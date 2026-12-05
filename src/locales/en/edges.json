@@ -45,6 +45,13 @@
       "title": "Panel DNS record",
       "subtitle": "Points to the online proxies, through Cloudflare. The panel IP is never published.",
       "record": "Record",
+      "warn": {
+        "no_proxy_online": "No proxy is online. DNS keeps the last known proxies.",
+        "no_panel_record": "Set the panel record in the Cloudflare settings so DNS can point to the proxies.",
+        "no_proxy_enrolled": "No proxy added yet. The panel record stays as it is.",
+        "no_proxy_address": "No proxy has a public address to publish.",
+        "control_ip": "{name} ({type}) points to the panel IP. Remove it or point it to a proxy."
+      },
       "noRecord": "no Cloudflare domain set",
       "lastSync": "Updated {when}",
       "never": "Not updated yet",

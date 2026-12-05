@@ -77,13 +77,13 @@
     },
     "healthChecks": {
       "title": "Verificações de saúde",
-      "hint": "O servidor troca para a próxima fonte após 60 segundos sem vídeo novo, como o XC_VM. Uma fonte atrasada ou lenta nunca é cortada: continua tocando e mostra um aviso.",
+      "hint": "O servidor troca para a próxima fonte após 60 segundos sem vídeo novo. Uma fonte atrasada ou lenta nunca é cortada: continua tocando e mostra um aviso.",
       "fast": "Detecção rápida",
       "fastHint": "Troca após 15 segundos em vez de 60. Use só em canais com fontes boas: uma fonte que envia em rajadas pode ser cortada.",
       "priority": "Voltar para a fonte principal",
       "priorityHint": "Enquanto uma reserva toca, volta para uma fonte melhor assim que ela funcionar de novo.",
       "fps": "Reiniciar quando a taxa de quadros cair",
-      "fpsHint": "Após 10 minutos, reinicia a fonte quando a taxa de quadros ficar abaixo do limite abaixo.",
+      "fpsHint": "Após 10 minutos, reinicia a fonte quando a taxa de quadros ficar abaixo do mínimo definido aqui.",
       "fpsThreshold": "Limite de quadros (%)",
       "fpsThresholdHint": "Porcentagem da taxa de quadros do início. Padrão 90.",
       "audio": "Reiniciar quando o áudio sumir",
@@ -147,7 +147,7 @@
       "notSavedYet": "Ainda não salvo.",
       "restartTitle": "Salvar vai reiniciar o canal",
       "restartBody": "Você mudou o que o canal toca (fontes, modo ou flags). Quem está assistindo perde a imagem por alguns segundos enquanto ele reinicia.",
-      "adultHint": "Fica oculto para linhas sem acesso a conteúdo adulto, mesmo se a categoria não for adulta.",
+      "adultHint": "Fica oculto para clientes sem acesso a conteúdo adulto, mesmo se a categoria não for adulta.",
       "internalNotes": "Observações internas"
     },
     "validation": {
@@ -303,7 +303,7 @@
       },
       "llod": {
         "name": "LLOD sem FFmpeg",
-        "hint": "O servidor lê a fonte direto, sem FFmpeg. Abre mais rápido e usa menos CPU. Só para fontes HTTP TS. Igual ao LLOD 2 do XC_VM."
+        "hint": "O servidor lê a fonte direto, sem FFmpeg. Abre mais rápido e usa menos CPU. Só para fontes HTTP TS. Também conhecido como LLOD 2."
       },
       "direct": {
         "name": "Direto",
@@ -317,7 +317,7 @@
       "llodOffHint": "O canal abre com o FFmpeg normal.",
       "llod_ffmpeg": {
         "name": "LLOD com FFmpeg",
-        "hint": "O FFmpeg abre a fonte sem demorar na análise. Funciona com qualquer fonte. Igual ao LLOD 1 do XC_VM."
+        "hint": "O FFmpeg abre a fonte sem demorar na análise. Funciona com qualquer fonte. Também conhecido como LLOD 1."
       }
     },
     "onDemand": {
@@ -359,7 +359,7 @@
       "probeSize": "Probe size (bytes)",
       "analyze": "Analyze duration (ms)",
       "defaultHint": "Deixe vazio para usar o padrão do servidor.",
-      "sid": "Service id personalizado",
+      "sid": "SID personalizado (Enigma2)",
       "sidHint": "Referência de serviço Enigma2. Deixe vazio, a não ser que seus receptores precisem."
     },
     "flags": {
@@ -506,25 +506,25 @@
       "delete": "Excluir categoria",
       "new": "Nova categoria",
       "adult": "Conteúdo adulto",
-      "adultHint": "Os apps marcam estes itens como adultos e podem pedir um PIN. Linhas que ocultam conteúdo adulto não veem estes itens.",
+      "adultHint": "Os apps marcam estes itens como adultos e podem pedir um PIN. Clientes que ocultam conteúdo adulto não veem estes itens.",
       "adultShort": "Adulto",
       "adultName": "Conteúdo adulto: {name}",
       "adultOn": "{name} agora é adulto.",
       "adultOff": "{name} não é mais adulto."
     },
     "bouquets": {
-      "title": "Bouquets (pacotes de conteúdo)",
-      "subtitle": "Um bouquet é um conjunto de conteúdo (canais, filmes, séries, rádios). Planos e linhas escolhem quais bouquets o cliente vê.",
-      "add": "Criar pacote",
-      "newName": "Nome do novo pacote",
+      "title": "Bouquets",
+      "subtitle": "Um bouquet é um conjunto de conteúdo (canais, filmes, séries, rádios). Planos e clientes escolhem quais bouquets cada um vê.",
+      "add": "Criar bouquet",
+      "newName": "Nome do novo bouquet",
       "newPlaceholder": "Nome, como Esportes ou Infantil",
       "created": "{name} criado. Agora adicione o conteúdo.",
       "reordered": "Ordem salva.",
       "back": "Voltar para bouquets",
-      "emptyTitle": "Nenhum pacote ainda",
+      "emptyTitle": "Nenhum bouquet ainda",
       "emptyBody": "Crie um e depois adicione canais, filmes e séries.",
       "emptyPack": "Vazio",
-      "noneYet": "Nenhum pacote ainda. Crie um primeiro.",
+      "noneYet": "Nenhum bouquet ainda. Crie um primeiro.",
       "countLive": "{count} canal | {count} canais",
       "countRadio": "{count} rádio | {count} rádios",
       "countMovies": "{count} filme | {count} filmes",
@@ -543,8 +543,8 @@
       "addedFromCategory": "{count} item adicionado. | {count} itens adicionados.",
       "emptyTab": "Nada aqui ainda. Adicione itens acima.",
       "confirmDelete": "Excluir {name}?",
-      "confirmDeleteBody": "Linhas e planos perdem o acesso a este conteúdo. O conteúdo em si continua.",
-      "delete": "Excluir pacote",
+      "confirmDeleteBody": "Clientes e planos perdem o acesso a este conteúdo. O conteúdo em si continua.",
+      "delete": "Excluir bouquet",
       "plansLink": "Ver os planos que usam bouquets",
       "removeSelected": "Remover selecionados ({count})",
       "selectAll": "Selecionar todos"
@@ -604,7 +604,7 @@
       "originalName": "Título original",
       "collection": "Coleção",
       "collectionHint": "A saga a que pertence, como Matrix: Coleção.",
-      "adultHint": "Fica oculto para linhas sem acesso a conteúdo adulto, mesmo se a categoria não for adulta."
+      "adultHint": "Fica oculto para clientes sem acesso a conteúdo adulto, mesmo se a categoria não for adulta."
     },
     "series": {
       "title": "Séries",
@@ -795,7 +795,7 @@
       "subs": "Canais criados a partir deste",
       "output": {
         "label": "Saída DASH",
-        "hint": "Também oferece este canal em DASH (.mpd). As linhas precisam ter DASH nas saídas permitidas.",
+        "hint": "Também oferece este canal em DASH (.mpd). Os clientes precisam ter DASH nas saídas permitidas.",
         "off": "Desligada",
         "on": "Ligada",
         "all_qualities": "Ligada, com todas as qualidades"
@@ -887,7 +887,7 @@
     "bouquetsField": {
       "label": "Bouquets",
       "none": "Este item não está em nenhum bouquet, então nenhuma linha o vê.",
-      "hint": "O cliente vê este item quando o plano ou a linha dele tem um destes bouquets. As mudanças salvam na hora.",
+      "hint": "O cliente vê este item quando o plano dele ou ele mesmo tem um destes bouquets. As mudanças salvam na hora.",
       "hintNew": "Salvo junto com o item.",
       "open": "Criar um bouquet",
       "saved": "Bouquets atualizados.",
@@ -895,9 +895,9 @@
       "pick": "Escolha os bouquets"
     },
     "archive": {
-      "title": "Gravação (timeshift)",
+      "title": "Catch-up (timeshift)",
       "hint": "Grave este canal para o cliente assistir programas que já passaram (catch-up). A gravação é uma cópia do sinal ao vivo, sem recodificar.",
-      "toggle": "Gravar para catch-up",
+      "toggle": "Gravar para o catch-up",
       "toggleHint": "Os apps mostram os programas passados no guia e podem tocar. Não funciona no modo Direto.",
       "days": "Dias guardados",
       "daysHint": "De 1 a 30. Gravações mais antigas são apagadas.",

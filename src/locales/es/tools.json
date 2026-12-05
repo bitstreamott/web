@@ -37,7 +37,7 @@
       "category": "Categorías",
       "bouquet": "Bouquets",
       "epg_source": "Fuentes de EPG",
-      "line": "Líneas",
+      "line": "Clientes",
       "reseller": "Revendedores"
     },
     "detail": {
@@ -80,7 +80,8 @@
         "backup": "La copia falló, así que no se borró nada.",
         "other": "Algo salió mal. Lo borrado antes del error sigue borrado. Revisa los logs."
       },
-      "skipped": "No se omitió nada. | Se omitió 1 elemento: | Se omitieron {count} elementos:"
+      "skipped": "No se omitió nada. | Se omitió 1 elemento: | Se omitieron {count} elementos:",
+      "allHint": "Borra todos los elementos de {type}, no solo los marcados. Pide la palabra de confirmación y tu contraseña."
     },
     "cascade": {
       "bouquet_entries": "ninguna entrada en bouquets | 1 entrada en bouquet | {count} entradas en bouquets",
@@ -92,13 +93,13 @@
       "seasons": "ninguna temporada | 1 temporada | {count} temporadas",
       "episodes": "ningún episodio | 1 episodio | {count} episodios",
       "uncategorized_items": "ningún elemento | 1 elemento pierde su categoría, se queda | {count} elementos pierden su categoría, se quedan",
-      "line_links": "ninguna línea enlazada | 1 línea pierde este bouquet | {count} enlaces de líneas a estos bouquets",
+      "line_links": "ningún cliente enlazado | 1 cliente pierde este bouquet | {count} enlaces de clientes a estos bouquets",
       "package_links": "ningún paquete enlazado | 1 enlace a paquete | {count} enlaces a paquetes",
       "epg_channels": "ningún canal de guía | 1 canal de guía | {count} canales de guía",
       "unmapped_streams": "ningún stream mapeado | 1 stream pierde su guía | {count} streams pierden su guía",
       "bouquet_links": "ningún bouquet enlazado | 1 enlace a bouquet | {count} enlaces a bouquets",
       "connections": "ninguna conexión abierta | 1 conexión abierta, cerrada | {count} conexiones abiertas, cerradas",
-      "owned_lines": "ninguna línea | 1 línea aún tiene dueño, ese revendedor se omite | {count} líneas aún tienen dueño, esos revendedores se omiten",
+      "owned_lines": "ningún cliente | 1 cliente aún tiene dueño, ese revendedor se omite | {count} clientes aún tienen dueño, esos revendedores se omiten",
       "other_sub_resellers": "ningún otro subrevendedor | 1 subrevendedor no seleccionado, su superior se omite | {count} subrevendedores no seleccionados, sus superiores se omiten",
       "credits_refunded": "ningún crédito | 1 crédito vuelve al superior | {count} créditos vuelven a los superiores"
     },
@@ -221,11 +222,11 @@
       "killed": "{count} conexiones cerradas.",
       "restarted": "{ok} canales reiniciados, {failed} fallaron.",
       "done": "Listo.",
-      "lines": "No cambió ninguna línea. | Cambió 1 línea. | Cambiaron {count} líneas.",
+      "lines": "No cambió ningún cliente. | Cambió 1 cliente. | Cambiaron {count} clientes.",
       "logsCleared": "{count} registros viejos de log borrados.",
       "unblocked": "{count} IPs desbloqueadas.",
-      "lineId": "ID de la línea",
-      "streamId": "O ID del canal",
+      "lineId": "Cliente",
+      "streamId": "Canal",
       "days": "Más viejos que (días)",
       "total": "Canales activos",
       "state": {
@@ -243,7 +244,7 @@
         "confirm": "¿Cerrar todas las conexiones ahora?"
       },
       "killOne": {
-        "title": "Cerrar conexiones de una línea o canal",
+        "title": "Cerrar conexiones de un cliente o canal",
         "body": "Desconecta a un cliente, o a todos los que ven un canal.",
         "button": "Cerrar",
         "confirm": "¿Cerrar estas conexiones ahora?"
@@ -255,16 +256,16 @@
         "confirm": "¿Reiniciar estos canales ahora? Los clientes ven una pausa corta."
       },
       "expired": {
-        "title": "Líneas vencidas",
-        "body": "Desactiva o borra todas las líneas cuya fecha de fin ya pasó."
+        "title": "Clientes vencidos",
+        "body": "Desactiva o borra todos los clientes cuya fecha de fin ya pasó."
       },
       "expiredDisable": {
         "button": "Desactivar",
-        "confirm": "¿Desactivar todas las líneas vencidas?"
+        "confirm": "¿Desactivar todos los clientes vencidos?"
       },
       "expiredDelete": {
         "button": "Borrar",
-        "confirm": "¿Borrar todas las líneas vencidas?"
+        "confirm": "¿Borrar todos los clientes vencidos?"
       },
       "clearLogs": {
         "title": "Limpiar logs viejos",

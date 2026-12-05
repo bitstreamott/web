@@ -3,7 +3,7 @@
     "title": "Banco de dados e Redis",
     "description": "Quem pode entrar no banco de dados deste servidor e as senhas que o painel usa.",
     "ownerOnly": "Só um proprietário pode abrir esta página.",
-    "need2fa": "Ative primeiro a verificação em duas etapas na sua conta. Só a senha nunca muda o acesso ao banco.",
+    "need2fa": "Ative primeiro o login em duas etapas na sua conta. Mudar o acesso ao banco pede o código, não só a senha.",
     "open2fa": "Abrir minha conta",
     "notHere": "O banco de dados não está neste servidor, então o painel não o gerencia daqui.",
     "restarting": "Salvo. O painel reinicia agora e volta em alguns segundos.",
@@ -51,7 +51,7 @@
       "write": "Leitura e escrita"
     },
     "modeHint": {
-      "read": "Pode ler todas as tabelas, incluindo linhas e senhas de clientes. Não pode mudar nada.",
+      "read": "Pode ler todas as tabelas, incluindo dados e senhas de clientes. Não pode mudar nada.",
       "write": "Pode alterar e apagar dados. Um erro aqui pode quebrar o painel. Prefira só leitura."
     },
     "days": {
@@ -64,7 +64,7 @@
     },
     "risks": {
       "title": "Antes de abrir o banco",
-      "data": "O banco guarda todas as linhas de clientes, revendas, hashes de senha e configurações. Quem tiver este login pode ler tudo.",
+      "data": "O banco guarda todos os clientes, revendas, hashes de senha e configurações. Quem tiver este login pode ler tudo.",
       "write": "Com leitura e escrita, uma consulta errada pode apagar dados ou parar o painel. Faça um backup antes.",
       "ip": "Só o IP digitado consegue conectar. Se esse endereço for compartilhado, todos atrás dele podem tentar entrar.",
       "password": "A senha aparece uma vez só. Quem tiver a senha e o IP pode usar até o acesso vencer ou você remover.",

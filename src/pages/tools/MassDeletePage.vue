@@ -84,11 +84,7 @@ const pct = (j: ToolsJob) => (j.total ? Math.round((j.done / j.total) * 100) : 0
 </script>
 
 <template>
-  <PageHeader pinned :title="t('nav.massDelete')" :description="t('tools.delete.subtitle')">
-    <template #actions>
-      <Button variant="outline" class="text-destructive" @click="ask(true)"><Trash2 /> {{ t('tools.delete.all', { type: t(`tools.types.${type}`) }) }}</Button>
-    </template>
-  </PageHeader>
+  <PageHeader pinned :title="t('nav.massDelete')" :description="t('tools.delete.subtitle')" />
   <Tabs :model-value="type" @update:model-value="(v) => (type = v as ToolsItemType)">
     <TabsList class="mb-4 h-10 w-full justify-start overflow-x-auto overflow-y-hidden sm:w-auto">
       <TabsTrigger v-for="k in tabs" :key="k" :value="k" class="px-3">{{ t(`tools.types.${k}`) }}</TabsTrigger>
@@ -99,6 +95,10 @@ const pct = (j: ToolsJob) => (j.total ? Math.round((j.done / j.total) * 100) : 0
       <Button size="sm" class="bg-destructive text-white hover:bg-destructive/90" @click="ask(false)"><Trash2 /> {{ t('tools.delete.selected') }}</Button>
     </template>
   </ItemPicker>
+  <div class="mt-8 flex flex-col gap-3 rounded-lg border border-destructive/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-sm text-muted-foreground">{{ t('tools.delete.allHint', { type: t(`tools.types.${type}`) }) }}</p>
+    <Button class="bg-destructive text-white hover:bg-destructive/90" @click="ask(true)"><Trash2 /> {{ t('tools.delete.all', { type: t(`tools.types.${type}`) }) }}</Button>
+  </div>
 
   <StrongConfirm
     v-model:open="confirmOpen"

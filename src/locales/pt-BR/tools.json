@@ -21,7 +21,7 @@
       "status": "Status",
       "search": "Buscar pelo nome",
       "category": "Categoria",
-      "node": "Node",
+      "node": "Servidor",
       "type": "Tipo",
       "selectAllMatching": "Selecionar todos os {count} | Selecionar o {count} encontrado | Selecionar todos os {count} encontrados",
       "selectedAll": "Nada selecionado. | 1 item selecionado. | {count} itens selecionados.",
@@ -37,8 +37,8 @@
       "category": "Categorias",
       "bouquet": "Bouquets",
       "epg_source": "Fontes de EPG",
-      "line": "Linhas",
-      "reseller": "Revendas"
+      "line": "Clientes",
+      "reseller": "Revendedores"
     },
     "detail": {
       "live": "Categoria",
@@ -55,7 +55,7 @@
     },
     "delete": {
       "subtitle": "Exclua muitos itens de uma vez. Escolha o tipo, filtre a lista e selecione. Tudo que depende deles vai junto.",
-      "all": "Deletar tudo de {type}",
+      "all": "Excluir tudo de {type}",
       "selected": "Excluir selecionados",
       "title": "Excluir os itens selecionados?",
       "titleAll": "Excluir tudo de {type}?",
@@ -63,14 +63,14 @@
       "counting": "Contando o que será excluído...",
       "willDelete": "Nada encontrado. | 1 item de {type} será excluído. | {count} itens de {type} serão excluídos.",
       "alsoGoes": "Isto vai junto:",
-      "resellerNote": "Contas de admin e a sua própria conta nunca são excluídas. Revendas que ainda têm linhas ficam de fora. Os créditos delas voltam para a revenda acima.",
+      "resellerNote": "Contas de admin e a sua própria conta nunca são excluídas. Revendas que ainda têm clientes ficam de fora. Os créditos delas voltam para a revenda acima.",
       "backup": "Fazer backup antes",
       "backupHint": "Um backup completo roda antes de excluir qualquer coisa. Se ele falhar, nada é excluído.",
       "backupNone": "Backups não estão disponíveis para você aqui.",
       "progressTitle": "Exclusão em massa",
       "stage": {
         "backup": "Fazendo o backup...",
-        "stopping": "Parando os canais nos nodes...",
+        "stopping": "Parando os canais nos servidores...",
         "deleting": "Excluindo...",
         "done": "Pronto.",
         "failed": "Parou com um erro."
@@ -80,7 +80,8 @@
         "backup": "O backup falhou, então nada foi excluído.",
         "other": "Algo deu errado. O que foi excluído antes do erro continua excluído. Veja os logs."
       },
-      "skipped": "Nenhum item ficou de fora. | 1 item ficou de fora: | {count} itens ficaram de fora:"
+      "skipped": "Nenhum item ficou de fora. | 1 item ficou de fora: | {count} itens ficaram de fora:",
+      "allHint": "Apaga todos os itens de {type}, não só os marcados. Pede a palavra de confirmação e a sua senha."
     },
     "cascade": {
       "bouquet_entries": "nenhuma entrada em bouquets | 1 entrada em bouquet | {count} entradas em bouquets",
@@ -92,13 +93,13 @@
       "seasons": "nenhuma temporada | 1 temporada | {count} temporadas",
       "episodes": "nenhum episódio | 1 episódio | {count} episódios",
       "uncategorized_items": "nenhum item | 1 item perde a categoria, mas fica | {count} itens perdem a categoria, mas ficam",
-      "line_links": "nenhuma linha ligada | 1 linha perde este bouquet | {count} ligações de linhas a estes bouquets",
-      "package_links": "nenhum pacote ligado | 1 ligação a pacote | {count} ligações a pacotes",
+      "line_links": "nenhum cliente ligado | 1 cliente perde este bouquet | {count} ligações de clientes a estes bouquets",
+      "package_links": "nenhum plano ligado | 1 ligação a plano | {count} ligações a planos",
       "epg_channels": "nenhum canal de guia | 1 canal de guia | {count} canais de guia",
       "unmapped_streams": "nenhum stream mapeado | 1 stream perde o guia | {count} streams perdem o guia",
       "bouquet_links": "nenhum bouquet ligado | 1 ligação a bouquet | {count} ligações a bouquets",
       "connections": "nenhuma conexão aberta | 1 conexão aberta, fechada | {count} conexões abertas, fechadas",
-      "owned_lines": "nenhuma linha | 1 linha ainda tem dono, essa revenda fica de fora | {count} linhas ainda têm dono, essas revendas ficam de fora",
+      "owned_lines": "nenhum cliente | 1 cliente ainda tem dono, essa revenda fica de fora | {count} clientes ainda têm dono, essas revendas ficam de fora",
       "other_sub_resellers": "nenhuma outra sub-revenda | 1 sub-revenda não selecionada, a revenda acima fica de fora | {count} sub-revendas não selecionadas, as revendas acima ficam de fora",
       "credits_refunded": "nenhum crédito | 1 crédito volta para a revenda acima | {count} créditos voltam para as revendas acima"
     },
@@ -129,7 +130,7 @@
       "field": {
         "category_id": "Categoria",
         "bouquets": "Bouquets",
-        "nodes": "Nodes",
+        "nodes": "Servidores",
         "enabled": "Ativo",
         "on_demand": "Sob demanda",
         "idle_timeout_s": "Tempo ocioso (segundos)",
@@ -137,14 +138,14 @@
         "dash_output": "Saída DASH",
         "archive_enabled": "Catch-up (timeshift)",
         "archive_days": "Dias de catch-up",
-        "archive_node_id": "Node do catch-up",
+        "archive_node_id": "Servidor do catch-up",
         "fast_detection": "Detecção rápida de falha",
         "priority_backup": "Voltar para a fonte principal",
         "rating": "Nota",
         "year": "Ano",
         "container": "Container",
         "is_adult": "Conteúdo adulto",
-        "custom_sid": "SID personalizado",
+        "custom_sid": "SID personalizado (Enigma2)",
         "epg": "Guia (EPG)"
       },
       "restart": "Reiniciar agora os canais rodando",
@@ -198,7 +199,7 @@
       "redacted": "Usuários, senhas e caminhos ficam ocultos aqui e no log de auditoria.",
       "bulkTitle": "Ações nos canais encontrados",
       "bulkHint": "Nenhum canal bate com os filtros. | 1 canal bate com os filtros. | {count} canais batem com os filtros.",
-      "moveTo": "Mover para o node",
+      "moveTo": "Mover para o servidor",
       "moreInEdit": "Mais campos, como sob demanda, modo ou catch-up, estão na Edição em massa.",
       "action": {
         "start": "Iniciar",
@@ -221,11 +222,11 @@
       "killed": "{count} conexões fechadas.",
       "restarted": "{ok} canais reiniciados, {failed} falharam.",
       "done": "Pronto.",
-      "lines": "Nenhuma linha mudou. | 1 linha mudou. | {count} linhas mudaram.",
+      "lines": "Nenhum cliente mudou. | 1 cliente mudou. | {count} clientes mudaram.",
       "logsCleared": "{count} registros antigos de log removidos.",
       "unblocked": "{count} IPs desbloqueados.",
-      "lineId": "ID da linha",
-      "streamId": "Ou ID do canal",
+      "lineId": "Cliente",
+      "streamId": "Canal",
       "days": "Mais antigos que (dias)",
       "total": "Canais ativos",
       "state": {
@@ -243,28 +244,28 @@
         "confirm": "Fechar todas as conexões agora?"
       },
       "killOne": {
-        "title": "Fechar conexões de uma linha ou canal",
+        "title": "Fechar conexões de um cliente ou canal",
         "body": "Desconecte um cliente, ou todos que assistem um canal.",
         "button": "Fechar",
         "confirm": "Fechar estas conexões agora?"
       },
       "restart": {
         "title": "Reiniciar canais",
-        "body": "Reinicie todos os canais, ou só os de um node.",
+        "body": "Reinicie todos os canais, ou só os de um servidor.",
         "button": "Reiniciar",
         "confirm": "Reiniciar estes canais agora? Os clientes veem uma pausa curta."
       },
       "expired": {
-        "title": "Linhas vencidas",
-        "body": "Desligue ou exclua todas as linhas que já passaram da data de fim."
+        "title": "Clientes vencidos",
+        "body": "Desligue ou exclua todos os clientes que já passaram da data de vencimento."
       },
       "expiredDisable": {
         "button": "Desligar",
-        "confirm": "Desligar todas as linhas vencidas?"
+        "confirm": "Desligar todos os clientes vencidos?"
       },
       "expiredDelete": {
         "button": "Excluir",
-        "confirm": "Excluir todas as linhas vencidas?"
+        "confirm": "Excluir todos os clientes vencidos?"
       },
       "clearLogs": {
         "title": "Limpar logs antigos",
@@ -274,7 +275,7 @@
       },
       "flush": {
         "title": "Limpar o cache do painel",
-        "body": "Refaz catálogo, listas, guia e dados das linhas no próximo pedido.",
+        "body": "Refaz catálogo, listas, guia e dados dos clientes no próximo pedido.",
         "button": "Limpar cache",
         "confirm": "Limpar todo o cache do painel?"
       },
@@ -298,7 +299,7 @@
       },
       "health": {
         "title": "Ver a saúde dos canais",
-        "body": "Conta os canais por estado, com o que os nodes informam agora.",
+        "body": "Conta os canais por estado, com o que os servidores informam agora.",
         "button": "Ver agora"
       }
     }

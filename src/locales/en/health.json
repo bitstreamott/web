@@ -56,7 +56,7 @@
       "license": {
         "ok": "The license is active.",
         "unregistered": "The free license is not active yet. Nothing is blocked.",
-        "revoked": "The license was revoked. You cannot create lines or streams."
+        "revoked": "The license was revoked. You cannot create clients or streams."
       },
       "backups": {
         "ok": "The last backup is less than a day old.",

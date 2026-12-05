@@ -7178,7 +7178,7 @@ export interface components {
              * @example admin_client_same_domain
              * @enum {string}
              */
-            code: "admin_client_same_domain" | "reseller_on_admin_domain" | "admin_not_proxied" | "client_not_proxied" | "streaming_proxied" | "streaming_on_admin_domain" | "panel_origin_not_allowed" | "panel_url_exposes_control";
+            code: "admin_client_same_domain" | "reseller_on_admin_domain" | "admin_not_proxied" | "client_not_proxied" | "streaming_not_proxied" | "streaming_on_admin_domain" | "panel_origin_not_allowed" | "panel_url_exposes_control";
             hosts: string[];
         };
         DomainNode: {
@@ -8386,6 +8386,7 @@ export interface components {
                 /** Format: date-time */
                 last_sync_at: string | null;
                 last_error: string;
+                /** @description Codes: `no_proxy_online`, `no_panel_record`, `no_proxy_enrolled`, `no_proxy_address`, and `control_ip <name> <type>` for a record that points to the panel IP. */
                 warnings: string[];
             };
         };
@@ -8393,6 +8394,7 @@ export interface components {
             record: string;
             addresses: string[];
             changes: number;
+            /** @description Same codes as the DNS status warnings. */
             warnings: string[];
         };
         /** @description Every non 2xx response uses this envelope. */

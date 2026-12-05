@@ -18,7 +18,8 @@ import { zodForm } from '@/lib/zod-form'
 const { t } = useI18n()
 const qc = useQueryClient()
 
-const PRESETS = { off: '', daily: '0 3 * * *', weekly: '0 3 * * 0' } as const
+// daily matches the server default (settings.DefaultBackups).
+const PRESETS = { off: '', daily: '0 4 * * *', twice: '0 4,16 * * *', weekly: '0 4 * * 0' } as const
 type Preset = keyof typeof PRESETS | 'custom'
 const presetOf = (cron: string): Preset => (Object.entries(PRESETS).find(([, v]) => v === cron.trim())?.[0] as Preset) ?? 'custom'
 
@@ -26,7 +27,7 @@ const q = useQuery({ queryKey: ['ops', 'settings'], queryFn: settingsApi.all, me
 
 const schema = z
   .object({
-    preset: z.enum(['off', 'daily', 'weekly', 'custom']),
+    preset: z.enum(['off', 'daily', 'twice', 'weekly', 'custom']),
     cron: z.string().trim(),
     keep: z.coerce.number().int().min(1, 'validation.invalid').max(365, 'validation.invalid'),
     include_history: z.boolean(),
@@ -69,9 +70,9 @@ const submit = form.handleSubmit((v) => save.mutate(v))
         <FormSelect
           name="preset"
           :label="t('ops.backups.schedule.when')"
-          :options="(['off', 'daily', 'weekly', 'custom'] as const).map((p) => ({ value: p, label: t(`ops.backups.schedule.presets.${p}`) }))"
+          :options="(['off', 'daily', 'twice', 'weekly', 'custom'] as const).map((p) => ({ value: p, label: t(`ops.backups.schedule.presets.${p}`) }))"
         />
-        <FormInput v-if="preset === 'custom'" name="cron" :label="t('ops.backups.schedule.cron')" :description="t('ops.backups.schedule.cronHint')" placeholder="0 3 * * *" plain />
+        <FormInput v-if="preset === 'custom'" name="cron" :label="t('ops.backups.schedule.cron')" :description="t('ops.backups.schedule.cronHint')" placeholder="0 4 * * *" plain />
         <template v-if="preset !== 'off'">
           <FormInput name="keep" type="number" inputmode="numeric" :label="t('ops.backups.schedule.keep')" :description="t('ops.backups.schedule.keepHint')" />
           <FormSwitch name="include_history" :label="t('ops.backups.includeHistory')" :description="t('ops.backups.includeHistoryHint')" />

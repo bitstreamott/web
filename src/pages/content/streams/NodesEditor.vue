@@ -257,7 +257,7 @@ const others = (id: number) => tree.value.filter((n) => n.node_id !== id)
       <p class="px-1 text-xs font-medium text-muted-foreground">
         {{ t('content.nodes.tray') }}<span class="font-normal"> · {{ t('content.nodes.trayHint') }}</span>
       </p>
-      <p v-if="!unused.length" class="px-1 py-2 text-[13px] text-muted-foreground">{{ t('content.nodes.trayEmpty') }}</p>
+      <p v-if="servers.length && !unused.length" class="px-1 py-2 text-[13px] text-muted-foreground">{{ t('content.nodes.trayEmpty') }}</p>
       <ul class="grid gap-2 sm:grid-cols-2">
         <li v-for="n in unused" :key="n.id" class="animate-in duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
           <article

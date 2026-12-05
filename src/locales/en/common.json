@@ -81,7 +81,9 @@
     "cache": "Cache",
     "tmdb": "TMDB",
     "roles": "Roles",
-    "license": "License"
+    "license": "License",
+    "profile": "My account",
+    "fingerprint": "Fingerprint"
   },
   "navReseller": {
     "dashboard": "Home",
@@ -178,7 +180,7 @@
         "body": "Your servers. Check load and get tuning tips."
       },
       "nav-lines": {
-        "title": "Lines",
+        "title": "Clients",
         "body": "Create a client and send the access in seconds."
       },
       "user-menu": {
@@ -319,7 +321,7 @@
     "invalid_sort": "This list cannot be sorted that way.",
     "ip_not_allowed": "This API key cannot be used from your IP address.",
     "last_admin": "This is the last active admin. Create another admin first.",
-    "line_banned": "An admin banned this line. Only an admin can change that.",
+    "line_banned": "An admin banned this client. Only an admin can change that.",
     "missing_scope": "This API key cannot do that.",
     "no_trials_left": "You used all your trials for today. Try again tomorrow.",
     "node_in_use": "Some channels pull their source only through this server. Move them first.",
@@ -338,7 +340,7 @@
     "unauthorized": "Sign in again to continue.",
     "unsupported_protocol": "This server runs an old version. Update it.",
     "user_has_children": "This user has sub-resellers. Move them first.",
-    "user_has_lines": "This user still has lines. Move or delete them first.",
+    "user_has_lines": "This user still has clients. Move or delete them first.",
     "api_keys_not_allowed": "API keys are turned off for your group. Ask the panel owner to allow them.",
     "bad_signature": "The request signature is wrong. Check the key secret and the signing steps.",
     "internal": "Something went wrong on the server. Try again in a moment.",
@@ -358,7 +360,7 @@
     "tmdb_not_configured": "Add a TMDB key in Settings, TMDB first.",
     "tmdb_unavailable": "TMDB is not answering. Try again later. Your changes were not lost.",
     "tmdb_key_refused": "TMDB refused the saved key. Check it in Settings, TMDB.",
-    "license_revoked": "The platform revoked this panel's license, so you cannot create new lines or channels. Everything that already exists keeps working. See the License page.",
+    "license_revoked": "The platform revoked this panel's license, so you cannot create new clients or channels. Everything that already exists keeps working. See the License page.",
     "license_server_unreachable": "We could not reach the license server. Check that this server has internet access and try again.",
     "license_rejected": "The license server did not accept the activation. Try again in a few minutes.",
     "tickets_staff_cannot_open": "Panel staff answer tickets but cannot open them.",
@@ -445,7 +447,7 @@
     "attention": {
       "title": "Needs your attention",
       "count": "{count} item | {count} items",
-      "allGood": "All good. Every channel is online.",
+      "allGood": "All good. No channel has a problem.",
       "items": {
         "offline": "{count} channel offline | {count} channels offline",
         "flapping": "{count} channel keeps restarting | {count} channels keep restarting",
@@ -463,7 +465,7 @@
       "ms": "{value} ms",
       "p95": "p95 {value} ms",
       "expiring": "Expiring in 7 days",
-      "newLines": "New lines today"
+      "newLines": "New clients today"
     },
     "charts": {
       "connections": "Connections",
@@ -506,7 +508,7 @@
         "streamUp": "{name} is back online.",
         "sourceSwitch": "{name} switched from source {from} to source {to}.",
         "nodeJoin": "Server {name} joined the panel.",
-        "lineCreated": "{user} created the line {line}.",
+        "lineCreated": "{user} created the client {line}.",
         "settingsChanged": "{user} changed the {area} settings."
       }
     }
@@ -615,7 +617,7 @@
       "next": "Good next steps",
       "items": {
         "channels": "Add channels, one by one or from an M3U list.",
-        "line": "Create a test line and open it in an IPTV app.",
+        "line": "Create a test client and open it in an IPTV app.",
         "epg": "Add an EPG source for the TV guide.",
         "reseller": "Create your first reseller.",
         "backups": "Turn on automatic backups."
@@ -668,7 +670,7 @@
     "created": "{name} created."
   },
   "license": {
-    "banner": "The platform revoked this panel's license. Channels and lines keep working, but you cannot create new ones.",
+    "banner": "The platform revoked this panel's license. Channels and clients keep working, but you cannot create new ones.",
     "bannerLink": "See why"
   }
 }

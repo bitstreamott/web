@@ -86,7 +86,7 @@
       "body": "O Bitstream é gratuito, sem limites. Para concluir, informe sua chave de licença gratuita. Pegue no nosso site: leva um minuto. Recebemos só o ID, o endereço e a versão deste painel. Nada sobre seus clientes.",
       "get": "Pegue sua chave grátis em bitstreamott.com",
       "key": "Chave de licença",
-      "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Uma chave vale para um painel e nodes ilimitados.",
+      "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX. Uma chave vale para um painel e servidores ilimitados.",
       "keyRequired": "Informe sua chave de licença.",
       "keyInvalid": "Essa chave não é válida. Ela tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
     },
