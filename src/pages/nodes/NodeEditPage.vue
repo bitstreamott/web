@@ -242,7 +242,7 @@ const bad = 'text-[13px] font-medium text-destructive'
         </CardContent>
       </Card>
 
-      <!-- Proxy (XC_VM proxy servers) -->
+      <!-- Proxy -->
       <Card>
         <CardHeader>
           <CardTitle><h2>{{ t('ops.nodes.proxy.card') }}</h2></CardTitle>

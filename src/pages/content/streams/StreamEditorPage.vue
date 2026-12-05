@@ -169,7 +169,7 @@ const llodBlocked = computed(() => {
 // Not three exclusive choices: Direct and LLOD are on/off. LLOD only opens an
 // on demand channel faster, so it needs on demand and turns off with it.
 const { value: onDemand } = useField<boolean>('on_demand')
-// LLOD as XC_VM: off, llod_ffmpeg (llod=1, ffmpeg tuned to open fast) or llod (llod=2, no ffmpeg, HTTP TS only).
+// LLOD: off, llod_ffmpeg (llod=1, ffmpeg tuned to open fast) or llod (llod=2, no ffmpeg, HTTP TS only).
 const isLlod = (m: string | undefined) => m === 'llod' || m === 'llod_ffmpeg'
 const llodKind = computed({
   get: () => (isLlod(mode.value) ? mode.value : 'off'),

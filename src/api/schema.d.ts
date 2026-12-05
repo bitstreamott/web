@@ -2003,7 +2003,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/imports/xcvm": {
+    "/imports/panel": {
         parameters: {
             query?: never;
             header?: never;
@@ -2013,10 +2013,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Migrate from XC_VM
+         * Migrate from another panel
          * @description Roles: `admin`. API key scopes: `imports:write`.
          */
-        post: operations["importXcvm"];
+        post: operations["importPanel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2754,7 +2754,7 @@ export interface paths {
         put?: never;
         /**
          * Draw a fingerprint on live viewers
-         * @description Draws a text on the picture of the live viewers of one channel (`content_id`) or of some lines (`line_ids`), for 10 seconds, as XC_VM's fingerprint. Only those viewers get the re-encoded picture; then they get the plain copy again. Live TS and HLS viewers on a node only. `type`: `username` (the line's username), `session` (the first 8 characters of the connection id), `message` (the text in `message`).
+         * @description Draws a text on the picture of the live viewers of one channel (`content_id`) or of some lines (`line_ids`), for 10 seconds. Only those viewers get the re-encoded picture; then they get the plain copy again. Live TS and HLS viewers on a node only. `type`: `username` (the line's username), `session` (the first 8 characters of the connection id), `message` (the text in `message`).
          *
          *     Roles: `admin`. API key scopes: `connections:kill`.
          */
@@ -6853,7 +6853,7 @@ export interface components {
             fast_detection?: boolean;
             priority_backup?: boolean;
             is_adult?: boolean;
-            /** @description Same value on every channel. XC_VM does not require it to be unique. */
+            /** @description Same value on every channel. It does not need to be unique. */
             custom_sid?: string;
             /**
              * Format: int64
@@ -10048,15 +10048,15 @@ export interface components {
              */
             archive_quota_gb?: number;
             /**
-             * @description node runs streams and serves viewers. proxy is an edge with no ffmpeg (XC_VM proxy server): it fronts the nodes in proxy_backends, relays their live channels once and fans them out, and forwards movies, series and catch-up to them.
+             * @description node runs streams and serves viewers. proxy is an edge with no ffmpeg: it fronts the nodes in proxy_backends, relays their live channels once and fans them out, and forwards movies, series and catch-up to them.
              * @default node
              * @enum {string}
              */
             role: "node" | "proxy";
-            /** @description Proxy only. Ids of the nodes this proxy fronts (XC_VM parent_id). */
+            /** @description Proxy only. Ids of the nodes this proxy fronts. */
             proxy_backends?: number[];
             /**
-             * @description Viewers reach this node only through one of its proxies (XC_VM enable_proxy). Direct requests get the node's plain 404 Not Found, the same as an unknown path. Live, VOD, catch-up and DASH all go through the proxy. Restreamer lines skip it only when the streaming setting restreamer_bypass_proxy is on (off by default).
+             * @description Viewers reach this node only through one of its proxies. Direct requests get the node's plain 404 Not Found, the same as an unknown path. Live, VOD, catch-up and DASH all go through the proxy. Restreamer lines skip it only when the streaming setting restreamer_bypass_proxy is on (off by default).
              * @default false
              */
             require_proxy: boolean;
@@ -10528,15 +10528,15 @@ export interface components {
              */
             archive_quota_gb?: number;
             /**
-             * @description node runs streams and serves viewers. proxy is an edge with no ffmpeg (XC_VM proxy server): it fronts the nodes in proxy_backends, relays their live channels once and fans them out, and forwards movies, series and catch-up to them.
+             * @description node runs streams and serves viewers. proxy is an edge with no ffmpeg: it fronts the nodes in proxy_backends, relays their live channels once and fans them out, and forwards movies, series and catch-up to them.
              * @default node
              * @enum {string}
              */
             role: "node" | "proxy";
-            /** @description Proxy only. Ids of the nodes this proxy fronts (XC_VM parent_id). */
+            /** @description Proxy only. Ids of the nodes this proxy fronts. */
             proxy_backends?: number[];
             /**
-             * @description Viewers reach this node only through one of its proxies (XC_VM enable_proxy). Direct requests get the node's plain 404 Not Found, the same as an unknown path. Live, VOD, catch-up and DASH all go through the proxy. Restreamer lines skip it only when the streaming setting restreamer_bypass_proxy is on (off by default).
+             * @description Viewers reach this node only through one of its proxies. Direct requests get the node's plain 404 Not Found, the same as an unknown path. Live, VOD, catch-up and DASH all go through the proxy. Restreamer lines skip it only when the streaming setting restreamer_bypass_proxy is on (off by default).
              * @default false
              */
             require_proxy: boolean;
@@ -11638,13 +11638,13 @@ export interface components {
             ts_buffer_seconds?: number;
             /**
              * Format: int32
-             * @description XC_VM client_prebuffer. A new live TS viewer starts on a keyframe at least this many seconds behind live and gets that backlog at once, so the player starts without waiting. 0: the newest keyframe. The ring of every channel keeps this plus about one GOP (shared by all viewers).
+             * @description A new live TS viewer starts on a keyframe at least this many seconds behind live and gets that backlog at once, so the player starts without waiting. 0: the newest keyframe. The ring of every channel keeps this plus about one GOP (shared by all viewers).
              * @example 4
              */
             client_prebuffer_seconds?: number;
             /**
              * Format: int32
-             * @description XC_VM restreamer_prebuffer. The same for restreamer lines, small so they stay close to live.
+             * @description The same for restreamer lines, small so they stay close to live.
              * @example 1
              */
             restreamer_prebuffer_seconds?: number;
@@ -11686,13 +11686,13 @@ export interface components {
              */
             default_headers?: string;
             /**
-             * @description How viewers are spread over nodes (XC_VM split_by). connections: fewest viewers per weight. max_clients: lowest share of each node max_clients. bandwidth: lowest outgoing traffic compared with the link speed. guaranteed_bandwidth: same, compared with guaranteed_mbps. Geo and ISP rules and full nodes are applied first.
+             * @description How viewers are spread over nodes. connections: fewest viewers per weight. max_clients: lowest share of each node max_clients. bandwidth: lowest outgoing traffic compared with the link speed. guaranteed_bandwidth: same, compared with guaranteed_mbps. Geo and ISP rules and full nodes are applied first.
              * @default connections
              * @enum {string}
              */
             balance_by: "connections" | "max_clients" | "bandwidth" | "guaranteed_bandwidth";
             /**
-             * @description VOD speed limit (XC_VM vod_limit_perc and vod_bitrate_plus). After vod_limit_percent of a movie, episode or catch-up file, the node sends at the content bitrate plus vod_bitrate_plus percent. Restreamer lines are never limited. Seeks work: a range past the limit is paced from its first byte. Default false.
+             * @description VOD speed limit. After vod_limit_percent of a movie, episode or catch-up file, the node sends at the content bitrate plus vod_bitrate_plus percent. Restreamer lines are never limited. Seeks work: a range past the limit is paced from its first byte. Default false.
              * @default false
              */
             vod_speed_limit: boolean;
@@ -11709,7 +11709,7 @@ export interface components {
              */
             vod_bitrate_plus: number;
             /**
-             * @description Off by default, so restreamer lines go through the proxy like any line. When on, they play straight from a node that requires a proxy (XC_VM restreamer_bypass_proxy).
+             * @description Off by default, so restreamer lines go through the proxy like any line. When on, they play straight from a node that requires a proxy.
              * @default false
              */
             restreamer_bypass_proxy: boolean;
@@ -12076,7 +12076,7 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast, on demand only. llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
@@ -12147,7 +12147,7 @@ export interface components {
              */
             fast_detection?: boolean;
             /**
-             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start (XC_VM fps_restart). Default false.
+             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start. Default false.
              * @example false
              */
             fps_restart?: boolean;
@@ -12158,17 +12158,17 @@ export interface components {
              */
             fps_threshold?: number;
             /**
-             * @description Every 5 minutes, restart the source when no audio arrived for 10 s (XC_VM audio_restart_loss). Default false.
+             * @description Every 5 minutes, restart the source when no audio arrived for 10 s. Default false.
              * @example false
              */
             audio_restart_loss?: boolean;
             /**
-             * @description While a backup source plays, go back to a better source once it works again (XC_VM priority_backup). Default true.
+             * @description While a backup source plays, go back to a better source once it works again. Default true.
              * @example true
              */
             priority_backup?: boolean;
             /**
-             * @description Adaptive HLS (XC_VM adaptive_link): live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
+             * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [
              *       1021,
              *       1022
@@ -12273,7 +12273,7 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast, on demand only. llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
@@ -12344,7 +12344,7 @@ export interface components {
              */
             fast_detection?: boolean;
             /**
-             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start (XC_VM fps_restart). Default false.
+             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start. Default false.
              * @example false
              */
             fps_restart?: boolean;
@@ -12355,17 +12355,17 @@ export interface components {
              */
             fps_threshold?: number;
             /**
-             * @description Every 5 minutes, restart the source when no audio arrived for 10 s (XC_VM audio_restart_loss). Default false.
+             * @description Every 5 minutes, restart the source when no audio arrived for 10 s. Default false.
              * @example false
              */
             audio_restart_loss?: boolean;
             /**
-             * @description While a backup source plays, go back to a better source once it works again (XC_VM priority_backup). Default true.
+             * @description While a backup source plays, go back to a better source once it works again. Default true.
              * @example true
              */
             priority_backup?: boolean;
             /**
-             * @description Adaptive HLS (XC_VM adaptive_link): live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
+             * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [
              *       1021,
              *       1022
@@ -12617,7 +12617,7 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast, on demand only. llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
@@ -12688,7 +12688,7 @@ export interface components {
              */
             fast_detection?: boolean;
             /**
-             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start (XC_VM fps_restart). Default false.
+             * @description After 10 minutes, restart the source when its frame rate falls below fps_threshold percent of the rate at the start. Default false.
              * @example false
              */
             fps_restart?: boolean;
@@ -12699,17 +12699,17 @@ export interface components {
              */
             fps_threshold?: number;
             /**
-             * @description Every 5 minutes, restart the source when no audio arrived for 10 s (XC_VM audio_restart_loss). Default false.
+             * @description Every 5 minutes, restart the source when no audio arrived for 10 s. Default false.
              * @example false
              */
             audio_restart_loss?: boolean;
             /**
-             * @description While a backup source plays, go back to a better source once it works again (XC_VM priority_backup). Default true.
+             * @description While a backup source plays, go back to a better source once it works again. Default true.
              * @example true
              */
             priority_backup?: boolean;
             /**
-             * @description Adaptive HLS (XC_VM adaptive_link): live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
+             * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [
              *       1021,
              *       1022
@@ -13293,8 +13293,8 @@ export interface components {
              */
             notes?: string;
         };
-        /** @description Migrate from an XC_VM (or Xtream UI) MySQL database. Reseller passwords cannot be migrated (different hashing); resellers get a reset link. */
-        XcvmImportRequest: {
+        /** @description Migrate from the MySQL database of an Xtream compatible panel. Reseller passwords cannot be migrated (different hashing); resellers get a reset link. */
+        PanelImportRequest: {
             /** @example 10.0.0.5 */
             host: string;
             /**
@@ -13302,7 +13302,7 @@ export interface components {
              * @example 3306
              */
             port?: number;
-            /** @example xc_vm */
+            /** @example iptv */
             database: string;
             /** @example readonly */
             username: string;
@@ -13320,7 +13320,7 @@ export interface components {
              */
             include: ("users" | "groups" | "packages" | "lines" | "bouquets" | "categories" | "streams" | "movies" | "series" | "epg" | "blocklists")[];
             /**
-             * @description Keep XC_VM stream and line ids so existing app favourites and playlists keep working. Needs an empty catalogue.
+             * @description Keep the old stream and line ids so existing app favourites and playlists keep working. Needs an empty catalogue.
              * @default true
              */
             keep_ids: boolean;
@@ -17630,7 +17630,7 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
-    importXcvm: {
+    importPanel: {
         parameters: {
             query?: never;
             header?: never;
@@ -17639,7 +17639,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["XcvmImportRequest"];
+                "application/json": components["schemas"]["PanelImportRequest"];
             };
         };
         responses: {

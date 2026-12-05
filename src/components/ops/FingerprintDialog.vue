@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
-/** Fingerprint (as XC_VM): a text on the picture of the live viewers of one channel or one client, for 10 seconds. */
+/** Fingerprint: a text on the picture of the live viewers of one channel or one client, for 10 seconds. */
 const props = defineProps<{ target: { contentId?: number; lineId?: number; name: string } | null }>()
 const open = defineModel<boolean>('open', { default: false })
 const { t } = useI18n()

@@ -11,7 +11,7 @@ import { QK } from '../shared/lib'
 import SearchSelect from '../shared/SearchSelect.vue'
 
 /**
- * Adaptive HLS (XC_VM adaptive_link): other live channels offered as qualities of this one.
+ * Adaptive HLS: other live channels offered as qualities of this one.
  * The channel's .m3u8 then becomes a master playlist and players switch quality on their own.
  * Copy only: each quality is a channel that already exists, usually a sub channel.
  */

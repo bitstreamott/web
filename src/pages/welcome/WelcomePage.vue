@@ -57,7 +57,7 @@ const STEPS: Step[] = [
     id: 'improvements',
     facts: ['main', 'proxy', 'theft', 'archive', 'dash', 'roles', 'probe', 'scale'],
     docs: [
-      { key: 'vsXcvm', path: '/explanation/vs-xcvm' },
+      { key: 'improvements', path: '/explanation/improvements' },
       { key: 'serverTree', path: '/guides/server-tree' },
       { key: 'ai', path: '/guides/ai' },
     ],

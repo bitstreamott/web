@@ -52,7 +52,7 @@ watch(() => movie.data.value, (m) => m && resetForm({ values: toMovieForm(m) }),
 watch(id, (v) => v == null && resetForm({ values: toMovieForm() }))
 
 /**
- * How the file reaches players (XC_VM source options). Stored as
+ * How the file reaches players. Stored as
  * source_kind + direct_source; "download" is a url source plus a job that
  * copies it to a storage server after saving.
  */

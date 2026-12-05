@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { copyText } from '@/lib/ops'
 
 /**
- * Playlist download for one line, same blocks as the XC_VM modal: a custom link
+ * Playlist download for one line: a custom link
  * (format, output, content, full or short /playlist/U/P/T form), quick links
  * (M3U Plus, M3U standard, EPG) and the Xtream login.
  * Default link: M3U Plus, auto output (no `output` param), all content.

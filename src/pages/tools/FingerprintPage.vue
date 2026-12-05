@@ -12,7 +12,7 @@ import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 
-/** XC_VM fingerprint page: the live channels people watch now, one click to mark them. */
+/** Fingerprint page: the live channels people watch now, one click to mark them. */
 const { t } = useI18n()
 
 // ponytail: first 500 live viewers only (API page limit); page through the API if a panel ever has more.

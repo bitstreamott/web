@@ -64,9 +64,9 @@
       },
       "improvements": {
         "title": "Better than the old model",
-        "lede": "What changes day to day, compared to XC VM.",
+        "lede": "What changes day to day, compared to older panels.",
         "facts": {
-          "main": "The main server only runs the API and the database. In XC VM, it also streams.",
+          "main": "The main server only runs the API and the database. In older panels, it also streams.",
           "proxy": "Direct source without showing the source link or password to the client.",
           "theft": "Restream and VOD theft detection, even with direct source.",
           "archive": "Timeshift recorded on the node you choose, channel by channel.",
@@ -111,7 +111,7 @@
       "dash": "DASH",
       "tuning": "Tune CPU and memory",
       "architecture": "Architecture overview",
-      "vsXcvm": "What we improved",
+      "improvements": "What we improved",
       "serverTree": "Server tree",
       "ai": "AI explanations",
       "install": "Install your first server",

@@ -20,7 +20,7 @@ import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import SearchSelect from '@/pages/content/shared/SearchSelect.vue'
 import StrongConfirm from './StrongConfirm.vue'
 
-/** XC_VM quick_tools: one card per action, each with a plain description and a confirm. */
+/** Quick tools: one card per action, each with a plain description and a confirm. */
 const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()

@@ -64,9 +64,9 @@
       },
       "improvements": {
         "title": "Melhorias sobre o modelo antigo",
-        "lede": "O que muda no dia a dia, comparado ao XC VM.",
+        "lede": "O que muda no dia a dia, comparado aos painéis antigos.",
         "facts": {
-          "main": "O servidor principal cuida só da API e do banco. No XC VM, ele também transmite.",
+          "main": "O servidor principal cuida só da API e do banco. Nos painéis antigos, ele também transmite.",
           "proxy": "Fonte direta sem expor o link nem a senha da fonte ao cliente.",
           "theft": "Detecção de restream e de roubo de VOD, inclusive com fonte direta.",
           "archive": "Timeshift gravado no node que você escolher, canal por canal.",
@@ -111,7 +111,7 @@
       "dash": "DASH",
       "tuning": "Ajustar CPU e memória",
       "architecture": "Visão geral da arquitetura",
-      "vsXcvm": "O que melhoramos",
+      "improvements": "O que melhoramos",
       "serverTree": "Árvore de servidores",
       "ai": "Explicações com IA",
       "install": "Instalar o primeiro servidor",

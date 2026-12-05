@@ -17,7 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import ItemPicker from './ItemPicker.vue'
 import StrongConfirm from './StrongConfirm.vue'
 
-/** XC_VM mass_delete: one tab per type, delete the selection or everything, behind the strong confirm. */
+/** Mass delete: one tab per type, delete the selection or everything, behind the strong confirm. */
 const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()

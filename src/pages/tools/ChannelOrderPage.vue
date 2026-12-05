@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import ReorderList from '@/pages/content/shared/ReorderList.vue'
 
-/** XC_VM channel_order: the order players see in player_api, get.php and M3U, globally or per category. */
+/** Channel order: the order players see in player_api, get.php and M3U, globally or per category. */
 type Kind = 'live' | 'radio' | 'movie'
 const { t } = useI18n()
 const auth = useAuthStore()

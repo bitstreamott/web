@@ -2325,7 +2325,7 @@
         "read": "Ver quem mudou o quê."
       },
       "imports": {
-        "write": "Importar listas M3U e dados do XC_VM."
+        "write": "Importar listas M3U e dados de outros painéis."
       },
       "system": {
         "read": "Ver a licença e detalhes do sistema."

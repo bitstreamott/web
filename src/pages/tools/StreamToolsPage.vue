@@ -18,7 +18,7 @@ import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 
-/** XC_VM stream_tools: DNS (source) replacement and actions on every stream that matches a filter. */
+/** Stream tools: DNS (source) replacement and actions on every stream that matches a filter. */
 const { t } = useI18n()
 const fmt = useFormat()
 

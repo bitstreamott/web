@@ -24,7 +24,7 @@ import { useAuthStore } from '@/stores/auth'
 import ItemPicker from './ItemPicker.vue'
 
 /**
- * XC_VM stream_mass / movie_mass / series_mass / episodes_mass. Tick "Change" on a field to
+ * Mass edit of streams, movies, series and episodes. Tick "Change" on a field to
  * send it; unticked fields stay as they are. Lists (bouquets, nodes) add, remove or replace.
  * The work goes to the type's bulk endpoint ("update" action), 500 ids per call.
  */
