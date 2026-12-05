@@ -38,7 +38,7 @@ watchEffect((onCleanup) => {
     <header :class="['flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', pinned ? 'pb-4' : 'pb-6']">
       <div class="min-w-0">
         <Skeleton v-if="loading" class="h-8 w-48 max-w-full" />
-        <h1 v-else class="text-2xl font-semibold tracking-[-0.02em] text-foreground">{{ title }}</h1>
+        <h1 v-else class="text-[28px] leading-tight font-bold tracking-[-0.025em] text-foreground md:text-[32px]">{{ title }}</h1>
         <p v-if="description" class="mt-1 text-sm text-muted-foreground">{{ description }}</p>
         <slot name="meta" />
       </div>

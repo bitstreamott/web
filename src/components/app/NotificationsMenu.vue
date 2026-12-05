@@ -30,7 +30,7 @@ function openItem(n: AppNotification) {
       <Button
         variant="ghost"
         size="icon"
-        class="relative size-9"
+        class="relative size-10 rounded-full border bg-card"
         data-tour="alerts"
         :aria-label="store.unread ? t('shell.notificationsUnread', { count: store.unread }, store.unread) : t('shell.notifications')"
       >

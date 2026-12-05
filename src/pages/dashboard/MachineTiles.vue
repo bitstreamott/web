@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { Server, ServerCog } from '@lucide/vue'
 import { dashboardApi } from '@/api/ops'
 import type { Machine } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
@@ -89,13 +90,16 @@ const status = (m: Machine) => (m.online ? 'online' : nodeStatus(m.status === 'o
       :to="m.link ?? undefined"
       :class="[
         tileClass,
-        'flex min-w-0 flex-col gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10',
+        'flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground',
         m.link &&
-          'transition-colors hover:bg-accent/25 hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          'transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-[0_6px_20px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       ]"
     >
       <header class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
+        <span class="grid size-9 shrink-0 place-items-center rounded-full border text-foreground/80" aria-hidden="true">
+          <component :is="m.kind === 'control' ? ServerCog : Server" class="size-[18px]" />
+        </span>
+        <div class="min-w-0 flex-1">
           <span class="flex flex-wrap gap-1">
             <span
               v-for="k in m.roles?.length ? m.roles : [m.kind]"

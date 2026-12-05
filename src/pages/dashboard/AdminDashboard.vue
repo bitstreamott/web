@@ -258,6 +258,7 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
         :hint="t('ops.dash.vs24h')"
         :icon="Gauge"
         :spark="spark(d?.bandwidth_24h)"
+        highlight
       />
       <StatCard
         :class="KPI"

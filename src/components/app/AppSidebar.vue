@@ -42,14 +42,14 @@ const activePath = computed(() => {
 <template>
   <Sidebar collapsible="icon" data-tour="sidebar" :aria-label="t('shell.mainNav')">
     <SidebarHeader class="h-14 justify-center px-3 group-data-[collapsible=icon]:px-2">
-      <RouterLink to="/" class="flex items-center rounded-lg" :aria-label="t('shell.home')">
+      <RouterLink to="/" class="flex items-center rounded-xl group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none border bg-card px-2.5 py-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]" :aria-label="t('shell.home')">
         <ServiceMark v-if="state === 'collapsed' && !peek && !isMobile" class="size-8" />
         <ServiceLogo v-else size="sm" />
       </RouterLink>
     </SidebarHeader>
     <SidebarContent class="gap-0 pb-4">
       <SidebarGroup v-for="g in groups" :key="g.id" class="py-1.5">
-        <SidebarGroupLabel class="text-[11px] font-semibold tracking-wide text-sidebar-foreground/60 uppercase">
+        <SidebarGroupLabel class="text-[11px] font-semibold tracking-[0.08em] text-sidebar-foreground/60 uppercase">
           {{ t(`navGroup.${g.id}`) }}
         </SidebarGroupLabel>
         <SidebarMenu class="gap-0.5">
@@ -58,7 +58,7 @@ const activePath = computed(() => {
               as-child
               :is-active="activePath === item.path"
               :tooltip="t(navLabelKey(item.name, auth.role))"
-              class="h-8 font-medium text-sidebar-foreground/85 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:shadow-[inset_2px_0_0_var(--sidebar-primary)]"
+              class="h-10 gap-3 rounded-lg px-3 font-medium text-sidebar-foreground/85 group-data-[collapsible=icon]:px-2 [&>svg]:size-[18px] data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-[0_6px_16px_-10px_var(--sidebar-primary)] data-[active=true]:hover:bg-sidebar-primary data-[active=true]:hover:text-sidebar-primary-foreground"
             >
               <RouterLink
                 :to="item.path"

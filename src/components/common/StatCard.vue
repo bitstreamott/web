@@ -21,6 +21,8 @@ const props = defineProps<{
   spark?: number[]
   to?: RouteLocationRaw
   loading?: boolean
+  /** Filled brand tile: use for the one figure that matters most on the page. */
+  highlight?: boolean
 }>()
 
 const { t } = useI18n()
@@ -33,22 +35,32 @@ const good = computed(() => (props.delta ?? 0) >= 0 !== Boolean(props.invertDelt
     :is="to ? RouterLink : 'div'"
     :to="to"
     :class="[
-      'group relative flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground',
-      to && 'transition-colors hover:border-primary/30 hover:bg-accent/25',
+      'group relative flex flex-col gap-3 rounded-xl border p-5',
+      highlight ? 'border-primary/15 bg-highlight text-highlight-foreground' : 'bg-card text-card-foreground',
+      to && 'transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-[0_6px_20px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)]',
     ]"
   >
-    <div class="flex items-center justify-between gap-2">
-      <span class="text-[13px] font-medium text-muted-foreground">{{ label }}</span>
-      <component :is="icon" v-if="icon" class="size-4 text-muted-foreground" aria-hidden="true" />
+    <div class="flex items-center gap-2.5">
+      <span
+        v-if="icon"
+        :class="[
+          'grid size-9 shrink-0 place-items-center rounded-full border',
+          highlight ? 'border-current/25' : 'bg-card text-foreground/80',
+        ]"
+        aria-hidden="true"
+      >
+        <component :is="icon" class="size-[18px]" />
+      </span>
+      <span :class="['min-w-0 truncate text-[13px] font-medium', highlight ? 'opacity-85' : 'text-muted-foreground']">{{ label }}</span>
     </div>
     <!-- Value + hint row, same heights as the loaded tile. -->
     <template v-if="loading">
-      <Skeleton class="h-[26px] w-24" />
+      <Skeleton class="h-[30px] w-24" />
       <span class="sr-only">{{ t('common.loading') }}</span>
       <Skeleton class="h-4 w-28 max-w-full" />
     </template>
     <template v-else>
-      <div class="truncate text-[26px] leading-none font-semibold tracking-[-0.03em] tabular">{{ value }}</div>
+      <div class="truncate text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular">{{ value }}</div>
       <div class="flex items-end justify-between gap-3">
         <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
           <span
@@ -60,7 +72,7 @@ const good = computed(() => (props.delta ?? 0) >= 0 !== Boolean(props.invertDelt
             <span class="sr-only">{{ delta >= 0 ? t('stat.up') : t('stat.down') }}</span>
             {{ fmt.percent(Math.abs(delta)) }}
           </span>
-          <span v-if="hint" class="text-muted-foreground">{{ hint }}</span>
+          <span v-if="hint" :class="highlight ? 'opacity-85' : 'text-muted-foreground'">{{ hint }}</span>
         </div>
         <Sparkline v-if="spark" :data="spark" :tone="good ? 'primary' : 'destructive'" class="shrink-0" />
       </div>

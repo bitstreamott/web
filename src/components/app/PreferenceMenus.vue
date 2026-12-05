@@ -23,7 +23,7 @@ const flipTheme = () => toggleTheme(mode)
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost" size="icon" class="size-9" :aria-label="t('shell.language')">
+      <Button variant="ghost" size="icon" class="size-10 rounded-full border bg-card" :aria-label="t('shell.language')">
         <Languages />
       </Button>
     </DropdownMenuTrigger>
@@ -37,7 +37,7 @@ const flipTheme = () => toggleTheme(mode)
   </DropdownMenu>
 
   <!-- One click flips light and dark. -->
-  <Button variant="ghost" size="icon" class="size-9" :aria-label="t('shell.theme')" @click="flipTheme()">
+  <Button variant="ghost" size="icon" class="size-10 rounded-full border bg-card" :aria-label="t('shell.theme')" @click="flipTheme()">
     <Sun class="dark:hidden" /><Moon class="hidden dark:block" />
   </Button>
 </template>
