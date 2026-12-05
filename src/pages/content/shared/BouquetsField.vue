@@ -8,7 +8,7 @@ import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { membershipApi } from '@/api/content'
 import type { MembershipKind } from '@/api/types'
-import { QK, useBouquets } from './lib'
+import { QK, invalidateBouquets, useBouquets } from './lib'
 
 /**
  * Bouquets that contain this item: a search box with chips and checkmarks. The parent calls save(id)
@@ -50,7 +50,7 @@ async function save(id: number) {
   const saved = await membershipApi.set(props.kind, id, picked.value)
   qc.setQueryData([QK, 'membership', props.kind, id], saved)
   baseline.value = JSON.stringify([...saved].sort())
-  void qc.invalidateQueries({ queryKey: [QK, 'bouquets'] })
+  void invalidateBouquets(qc)
 }
 defineExpose({ save, dirty })
 </script>

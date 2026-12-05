@@ -12,7 +12,6 @@ import FormInput from '@/components/form/FormInput.vue'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
 import { zodForm } from '@/lib/zod-form'
@@ -22,7 +21,7 @@ import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import EditorShell from '../shared/EditorShell.vue'
 import ImageField from '../shared/ImageField.vue'
 import ProbeView from '../shared/ProbeView.vue'
-import { QK, useCategories, useAccountCreate, useCategoryCreate, useEditorGuard, useNodes, useSourceAccounts } from '../shared/lib'
+import { QK, useCategories, useCategoryCreate, useEditorGuard, useNodes } from '../shared/lib'
 import { NONE } from '../streams/form'
 import BouquetsField from '../shared/BouquetsField.vue'
 import FieldToggle from '../shared/FieldToggle.vue'
@@ -44,9 +43,6 @@ const movie = useQuery({ queryKey: computed(() => [QK, 'movie', id.value]), quer
 const categories = useCategories('movie')
 const newCategory = useCategoryCreate('movie')
 const nodes = useNodes()
-const accounts = useSourceAccounts()
-const accountMax = ref<number | string>(0)
-const newAccount = useAccountCreate(accountMax)
 
 const { values, meta, resetForm, handleSubmit, isSubmitting, setFieldValue } = useForm<MovieForm>({
   validationSchema: zodForm(movieSchema),
@@ -96,10 +92,6 @@ const categoryOptions = computed(() => [none.value, ...(categories.data.value ??
 const storageOptions = computed(() => [
   { value: NONE, label: t('content.vod.pickStorage') },
   ...(nodes.data.value ?? []).filter((n) => n.is_storage).map((n) => ({ value: String(n.id), label: n.name || n.hostname })),
-])
-const accountOptions = computed(() => [
-  { value: NONE, label: t('content.sources.noAccount') },
-  ...(accounts.data.value ?? []).map((a) => ({ value: String(a.id), label: a.name })),
 ])
 
 const save = handleSubmit(
@@ -233,15 +225,6 @@ const sections = computed(() => [
             <option v-for="o in storageOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </div>
-        <FormEntityPicker v-if="values.source_kind === 'url'" name="account_id" :label="t('content.sources.account')" :description="t('content.sources.accountHint')" :options="accountOptions" :create="newAccount">
-          <template #create-fields>
-            <div class="flex flex-col gap-1.5">
-              <label :for="'new-account-max'" class="text-sm font-medium">{{ t('content.sources.maxConnections') }}</label>
-              <Input :id="'new-account-max'" v-model="accountMax" type="number" min="0" inputmode="numeric" class="h-11 md:h-9" :aria-describedby="`${'new-account-max'}-hint`" />
-              <p :id="`${'new-account-max'}-hint`" class="text-[13px] text-muted-foreground">{{ t('content.sources.maxConnectionsHint') }}</p>
-            </div>
-          </template>
-        </FormEntityPicker>
       </div>
       <FormInput
         name="source_url"

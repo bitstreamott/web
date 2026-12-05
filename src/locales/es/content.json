@@ -302,8 +302,8 @@
         "hint": "El más compatible. Reempaqueta el stream en HLS y TS."
       },
       "llod": {
-        "name": "LLOD",
-        "hint": "Abre más rápido y usa menos CPU. Solo para fuentes HTTP TS."
+        "name": "LLOD sin FFmpeg",
+        "hint": "El servidor lee la fuente directamente, sin FFmpeg. Abre más rápido y usa menos CPU. Solo fuentes HTTP TS. Igual al LLOD 2 de XC_VM."
       },
       "direct": {
         "name": "Directo",
@@ -311,7 +311,14 @@
       },
       "llodNotHttp": "LLOD necesita fuentes HTTP TS. Una de las fuentes no es HTTP TS.",
       "llodProbeNo": "La última prueba muestra que esta fuente no es HTTP TS, así que LLOD no funcionará.",
-      "directWarning": "En modo Directo no aplican los límites ni las estadísticas, y el cliente ve la URL de la fuente."
+      "directWarning": "En modo Directo no aplican los límites ni las estadísticas, y el cliente ve la URL de la fuente.",
+      "llodLabel": "LLOD (abrir más rápido)",
+      "llodOff": "Apagado",
+      "llodOffHint": "El canal abre con FFmpeg normal.",
+      "llod_ffmpeg": {
+        "name": "LLOD con FFmpeg",
+        "hint": "FFmpeg abre la fuente sin un análisis largo. Funciona con cualquier fuente. Igual al LLOD 1 de XC_VM."
+      }
     },
     "onDemand": {
       "hint": "Ejecutar el canal solo mientras alguien mira.",

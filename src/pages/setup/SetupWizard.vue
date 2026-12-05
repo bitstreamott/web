@@ -118,7 +118,7 @@ const { values, validateField, setFieldValue, setFieldError, handleSubmit, isSub
     first_node: { mode: 'local' as 'local' | 'later' },
     server: { db: 'local' as 'local' | 'external', db_url: '', db_direct_url: '', pgbouncer: false, redis: 'local' as 'local' | 'external', redis_addr: '', redis_user: '', redis_password: '', redis_tls: false },
     security: 'on' as 'on' | 'skip',
-    cloudflare: { email: '', api_token: '', zone_id: '', panel_proxied: true, node_sub: '', node_proxied: false, ipv4: '', ipv6: '' },
+    cloudflare: { email: '', api_token: '', zone_id: '', panel_proxied: true, node_sub: 's1', node_proxied: true, ipv4: '', ipv6: '' },
   },
 })
 
@@ -130,13 +130,16 @@ const localInstalled = computed(() => DEMO || status.data.value?.local_node_avai
 const localAvailable = computed(() => localInstalled.value || canProvision.value)
 // Steps that must succeed before Continue (install steps run on this server).
 const stepOk = ref({ server: false, node: false, security: false })
+const domainsOk = ref(false)
 const blocked = computed(
   () =>
     (step.value === 'server' && !stepOk.value.server) ||
     (step.value === 'node' && values.first_node?.mode === 'local' && !localInstalled.value && !stepOk.value.node) ||
     (step.value === 'security' && values.security === 'on' && !stepOk.value.security) ||
     // Leaving Cloudflare needs its test passed: the firewall step comes after it.
-    (step.value === 'cloudflare' && lastStep.value !== 'cloudflare' && !canFinish.value),
+    (step.value === 'cloudflare' && lastStep.value !== 'cloudflare' && !canFinish.value) ||
+    // Domains: save, then wait for the DNS check, so the links on the last step use the domains.
+    (step.value === 'domains' && !DEMO && !domainsOk.value),
 )
 // Setup finishes on the firewall step, or on Cloudflare when this server cannot run install steps.
 const lastStep = computed<Step>(() => (skipStep('security') ? 'cloudflare' : 'security'))
@@ -649,7 +652,7 @@ const cardBase =
             </template>
 
             <template v-else-if="step === 'domains'">
-              <DomainsPlanCard v-if="!DEMO" :suggest-panel="panelHost" :suggest-client="clientHost" />
+              <DomainsPlanCard v-if="!DEMO" :suggest-panel="panelHost" :suggest-client="clientHost" @verified="domainsOk = true" />
             </template>
 
             <template v-else-if="step === 'done'">

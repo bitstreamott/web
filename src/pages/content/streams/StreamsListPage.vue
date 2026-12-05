@@ -156,7 +156,7 @@ function statusTitle(s: Stream) {
 const modeIcons = (s: Stream) => [
   s.on_demand ? { icon: Clock, label: t('content.fields.onDemand') } : { icon: Always, label: t('content.streams.always') },
   ...(kind.value === 'live'
-    ? [{ icon: s.mode === 'llod' ? Zap : s.mode === 'direct' ? MoveUpRight : Cpu, label: t(`content.mode.${s.mode ?? 'ffmpeg'}.name`) }]
+    ? [{ icon: s.mode === 'llod' || s.mode === 'llod_ffmpeg' ? Zap : s.mode === 'direct' ? MoveUpRight : Cpu, label: t(`content.mode.${s.mode ?? 'ffmpeg'}.name`) }]
     : []),
 ]
 
@@ -215,7 +215,7 @@ const healthOptions = computed(() => [
   { value: 'red', label: t('content.health.red') },
   { value: 'grey', label: t('content.health.grey') },
 ])
-const modeOptions = computed(() => (['ffmpeg', 'llod', 'direct'] as const).map((m) => ({ value: m, label: t(`content.mode.${m}.name`) })))
+const modeOptions = computed(() => (['ffmpeg', 'llod_ffmpeg', 'llod', 'direct'] as const).map((m) => ({ value: m, label: t(`content.mode.${m}.name`) })))
 const categoryOptions = computed(() => (categories.data.value ?? []).map((c) => ({ value: String(c.id), label: c.name })))
 const nodeOptions = computed(() => (nodes.data.value ?? []).map((n) => ({ value: String(n.id), label: n.name || n.hostname })))
 

@@ -9,7 +9,7 @@
       "title": "Cómo lo recomendamos",
       "min": "Al menos 2 dominios: uno para el admin y otro para clientes y streaming.",
       "ideal": "Lo ideal son 3 dominios. Uno para el admin, uno para la API de clientes y uno para el streaming.",
-      "proxy": "Activa el proxy de Cloudflare en el panel y en la API de clientes. Déjalo apagado en el streaming."
+      "proxy": "Activa el proxy de Cloudflare en el panel, en la API de clientes y en el streaming. Oculta la IP de los servidores."
     },
     "hosting": {
       "label": "Dónde se sirve el panel",
@@ -40,13 +40,11 @@
       "admin_proxied": "Proxy de Cloudflare en el panel",
       "admin_proxiedHint": "Oculta la IP del servidor y bloquea ataques.",
       "client_proxied": "Proxy de Cloudflare en la API de clientes",
-      "client_proxiedHint": "Protege inicios de sesión y listas. Los streams siguen yendo directo a los servidores.",
-      "client_api_on_admin_hosts": "Responder a las apps también en la dirección admin",
-      "client_api_on_admin_hostsHint": "Apagado es más seguro. Actívalo solo si apps antiguas aún usan la dirección admin."
+      "client_proxiedHint": "Protege inicios de sesión y listas. Los streams siguen yendo directo a los servidores."
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Cada servidor tiene su propio dominio. Cámbialo en la página del servidor. Deja el proxy de Cloudflare apagado.",
+      "hint": "Cada servidor tiene su propio dominio. Cámbialo en la página del servidor. Recomendamos el proxy de Cloudflare activado para proteger tus datos, aunque no esté hecho para video.",
       "none": "Todavía no hay servidores.",
       "noDomain": "sin dominio todavía"
     },
@@ -77,6 +75,7 @@
       "title": "Revisión de DNS",
       "button": "Revisar DNS",
       "ok": "Apunta a {ips}.",
+      "okProxied": "Pasa por Cloudflare. La IP del servidor queda oculta.",
       "missing": "Todavía no aparece en el DNS. Los registros nuevos pueden tardar unos minutos.",
       "proxy_off": "Encontrado ({ips}), pero el proxy de Cloudflare está apagado.",
       "proxy_on": "Encontrado, pero pasa por el proxy de Cloudflare. Apaga el proxy en el streaming."

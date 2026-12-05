@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
-import { QK, moveItem, useBouquets } from '../shared/lib'
+import { QK, invalidateBouquets, moveItem, useBouquets } from '../shared/lib'
 import ReorderList from '../shared/ReorderList.vue'
 
 /** Bouquets are the channel packs lines and plans give access to. Order is the order apps show. */
@@ -33,7 +33,10 @@ const reorder = useMutation({
     return { prev }
   },
   onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
-  onSuccess: () => toast.success(t('content.bouquets.reordered')),
+  onSuccess: () => {
+    toast.success(t('content.bouquets.reordered'))
+    void invalidateBouquets(qc)
+  },
 })
 const newName = ref('')
 const create = useMutation({
@@ -41,7 +44,7 @@ const create = useMutation({
   onSuccess: (b) => {
     toast.success(t('content.bouquets.created', { name: b.name }))
     newName.value = ''
-    void qc.invalidateQueries({ queryKey: key })
+    void invalidateBouquets(qc)
     void router.push(`/bouquets/${b.id}`)
   },
 })
@@ -49,7 +52,7 @@ async function remove(b: Bouquet) {
   if (await confirm({ title: t('content.bouquets.confirmDelete', { name: b.name }), description: t('content.bouquets.confirmDeleteBody'), confirmText: t('content.bouquets.delete'), destructive: true })) {
     await bouquetsApi.remove(b.id)
     toast.success(t('content.editor.deleted', { name: b.name }))
-    void qc.invalidateQueries({ queryKey: key })
+    void invalidateBouquets(qc)
   }
 }
 const summary = (b: Bouquet) =>

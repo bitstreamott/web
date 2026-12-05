@@ -20,9 +20,10 @@ const rows = computed(() => {
     key: `${l.key}-${l.node_id ?? ''}-${l.url}`,
     label: l.key === 'node' ? t('domainsPlan.links.node', { name: l.name ?? '' }) : t(`domainsPlan.links.${l.key}`),
     url: l.url,
-    open: l.key === 'admin_panel',
+    // The panel's Open goes straight to the sign in screen (the URL ends with /).
+    open: l.key === 'admin_panel' ? `${l.url}welcome` : '',
   }))
-  if (DOCS_URL) out.push({ key: 'docs', label: t('domainsPlan.links.docs'), url: DOCS_URL, open: true })
+  if (DOCS_URL) out.push({ key: 'docs', label: t('domainsPlan.links.docs'), url: DOCS_URL, open: DOCS_URL })
   return out
 })
 </script>
@@ -39,12 +40,11 @@ const rows = computed(() => {
         <Skeleton v-for="i in 4" :key="i" class="h-9 w-full" />
       </template>
       <template v-else>
-        <div v-for="r in rows" :key="r.key" class="flex items-end gap-2">
-          <CopyField :label="r.label" :value="r.url" mono class="min-w-0 flex-1" />
-          <Button v-if="r.open" as="a" :href="r.url" target="_blank" rel="noopener" variant="outline" class="h-10 md:h-9">
+        <CopyField v-for="r in rows" :key="r.key" :label="r.label" :value="r.url" mono :no-copy="Boolean(r.open)">
+          <Button v-if="r.open" as="a" :href="r.open" target="_blank" rel="noopener" variant="outline" class="h-10">
             <ExternalLink aria-hidden="true" /> {{ t('domainsPlan.links.open') }}
           </Button>
-        </div>
+        </CopyField>
       </template>
     </CardContent>
   </Card>

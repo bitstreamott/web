@@ -66,7 +66,8 @@
       "reseller": "Registros de revendedores",
       "credits": "Registros de créditos",
       "notes": "Notas",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "raw": "Registros sin procesar"
     },
     "col": {
       "started_at": "Inicio",
@@ -289,6 +290,32 @@
       "catalog_dump": "{value} listas completas en 24 horas. Límite: {limit} por día.",
       "parallel_ranges": "{value} conexiones al mismo título al mismo tiempo. Límite: {limit}.",
       "fast_download": "Descargó a {value} Mbit/s. Límite: {limit} Mbit/s."
+    },
+    "raw": {
+      "source": "Origen",
+      "file": "Archivo",
+      "lines": "Líneas",
+      "lastLines": "Últimas {n}",
+      "search": "Filtrar líneas",
+      "refresh": "Actualizar",
+      "content": "Contenido del log",
+      "access": "Accesos",
+      "postgres": "PostgreSQL",
+      "empty": "Ninguna línea.",
+      "hint": {
+        "access": "Cada solicitud al panel, a la API admin y a la API de clientes, como el access_log de nginx. Un archivo por día, guardado 14 días. Las contraseñas y el código de acceso aparecen como ***.",
+        "postgres": "El log de PostgreSQL de este servidor, tal como lo escribe el sistema. El sistema hace la rotación."
+      },
+      "problem": {
+        "none": {
+          "access": "Aún no hay accesos registrados.",
+          "postgres": "No hay log de PostgreSQL en este servidor. La base de datos puede estar en otro servidor."
+        },
+        "no_permission": {
+          "access": "Sin permiso para leer este archivo.",
+          "postgres": "El panel no puede leer el log de PostgreSQL. Actualiza la instalación para aplicar el permiso."
+        }
+      }
     }
   }
 }

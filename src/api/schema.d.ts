@@ -5045,6 +5045,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/logs/raw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Raw log file
+         * @description The end of a raw log file, as written on disk. `access`: one line per request to the panel, admin API and client API (nginx combined format plus seconds taken and host), one file per day, kept 14 days, credentials in URLs masked. `postgres`: the log of the local PostgreSQL (rotated by the system). Lines are oldest first.
+         *
+         *     Roles: `admin`. API key scopes: `logs:read`.
+         */
+        get: operations["getRawLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/logs/settings": {
         parameters: {
             query?: never;
@@ -6019,6 +6041,20 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        RawLog: {
+            /** @enum {string} */
+            source: "access" | "postgres";
+            /** @description Readable files, newest first. */
+            files: string[];
+            /** @description The file shown. Empty when there is none. */
+            file: string;
+            lines: string[];
+            /**
+             * @description `none`: no file yet, or PostgreSQL runs on another server. `no_permission`: bs-control cannot read the PostgreSQL log (it needs the `adm` group).
+             * @enum {string}
+             */
+            problem: "" | "none" | "no_permission";
+        };
         LogsStatus: {
             writer: {
                 queued: number;
@@ -6785,7 +6821,7 @@ export interface components {
             on_demand?: boolean;
             idle_timeout_s?: number;
             /** @enum {string} */
-            mode?: "ffmpeg" | "llod" | "direct";
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /** @enum {string} */
             dash_output?: "off" | "on" | "all_qualities";
             archive_enabled?: boolean;
@@ -9294,8 +9330,11 @@ export interface components {
              * @example ffmpeg
              * @enum {string}
              */
-            mode?: "ffmpeg" | "llod" | "direct";
-            /** @default true */
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
+            /**
+             * @description Ignored. Imported channels are always on demand.
+             * @default true
+             */
             on_demand: boolean;
             /** @description Assign live streams to these nodes as roots. */
             node_ids?: number[];
@@ -11560,7 +11599,7 @@ export interface components {
              * @example ffmpeg
              * @enum {string}
              */
-            default_mode?: "ffmpeg" | "llod" | "direct";
+            default_mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /** @example true */
             default_on_demand?: boolean;
             /**
@@ -12013,11 +12052,11 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
-            mode?: "ffmpeg" | "llod" | "direct";
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /**
              * @description Start on first viewer, stop after idle_timeout_s without viewers.
              * @default false
@@ -12210,11 +12249,11 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
-            mode?: "ffmpeg" | "llod" | "direct";
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /**
              * @description Start on first viewer, stop after idle_timeout_s without viewers.
              * @default false
@@ -12554,11 +12593,11 @@ export interface components {
              */
             epg_channel_id?: number | null;
             /**
-             * @description ffmpeg: ffmpeg copy (default). llod: Go relay without ffmpeg, HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
+             * @description ffmpeg: ffmpeg copy (default). llod_ffmpeg: ffmpeg tuned to open fast (XC_VM llod=1), on demand only. llod: Go relay without ffmpeg (XC_VM llod=2), HTTP MPEG-TS sources only, fastest to open. direct: clients are redirected to the source, no limits or stats.
              * @example ffmpeg
              * @enum {string}
              */
-            mode?: "ffmpeg" | "llod" | "direct";
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /**
              * @description Start on first viewer, stop after idle_timeout_s without viewers.
              * @default false
@@ -15751,7 +15790,7 @@ export interface operations {
                 parent_id?: number;
                 /** @description Filter by health color. */
                 health?: "green" | "yellow" | "red" | "grey";
-                mode?: "ffmpeg" | "llod" | "direct";
+                mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
                 /** @description `mapped` or `unmapped`. */
                 epg?: "mapped" | "unmapped";
             };
@@ -22513,6 +22552,37 @@ export interface operations {
                     "application/json": components["schemas"]["LogsStatus"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getRawLog: {
+        parameters: {
+            query?: {
+                source?: "access" | "postgres";
+                /** @description One of `files`. Default the newest. */
+                file?: string;
+                lines?: number;
+                /** @description Only lines that contain this text (case insensitive). */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RawLog"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];

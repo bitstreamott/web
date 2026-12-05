@@ -211,6 +211,7 @@ export type LogDetectionSummary = S['DetectionSummary']
 export type LogNote = S['LogNote']
 export type LogSettings = S['LogSettings']
 export type LogsStatus = S['LogsStatus']
+export type RawLog = S['RawLog']
 export type LogAiRequest = S['LogAiRequest']
 
 // Domains plan (admin/domains)

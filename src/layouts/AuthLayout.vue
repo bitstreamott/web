@@ -3,24 +3,28 @@
 // background. Nothing here names Bitstream (the panel itself carries the
 // "Made with Bitstream" footer once signed in).
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import PreferenceMenus from '@/components/app/PreferenceMenus.vue'
 import AuthPanel from '@/components/auth/AuthPanel.vue'
 import ServiceLogo from '@/components/brand/ServiceLogo.vue'
 import { useBranding } from '@/composables/useBranding'
 
+const { t } = useI18n()
 const { brand, name, background } = useBranding()
 const layout = computed(() => brand.value?.login_layout ?? 'split')
 const title = computed(() => brand.value?.login_title || name.value)
 const tagline = computed(() => brand.value?.login_tagline ?? '')
 const notice = computed(() => brand.value?.login_notice ?? '')
 const footer = computed(() => brand.value?.login_footer ?? '')
+// Until the owner sets login texts or a background, the original welcome texts show.
+const stock = computed(() => !brand.value?.login_title && !tagline.value && !background.value)
 </script>
 
 <template>
   <!-- Split: background and texts on one side, form on the other. -->
   <div v-if="layout === 'split'" class="grid min-h-dvh bg-background md:grid-cols-[2fr_3fr] lg:grid-cols-2">
     <!-- Phones: a short band of the background. Tablet and up: the full panel, pinned while the form scrolls. -->
-    <AuthPanel class="h-24 md:sticky md:top-0 md:h-dvh" :image="background" :title="title" :tagline="tagline" />
+    <AuthPanel class="h-24 md:sticky md:top-0 md:h-dvh" :image="background" :title="title" :tagline="tagline" :stock="stock" />
     <div class="flex min-w-0 flex-col">
       <header class="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <ServiceLogo />
@@ -30,7 +34,7 @@ const footer = computed(() => brand.value?.login_footer ?? '')
         <RouterView />
         <p v-if="notice" class="mt-6 w-full max-w-sm text-center text-sm whitespace-pre-line text-muted-foreground">{{ notice }}</p>
       </main>
-      <footer v-if="footer" class="px-4 pb-6 text-center text-xs text-muted-foreground">{{ footer }}</footer>
+      <footer v-if="footer || stock" class="px-4 pb-6 text-center text-xs text-muted-foreground">{{ footer || t('auth.footer') }}</footer>
     </div>
   </div>
 

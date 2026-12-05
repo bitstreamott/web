@@ -9,7 +9,7 @@
       "title": "Como recomendamos",
       "min": "No mínimo 2 domínios: um para o admin, outro para clientes e streaming.",
       "ideal": "O ideal são 3 domínios. Um para o admin, um para a API de clientes, um para o streaming.",
-      "proxy": "Ligue o proxy da Cloudflare no painel e na API de clientes. Deixe desligado no streaming."
+      "proxy": "Ligue o proxy da Cloudflare no painel, na API de clientes e no streaming. Ele esconde o IP dos servidores."
     },
     "hosting": {
       "label": "Onde o painel fica",
@@ -40,13 +40,11 @@
       "admin_proxied": "Proxy da Cloudflare no painel",
       "admin_proxiedHint": "Esconde o IP do servidor e bloqueia ataques.",
       "client_proxied": "Proxy da Cloudflare na API de clientes",
-      "client_proxiedHint": "Protege logins e listas. Os streams continuam indo direto aos servidores.",
-      "client_api_on_admin_hosts": "Responder apps também no endereço admin",
-      "client_api_on_admin_hostsHint": "Desligado é mais seguro. Ligue só se apps antigos ainda usam o endereço admin."
+      "client_proxiedHint": "Protege logins e listas. Os streams continuam indo direto aos servidores."
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Cada servidor tem o próprio domínio. Mude na página do servidor. Deixe o proxy da Cloudflare desligado.",
+      "hint": "Cada servidor tem o próprio domínio. Mude na página do servidor. Recomendamos o proxy da Cloudflare ligado para proteger seus dados, mesmo não sendo feito para vídeo.",
       "none": "Nenhum servidor ainda.",
       "noDomain": "sem domínio ainda"
     },
@@ -77,6 +75,7 @@
       "title": "Verificação de DNS",
       "button": "Verificar DNS",
       "ok": "Aponta para {ips}.",
+      "okProxied": "Passa pela Cloudflare. O IP do servidor fica escondido.",
       "missing": "Ainda não aparece no DNS. Registros novos podem levar alguns minutos.",
       "proxy_off": "Encontrado ({ips}), mas o proxy da Cloudflare está desligado.",
       "proxy_on": "Encontrado, mas passa pelo proxy da Cloudflare. Desligue o proxy no streaming."

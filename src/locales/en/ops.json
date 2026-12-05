@@ -1438,8 +1438,10 @@
           "default_mode": {
             "ffmpeg": "FFmpeg",
             "ffmpegHint": "Most compatible. Repackages the stream to HLS and TS.",
-            "llod": "LLOD",
-            "llodHint": "Fastest start, lowest CPU. Only for HTTP TS sources.",
+            "llod_ffmpeg": "LLOD with FFmpeg",
+            "llod_ffmpegHint": "FFmpeg opens the source without a long analysis. On demand channels only.",
+            "llod": "LLOD without FFmpeg",
+            "llodHint": "The server reads the source itself, without FFmpeg. HTTP TS sources and on demand channels only.",
             "direct": "Direct",
             "directHint": "Clients are sent straight to the source. No load on your servers."
           }

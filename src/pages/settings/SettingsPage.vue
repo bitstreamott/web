@@ -102,7 +102,7 @@ const general = computed<SettingsField[]>(() => [
   { key: 'phone_country_code', kind: 'text', plain: true, inputmode: 'numeric' },
 ])
 const streaming = computed<SettingsField[]>(() => [
-  { key: 'default_mode', kind: 'select', options: opt('streaming', 'default_mode', ['ffmpeg', 'llod', 'direct'], true) },
+  { key: 'default_mode', kind: 'select', options: opt('streaming', 'default_mode', ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct'], true) },
   { key: 'default_user_agent', kind: 'text', plain: true },
   { key: 'default_headers', kind: 'textarea' },
   { key: 'default_on_demand', kind: 'switch' },

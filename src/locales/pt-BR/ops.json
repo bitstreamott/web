@@ -1438,8 +1438,10 @@
           "default_mode": {
             "ffmpeg": "FFmpeg",
             "ffmpegHint": "O mais compatível. Reempacota o canal em HLS e TS.",
-            "llod": "LLOD",
-            "llodHint": "Abre mais rápido e usa menos CPU. Só para fontes HTTP TS.",
+            "llod_ffmpeg": "LLOD com FFmpeg",
+            "llod_ffmpegHint": "O FFmpeg abre a fonte sem demorar na análise. Só em canais sob demanda.",
+            "llod": "LLOD sem FFmpeg",
+            "llodHint": "O servidor lê a fonte direto, sem FFmpeg. Só para fontes HTTP TS e canais sob demanda.",
             "direct": "Direto",
             "directHint": "Os clientes vão direto para a fonte. Nenhuma carga nos seus servidores."
           }

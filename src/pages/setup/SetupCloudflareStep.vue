@@ -140,6 +140,11 @@ async function test() {
     else alert.value = t('setup.cloudflare.needZones')
     return
   }
+  // Streaming needs its own name: the panel address is proxied and not made for video.
+  if (props.localNode && !cf.value.node_sub?.trim()) {
+    setError('cloudflare.node_sub', 'validation.required')
+    return
+  }
   testing.value = true
   try {
     result.value = await setupApi.testCloudflare(block(), props.code)
@@ -165,8 +170,6 @@ watch(
 onMounted(() => {
   ready.value = false
   if (!cf.value.panel_sub && cf.value.panel_sub !== '') setValue('cloudflare.panel_sub', t('setup.cloudflare.panelSubDefault'))
-  // Streaming on its own name, not through the panel address (proxied, not for video).
-  if (props.localNode && cf.value.node_sub === undefined) setValue('cloudflare.node_sub', 's1')
   // Coming back to this step: the zone list is not kept, load it again.
   if (cf.value.api_token?.trim()) void loadZones()
 })
@@ -220,9 +223,6 @@ defineExpose({ block, showError, zoneName })
       />
       <template v-if="nodeHost">
         <FormSwitch name="cloudflare.node_proxied" :label="t('setup.cloudflare.nodeProxied')" :description="t('setup.cloudflare.nodeProxiedHint')" />
-        <p v-if="cf.node_proxied" role="alert" class="flex gap-2 rounded-lg bg-warning/10 px-3 py-2.5 text-sm text-warning-foreground dark:text-warning">
-          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ t('setup.cloudflare.nodeProxiedWarn') }}
-        </p>
       </template>
     </template>
     <FormInput name="cloudflare.ipv4" :label="t('setup.cloudflare.ipv4')" :description="t('setup.cloudflare.ipv4Hint')" inputmode="decimal" placeholder="203.0.113.10" plain />

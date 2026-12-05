@@ -9,7 +9,7 @@
       "title": "Recommended layout",
       "min": "At least 2 domains: one for admin, one for clients and streaming.",
       "ideal": "Best: 3 domains. One for admin, one for the client API, one for streaming.",
-      "proxy": "Turn the Cloudflare proxy on for the panel and the client API. Keep it off for streaming."
+      "proxy": "Turn the Cloudflare proxy on for the panel, the client API and streaming. It hides the server IPs."
     },
     "hosting": {
       "label": "Where the panel is served",
@@ -40,13 +40,11 @@
       "admin_proxied": "Cloudflare proxy for the panel",
       "admin_proxiedHint": "Hides your server IP and blocks attacks.",
       "client_proxied": "Cloudflare proxy for the client API",
-      "client_proxiedHint": "Protects logins and playlists. Streams still go straight to the servers.",
-      "client_api_on_admin_hosts": "Also answer apps on the admin address",
-      "client_api_on_admin_hostsHint": "Off is safer. Turn it on only if old apps still use the admin address."
+      "client_proxiedHint": "Protects logins and playlists. Streams still go straight to the servers."
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Each server has its own domain. Change it on the server page. Keep the Cloudflare proxy off.",
+      "hint": "Each server has its own domain. Change it on the server page. We recommend the Cloudflare proxy on to protect your data, even though it is not made for video.",
       "none": "No servers yet.",
       "noDomain": "no domain yet"
     },
@@ -77,6 +75,7 @@
       "title": "DNS check",
       "button": "Check DNS",
       "ok": "Points to {ips}.",
+      "okProxied": "Goes through Cloudflare. The server IP stays hidden.",
       "missing": "Not found in DNS yet. New records can take a few minutes.",
       "proxy_off": "Found ({ips}), but the Cloudflare proxy is off.",
       "proxy_on": "Found, but it goes through the Cloudflare proxy. Turn the proxy off for streaming."

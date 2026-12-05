@@ -1,6 +1,6 @@
 /** Logs area: GET /logs/*, detections, notes, settings and the streaming logs AI. */
 import { api, apiStream, type ListParams, type Page } from './client'
-import type { LogAiRequest, LogDetectionDetail, LogDetectionSummary, LogNote, LogSeries, LogSettings, LogsStatus } from './types'
+import type { LogAiRequest, LogDetectionDetail, LogDetectionSummary, LogNote, LogSeries, LogSettings, LogsStatus, RawLog } from './types'
 
 export type Row = Record<string, unknown>
 
@@ -38,6 +38,7 @@ export const logsApi = {
   csv: (path: string, params: ListParams) => api<Blob>(path, { query: { ...params, format: 'csv', page: 1, per_page: 10000 }, blob: true }),
   series: (params: ListParams) => api<LogSeries>('/logs/events/series', { query: params }),
   status: () => api<LogsStatus>('/logs/status'),
+  raw: (query: ListParams) => api<RawLog>('/logs/raw', { query }),
   settings: () => api<LogSettings>('/logs/settings'),
   updateSettings: (body: Partial<LogSettings>) => api<LogSettings>('/logs/settings', { method: 'PATCH', body }),
   detection: (kind: string, id: number) => api<LogDetectionDetail>(`/logs/detections/${kind}/${id}`),

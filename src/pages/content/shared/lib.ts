@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, type Ref, type WritableComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -168,6 +168,8 @@ export function useAccountCreate(maxConnections: Ref<number | string>): PickerCr
   }
 }
 
+/** Every bouquet list in the panel (content, lines, packages, mass edit), so a new or changed bouquet shows at once. */
+export const invalidateBouquets = (qc: QueryClient) => qc.invalidateQueries({ predicate: (q) => q.queryKey.includes('bouquets') })
 export const useBouquets = () => useQuery({ queryKey: [QK, 'bouquets'], queryFn: bouquetsApi.all, staleTime: 60_000, meta: { silent: true } })
 export const useNodes = () => useQuery({ queryKey: [QK, 'nodes'], queryFn: nodesApi.all, staleTime: 30_000, meta: { silent: true } })
 export const useSourceAccounts = () =>

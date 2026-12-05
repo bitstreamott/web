@@ -119,7 +119,8 @@
       },
       "opt": {
         "ffmpeg": "ffmpeg (copy)",
-        "llod": "Low latency (LLOD)",
+        "llod_ffmpeg": "LLOD with FFmpeg",
+        "llod": "LLOD without FFmpeg",
         "direct": "Direct",
         "off": "Off",
         "on": "On",

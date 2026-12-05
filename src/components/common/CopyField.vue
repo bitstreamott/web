@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button'
  * plus a polite live region, never only a toast.
  */
 /** wrap: show long values (commands) in full on several lines instead of a scrolling input. */
-const props = defineProps<{ label: string; value: string; secret?: boolean; mono?: boolean; wrap?: boolean }>()
+/** noCopy: no copy button; a default slot puts other actions (Open) in its place. */
+const props = defineProps<{ label: string; value: string; secret?: boolean; mono?: boolean; wrap?: boolean; noCopy?: boolean }>()
 const { t } = useI18n()
 const copied = ref(false)
 const revealed = ref(false)
@@ -75,7 +76,8 @@ async function copy() {
       >
         <EyeOff v-if="revealed" /><Eye v-else />
       </Button>
-      <Button variant="outline" class="h-10 min-w-24" :aria-label="`${t('common.copy')}: ${label}`" @click="copy">
+      <slot />
+      <Button v-if="!noCopy" variant="outline" class="h-10 min-w-24" :aria-label="`${t('common.copy')}: ${label}`" @click="copy">
         <Check v-if="copied" class="text-success" /><Copy v-else />
         {{ copied ? t('common.copied') : t('common.copy') }}
       </Button>

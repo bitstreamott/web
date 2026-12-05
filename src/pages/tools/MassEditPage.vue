@@ -62,7 +62,7 @@ const fields: Field[] = [
   { key: 'enabled', kind: 'bool', types: allTypes },
   { key: 'on_demand', kind: 'bool', types: S },
   // idle_timeout_s is gone: nodes always use the panel setting (Settings, streaming).
-  { key: 'mode', kind: 'select', types: ['live', 'radio'], options: ['ffmpeg', 'llod', 'direct'] },
+  { key: 'mode', kind: 'select', types: ['live', 'radio'], options: ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct'] },
   { key: 'dash_output', kind: 'select', types: S, options: ['off', 'on', 'all_qualities'] },
   { key: 'archive_enabled', kind: 'bool', types: ['live', 'created'] },
   { key: 'archive_days', kind: 'number', types: ['live', 'created'], min: 1, max: 30 },

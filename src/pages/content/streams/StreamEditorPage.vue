@@ -15,6 +15,8 @@ import FormInput from '@/components/form/FormInput.vue'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
 import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -164,7 +166,17 @@ const llodBlocked = computed(() => {
   const bad = values.sources?.some((s) => s.url && (!/^https?:\/\//i.test(s.url) || /\.m3u8(\?|$)/i.test(s.url)))
   return bad ? t('content.mode.llodNotHttp') : ''
 })
-const MODES = ['ffmpeg', 'llod', 'direct'] as const
+// Not three exclusive choices: Direct and LLOD are on/off. LLOD only opens an
+// on demand channel faster, so it needs on demand and turns off with it.
+const { value: onDemand } = useField<boolean>('on_demand')
+// LLOD as XC_VM: off, llod_ffmpeg (llod=1, ffmpeg tuned to open fast) or llod (llod=2, no ffmpeg, HTTP TS only).
+const isLlod = (m: string | undefined) => m === 'llod' || m === 'llod_ffmpeg'
+const llodKind = computed({
+  get: () => (isLlod(mode.value) ? mode.value : 'off'),
+  set: (v: string) => (mode.value = v === 'off' ? 'ffmpeg' : (v as StreamForm['mode'])),
+})
+const direct = computed({ get: () => mode.value === 'direct', set: (on: boolean) => (mode.value = on ? 'direct' : 'ffmpeg') })
+watch(onDemand, (on) => !on && isLlod(mode.value) && (mode.value = 'ffmpeg'))
 const dashOptions = computed(() => (['off', 'on', 'all_qualities'] as const).map((v) => ({ value: v, label: t(`content.dash.output.${v}`) })))
 // Sub channels: one per DASH quality, made from the probe (DashChoices).
 const subs = useQuery({
@@ -393,28 +405,31 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
     </EditorSection>
 
     <EditorSection v-if="kind !== 'created'" id="delivery" :title="t('content.editor.delivery')" :description="t('content.mode.hint')">
-      <div role="radiogroup" :aria-label="t('content.editor.delivery')" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label
-          v-for="m in MODES"
-          :key="m"
-          :class="[
-            'flex cursor-pointer flex-col gap-1.5 rounded-lg border p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-            mode === m ? 'border-primary bg-accent/50 ring-1 ring-primary' : 'hover:bg-muted/50',
-            m === 'llod' && llodBlocked && mode !== 'llod' && 'cursor-not-allowed opacity-60',
-          ]"
-        >
-          <span class="flex items-center gap-2">
-            <input v-model="mode" type="radio" name="mode" :value="m" class="size-4 accent-primary" :disabled="m === 'llod' && !!llodBlocked && mode !== 'llod'" />
-            <span class="font-medium">{{ t(`content.mode.${m}.name`) }}</span>
-          </span>
-          <span class="text-[13px] text-muted-foreground">{{ t(`content.mode.${m}.hint`) }}</span>
-          <span v-if="m === 'llod' && llodBlocked" class="text-xs text-muted-foreground">{{ llodBlocked }}</span>
-        </label>
-      </div>
-      <FormSwitch name="on_demand" :label="t('content.editor.onDemand')" :description="t('content.onDemand.effect')" />
-      <p v-if="mode === 'llod' && llodBlocked" class="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" role="status">
-        <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ llodBlocked }}
-      </p>
+      <label class="flex items-start justify-between gap-4">
+        <span>
+          <span class="block text-sm font-medium">{{ t('content.mode.direct.name') }}</span>
+          <span class="block text-[13px] text-muted-foreground">{{ t('content.mode.direct.hint') }}</span>
+        </span>
+        <Switch v-model="direct" class="mt-0.5" />
+      </label>
+      <template v-if="!direct">
+        <FormSwitch name="on_demand" :label="t('content.editor.onDemand')" :description="t('content.onDemand.effect')" />
+        <div v-if="onDemand" class="flex max-w-sm flex-col gap-1.5">
+          <span id="lbl-llod" class="text-sm font-medium">{{ t('content.mode.llodLabel') }}</span>
+          <Select v-model="llodKind">
+            <SelectTrigger class="h-11 w-full md:h-9" aria-labelledby="lbl-llod"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="off">{{ t('content.mode.llodOff') }}</SelectItem>
+              <SelectItem value="llod_ffmpeg">{{ t('content.mode.llod_ffmpeg.name') }}</SelectItem>
+              <SelectItem value="llod" :disabled="!!llodBlocked && mode !== 'llod'">{{ t('content.mode.llod.name') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-[13px] text-muted-foreground">{{ llodKind === 'off' ? t('content.mode.llodOffHint') : t(`content.mode.${llodKind}.hint`) }}</p>
+          <p v-if="llodBlocked" class="flex items-start gap-1.5 text-xs text-warning-foreground dark:text-warning">
+            <TriangleAlert class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> {{ llodBlocked }}
+          </p>
+        </div>
+      </template>
       <p v-if="mode === 'direct'" class="text-[13px] text-muted-foreground">{{ t('content.mode.directWarning') }}</p>
       <div v-if="kind === 'live'" class="max-w-sm">
         <FormSelect name="dash_output" :label="t('content.dash.output.label')" :description="t('content.dash.output.hint')" :options="dashOptions" />

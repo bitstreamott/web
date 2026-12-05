@@ -95,7 +95,7 @@ const form = useForm({
   validationSchema: zodForm(
     z.object({
       name: z.string().trim().min(2, msg('validation.minLength', { min: 2 })),
-      mode: z.enum(['ffmpeg', 'llod', 'direct']),
+      mode: z.enum(['ffmpeg', 'llod_ffmpeg', 'llod', 'direct']),
       onDemand: z.boolean(),
       notes: z.string().optional(),
     }),

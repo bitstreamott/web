@@ -14,7 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useFormat } from '@/composables/useFormat'
 import EditorSection from '../shared/EditorSection.vue'
 import EditorShell from '../shared/EditorShell.vue'
-import { QK, moveItem, useCategories, useEditorGuard, type Option } from '../shared/lib'
+import { QK, invalidateBouquets, moveItem, useCategories, useEditorGuard, type Option } from '../shared/lib'
 import ReorderList from '../shared/ReorderList.vue'
 import SearchSelect from '../shared/SearchSelect.vue'
 
@@ -127,7 +127,7 @@ async function save() {
     const saved = await bouquetsApi.replaceItems(id.value, items.value)
     qc.setQueryData([QK, 'bouquet-items', id.value], saved)
     baseline.value = JSON.stringify(items.value)
-    void qc.invalidateQueries({ queryKey: [QK, 'bouquets'] })
+    void invalidateBouquets(qc)
     toast.success(t('content.editor.saved', { name: name.value }))
   } finally {
     saving.value = false

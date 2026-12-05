@@ -23,7 +23,8 @@ import { Switch } from '@/components/ui/switch'
  * `suggestClient` the client API host (the wizard passes the zone itself, like example.com).
  */
 const props = defineProps<{ suggestPanel?: string; suggestClient?: string }>()
-const emit = defineEmits<{ saved: [] }>()
+// verified: a DNS check finished (the setup wizard waits for it before Continue).
+const emit = defineEmits<{ saved: []; verified: [] }>()
 const { t, te } = useI18n()
 const qc = useQueryClient()
 
@@ -137,6 +138,7 @@ async function confirmDns() {
     toast.error(errorMessage(e))
   } finally {
     confirming.value = false
+    if (checks.value) emit('verified')
   }
 }
 const dnsResult = ref<DomainDnsChange[] | null>(null)
@@ -267,7 +269,7 @@ const input =
         </p>
 
         <div class="flex flex-col gap-3 border-t pt-5">
-          <label v-for="s in ['admin_proxied', 'client_proxied', 'client_api_on_admin_hosts'] as const" :key="s" class="flex items-start justify-between gap-4">
+          <label v-for="s in ['admin_proxied', 'client_proxied'] as const" :key="s" class="flex items-start justify-between gap-4">
             <span>
               <span class="block text-sm font-medium">{{ t(`domainsPlan.switches.${s}`) }}</span>
               <span class="block text-[13px] text-muted-foreground">{{ t(`domainsPlan.switches.${s}Hint`) }}</span>
@@ -311,7 +313,7 @@ const input =
             <span>
               <span class="font-mono text-[13px]">{{ c.host }}</span>
               <span class="text-muted-foreground"> · {{ t(`domainsPlan.roles.${c.role}`) }}</span>
-              <span class="block text-[13px] text-muted-foreground">{{ t(`domainsPlan.verify.${c.status}`, { ips: c.addresses.join(', ') }) }}</span>
+              <span class="block text-[13px] text-muted-foreground">{{ t(`domainsPlan.verify.${c.status === 'ok' && c.want === 'proxied' ? 'okProxied' : c.status}`, { ips: c.addresses.join(', ') }) }}</span>
             </span>
           </li>
         </ul>

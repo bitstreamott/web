@@ -26,6 +26,7 @@ import DetectionDrawer from './DetectionDrawer.vue'
 import LogCell from './LogCell.vue'
 import LogSettingsView from './LogSettingsView.vue'
 import NotesView from './NotesView.vue'
+import RawLogView from './RawLogView.vue'
 import { RANGES, VIEWS, type FilterKey, type LogView } from './views'
 
 /** Logs area: one tab per view, the shared filter bar, paged tables, CSV, live tail, charts and the AI. */
@@ -37,7 +38,11 @@ const FILTERS: FilterKey[] = ['line_id', 'reseller_id', 'stream_id', 'node_id', 
 const list = useListState({ filters: ['view', 'range', 'from', 'to', 'code', ...FILTERS] })
 
 const views = computed(() => VIEWS.filter((v) => auth.role && v.roles.includes(auth.role) && auth.can(v.permission)))
-const extra = computed(() => [{ id: 'notes' }, ...(auth.role === 'admin' && auth.can('settings:read') ? [{ id: 'settings' }] : [])])
+const extra = computed(() => [
+  { id: 'notes' },
+  ...(auth.role === 'admin' && auth.can('logs:read') ? [{ id: 'raw' }] : []),
+  ...(auth.role === 'admin' && auth.can('settings:read') ? [{ id: 'settings' }] : []),
+])
 const tab = computed(() => list.filters.view.value || views.value[0]?.id || 'notes')
 const view = computed<LogView | undefined>(() => views.value.find((v) => v.id === tab.value))
 function pick(id: string) {
@@ -177,6 +182,7 @@ const inputClass =
 
   <NotesView v-if="tab === 'notes'" />
   <LogSettingsView v-else-if="tab === 'settings'" />
+  <RawLogView v-else-if="tab === 'raw'" />
   <EmptyState v-else-if="!view" :icon="ScrollText" :title="t('logs.noAccess')" />
   <template v-else>
     <div class="mb-4 flex flex-wrap items-center gap-2" role="group" :aria-label="t('logs.filters')">

@@ -66,7 +66,8 @@
       "reseller": "Reseller logs",
       "credits": "Credit logs",
       "notes": "Notes",
-      "settings": "Settings"
+      "settings": "Settings",
+      "raw": "Raw logs"
     },
     "col": {
       "started_at": "Started",
@@ -289,6 +290,32 @@
       "catalog_dump": "{value} full lists in 24 hours. Limit: {limit} per day.",
       "parallel_ranges": "{value} connections to one title at the same time. Limit: {limit}.",
       "fast_download": "Downloaded at {value} Mbit/s. Limit: {limit} Mbit/s."
+    },
+    "raw": {
+      "source": "Source",
+      "file": "File",
+      "lines": "Lines",
+      "lastLines": "Last {n}",
+      "search": "Filter lines",
+      "refresh": "Refresh",
+      "content": "Log content",
+      "access": "Access",
+      "postgres": "PostgreSQL",
+      "empty": "No lines.",
+      "hint": {
+        "access": "Every request to the panel, the admin API and the client API, like the nginx access_log. One file per day, kept 14 days. Passwords and the access code show as ***.",
+        "postgres": "The PostgreSQL log of this server, as the system writes it. The system rotates it."
+      },
+      "problem": {
+        "none": {
+          "access": "No access recorded yet.",
+          "postgres": "No PostgreSQL log on this server. The database may run on another server."
+        },
+        "no_permission": {
+          "access": "No permission to read this file.",
+          "postgres": "The panel cannot read the PostgreSQL log. Update the install to apply the permission."
+        }
+      }
     }
   }
 }

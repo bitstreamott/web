@@ -45,7 +45,6 @@ interface ImportForm {
   kinds: CategoryKind[]
   create_categories: boolean
   mode: StreamMode
-  on_demand: boolean
   node_ids: number[]
   bouquet_ids: number[]
   account_id: string
@@ -63,7 +62,6 @@ const form = reactive<ImportForm>({
   kinds: initialKind ? [initialKind] : (['live'] as CategoryKind[]),
   create_categories: true,
   mode: 'ffmpeg',
-  on_demand: false,
   node_ids: [] as number[],
   bouquet_ids: [] as number[],
   account_id: 'none',
@@ -121,7 +119,7 @@ function request(dry: boolean): M3uImportRequest {
     bouquet_ids: form.bouquet_ids,
     account_id: form.account_id === 'none' ? null : Number(form.account_id),
     mode: form.mode,
-    on_demand: form.on_demand,
+    on_demand: true, // the server forces it: imports are always on demand
     node_ids: form.node_ids,
     match_existing: form.match_existing,
     max_sources: maxSources.value,
@@ -218,7 +216,7 @@ function restart() {
   step.value = 'source'
   previewJobId.value = runJobId.value = null
 }
-const modes: StreamMode[] = ['ffmpeg', 'llod', 'direct']
+const modes: StreamMode[] = ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct']
 // Wording about channels only when channels are being imported.
 const hasChannels = computed(() => form.kinds.includes('live') || form.kinds.includes('radio'))
 const kindLabel = (k: string) => t(`content.kinds.${k}`)
@@ -293,10 +291,6 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
           </Select>
           <p class="text-[13px] text-muted-foreground">{{ t(`content.mode.${form.mode}.hint`) }}</p>
         </div>
-        <label class="flex items-start justify-between gap-4 sm:pt-6">
-          <span><span class="block text-sm font-medium">{{ t('content.onDemand.toggle') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.onDemand.effect') }}</span></span>
-          <Switch v-model="form.on_demand" />
-        </label>
       </div>
       <div class="flex flex-col gap-1.5">
         <span id="lbl-match" class="text-sm font-medium">{{ t('content.import.match') }}</span>
