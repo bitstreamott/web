@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import {
   Ban,
   CircleCheck,
@@ -12,6 +13,7 @@ import {
   Unplug,
   UserPlus,
   Users,
+  Fingerprint,
 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
@@ -170,6 +172,8 @@ const setState = useMutation({
   },
   onSettled: () => qc.invalidateQueries({ queryKey: ['lines'] }),
 })
+const fp = ref<{ lineId: number; name: string } | null>(null)
+const fpOpen = ref(false)
 const kill = useMutation({
   mutationFn: (l: Line) => linesApi.kill(l.id),
   onSuccess: (r, l) => {
@@ -348,6 +352,7 @@ const chip = (on: boolean) =>
             <DropdownMenuItem @select="openAccess(row)"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</DropdownMenuItem>
             <DropdownMenuItem as-child><RouterLink :to="`/lines/${row.id}`"><Pencil /> {{ t('ops.common.edit') }}</RouterLink></DropdownMenuItem>
             <DropdownMenuItem :disabled="row.active_connections === 0" @select="kill.mutate(row)"><Unplug /> {{ t('ops.lines.kill') }}</DropdownMenuItem>
+            <DropdownMenuItem v-if="admin" :disabled="row.active_connections === 0" @select="fp = { lineId: row.id, name: row.username ?? '' }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="row.enabled" @select="setState.mutate({ l: row, action: 'disable' })"><CircleOff /> {{ t('ops.lines.disable') }}</DropdownMenuItem>
             <DropdownMenuItem v-else @select="setState.mutate({ l: row, action: 'enable' })"><CircleCheck /> {{ t('ops.lines.enable') }}</DropdownMenuItem>
             <template v-if="admin">
@@ -375,4 +380,5 @@ const chip = (on: boolean) =>
   <AccessDialog v-model:open="accessOpen" :line="accessLine" />
   <PlaylistDialog v-model:open="playlistOpen" :line="accessLine" />
   <RenewDialog v-model:open="renewOpen" :line="renewLine" />
+  <FingerprintDialog v-model:open="fpOpen" :target="fp" />
 </template>

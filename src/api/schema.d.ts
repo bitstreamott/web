@@ -2743,6 +2743,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections/fingerprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draw a fingerprint on live viewers
+         * @description Draws a text on the picture of the live viewers of one channel (`content_id`) or of some lines (`line_ids`), for 10 seconds, as XC_VM's fingerprint. Only those viewers get the re-encoded picture; then they get the plain copy again. Live TS and HLS viewers on a node only. `type`: `username` (the line's username), `session` (the first 8 characters of the connection id), `message` (the text in `message`).
+         *
+         *     Roles: `admin`. API key scopes: `connections:kill`.
+         */
+        post: operations["fingerprintConnections"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/history/connections": {
         parameters: {
             query?: never;
@@ -18784,6 +18806,54 @@ export interface operations {
                          * @example 14
                          */
                         killed: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    fingerprintConnections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    line_ids?: number[];
+                    /** Format: int64 */
+                    content_id?: number;
+                    /** @enum {string} */
+                    type: "username" | "session" | "message";
+                    message?: string;
+                    /** Format: int32 */
+                    font_size: number;
+                    font_color: string;
+                    /** Format: int32 */
+                    x: number;
+                    /** Format: int32 */
+                    y: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: int32
+                         * @description Connections that got the fingerprint.
+                         */
+                        sent: number;
                     };
                 };
             };

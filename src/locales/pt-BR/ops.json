@@ -1206,6 +1206,26 @@
       "cost": "Custo",
       "adminFree": "Admins não pagam. Este é o preço para revendas."
     },
+    "fingerprint": {
+      "title": "Fingerprint em {name}",
+      "subtitle": "Mostra um texto na imagem de quem está assistindo agora, por 10 segundos. Use para descobrir qual cliente repassa o sinal.",
+      "type": "Texto",
+      "types": {
+        "username": "Usuário do cliente",
+        "session": "Id da conexão",
+        "message": "Minha mensagem"
+      },
+      "message": "Mensagem",
+      "size": "Tamanho",
+      "color": "Cor",
+      "x": "Posição X",
+      "y": "Posição Y",
+      "hint": "Cada conexão marcada é recodificada no servidor durante esses segundos, o que usa CPU. Só vale para canais ao vivo em um servidor.",
+      "send": "Mostrar fingerprint",
+      "sent": "Fingerprint enviado para {count} conexão. | Fingerprint enviado para {count} conexões.",
+      "none": "Ninguém está assistindo um canal ao vivo agora.",
+      "action": "Fingerprint"
+    },
     "security": {
       "title": "Segurança",
       "no2fa": "Falta configurar o login em duas etapas na sua conta. Ative para que uma senha roubada sozinha não abra o painel.",

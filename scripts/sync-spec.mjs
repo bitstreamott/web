@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 // Pinned spec release. Bump it when the panel moves to a new contract.
-const SPEC_REF = 'v0.12.0'
+const SPEC_REF = 'v0.13.0'
 const dst = new URL('../spec/admin.yaml', import.meta.url)
 const sibling = new URL('../../spec/openapi/admin.yaml', import.meta.url)
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import {
   CirclePlay,
   CircleStop,
@@ -20,6 +21,7 @@ import {
   Upload,
   Zap,
   X,
+  Fingerprint,
 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
@@ -50,6 +52,8 @@ import PickDialog from '../shared/PickDialog.vue'
 
 /** Live channels and radios share this list. The route decides which (nav "streams" or "radio"). */
 const route = useRoute()
+const fp = ref<{ contentId: number; name: string } | null>(null)
+const fpOpen = ref(false)
 const kind = computed(() => (route.meta.nav === 'radio' ? 'radio' : 'live'))
 const base = computed(() => (kind.value === 'radio' ? '/radio' : '/streams'))
 const { t } = useI18n()
@@ -465,6 +469,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         <DropdownMenuContent align="end">
           <DropdownMenuItem as-child><RouterLink :to="`${base}/${row.id}`"><Pencil /> {{ t('content.actions.edit') }}</RouterLink></DropdownMenuItem>
           <DropdownMenuItem @select="openDup(row)"><Copy /> {{ t('content.actions.duplicate') }}</DropdownMenuItem>
+          <DropdownMenuItem v-if="kind === 'live'" @select="fp = { contentId: row.id, name: row.name }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="row.enabled !== false" @select="bulk.mutate({ ids: [row.id], action: 'disable' })"><PowerOff /> {{ t('content.actions.disable') }}</DropdownMenuItem>
           <DropdownMenuItem v-else @select="bulk.mutate({ ids: [row.id], action: 'enable' })"><Power /> {{ t('content.actions.enable') }}</DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -495,4 +500,5 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
     :empty-text="t('content.nodes.none')"
     @confirm="(v) => runBulk('assign_nodes', { node_ids: v })"
   />
+  <FingerprintDialog v-model:open="fpOpen" :target="fp" />
 </template>

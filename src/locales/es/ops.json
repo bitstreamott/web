@@ -1206,6 +1206,26 @@
       "cost": "Costo",
       "adminFree": "Los administradores no pagan. Es el precio para revendedores."
     },
+    "fingerprint": {
+      "title": "Fingerprint en {name}",
+      "subtitle": "Muestra un texto en la imagen de quien está mirando ahora, por 10 segundos. Úselo para descubrir qué cliente reparte la señal.",
+      "type": "Texto",
+      "types": {
+        "username": "Usuario del cliente",
+        "session": "Id de la conexión",
+        "message": "Mi mensaje"
+      },
+      "message": "Mensaje",
+      "size": "Tamaño",
+      "color": "Color",
+      "x": "Posición X",
+      "y": "Posición Y",
+      "hint": "Cada conexión marcada se recodifica en el servidor durante esos segundos, lo que usa CPU. Solo vale para canales en vivo en un servidor.",
+      "send": "Mostrar fingerprint",
+      "sent": "Fingerprint enviado a {count} conexión. | Fingerprint enviado a {count} conexiones.",
+      "none": "Nadie está mirando un canal en vivo ahora.",
+      "action": "Fingerprint"
+    },
     "security": {
       "title": "Seguridad",
       "no2fa": "Falta configurar el acceso en dos pasos en su cuenta. Actívelo para que una contraseña robada no abra el panel por sí sola.",

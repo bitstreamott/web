@@ -4,6 +4,7 @@
  * Every shape comes from the spec through ./types.
  */
 import { api, type ListParams } from './client'
+import type { paths } from './schema'
 import type {
   ClusterStats,
   MachineList,
@@ -209,6 +210,7 @@ export const connectionsApi = {
   kill: (sessionId: string) => del(`/connections/${sessionId}`),
   killMany: (body: { session_ids?: string[]; line_ids?: number[]; ip?: string }) =>
     api<{ killed: number }>('/connections/kill', { body }),
+  fingerprint: (body: FingerprintRequest) => api<{ sent: number }>('/connections/fingerprint', { body }),
 }
 
 export const opsNodesApi = {
@@ -362,3 +364,5 @@ export const accountApi = {
   disable2fa: (password: string, code: string) => api<void>('/auth/2fa/disable', { body: { password, code } }),
   newRecoveryCodes: (code: string) => api<RecoveryCodes>('/auth/2fa/recovery-codes', { body: { code } }),
 }
+
+export type FingerprintRequest = paths['/connections/fingerprint']['post']['requestBody']['content']['application/json']

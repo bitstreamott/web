@@ -1206,6 +1206,26 @@
       "cost": "Cost",
       "adminFree": "Admins do not pay. This is the price for resellers."
     },
+    "fingerprint": {
+      "title": "Fingerprint on {name}",
+      "subtitle": "Shows a text on the picture of who is watching now, for 10 seconds. Use it to find which client shares the signal.",
+      "type": "Text",
+      "types": {
+        "username": "Client username",
+        "session": "Connection id",
+        "message": "My message"
+      },
+      "message": "Message",
+      "size": "Size",
+      "color": "Color",
+      "x": "Position X",
+      "y": "Position Y",
+      "hint": "Each marked viewer is re-encoded on the server for those seconds, which uses CPU. Only live channels on a server get it.",
+      "send": "Show fingerprint",
+      "sent": "Fingerprint sent to {count} connection. | Fingerprint sent to {count} connections.",
+      "none": "Nobody is watching a live channel right now.",
+      "action": "Fingerprint"
+    },
     "security": {
       "title": "Security",
       "no2fa": "Two-step login is not set up on your account yet. Turn it on so a stolen password alone cannot open the panel.",
