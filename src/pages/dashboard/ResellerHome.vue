@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Activity, CalendarClock, Coins, Gift, MessageCircle, RotateCw, UserPlus, Users } from '@lucide/vue'
+import { Activity, CalendarClock, Coins, Gift, LifeBuoy, MessageCircle, RotateCw, UserPlus, Users } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { brandingApi } from '@/api/branding'
 import { linesApi } from '@/api/ops'
 import type { Line } from '@/api/types'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -25,6 +26,9 @@ import { useAuthStore } from '@/stores/auth'
 const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()
+// Own key: the public brand cached by the login screen has no support contact.
+const brand = useQuery({ queryKey: ['branding', 'signed-in'], queryFn: brandingApi.get, meta: { silent: true } })
+const support = computed(() => brand.data.value?.support_contact ?? '')
 
 const count = (status: string) =>
   useQuery({
@@ -60,6 +64,13 @@ const renewOpen = ref(false)
   </PageHeader>
 
   <NoCreditsBanner />
+  <div v-if="support" class="mb-6 flex items-start gap-3 rounded-xl border bg-card p-4 text-sm">
+    <LifeBuoy class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+    <div class="min-w-0">
+      <p class="font-medium">{{ t('ops.settings.branding.supportCard') }}</p>
+      <p class="break-words whitespace-pre-line text-muted-foreground">{{ support }}</p>
+    </div>
+  </div>
   <section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" :aria-label="t('dashboard.kpis')">
     <StatCard :label="t('reseller.home.credits')" :value="fmt.number(auth.user?.credits ?? 0)" :icon="Coins" to="/credits" />
     <StatCard :label="t('reseller.home.active')" :value="fmt.number(active.data.value ?? 0)" :loading="active.isPending.value" :icon="Users" to="/lines?status=active" />

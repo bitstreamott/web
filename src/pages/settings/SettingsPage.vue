@@ -9,6 +9,7 @@ import {
   KeyRound,
   LockKeyhole,
   MonitorSmartphone,
+  Palette,
   ScrollText,
   Settings2,
   Shield,
@@ -24,6 +25,7 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import { LOCALES } from '@/i18n'
 import AiSection from './AiSection.vue'
+import BrandingSection from './BrandingSection.vue'
 import TmdbSection from './TmdbSection.vue'
 import ApiKeysSection from './ApiKeysSection.vue'
 import AuditSection from './AuditSection.vue'
@@ -45,6 +47,7 @@ const router = useRouter()
 
 const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'general', icon: Settings2 },
+  { id: 'branding', icon: Palette },
   { id: 'streaming', icon: Clapperboard },
   { id: 'clientApi', icon: MonitorSmartphone },
   { id: 'security', icon: Shield },
@@ -196,6 +199,7 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
         />
         <ManagedServicesTips v-if="section === 'general'" />
       </template>
+      <BrandingSection v-else-if="section === 'branding'" />
       <AiSection v-else-if="section === 'ai'" />
       <TmdbSection v-else-if="section === 'tmdb'" />
       <GeoipSection v-else-if="section === 'geoip'" />

@@ -96,6 +96,7 @@
     "more": "Mais"
   },
   "shell": {
+    "poweredBy": "Feito com Bitstream",
     "skipToContent": "Pular para o conteúdo",
     "mainNav": "Menu principal",
     "quickNav": "Menu rápido",
@@ -223,7 +224,6 @@
     "username": "Usuário",
     "password": "Senha",
     "signOut": "Sair",
-    "footer": "Feito para operadores licenciados",
     "sessionExpired": "Sua sessão terminou. Entre de novo para continuar.",
     "demoHint": "Modo demonstração. Qualquer senha funciona. Use um nome que comece com \"reseller\" para ver o painel de revenda, ou a senha 000000 para ver a etapa de 2FA.",
     "login": {

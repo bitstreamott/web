@@ -1329,13 +1329,15 @@
         "account": "Mi cuenta",
         "tmdb": "TMDB",
         "license": "Licencia",
-        "server": "Reiniciar"
+        "server": "Reiniciar",
+        "branding": "Marca"
       },
       "about": {
         "general": "Nombre, direcciones y el mensaje que las apps muestran a los clientes.",
         "streaming": "Se usa en los canales nuevos. Cada canal puede cambiarlo.",
         "clientApi": "Reglas para apps de IPTV que entran con Xtream o listas.",
-        "security": "Quién puede abrir el panel y qué pasa tras inicios de sesión fallidos."
+        "security": "Quién puede abrir el panel y qué pasa tras inicios de sesión fallidos.",
+        "branding": "Nombre, logo, color y pantalla de acceso de su servicio. Todos los que entran a este panel ven esta marca."
       },
       "v": {
         "wholeNumber": "Escribe un número entero.",
@@ -1769,6 +1771,61 @@
         "keyHint": "Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX.",
         "keyHintChange": "Opcional. Solo para cambiar a otra clave.",
         "keyInvalid": "Esta clave no es válida. Tiene el formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+      },
+      "branding": {
+        "name": "Nombre del servicio",
+        "nameHint": "Aparece en el menú, en la pestaña del navegador y en la pantalla de acceso.",
+        "tone": "Color",
+        "hue": "Tono personalizado",
+        "hueHint": "Arrastre para elegir cualquier tono. Los tonos amarillos quedan fuera porque el texto sobre ellos es difícil de leer.",
+        "tones": {
+          "green": "Verde",
+          "teal": "Petróleo",
+          "blue": "Azul",
+          "indigo": "Índigo",
+          "purple": "Morado",
+          "wine": "Vino",
+          "terracotta": "Terracota",
+          "graphite": "Grafito"
+        },
+        "logo": {
+          "label": "Logo",
+          "hint": "Acceso y menú. PNG, WebP, JPEG o SVG, hasta 512 KB.",
+          "removeTitle": "¿Quitar el logo?"
+        },
+        "mark": {
+          "label": "Símbolo",
+          "hint": "Menú contraído y pestaña del navegador. Cuadrado, hasta 512 KB.",
+          "removeTitle": "¿Quitar el símbolo?"
+        },
+        "background": {
+          "label": "Fondo del acceso",
+          "hint": "PNG, WebP o JPEG, hasta 2 MB. Sin él, el acceso muestra un paisaje en su color.",
+          "removeTitle": "¿Quitar el fondo?"
+        },
+        "removeBody": "El panel vuelve al valor por defecto.",
+        "remove": "Quitar",
+        "upload": "Enviar",
+        "none": "Por defecto",
+        "login": "Pantalla de acceso",
+        "layout": "Formato del acceso",
+        "layouts": {
+          "split": "Dividido",
+          "center": "Centrado",
+          "full": "Fondo completo"
+        },
+        "loginTitle": "Título",
+        "loginButton": "Texto del botón",
+        "loginTagline": "Texto bajo el título",
+        "loginNotice": "Aviso",
+        "loginNoticeHint": "Texto corto bajo el formulario, por ejemplo el horario de atención.",
+        "loginFooter": "Pie del acceso",
+        "loginFooterHint": "Por ejemplo © Su empresa. Vacío no muestra pie.",
+        "support": "Contacto de soporte para revendedores",
+        "supportHint": "WhatsApp, teléfono o email. Los revendedores lo ven en su página de inicio. No aparece en la pantalla de acceso.",
+        "preview": "Vista previa",
+        "previewMenu": "Elemento del menú",
+        "supportCard": "Soporte"
       }
     },
     "tickets": {

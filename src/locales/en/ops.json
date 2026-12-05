@@ -1329,13 +1329,15 @@
         "account": "My account",
         "tmdb": "TMDB",
         "license": "License",
-        "server": "Restart"
+        "server": "Restart",
+        "branding": "Brand"
       },
       "about": {
         "general": "Name, addresses and the message apps show to clients.",
         "streaming": "Used by new channels. Each channel can change them.",
         "clientApi": "Rules for IPTV apps that log in with Xtream or play lists.",
-        "security": "Who can open the panel and what happens after failed logins."
+        "security": "Who can open the panel and what happens after failed logins.",
+        "branding": "Name, logo, colour and login screen of your service. Everyone who signs in to this panel sees them."
       },
       "v": {
         "wholeNumber": "Enter a whole number.",
@@ -1769,6 +1771,61 @@
         "keyHint": "It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX.",
         "keyHintChange": "Optional. Only to switch to another key.",
         "keyInvalid": "This is not a valid key. It looks like BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+      },
+      "branding": {
+        "name": "Service name",
+        "nameHint": "Shown in the menu, the browser tab and the login screen.",
+        "tone": "Colour",
+        "hue": "Custom tone",
+        "hueHint": "Move to pick any tone. Yellow tones are skipped because text on them is hard to read.",
+        "tones": {
+          "green": "Green",
+          "teal": "Teal",
+          "blue": "Blue",
+          "indigo": "Indigo",
+          "purple": "Purple",
+          "wine": "Wine",
+          "terracotta": "Terracotta",
+          "graphite": "Graphite"
+        },
+        "logo": {
+          "label": "Logo",
+          "hint": "Login and menu. PNG, WebP, JPEG or SVG, up to 512 KB.",
+          "removeTitle": "Remove the logo?"
+        },
+        "mark": {
+          "label": "Symbol",
+          "hint": "Collapsed menu and browser tab. Square, up to 512 KB.",
+          "removeTitle": "Remove the symbol?"
+        },
+        "background": {
+          "label": "Login background",
+          "hint": "PNG, WebP or JPEG, up to 2 MB. Without it, the login shows a landscape in your colour.",
+          "removeTitle": "Remove the background?"
+        },
+        "removeBody": "The panel goes back to the default.",
+        "remove": "Remove",
+        "upload": "Send",
+        "none": "Default",
+        "login": "Login screen",
+        "layout": "Login layout",
+        "layouts": {
+          "split": "Split",
+          "center": "Centered",
+          "full": "Full background"
+        },
+        "loginTitle": "Title",
+        "loginButton": "Button text",
+        "loginTagline": "Text under the title",
+        "loginNotice": "Notice",
+        "loginNoticeHint": "Short text under the form, for example your opening hours.",
+        "loginFooter": "Login footer",
+        "loginFooterHint": "For example © Your company. Empty shows no footer.",
+        "support": "Support contact for resellers",
+        "supportHint": "WhatsApp, phone or email. Resellers see it on their home page. It is not shown on the login screen.",
+        "preview": "Preview",
+        "previewMenu": "Menu item",
+        "supportCard": "Support"
       }
     },
     "tickets": {

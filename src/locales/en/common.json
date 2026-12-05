@@ -96,6 +96,7 @@
     "more": "More"
   },
   "shell": {
+    "poweredBy": "Made with Bitstream",
     "skipToContent": "Skip to content",
     "mainNav": "Main menu",
     "quickNav": "Quick menu",
@@ -223,7 +224,6 @@
     "username": "Username",
     "password": "Password",
     "signOut": "Sign out",
-    "footer": "Made for licensed operators",
     "sessionExpired": "Your session ended. Sign in again to continue.",
     "demoHint": "Demo mode. Any password works. Use a name starting with \"reseller\" to see the reseller panel, or password 000000 to see the 2FA step.",
     "login": {

@@ -22,11 +22,14 @@
          BootSplash.vue reuses these classes after login. Plain CSS so it paints before any JS.
          Colors mirror the tokens in src/style.css. */
       html { background: oklch(0.974 0.014 92); }
-      html.dark { background: oklch(0.175 0.022 163); }
-      .bs-splash { --bg: oklch(0.974 0.014 92); --fg: oklch(0.23 0.03 160); --p: oklch(0.41 0.088 158); --pf: oklch(0.98 0.012 92); --dot: #9fe0ae; --track: oklch(0.885 0.018 95);
+      html.dark { background: oklch(0.175 calc(0.022 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg))); }
+      .bs-splash { --bg: oklch(0.974 0.014 92); --fg: oklch(0.23 calc(0.03 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg))); --p: oklch(0.41 calc(0.088 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg))); --pf: oklch(0.98 0.012 92); --dot: #9fe0ae; --track: oklch(0.885 0.018 95);
         position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
         background: var(--bg); color: var(--fg); font: 500 18px/1 "Geist Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
-      .dark .bs-splash { --bg: oklch(0.175 0.022 163); --fg: oklch(0.95 0.02 92); --p: oklch(0.8 0.12 152); --pf: oklch(0.2 0.04 160); --dot: #1e5a43; --track: oklch(0.95 0.02 92 / 14%); }
+      .dark .bs-splash { --bg: oklch(0.175 calc(0.022 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg))); --fg: oklch(0.95 0.02 92); --p: oklch(0.8 calc(0.12 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg))); --pf: oklch(0.2 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg))); --dot: #1e5a43; --track: oklch(0.95 0.02 92 / 14%); }
+      .bs-splash-img { display: none; max-width: 200px; max-height: 64px; object-fit: contain; }
+      .bs-splash.has-logo .bs-splash-img { display: block; }
+      .bs-splash.has-logo .bs-splash-logo, .bs-splash.no-mark .bs-splash-logo { display: none; }
       .bs-splash-logo { width: 64px; height: 64px; animation: bs-breathe 2.4s ease-in-out infinite; }
       .bs-splash-words { position: relative; width: 240px; height: 24px; }
       .bs-splash-words span { position: absolute; inset: 0; text-align: center; opacity: 0; animation: bs-word 4.5s ease-in-out infinite; }
@@ -45,6 +48,7 @@
   </head>
   <body>
     <div id="app"><div class="bs-splash" role="status" aria-label="Bitstream">
+      <!--brand-logo-->
       <svg class="bs-splash-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect width="32" height="32" rx="8" style="fill: var(--p)" />
         <path d="M11 8v16" style="stroke: var(--pf)" stroke-width="3.5" stroke-linecap="round" />

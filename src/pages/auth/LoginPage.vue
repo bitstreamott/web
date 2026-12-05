@@ -10,6 +10,7 @@ import { errorMessage } from '@/api/errors'
 import { splashOn } from '@/components/brand/BootSplash.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import { Button } from '@/components/ui/button'
+import { useBranding } from '@/composables/useBranding'
 import { msg, zodForm } from '@/lib/zod-form'
 import { DEMO, useAuthStore } from '@/stores/auth'
 
@@ -17,6 +18,7 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+const { brand } = useBranding()
 
 /** True after the server answered `totp_required`. */
 const needCode = ref(false)
@@ -115,7 +117,7 @@ function backToPassword() {
           </p>
           <Button type="submit" size="lg" class="h-11 w-full text-[15px] md:h-10" :disabled="form.isSubmitting.value">
             <LoaderCircle v-if="form.isSubmitting.value" class="animate-spin" aria-hidden="true" />
-            {{ t('auth.login.submit') }}
+            {{ brand?.login_button || t('auth.login.submit') }}
           </Button>
         </form>
       </template>

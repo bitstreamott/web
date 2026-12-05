@@ -67,87 +67,89 @@
  * Bitstream brand tokens. Light: cream paper, deep green ink.
  * Dark: deep green charcoal, cream text. Keep text >= 4.5:1 and UI lines >= 3:1.
  */
-:root {
+:root,
+.bs-brand-scope {
   --radius: 0.625rem;
   --background: oklch(0.974 0.014 92);
-  --foreground: oklch(0.23 0.03 160);
+  --foreground: oklch(0.23 calc(0.03 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
   --card: oklch(0.993 0.007 92);
-  --card-foreground: oklch(0.23 0.03 160);
+  --card-foreground: oklch(0.23 calc(0.03 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
   --popover: oklch(0.993 0.007 92);
-  --popover-foreground: oklch(0.23 0.03 160);
-  --primary: oklch(0.41 0.088 158);
+  --popover-foreground: oklch(0.23 calc(0.03 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
+  --primary: oklch(0.41 calc(0.088 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
   --primary-foreground: oklch(0.98 0.012 92);
   --secondary: oklch(0.938 0.02 100);
-  --secondary-foreground: oklch(0.3 0.05 160);
+  --secondary-foreground: oklch(0.3 calc(0.05 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
   --muted: oklch(0.948 0.016 95);
-  --muted-foreground: oklch(0.46 0.025 150);
-  --accent: oklch(0.925 0.035 148);
-  --accent-foreground: oklch(0.3 0.07 158);
+  --muted-foreground: oklch(0.46 calc(0.025 * var(--brand-chroma, 1)) calc(150deg + var(--brand-shift, 0deg)));
+  --accent: oklch(0.925 calc(0.035 * var(--brand-chroma, 1)) calc(148deg + var(--brand-shift, 0deg)));
+  --accent-foreground: oklch(0.3 calc(0.07 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
   --destructive: oklch(0.54 0.19 32);
   --border: oklch(0.885 0.018 95);
   --input: oklch(0.84 0.02 100);
-  --ring: oklch(0.5 0.11 158);
+  --ring: oklch(0.5 calc(0.11 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
   --success: oklch(0.5 0.12 155);
   --success-foreground: oklch(0.98 0.012 92);
   --warning: oklch(0.58 0.13 70);
   --warning-foreground: oklch(0.2 0.03 70);
   --info: oklch(0.5 0.1 230);
   --info-foreground: oklch(0.98 0.012 92);
-  --chart-1: oklch(0.45 0.1 158);
+  --chart-1: oklch(0.45 calc(0.1 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
   --chart-2: oklch(0.72 0.14 75);
   --chart-3: oklch(0.58 0.1 225);
   --chart-4: oklch(0.7 0.14 135);
   --chart-5: oklch(0.58 0.15 32);
   --sidebar: oklch(0.955 0.018 92);
-  --sidebar-foreground: oklch(0.27 0.035 160);
-  --sidebar-primary: oklch(0.41 0.088 158);
+  --sidebar-foreground: oklch(0.27 calc(0.035 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
+  --sidebar-primary: oklch(0.41 calc(0.088 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
   --sidebar-primary-foreground: oklch(0.98 0.012 92);
-  --sidebar-accent: oklch(0.915 0.028 120);
-  --sidebar-accent-foreground: oklch(0.23 0.04 160);
+  --sidebar-accent: oklch(0.915 calc(0.028 * var(--brand-chroma, 1)) calc(120deg + var(--brand-shift, 0deg)));
+  --sidebar-accent-foreground: oklch(0.23 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
   --sidebar-border: oklch(0.89 0.02 95);
-  --sidebar-ring: oklch(0.5 0.11 158);
+  --sidebar-ring: oklch(0.5 calc(0.11 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
 }
 
-.dark {
+.dark,
+.dark .bs-brand-scope {
   /* Native scrollbars and form controls follow the theme. */
   color-scheme: dark;
-  --background: oklch(0.175 0.022 163);
+  --background: oklch(0.175 calc(0.022 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --foreground: oklch(0.95 0.02 92);
-  --card: oklch(0.205 0.024 163);
+  --card: oklch(0.205 calc(0.024 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --card-foreground: oklch(0.95 0.02 92);
-  --popover: oklch(0.22 0.026 163);
+  --popover: oklch(0.22 calc(0.026 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --popover-foreground: oklch(0.95 0.02 92);
-  --primary: oklch(0.8 0.12 152);
-  --primary-foreground: oklch(0.2 0.04 160);
-  --secondary: oklch(0.26 0.028 163);
+  --primary: oklch(0.8 calc(0.12 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
+  --primary-foreground: oklch(0.2 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
+  --secondary: oklch(0.26 calc(0.028 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --secondary-foreground: oklch(0.95 0.02 92);
-  --muted: oklch(0.25 0.026 163);
+  --muted: oklch(0.25 calc(0.026 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --muted-foreground: oklch(0.74 0.025 110);
-  --accent: oklch(0.28 0.035 160);
+  --accent: oklch(0.28 calc(0.035 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
   --accent-foreground: oklch(0.95 0.02 92);
   --destructive: oklch(0.7 0.17 32);
   --border: oklch(0.95 0.02 92 / 11%);
   --input: oklch(0.95 0.02 92 / 16%);
-  --ring: oklch(0.72 0.11 152);
+  --ring: oklch(0.72 calc(0.11 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
   --success: oklch(0.75 0.14 152);
   --success-foreground: oklch(0.2 0.04 160);
   --warning: oklch(0.8 0.13 80);
   --warning-foreground: oklch(0.22 0.04 70);
   --info: oklch(0.74 0.1 230);
   --info-foreground: oklch(0.2 0.03 230);
-  --chart-1: oklch(0.78 0.13 152);
+  --chart-1: oklch(0.78 calc(0.13 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
   --chart-2: oklch(0.8 0.13 80);
   --chart-3: oklch(0.72 0.1 225);
   --chart-4: oklch(0.86 0.12 120);
   --chart-5: oklch(0.7 0.15 32);
-  --sidebar: oklch(0.155 0.02 163);
+  --sidebar: oklch(0.155 calc(0.02 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
   --sidebar-foreground: oklch(0.9 0.02 92);
-  --sidebar-primary: oklch(0.8 0.12 152);
-  --sidebar-primary-foreground: oklch(0.2 0.04 160);
-  --sidebar-accent: oklch(0.235 0.022 162);
+  --sidebar-primary: oklch(0.8 calc(0.12 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
+  --sidebar-primary-foreground: oklch(0.2 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
+  --sidebar-accent: oklch(0.235 calc(0.022 * var(--brand-chroma, 1)) calc(162deg + var(--brand-shift, 0deg)));
   --sidebar-accent-foreground: oklch(0.95 0.02 92);
   --sidebar-border: oklch(0.95 0.02 92 / 9%);
-  --sidebar-ring: oklch(0.72 0.11 152);
+  --sidebar-ring: oklch(0.72 calc(0.11 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
 }
 
 @layer base {

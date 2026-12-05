@@ -1329,13 +1329,15 @@
         "account": "Minha conta",
         "tmdb": "TMDB",
         "license": "Licença",
-        "server": "Reiniciar"
+        "server": "Reiniciar",
+        "branding": "Marca"
       },
       "about": {
         "general": "Nome, endereços e a mensagem que os apps mostram aos clientes.",
         "streaming": "Usado nos canais novos. Cada canal pode mudar.",
         "clientApi": "Regras para apps de IPTV que entram com Xtream ou listas.",
-        "security": "Quem pode abrir o painel e o que acontece após logins errados."
+        "security": "Quem pode abrir o painel e o que acontece após logins errados.",
+        "branding": "Nome, logo, cor e tela de login do seu serviço. Todos que entram neste painel veem essa marca."
       },
       "v": {
         "wholeNumber": "Digite um número inteiro.",
@@ -1769,6 +1771,61 @@
         "keyHint": "Tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX.",
         "keyHintChange": "Opcional. Só para trocar de chave.",
         "keyInvalid": "Essa chave não é válida. Ela tem o formato BSL-XXXXX-XXXXX-XXXXX-XXXXX."
+      },
+      "branding": {
+        "name": "Nome do serviço",
+        "nameHint": "Aparece no menu, na aba do navegador e na tela de login.",
+        "tone": "Cor",
+        "hue": "Tom personalizado",
+        "hueHint": "Arraste para escolher qualquer tom. Os tons amarelos ficam de fora porque o texto sobre eles fica difícil de ler.",
+        "tones": {
+          "green": "Verde",
+          "teal": "Petróleo",
+          "blue": "Azul",
+          "indigo": "Índigo",
+          "purple": "Roxo",
+          "wine": "Vinho",
+          "terracotta": "Terracota",
+          "graphite": "Grafite"
+        },
+        "logo": {
+          "label": "Logo",
+          "hint": "Login e menu. PNG, WebP, JPEG ou SVG, até 512 KB.",
+          "removeTitle": "Remover o logo?"
+        },
+        "mark": {
+          "label": "Símbolo",
+          "hint": "Menu recolhido e aba do navegador. Quadrado, até 512 KB.",
+          "removeTitle": "Remover o símbolo?"
+        },
+        "background": {
+          "label": "Fundo do login",
+          "hint": "PNG, WebP ou JPEG, até 2 MB. Sem ele, o login mostra uma paisagem na sua cor.",
+          "removeTitle": "Remover o fundo?"
+        },
+        "removeBody": "O painel volta ao padrão.",
+        "remove": "Remover",
+        "upload": "Enviar",
+        "none": "Padrão",
+        "login": "Tela de login",
+        "layout": "Formato do login",
+        "layouts": {
+          "split": "Dividido",
+          "center": "Centralizado",
+          "full": "Fundo inteiro"
+        },
+        "loginTitle": "Título",
+        "loginButton": "Texto do botão",
+        "loginTagline": "Texto abaixo do título",
+        "loginNotice": "Aviso",
+        "loginNoticeHint": "Texto curto abaixo do formulário, por exemplo o horário de atendimento.",
+        "loginFooter": "Rodapé do login",
+        "loginFooterHint": "Por exemplo © Sua empresa. Vazio não mostra rodapé.",
+        "support": "Contato de suporte para revendedores",
+        "supportHint": "WhatsApp, telefone ou email. Os revendedores veem na página inicial. Não aparece na tela de login.",
+        "preview": "Prévia",
+        "previewMenu": "Item do menu",
+        "supportCard": "Suporte"
       }
     },
     "tickets": {

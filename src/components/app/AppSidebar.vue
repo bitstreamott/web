@@ -2,11 +2,13 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
-import BrandLogo from '@/components/brand/BrandLogo.vue'
-import BrandMark from '@/components/brand/BrandMark.vue'
+import PoweredBy from '@/components/brand/PoweredBy.vue'
+import ServiceLogo from '@/components/brand/ServiceLogo.vue'
+import ServiceMark from '@/components/brand/ServiceMark.vue'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -43,8 +45,8 @@ const activePath = computed(() => {
   <Sidebar collapsible="icon" data-tour="sidebar" :aria-label="t('shell.mainNav')">
     <SidebarHeader class="h-14 justify-center px-3 group-data-[collapsible=icon]:px-2">
       <RouterLink to="/" class="flex items-center rounded-lg" :aria-label="t('shell.home')">
-        <BrandMark v-if="state === 'collapsed' && !peek && !isMobile" class="size-8" />
-        <BrandLogo v-else size="sm" />
+        <ServiceMark v-if="state === 'collapsed' && !peek && !isMobile" class="size-8" />
+        <ServiceLogo v-else size="sm" />
       </RouterLink>
     </SidebarHeader>
     <SidebarContent class="gap-0 pb-4">
@@ -74,6 +76,9 @@ const activePath = computed(() => {
         </SidebarMenu>
       </SidebarGroup>
     </SidebarContent>
+    <SidebarFooter class="border-t border-sidebar-border px-2 py-1.5">
+      <PoweredBy />
+    </SidebarFooter>
     <SidebarRail />
   </Sidebar>
 </template>

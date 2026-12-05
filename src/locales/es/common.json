@@ -96,6 +96,7 @@
     "more": "Más"
   },
   "shell": {
+    "poweredBy": "Hecho con Bitstream",
     "skipToContent": "Saltar al contenido",
     "mainNav": "Menú principal",
     "quickNav": "Menú rápido",
@@ -223,7 +224,6 @@
     "username": "Usuario",
     "password": "Contraseña",
     "signOut": "Cerrar sesión",
-    "footer": "Hecho para operadores con licencia",
     "sessionExpired": "Tu sesión terminó. Inicia sesión otra vez para seguir.",
     "demoHint": "Modo demo. Cualquier contraseña funciona. Usa un nombre que empiece con \"reseller\" para ver el panel de reventa, o la contraseña 000000 para ver el paso de 2FA.",
     "login": {

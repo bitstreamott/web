@@ -60,6 +60,8 @@
       <path d="M498 238q6-6 11 0q5-6 11 0" />
     </g>
 
+    <!-- Only the land takes the brand tone: sky, sun and clouds keep their colors. -->
+    <g class="bsl-land">
     <path
       d="M0 560 120 440l90 60 130-130 130 110 90-60 130 100 120-120 140 100 100-60 140 80v380H0z"
       fill="var(--l-m1)"
@@ -95,10 +97,15 @@
       <use href="#bsl-pine" transform="translate(60 790) scale(1.5)" />
       <use href="#bsl-pine" transform="translate(1130 820) scale(1.3)" />
     </g>
+    </g>
   </svg>
 </template>
 
 <style>
+/* Fixed colors below; the brand tone turns the land. */
+.bs-land .bsl-land {
+  filter: hue-rotate(var(--brand-shift, 0deg)) saturate(var(--brand-chroma, 1));
+}
 .bs-land {
   --l-sky1: #e9eedd;
   --l-sky2: #f6ead0;

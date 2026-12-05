@@ -3623,6 +3623,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the panel brand
+         * @description Public, used by the login screen. `support_contact` comes only for signed in callers.
+         */
+        get: operations["getBranding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update the panel brand
+         * @description Sent fields only. `server_name` is `general.server_name`. `hue` is used when `tone` is `custom` and must be 0 to 359, outside 70 to 130.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        patch: operations["updateBranding"];
+        trace?: never;
+    };
+    "/branding/assets/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "logo" | "mark" | "background";
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a brand image
+         * @description Public. The URL in `Branding` carries `?v=` with the file hash, so the answer is cached for a year. SVG comes with a restrictive Content-Security-Policy.
+         */
+        get: operations["getBrandingAsset"];
+        /**
+         * Upload a brand image
+         * @description Logo and mark: PNG, WebP, JPEG or SVG, up to 512 KB. Background: PNG, WebP or JPEG, up to 2 MB. The type is checked by the bytes.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        put: operations["uploadBrandingAsset"];
+        post?: never;
+        /**
+         * Remove a brand image
+         * @description Back to the default. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        delete: operations["deleteBrandingAsset"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -11286,6 +11344,54 @@ export interface components {
             history: components["schemas"]["SettingsHistory"];
             backups: components["schemas"]["SettingsBackups"];
             monitoring: components["schemas"]["SettingsMonitoring"];
+        };
+        Branding: {
+            /** @enum {string} */
+            tone: "green" | "teal" | "blue" | "indigo" | "purple" | "wine" | "terracotta" | "graphite" | "custom";
+            /** @description Hue shown (degrees). In updates, used when `tone` is `custom`; 70 to 130 is refused. */
+            hue: number;
+            /** @enum {string} */
+            login_layout: "split" | "center" | "full";
+            /** @description Empty means the service name. */
+            login_title: string;
+            /** @description Text under the title. */
+            login_tagline: string;
+            /** @description Empty means the translated "Sign in". */
+            login_button: string;
+            /** @description Short notice under the form. */
+            login_notice: string;
+            /** @description Login footer. Empty means none. */
+            login_footer: string;
+            /** @description Shown to resellers. Only for signed in callers. */
+            support_contact?: string;
+            server_name: string;
+            /** @description 0 for graphite, 1 otherwise. */
+            chroma: number;
+            /** @description Relative to the panel base. Absent when none. */
+            logo_url?: string;
+            mark_url?: string;
+            background_url?: string;
+        };
+        BrandingUpdate: {
+            /** @enum {string} */
+            tone?: "green" | "teal" | "blue" | "indigo" | "purple" | "wine" | "terracotta" | "graphite" | "custom";
+            /** @description Hue shown (degrees). In updates, used when `tone` is `custom`; 70 to 130 is refused. */
+            hue?: number;
+            /** @enum {string} */
+            login_layout?: "split" | "center" | "full";
+            /** @description Empty means the service name. */
+            login_title?: string;
+            /** @description Text under the title. */
+            login_tagline?: string;
+            /** @description Empty means the translated "Sign in". */
+            login_button?: string;
+            /** @description Short notice under the form. */
+            login_notice?: string;
+            /** @description Login footer. Empty means none. */
+            login_footer?: string;
+            /** @description Shown to resellers. Only for signed in callers. */
+            support_contact?: string;
+            server_name?: string;
         };
         /** @description Settings group `backups`. Unknown keys are rejected. */
         SettingsBackups: {
@@ -20026,6 +20132,130 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+        };
+    };
+    updateBranding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandingUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getBrandingAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "logo" | "mark" | "background";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image bytes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    uploadBrandingAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "logo" | "mark" | "background";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Branding"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteBrandingAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "logo" | "mark" | "background";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getSettings: {
