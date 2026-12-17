@@ -187,7 +187,7 @@
     "streams": {
       "subtitle": "Change sources and run actions on every channel that matches the filters above.",
       "replaceTitle": "Find and replace in sources",
-      "replaceHint": "Change a text in every source URL, for example an old provider host for a new one. Preview first.",
+      "replaceHint": "Replace a text in the URLs of channels, movies and series, for example the old provider host by the new one. Check the preview first.",
       "find": "Find",
       "replace": "Replace with",
       "preview": "Preview",
@@ -214,6 +214,19 @@
         "restart": "Restart no channels? | Restart 1 channel? | Restart {count} channels?",
         "probe": "Probe no channels? | Probe 1 channel? | Probe {count} channels?",
         "move": "Move no channels? | Move 1 channel to this node only? | Move {count} channels to this node only?"
+      },
+      "targets": "Where to replace",
+      "targetsHint": "Local movie and series files never change. The type and server filters above apply to channels only.",
+      "target": {
+        "channels": "Channels",
+        "movies": "Movies",
+        "episodes": "Series (episodes)"
+      },
+      "matchesAll": "{sources} URLs match: {streams} channels, {movies} movies, {episodes} episodes.",
+      "sampleType": {
+        "channel": "channel",
+        "movie": "movie",
+        "episode": "episode"
       }
     },
     "quick": {

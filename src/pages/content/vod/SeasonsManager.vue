@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import EpisodesDelivery from './EpisodesDelivery.vue'
+import ViewersCount from '../shared/ViewersCount.vue'
 import { Pencil, Plus, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
@@ -103,6 +105,7 @@ const seasonName = (s: Season) => s.name || (s.season_number === 0 ? t('content.
       <Button variant="outline" size="sm" :disabled="addSeason.isPending.value" @click="addSeason.mutate()"><Plus /> {{ t('content.series.addSeason') }}</Button>
     </div>
 
+    <EpisodesDelivery v-if="sorted.length" :series-id="seriesId" />
     <p v-if="!sorted.length" class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">{{ t('content.series.noSeasons') }}</p>
     <div v-else role="tabpanel" class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -118,6 +121,7 @@ const seasonName = (s: Season) => s.name || (s.season_number === 0 ? t('content.
         <li v-for="e in eps" :key="e.id" class="flex items-center gap-3 px-3 py-2 text-sm">
           <span class="w-10 shrink-0 font-mono text-xs text-muted-foreground">E{{ String(e.episode_number).padStart(2, '0') }}</span>
           <span class="min-w-0 flex-1 truncate">{{ e.title || t('content.series.episodeN', { n: e.episode_number }) }}</span>
+          <ViewersCount v-if="e.viewers" :n="e.viewers" />
           <span v-if="e.duration_s" class="hidden text-xs text-muted-foreground tabular sm:inline">{{ fmt.duration(e.duration_s) }}</span>
           <StatusBadge v-if="e.enabled === false" status="disabled" size="sm" />
           <Button variant="ghost" size="icon-sm" :aria-label="t('content.series.editEpisodeN', { n: e.episode_number })" @click="openEpisode(e)"><Pencil /></Button>

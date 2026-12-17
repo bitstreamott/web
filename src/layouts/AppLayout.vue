@@ -20,6 +20,8 @@ import { useAuthStore } from '@/stores/auth'
 const { t } = useI18n()
 const auth = useAuthStore()
 const searchOpen = ref(false)
+// "#main" would resolve against <base href> and open the home page: focus the element instead.
+const mainEl = () => document.getElementById('main')
 
 // Give the first page (and its async widgets) a moment to render tour targets.
 onMounted(() => setTimeout(maybeStartTour, 1500))
@@ -52,6 +54,7 @@ onUnmounted(() => {
   <a
     href="#main"
     class="sr-only z-[200] rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    @click.prevent="mainEl()?.focus()"
     >{{ t('shell.skipToContent') }}</a
   >
   <SidebarProvider>

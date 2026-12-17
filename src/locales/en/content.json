@@ -165,7 +165,8 @@
       "oneSource": "Add at least one source.",
       "oneItem": "Add at least one movie or episode.",
       "server": "{message}",
-      "between": "Use a number from {min} to {max}."
+      "between": "Use a number from {min} to {max}.",
+      "rating10": "Use a rating from 0 to 10, with one decimal place."
     },
     "streams": {
       "title": "Live streams",
@@ -604,7 +605,15 @@
       "originalName": "Original title",
       "collection": "Collection",
       "collectionHint": "The saga it belongs to, like The Matrix Collection.",
-      "adultHint": "Hidden from clients that do not allow adult content, even if the category is not adult."
+      "adultHint": "Hidden from clients that do not allow adult content, even if the category is not adult.",
+      "servers": "Servers",
+      "serversHintMovie": "The servers that deliver this movie to players. With stream proxy they fetch the file from the source.",
+      "serversHintSeries": "The servers that deliver the episodes of this series to players. With stream proxy they fetch the file from the source.",
+      "serversAny": "None checked: any online server delivers it.",
+      "serversNone": "No servers yet. Add one in Servers.",
+      "serversAll": "All",
+      "watching": "Watching",
+      "watchingN": "Nobody watching | 1 person watching | {n} people watching"
     },
     "series": {
       "title": "Series",
@@ -648,7 +657,17 @@
       "confirmDeleteEpisode": "Delete episode {n}?",
       "confirmDeleteEpisodeBody": "Clients can no longer play it. This cannot be undone.",
       "confirmDelete": "Delete {name}?",
-      "confirmDeleteBody": "Its {count} episode is deleted too. This cannot be undone. | Its {count} episodes are deleted too. This cannot be undone."
+      "confirmDeleteBody": "Its {count} episode is deleted too. This cannot be undone. | Its {count} episodes are deleted too. This cannot be undone.",
+      "episodeImage": "Episode image",
+      "airDate": "Air date",
+      "delivery": "Delivery of every episode",
+      "deliveryHint": "Changes at once how players get each episode of this series. Episodes stored on the storage server stay as they are. For one episode, edit that episode.",
+      "deliveryApply": "Apply to every episode",
+      "deliveryConfirm": "Change the delivery of every episode?",
+      "deliveryConfirm_relay": "Players will get each episode through one of your servers (stream proxy).",
+      "deliveryConfirm_direct": "Players will get the source address of each episode. None of your servers is in between.",
+      "deliveryConfirm_download": "The storage server will copy each episode. It can take hours on big series.",
+      "deliveryDone": "No episode changed. | 1 episode changed. | {count} episodes changed."
     },
     "import": {
       "cta": "Import M3U",
@@ -753,7 +772,28 @@
       "primary": "Main",
       "backupN": "Backup {n}",
       "matchTvg": "Also match existing channels by tvg-id",
-      "matchTvgHint": "Off by default. Lists often give the FHD, HD and SD versions the same tvg-id, and this would merge them into one channel."
+      "matchTvgHint": "Off by default. Lists often give the FHD, HD and SD versions the same tvg-id, and this would merge them into one channel.",
+      "titleVod": "Import movies and series",
+      "subtitleVod": "Bring movies and series from an M3U playlist. You see a preview before anything changes.",
+      "matchVod": "When a movie or series with the same name already exists",
+      "nodesVod": "Servers that deliver the movies and series",
+      "nodesVodHint": "None checked: any online server delivers them. You can change it later on each movie or series.",
+      "backSeries": "Back to series",
+      "openMovies": "Open movies",
+      "openSeries": "Open series",
+      "stage": {
+        "reading_series": "Reading the provider series (one by one, through its API).",
+        "importing": "Importing."
+      },
+      "useApi": "Use player_api when available",
+      "useApiHint": "If the link is from an Xtream compatible panel (get.php or /playlist/), categories, series and episodes come from the provider API instead of the M3U list. Nothing is cut. Each provider movie and series becomes one item, never merged with another of the same name.",
+      "skipPreview": "Import without preview",
+      "skipPreviewConfirm": "Import without a preview?",
+      "skipPreviewBody": "Everything in the list goes in now. Each group becomes a new category (or no category, per the options). To pick categories, use the preview.",
+      "note": {
+        "source_api": "Read through the provider player_api.",
+        "from_preview": "Used what the preview had already downloaded."
+      }
     },
     "notReported": "not reported",
     "reasons": {
@@ -864,24 +904,28 @@
       "pickStorage": "Pick the storage server that keeps the copy.",
       "noStorage": "No storage server yet. Mark a server as storage in Servers.",
       "relay": {
-        "title": "Protected stream (through a server)",
-        "body": "A server fetches the file and sends it to the player. The source address and password never reach the client. Seeking works and it counts as a connection. No copy is kept and nothing is converted."
+        "title": "Stream proxy (direct stream)",
+        "body": "A server fetches the file and sends it to the player. The source address and password never reach the client. Seeking works and it counts as a connection. No copy is kept and nothing is converted.",
+        "short": "Stream proxy"
       },
       "direct": {
         "title": "Direct source",
         "body": "The player gets the original link. No server in the middle, no connection limit.",
-        "warning": "Clients see the source address and any password in it. Use this only for links without credentials. Links with a user and password or a query string still play through a server."
+        "warning": "Clients see the source address and any password in it. Use this only for links without credentials. Links with a user and password or a query string still play through a server.",
+        "short": "Direct source"
       },
       "download": {
         "title": "Download to storage",
-        "body": "The storage server copies the file once. After that, the movie plays from that copy.",
+        "body": "The storage server copies the file once. After that, players get that copy.",
         "node": "Storage server for the copy",
-        "start": "Start download"
+        "start": "Start download",
+        "short": "Download to storage"
       },
       "local": {
         "title": "File already on the storage server (symlink)",
-        "body": "Uses the file where it already is, without copying. If you delete or move the original, the movie stops working.",
-        "note": "Type the full path on the storage server. It must be inside the server media folders."
+        "body": "Uses the file where it already is, without copying. If you delete or move the original, it stops playing.",
+        "note": "Type the full path on the storage server. It must be inside the server media folders.",
+        "short": "File on the server"
       }
     },
     "bouquetsField": {

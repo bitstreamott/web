@@ -25,6 +25,7 @@ import { QK, useCategories, useCategoryCreate, useEditorGuard, useNodes } from '
 import { NONE } from '../streams/form'
 import BouquetsField from '../shared/BouquetsField.vue'
 import FieldToggle from '../shared/FieldToggle.vue'
+import NodesField from '../shared/NodesField.vue'
 import { jobsToast } from './jobs'
 import MetaFields from './MetaFields.vue'
 import ReprocessDialog from './ReprocessDialog.vue'
@@ -226,6 +227,7 @@ const sections = computed(() => [
           </select>
         </div>
       </div>
+      <NodesField v-if="values.source_kind !== 'local'" :label="t('content.vod.servers')" :hint="t('content.vod.serversHintMovie')" />
       <FormInput
         name="source_url"
         :label="values.source_kind === 'local' ? t('content.vod.filePath') : t('content.vod.fileUrl')"

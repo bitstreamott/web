@@ -463,6 +463,7 @@ export const settings: Settings = {
     timezone: 'America/Sao_Paulo',
     default_locale: 'en',
     phone_country_code: '55',
+    cache_images: true,
     message_of_day: 'Welcome to the demo panel.',
     maintenance_mode: false,
     maintenance_message: '',

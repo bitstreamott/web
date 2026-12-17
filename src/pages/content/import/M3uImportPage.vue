@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
+import { ApiError } from '@/api/client'
 import { toast } from 'vue-sonner'
 import { importsApi } from '@/api/content'
 import type { CategoryKind, Job, M3uImportRequest, StreamMode } from '@/api/types'
@@ -35,8 +36,11 @@ const STEPS = ['source', 'options', 'preview', 'run'] as const
 const step = ref<(typeof STEPS)[number]>('source')
 const stepIndex = computed(() => STEPS.indexOf(step.value))
 
-const KINDS: CategoryKind[] = ['live', 'movie', 'series', 'radio']
-const initialKind = KINDS.includes(route.query.kind as CategoryKind) ? (route.query.kind as CategoryKind) : null
+const ALL_KINDS: CategoryKind[] = ['live', 'movie', 'series', 'radio']
+const initialKind = ALL_KINDS.includes(route.query.kind as CategoryKind) ? (route.query.kind as CategoryKind) : null
+// Opened from Movies or Series: only movies and series, nothing about channels.
+const vodOnly = initialKind === 'movie' || initialKind === 'series'
+const KINDS: CategoryKind[] = vodOnly ? ['movie', 'series'] : ALL_KINDS
 interface ImportForm {
   via: 'url' | 'file'
   url: string
@@ -53,6 +57,7 @@ interface ImportForm {
   max_sources: number | string
   probe: boolean
   match_tvg_id: boolean
+  use_api: boolean
 }
 const form = reactive<ImportForm>({
   via: 'url',
@@ -70,6 +75,7 @@ const form = reactive<ImportForm>({
   max_sources: 2,
   probe: false,
   match_tvg_id: false,
+  use_api: true,
 })
 const maxSources = computed(() => (form.keep === 'all' ? 0 : Math.min(50, Math.max(1, Math.trunc(Number(form.max_sources)) || 1))))
 const categoryMap = reactive<Record<string, string>>({})
@@ -79,7 +85,7 @@ const nodes = useNodes()
 const bouquets = useBouquets()
 const accounts = useSourceAccounts()
 const allCats = useCategories(computed(() => undefined))
-const newCategory = Object.fromEntries(KINDS.map((k) => [k, useCategoryCreate(k)])) as Record<CategoryKind, ReturnType<typeof useCategoryCreate>>
+const newCategory = Object.fromEntries(ALL_KINDS.map((k) => [k, useCategoryCreate(k)])) as Record<CategoryKind, ReturnType<typeof useCategoryCreate>>
 const auth = useAuthStore()
 const accountMax = ref<number | string>(0)
 const newAccount = useAccountCreate(accountMax)
@@ -125,6 +131,7 @@ function request(dry: boolean): M3uImportRequest {
     max_sources: maxSources.value,
     probe: form.probe,
     match_tvg_id: form.match_tvg_id,
+    use_api: form.use_api,
     dry_run: dry,
   }
 }
@@ -155,6 +162,10 @@ const startRun = useMutation({
     runJobId.value = j.id
     step.value = 'run'
   },
+  onError: (e) => {
+    // Another import started meanwhile (other tab or user): show that one.
+    if (e instanceof ApiError && e.code === 'import_running') void showRunning()
+  },
 })
 const cancel = useMutation({
   mutationFn: (id: number) => importsApi.cancel(id),
@@ -169,7 +180,10 @@ type Result = Record<string, unknown> & { preview?: PreviewRow[]; warnings?: str
 const result = (j?: Job) => (j?.result ?? {}) as Result
 const preview = computed(() => result(previewJob.data.value).preview ?? [])
 const counts = (j?: Job) =>
-  Object.entries(result(j)).filter((e): e is [string, number] => typeof e[1] === 'number' && e[0] !== 'warnings')
+  Object.entries(result(j)).filter((e): e is [string, number] => typeof e[1] === 'number' && !FLAGS.includes(e[0]))
+/** Result keys that are yes/no notes, not counts: shown as a sentence. */
+const FLAGS = ['warnings', 'source_api', 'from_preview']
+const notes = (j?: Job) => FLAGS.slice(1).filter((k) => result(j)[k] === 1)
 const warnings = (j?: Job) => (Array.isArray(result(j).warnings) ? (result(j).warnings as string[]) : [])
 const actionFilter = ref('all')
 const shownPreview = computed(() => (actionFilter.value === 'all' ? preview.value : preview.value.filter((r) => r.action === actionFilter.value)).slice(0, 300))
@@ -194,6 +208,12 @@ const mapOptions = (kind: string) => [
   ...catsFor(kind).map((c) => ({ value: String(c.id), label: c.name })),
 ]
 
+/** Straight from the options: no preview, every group gets the default category. */
+async function runWithoutPreview() {
+  if (await confirm({ title: t('content.import.skipPreviewConfirm'), description: t('content.import.skipPreviewBody'), confirmText: t('content.import.runNow') }))
+    startRun.mutate()
+}
+
 async function run() {
   const n = preview.value.filter((r) => r.action !== 'skip').length
   if (await confirm({ title: t('content.import.confirmRun', { count: n }, n), description: t('content.import.confirmRunBody'), confirmText: t('content.import.runNow') }))
@@ -212,6 +232,31 @@ const pct = (j?: Job) => (j?.progress?.total ? Math.round(((j.progress.done ?? 0
 const running = (j?: Job) => !!j && (j.status === 'queued' || j.status === 'running')
 
 const recent = useQuery({ queryKey: [QK, 'imports'], queryFn: () => importsApi.list({ per_page: 5 }), meta: { silent: true } })
+// Only one real import runs at a time. Opening the page while one runs shows its progress,
+// so nobody starts a second one by mistake.
+const isRunningImport = (j: Job) => j.kind === 'm3u' && !j.dry_run && (j.status === 'queued' || j.status === 'running')
+async function showRunning() {
+  const r = await recent.refetch()
+  const j = r.data?.data.find(isRunningImport)
+  if (j) {
+    runJobId.value = j.id
+    step.value = 'run'
+  }
+}
+let checked = false
+watch(
+  () => recent.data.value,
+  (d) => {
+    if (!d || checked) return
+    checked = true
+    const j = d.data.find(isRunningImport)
+    if (j && runJobId.value == null) {
+      runJobId.value = j.id
+      step.value = 'run'
+    }
+  },
+  { immediate: true },
+)
 function restart() {
   step.value = 'source'
   previewJobId.value = runJobId.value = null
@@ -219,12 +264,23 @@ function restart() {
 const modes: StreamMode[] = ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct']
 // Wording about channels only when channels are being imported.
 const hasChannels = computed(() => form.kinds.includes('live') || form.kinds.includes('radio'))
+const hasVod = computed(() => form.kinds.includes('movie') || form.kinds.includes('series'))
+const servers = computed(() => (nodes.data.value ?? []).filter((n) => n.role !== 'proxy'))
+const backTo = vodOnly ? `/${initialKind === 'movie' ? 'movies' : 'series'}` : '/streams'
+const backLabel = computed(() => (vodOnly ? t(initialKind === 'movie' ? 'content.vod.backMovies' : 'content.import.backSeries') : t('content.streams.back')))
+// After the run: open the list of what was imported.
+const openTo = computed(() => (hasChannels.value ? '/streams' : form.kinds.includes('movie') ? '/movies' : '/series'))
+const openLabel = computed(() =>
+  hasChannels.value ? t('content.import.openStreams') : t(form.kinds.includes('movie') ? 'content.import.openMovies' : 'content.import.openSeries'),
+)
 const kindLabel = (k: string) => t(`content.kinds.${k}`)
+// Known job stages get a sentence; anything else shows the generic text.
+const stageLabel = (s?: string) => (s === 'reading_series' || s === 'importing' ? t(`content.import.stage.${s}`) : t('content.import.working'))
 </script>
 
 <template>
-  <RouterLink to="/streams" class="mb-3 inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground"><ArrowLeft class="size-4" aria-hidden="true" /> {{ t('content.streams.back') }}</RouterLink>
-  <PageHeader :title="t('content.import.title')" :description="t('content.import.subtitle')" />
+  <RouterLink :to="backTo" class="mb-3 inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground"><ArrowLeft class="size-4" aria-hidden="true" /> {{ backLabel }}</RouterLink>
+  <PageHeader :title="vodOnly ? t('content.import.titleVod') : t('content.import.title')" :description="vodOnly ? t('content.import.subtitleVod') : t('content.import.subtitle')" />
 
   <ol class="mb-6 flex flex-wrap gap-2 text-sm" :aria-label="t('content.import.steps')">
     <li
@@ -293,16 +349,20 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
         </div>
       </div>
       <div class="flex flex-col gap-1.5">
-        <span id="lbl-match" class="text-sm font-medium">{{ t('content.import.match') }}</span>
+        <span id="lbl-match" class="text-sm font-medium">{{ hasChannels ? t('content.import.match') : t('content.import.matchVod') }}</span>
         <Select v-model="form.match_existing">
           <SelectTrigger class="h-11 w-full md:h-9" aria-labelledby="lbl-match"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="skip">{{ t('content.import.matchSkip') }}</SelectItem>
             <SelectItem value="update_sources">{{ t('content.import.matchUpdate') }}</SelectItem>
-            <SelectItem value="add_source">{{ t('content.import.matchAdd') }}</SelectItem>
+            <SelectItem v-if="hasChannels" value="add_source">{{ t('content.import.matchAdd') }}</SelectItem>
           </SelectContent>
         </Select>
       </div>
+      <label v-if="form.via === 'url'" class="flex items-start justify-between gap-4">
+        <span><span class="block text-sm font-medium">{{ t('content.import.useApi') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.import.useApiHint') }}</span></span>
+        <Switch v-model="form.use_api" />
+      </label>
       <label v-if="form.kinds.includes('live') || form.kinds.includes('radio')" class="flex items-start justify-between gap-4">
         <span><span class="block text-sm font-medium">{{ t('content.import.matchTvg') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.import.matchTvgHint') }}</span></span>
         <Switch v-model="form.match_tvg_id" />
@@ -326,9 +386,10 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
         <Switch v-model="form.probe" />
       </label>
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <fieldset v-if="nodes.data.value?.length && form.kinds.includes('live')">
-          <legend class="mb-1.5 text-sm font-medium">{{ t('content.import.nodes') }}</legend>
-          <label v-for="n in nodes.data.value" :key="n.id" class="flex min-h-10 items-center gap-2 text-sm">
+        <fieldset v-if="servers.length && (form.kinds.includes('live') || hasVod)">
+          <legend class="mb-1.5 text-sm font-medium">{{ hasChannels ? t('content.import.nodes') : t('content.import.nodesVod') }}</legend>
+          <p v-if="hasVod" class="mb-1 text-[13px] text-muted-foreground">{{ t('content.import.nodesVodHint') }}</p>
+          <label v-for="n in servers" :key="n.id" class="flex min-h-10 items-center gap-2 text-sm">
             <Checkbox :model-value="form.node_ids.includes(n.id)" @update:model-value="(v) => toggle(form.node_ids, n.id as never, v === true)" /> {{ n.name || n.hostname }}
           </label>
         </fieldset>
@@ -357,9 +418,14 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
       </div>
       <div class="flex justify-between gap-2">
         <Button variant="outline" size="lg" @click="step = 'source'"><ArrowLeft /> {{ t('common.back') }}</Button>
-        <Button size="lg" :disabled="startPreview.isPending.value" @click="startPreview.mutate()">
-          <LoaderCircle v-if="startPreview.isPending.value" class="animate-spin" /> {{ t('content.import.preview') }} <ArrowRight />
-        </Button>
+        <div class="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="lg" :disabled="startRun.isPending.value || startPreview.isPending.value" @click="runWithoutPreview">
+            <Play /> {{ t('content.import.skipPreview') }}
+          </Button>
+          <Button size="lg" :disabled="startPreview.isPending.value" @click="startPreview.mutate()">
+            <LoaderCircle v-if="startPreview.isPending.value" class="animate-spin" /> {{ t('content.import.preview') }} <ArrowRight />
+          </Button>
+        </div>
       </div>
     </section>
 
@@ -385,6 +451,7 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
             <dd class="text-xl font-semibold tabular">{{ fmt.number(v) }}</dd>
           </div>
         </dl>
+        <p v-for="k in notes(previewJob.data.value)" :key="k" class="text-[13px] text-muted-foreground">{{ t(`content.import.note.${k}`) }}</p>
         <details v-if="warnings(previewJob.data.value).length" class="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
           <summary class="cursor-pointer font-medium">{{ t('content.import.warnings', { count: warnings(previewJob.data.value).length }, warnings(previewJob.data.value).length) }}</summary>
           <ul class="mt-2 list-disc space-y-1 pl-5 font-mono text-xs"><li v-for="(w, i) in warnings(previewJob.data.value)" :key="i">{{ w }}</li></ul>
@@ -481,7 +548,7 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
     <section v-else class="flex flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="st-run">
       <h2 id="st-run" class="text-base font-semibold">{{ t('content.import.step.run') }}</h2>
       <div v-if="!runJob.data.value || running(runJob.data.value)" class="flex flex-col gap-2" aria-live="polite">
-        <p class="text-sm">{{ runJob.data.value?.progress?.stage || t('content.import.working') }}</p>
+        <p class="text-sm">{{ stageLabel(runJob.data.value?.progress?.stage) }}</p>
         <Progress :model-value="pct(runJob.data.value)" :aria-label="t('content.import.progress')" />
         <p class="text-xs text-muted-foreground tabular">
           {{ t('content.import.progressOf', { done: fmt.number(runJob.data.value?.progress?.done ?? 0), total: fmt.number(runJob.data.value?.progress?.total ?? 0) }) }}
@@ -497,6 +564,7 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
             <dd class="text-xl font-semibold tabular">{{ fmt.number(v) }}</dd>
           </div>
         </dl>
+        <p v-for="k in notes(runJob.data.value)" :key="k" class="text-[13px] text-muted-foreground">{{ t(`content.import.note.${k}`) }}</p>
         <div v-if="runJob.data.value.status === 'done' && !form.bouquet_ids.length" class="flex flex-col items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" role="status">
           <p class="flex items-start gap-2"><TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {{ t(hasChannels ? 'content.import.noBouquet' : 'content.import.noBouquetItems') }}</p>
           <Button v-if="auth.can('tools:write')" variant="outline" size="sm" as-child>
@@ -504,7 +572,7 @@ const kindLabel = (k: string) => t(`content.kinds.${k}`)
           </Button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <Button as-child><RouterLink to="/streams">{{ t('content.import.openStreams') }}</RouterLink></Button>
+          <Button as-child><RouterLink :to="openTo">{{ openLabel }}</RouterLink></Button>
           <Button variant="outline" @click="restart">{{ t('content.import.another') }}</Button>
         </div>
       </template>

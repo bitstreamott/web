@@ -70,6 +70,14 @@ watch(
   { immediate: true },
 )
 onBeforeUnmount(() => io?.disconnect())
+// The panel runs under <base href="/<code>/">: a plain "#id" link resolves against the base
+// and opens the home page. Scroll in place instead.
+function go(id: string) {
+  active.value = id
+  const el = document.getElementById(id)
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  el?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -115,7 +123,7 @@ onBeforeUnmount(() => io?.disconnect())
                 'block rounded-md px-2.5 py-1.5 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
                 active === s.id ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground',
               ]"
-              @click="active = s.id"
+              @click.prevent="go(s.id)"
               >{{ s.label }}</a
             >
           </li>

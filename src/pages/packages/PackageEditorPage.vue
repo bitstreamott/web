@@ -103,7 +103,13 @@ function initial(p: Package | null): Values {
     group_ids: p?.group_ids ?? [],
   }
 }
-const { handleSubmit, values, setFieldValue, resetForm, validate, isSubmitting, meta } = useForm({ validationSchema: zodForm(schema), initialValues: initial(null) })
+const { handleSubmit, values, setFieldValue, resetForm, validate, isSubmitting, meta } = useForm({
+  validationSchema: zodForm(schema),
+  initialValues: initial(null),
+  // Turning "Allow trials" (or "Sell as paid") off hides its fields. Without this their values are
+  // dropped, the hidden fields fail validation and Next never moves on.
+  keepValuesOnUnmount: true,
+})
 // Load the plan once it arrives, and again when the URL moves to another plan.
 watch(() => [id.value, pkg.value?.id], () => (id.value == null || pkg.value) && resetForm({ values: initial(pkg.value) }), { immediate: true })
 const dirty = computed(() => meta.value.dirty)

@@ -187,7 +187,7 @@
     "streams": {
       "subtitle": "Cambia fuentes y ejecuta acciones en todos los canales que coinciden con los filtros de arriba.",
       "replaceTitle": "Buscar y reemplazar en fuentes",
-      "replaceHint": "Cambia un texto en todas las URL de fuente, por ejemplo el host viejo del proveedor por el nuevo. Mira la vista previa antes.",
+      "replaceHint": "Cambia un texto en las URLs de canales, películas y series, por ejemplo el host anterior del proveedor por el nuevo. Revisa la vista previa antes.",
       "find": "Buscar",
       "replace": "Reemplazar por",
       "preview": "Vista previa",
@@ -214,6 +214,19 @@
         "restart": "¿No reiniciar canales? | ¿Reiniciar 1 canal? | ¿Reiniciar {count} canales?",
         "probe": "¿No analizar canales? | ¿Analizar 1 canal? | ¿Analizar {count} canales?",
         "move": "¿No mover canales? | ¿Mover 1 canal solo a este nodo? | ¿Mover {count} canales solo a este nodo?"
+      },
+      "targets": "Dónde cambiar",
+      "targetsHint": "Los archivos locales de películas y series nunca cambian. Los filtros de tipo y servidor de arriba valen solo para canales.",
+      "target": {
+        "channels": "Canales",
+        "movies": "Películas",
+        "episodes": "Series (episodios)"
+      },
+      "matchesAll": "{sources} URLs coinciden: {streams} canales, {movies} películas, {episodes} episodios.",
+      "sampleType": {
+        "channel": "canal",
+        "movie": "película",
+        "episode": "episodio"
       }
     },
     "quick": {

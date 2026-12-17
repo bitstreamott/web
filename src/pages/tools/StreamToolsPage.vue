@@ -11,6 +11,7 @@ import type { BulkResult, SourceReplaceResult } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -39,7 +40,12 @@ const filter = computed(() => ({
 const find = ref('')
 const replace = ref('')
 const preview = ref<SourceReplaceResult | null>(null)
-watch([find, replace, kind, category, node], () => (preview.value = null))
+// Where to replace: channel sources, movie files, episode files.
+type Target = 'channels' | 'movies' | 'episodes'
+const TARGETS: Target[] = ['channels', 'movies', 'episodes']
+const targets = ref<Target[]>([...TARGETS])
+const toggleTarget = (k: Target, on: boolean) => (targets.value = on ? [...new Set([...targets.value, k])] : targets.value.filter((x) => x !== k))
+watch([find, replace, kind, category, node, targets], () => (preview.value = null))
 const busy = ref(false)
 async function runReplace(apply: boolean) {
   if (apply) {
@@ -53,7 +59,14 @@ async function runReplace(apply: boolean) {
   }
   busy.value = true
   try {
-    const r = await toolsApi.sourceReplace({ find: find.value, replace: replace.value, kind: kind.value === 'created' ? undefined : kind.value || undefined, ...filter.value, apply })
+    const r = await toolsApi.sourceReplace({
+      find: find.value,
+      replace: replace.value,
+      targets: targets.value,
+      kind: kind.value === 'created' ? undefined : kind.value || undefined,
+      ...filter.value,
+      apply,
+    })
     preview.value = r
     if (apply) toast.success(t('tools.streams.replaced', { count: r.sources }, r.sources))
   } catch (e) {
@@ -131,15 +144,24 @@ const inputCls =
           {{ t('tools.streams.replace') }}
           <input v-model="replace" :placeholder="'new.example.com'" spellcheck="false" autocomplete="off" :class="[inputCls, 'font-mono']" />
         </label>
+        <fieldset>
+          <legend class="mb-1 text-sm font-medium">{{ t('tools.streams.targets') }}</legend>
+          <div class="flex flex-wrap gap-x-5">
+            <label v-for="k in TARGETS" :key="k" class="flex min-h-10 items-center gap-2 text-sm">
+              <Checkbox :model-value="targets.includes(k)" @update:model-value="(v) => toggleTarget(k, v === true)" /> {{ t(`tools.streams.target.${k}`) }}
+            </label>
+          </div>
+          <p class="text-[13px] text-muted-foreground">{{ t('tools.streams.targetsHint') }}</p>
+        </fieldset>
         <div class="flex flex-wrap gap-2">
-          <Button variant="outline" :disabled="find.length < 3 || busy" @click="runReplace(false)"><Search /> {{ t('tools.streams.preview') }}</Button>
+          <Button variant="outline" :disabled="find.length < 3 || !targets.length || busy" @click="runReplace(false)"><Search /> {{ t('tools.streams.preview') }}</Button>
           <Button :disabled="!preview || preview.applied || preview.sources === 0 || busy" @click="runReplace(true)"><Replace /> {{ t('tools.streams.replaceApply') }}</Button>
         </div>
         <div v-if="preview" class="flex flex-col gap-2" aria-live="polite">
-          <p class="text-sm">{{ t('tools.streams.matches', { sources: fmt.number(preview.sources), streams: fmt.number(preview.streams) }) }}</p>
+          <p class="text-sm">{{ t('tools.streams.matchesAll', { sources: fmt.number(preview.sources), streams: fmt.number(preview.streams), movies: fmt.number(preview.movies), episodes: fmt.number(preview.episodes) }) }}</p>
           <ul class="flex flex-col gap-2 text-xs">
             <li v-for="(s, i) in preview.samples" :key="i" class="rounded-lg border p-2">
-              <p class="font-medium">{{ s.name }}</p>
+              <p class="font-medium">{{ s.name }} <span class="font-normal text-muted-foreground">· {{ t(`tools.streams.sampleType.${s.type ?? 'channel'}`) }}</span></p>
               <p class="break-all font-mono text-muted-foreground">{{ s.before }}</p>
               <p class="break-all font-mono">{{ s.after }}</p>
             </li>

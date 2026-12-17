@@ -370,7 +370,8 @@
     "join_token_invalid": "This join key was used or has expired. Create a new one.",
     "license_key_required": "Enter your license key. Get a free one at bitstreamott.com/get-license.",
     "license_key_unknown": "This license key does not exist. Check it, or get a free one at bitstreamott.com/get-license.",
-    "license_key_in_use": "This license key is already used by another panel. Get a new free one at bitstreamott.com/get-license."
+    "license_key_in_use": "This license key is already used by another panel. Get a new free one at bitstreamott.com/get-license.",
+    "import_running": "Another import is still running. Wait for it to finish or cancel it."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

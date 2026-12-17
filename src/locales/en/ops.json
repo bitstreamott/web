@@ -1391,7 +1391,9 @@
           "share_template": "Default WhatsApp message for new clients",
           "share_templateHint": "The default for everyone who has not written their own. Empty uses the built-in message in each person's language.",
           "phone_country_code": "Country code for client phones",
-          "phone_country_codeHint": "Added to client phones typed without one, for WhatsApp links. 55 is Brazil."
+          "phone_country_codeHint": "Added to client phones typed without one, for WhatsApp links. 55 is Brazil.",
+          "cache_images": "Keep images on this server",
+          "cache_imagesHint": "Provider logos, covers and posters are downloaded once and served from your client domain. Off, players get the original image addresses."
         },
         "streaming": {
           "default_mode": "Delivery mode",

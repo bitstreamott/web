@@ -50,7 +50,7 @@ export const toolsApi = {
     api<{ data: ChannelOrderItem[] }>('/tools/channel-order', { query: { kind, category_id } }).then((r) => r.data),
   saveOrder: (kind: 'live' | 'radio' | 'movie', ids: number[], category_id?: number) =>
     api<void>('/tools/channel-order', { method: 'PUT', body: { kind, ids, category_id: category_id ?? null } }),
-  sourceReplace: (body: { find: string; replace: string; kind?: string; category_id?: number; node_id?: number; apply: boolean }) =>
+  sourceReplace: (body: { find: string; replace: string; targets?: ('channels' | 'movies' | 'episodes')[]; kind?: string; category_id?: number; node_id?: number; apply: boolean }) =>
     api<SourceReplaceResult>('/tools/source-replace', { body }),
   /** Mass edit: the "update" action of the type's bulk endpoint. */
   edit: (type: EditType, ids: number[], params: StreamMassEdit | VodMassEdit) =>

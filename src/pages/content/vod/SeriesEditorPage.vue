@@ -23,6 +23,7 @@ import { QK, useCategories, useCategoryCreate, useEditorGuard } from '../shared/
 import { NONE } from '../streams/form'
 import BouquetsField from '../shared/BouquetsField.vue'
 import FieldToggle from '../shared/FieldToggle.vue'
+import NodesField from '../shared/NodesField.vue'
 import TmdbActions from './TmdbActions.vue'
 import MetaFields from './MetaFields.vue'
 import SeasonsManager from './SeasonsManager.vue'
@@ -127,6 +128,7 @@ const sections = computed(() => [
       <ImageField name="cover_url" :label="t('content.series.cover')" shape="poster" />
       <div class="max-w-xs"><FormInput name="episode_run_time" :label="t('content.series.runTime')" inputmode="numeric" /></div>
       <BouquetsField ref="bouquetsField" kind="series" :item-id="id" />
+      <NodesField :label="t('content.vod.servers')" :hint="t('content.vod.serversHintSeries')" />
     </EditorSection>
     <EditorSection id="seasons" :title="t('content.series.seasons')" :description="t('content.series.seasonsHint')">
       <SeasonsManager v-if="id != null" :series-id="id" :series-name="values.name" />

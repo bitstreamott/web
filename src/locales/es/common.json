@@ -370,7 +370,8 @@
     "join_token_invalid": "Esta clave ya se usó o venció. Cree una nueva.",
     "license_key_required": "Ingresa tu clave de licencia. Obtén una gratis en bitstreamott.com/get-license.",
     "license_key_unknown": "Esta clave de licencia no existe. Revísala u obtén una gratis en bitstreamott.com/get-license.",
-    "license_key_in_use": "Esta clave de licencia ya la usa otro panel. Obtén una nueva gratis en bitstreamott.com/get-license."
+    "license_key_in_use": "Esta clave de licencia ya la usa otro panel. Obtén una nueva gratis en bitstreamott.com/get-license.",
+    "import_running": "Otra importación sigue en curso. Espera a que termine o cancélala."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

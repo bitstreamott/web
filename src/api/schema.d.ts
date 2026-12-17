@@ -1994,7 +1994,9 @@ export interface paths {
         put?: never;
         /**
          * Import an M3U playlist
-         * @description Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         * @description Imports channels, radios, movies and series from an M3U playlist (`url` or a file). When `url` is an Xtream compatible playlist (`get.php?username=...&password=...` or `/playlist/{user}/{pass}/m3u_plus`), the panel reads that provider's `player_api` instead of the M3U: categories, real season and episode numbers, and every series, one `get_series_info` call per series (progress stage `reading_series`). Items read this way are created as the provider lists them: a movie or series is not merged with another item of the same name. A plain M3U is read up to 1 000 000 entries; past that the job warns. A dry run keeps what it read for one hour: the real run with the same `url`, `kinds` and `use_api` reuses it instead of reading the provider again (result `from_preview: 1`).
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
          */
         post: operations["importM3u"];
         delete?: never;
@@ -5541,7 +5543,7 @@ export interface paths {
         put?: never;
         /**
          * Mass edit episodes
-         * @description The only action is `update` (mass edit, see `VodMassEdit`; episodes take `enabled`, `rating` and `container`).
+         * @description The only action is `update` (mass edit, see `VodMassEdit`; episodes take `enabled`, `rating`, `container` and `direct_source`).
          *
          *     Roles: `admin`. API key scopes: `vod:write`.
          */
@@ -5709,7 +5711,7 @@ export interface paths {
         put?: never;
         /**
          * Find and replace in source URLs
-         * @description Replaces a plain text (at least 3 characters) in the source URLs of live channels and radios, for example an old provider host by a new one. Filter by `kind`, `category_id` or `node_id`. `apply: false` is the preview: counts and up to 20 samples. URLs in the answer and in the audit log are redacted (no user info, path segments or query). `400 validation_failed` when the result would not be a valid source URL. Running streams switch on their next fallback; restart them to switch now.
+         * @description Replaces a plain text (at least 3 characters) in the source URLs of live channels and radios, movies and series episodes (`targets`), for example an old provider host by a new one. Filter by `kind`, `category_id` or `node_id`. `kind` and `node_id` apply to channels only. A `category_id` applies to the items of its kind (a movie category to movies, a series category to episodes) and leaves the other targets unfiltered. Local files are never changed. `apply: false` is the preview: counts and up to 20 samples. URLs in the answer and in the audit log are redacted (no user info, path segments or query). `400 validation_failed` when the result would not be a valid source URL. Running streams switch on their next fallback; restart them to switch now.
          *
          *     Roles: `admin`. API key scopes: `tools:write`, `streams:write`.
          */
@@ -6873,7 +6875,7 @@ export interface components {
              */
             restart: boolean;
         };
-        /** @description `params` of the movies, series and episodes bulk `update` action. A field left out stays as it is. Movies take every field, series all but `container`, episodes `enabled`, `rating` and `container`. TMDB re-fetch is `POST /tmdb/refresh`. */
+        /** @description `params` of the movies, series and episodes bulk `update` action. A field left out stays as it is. Movies take every field, series all but `container`, episodes `enabled`, `rating`, `container` and `direct_source`. TMDB re-fetch is `POST /tmdb/refresh`. */
         VodMassEdit: {
             /** Format: int64 */
             category_id?: number | null;
@@ -6884,6 +6886,8 @@ export interface components {
             container?: string;
             /** @description Movies and series only. */
             is_adult?: boolean;
+            /** @description Episodes only. True sends players to the source URL itself; false delivers through a server (stream proxy). Episodes stored on a storage server (local files) cannot be direct. */
+            direct_source?: boolean;
         };
         VodBulkUpdateRequest: {
             ids: number[];
@@ -8112,6 +8116,8 @@ export interface components {
         };
         /** @description An episode. Its id is the stream id clients play. */
         Episode: {
+            /** @description People watching it now (list only, 0 elsewhere). */
+            viewers?: number;
             /**
              * Format: int64
              * @description Unique id.
@@ -8188,6 +8194,11 @@ export interface components {
              * @example 3480
              */
             duration_s?: number | null;
+            /**
+             * Format: int32
+             * @description TMDB id of the episode, set when its series is matched on TMDB.
+             */
+            readonly tmdb_id?: number | null;
             /** @default true */
             enabled: boolean;
         };
@@ -8534,6 +8545,8 @@ export interface components {
              * @example m3u
              */
             kind: string;
+            /** @description A preview that changes nothing. Only one real import (not a preview) runs at a time. */
+            dry_run?: boolean;
             /**
              * @example queued
              * @enum {string}
@@ -9360,7 +9373,7 @@ export interface components {
              * @default true
              */
             on_demand: boolean;
-            /** @description Assign live streams to these nodes as roots. */
+            /** @description Assign live streams to these nodes as roots. Movies and series get them as the servers that deliver them (empty keeps any online server). */
             node_ids?: number[];
             /**
              * @description When a stream with the same name (trimmed, case-folded) exists in the same category, also for the same name twice in the file. With match_tvg_id, also when one that was there before the import has the same tvg-id. add_source appends the new URLs after its sources as backups.
@@ -9378,6 +9391,11 @@ export interface components {
              * @default false
              */
             match_tvg_id: boolean;
+            /**
+             * @description When `url` is an Xtream compatible playlist, read the provider's `player_api` instead of the M3U. False always reads the M3U.
+             * @default true
+             */
+            use_api: boolean;
             /**
              * @description Probe every source on a node before saving and drop the ones that fail. Slow on big lists. Skipped in dry runs and when no node is online.
              * @default false
@@ -9492,6 +9510,10 @@ export interface components {
         };
         /** @description A VOD movie. */
         Movie: {
+            /** @description People watching it now (list only, 0 elsewhere). */
+            viewers?: number;
+            /** @description Servers that deliver this movie: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids: number[];
             /**
              * @description TMDB link. pending: waiting for the automatic match. refresh: queued for a refresh. matched: linked. review: the match was not sure, see /tmdb/review. no_match: nothing found. skipped: you chose no match.
              * @enum {string}
@@ -9637,6 +9659,8 @@ export interface components {
         };
         /** @description Fields accepted when creating a Movie. Omitted optional fields take the defaults shown. */
         MovieCreate: {
+            /** @description Servers that deliver this movie: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids?: number[];
             /** @description Adult even in a non-adult category. Lines that hide adult content do not see it (for series, its episodes too). Default false. */
             is_adult?: boolean;
             /** @description Original title (from TMDB). */
@@ -9738,6 +9762,8 @@ export interface components {
         };
         /** @description Partial update of a Movie. Send only the fields to change. */
         MovieUpdate: {
+            /** @description Servers that deliver this movie: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids?: number[];
             /** @description Adult even in a non-adult category. Lines that hide adult content do not see it (for series, its episodes too). Default false. */
             is_adult?: boolean;
             /** @description Original title (from TMDB). */
@@ -11147,6 +11173,10 @@ export interface components {
         };
         /** @description A TV series. */
         Series: {
+            /** @description People watching any of its episodes now (list only, 0 elsewhere). */
+            viewers?: number;
+            /** @description Servers that deliver the episodes of this series: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids: number[];
             /**
              * @description TMDB link. pending: waiting for the automatic match. refresh: queued for a refresh. matched: linked. review: the match was not sure, see /tmdb/review. no_match: nothing found. skipped: you chose no match.
              * @enum {string}
@@ -11243,6 +11273,8 @@ export interface components {
         };
         /** @description Fields accepted when creating a Series. Omitted optional fields take the defaults shown. */
         SeriesCreate: {
+            /** @description Servers that deliver the episodes of this series: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids?: number[];
             /** @description Adult even in a non-adult category. Lines that hide adult content do not see it (for series, its episodes too). Default false. */
             is_adult?: boolean;
             /** @description Original title (from TMDB). */
@@ -11310,6 +11342,8 @@ export interface components {
         };
         /** @description Partial update of a Series. Send only the fields to change. */
         SeriesUpdate: {
+            /** @description Servers that deliver the episodes of this series: they relay the file to the player (direct stream) or send the player to the source (direct source). Empty: any online server. A local file always plays from its storage server. */
+            node_ids?: number[];
             /** @description Adult even in a non-adult category. Lines that hide adult content do not see it (for series, its episodes too). Default false. */
             is_adult?: boolean;
             /** @description Original title (from TMDB). */
@@ -11521,6 +11555,11 @@ export interface components {
         };
         /** @description Settings group `general`. Unknown keys are rejected. */
         SettingsGeneral: {
+            /**
+             * @description Serve outside logos, posters and covers from the client domain (`/images/{md5}.{ext}` of the client API). The panel downloads each image on its first request and keeps it; it is never fetched again. Off sends players the original URLs.
+             * @default true
+             */
+            cache_images: boolean;
             /**
              * @description Country calling code (1 to 3 digits) added to client phones typed without one, for WhatsApp links. Default 55 (Brazil).
              * @example 55
@@ -17627,6 +17666,15 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            /** @description import_running: another import (not a preview) is still running. Wait for it or cancel it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -23727,7 +23775,12 @@ export interface operations {
                 "application/json": {
                     find: string;
                     replace: string;
-                    /** @enum {string} */
+                    /** @description Where to replace. Default `[channels]`. */
+                    targets?: ("channels" | "movies" | "episodes")[];
+                    /**
+                     * @description Channels only.
+                     * @enum {string}
+                     */
                     kind?: "live" | "radio";
                     /** Format: int64 */
                     category_id?: number;
@@ -23746,12 +23799,21 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description URLs that match, all targets together. */
                         sources: number;
+                        /** @description Channels with at least one matching source. */
                         streams: number;
+                        movies: number;
+                        episodes: number;
                         applied: boolean;
                         samples: {
-                            /** Format: int64 */
+                            /**
+                             * Format: int64
+                             * @description The channel, movie or episode id (see type).
+                             */
                             stream_id: number;
+                            /** @enum {string} */
+                            type?: "channel" | "movie" | "episode";
                             name: string;
                             before: string;
                             after: string;

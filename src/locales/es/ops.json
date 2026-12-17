@@ -1391,7 +1391,9 @@
           "share_template": "Mensaje de WhatsApp predeterminado para nuevos clientes",
           "share_templateHint": "El predeterminado para quien no escribió el suyo. Vacío usa el mensaje incluido en el idioma de cada persona.",
           "phone_country_code": "Código de país de los teléfonos",
-          "phone_country_codeHint": "Se agrega a los teléfonos de clientes escritos sin él, para los enlaces de WhatsApp. 55 es Brasil."
+          "phone_country_codeHint": "Se agrega a los teléfonos de clientes escritos sin él, para los enlaces de WhatsApp. 55 es Brasil.",
+          "cache_images": "Guardar imágenes en este servidor",
+          "cache_imagesHint": "Los logos, portadas y pósteres de los proveedores se descargan una vez y se entregan desde tu dominio de clientes. Desactivado, los players reciben la dirección original de las imágenes."
         },
         "streaming": {
           "default_mode": "Modo de entrega",

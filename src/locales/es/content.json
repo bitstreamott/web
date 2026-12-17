@@ -165,7 +165,8 @@
       "oneSource": "Agrega al menos una fuente.",
       "oneItem": "Agrega al menos una película o episodio.",
       "server": "{message}",
-      "between": "Usa un número de {min} a {max}."
+      "between": "Usa un número de {min} a {max}.",
+      "rating10": "Usa una nota de 0 a 10, con un decimal."
     },
     "streams": {
       "title": "Canales en vivo",
@@ -604,7 +605,15 @@
       "originalName": "Título original",
       "collection": "Colección",
       "collectionHint": "La saga a la que pertenece, como Matrix: Colección.",
-      "adultHint": "Se oculta en los clientes sin acceso a contenido para adultos, aunque la categoría no lo sea."
+      "adultHint": "Se oculta en los clientes sin acceso a contenido para adultos, aunque la categoría no lo sea.",
+      "servers": "Servidores",
+      "serversHintMovie": "Los servidores que entregan esta película al reproductor. Con el proxy de stream buscan el archivo en la fuente.",
+      "serversHintSeries": "Los servidores que entregan los episodios de esta serie al reproductor. Con el proxy de stream buscan el archivo en la fuente.",
+      "serversAny": "Ninguno marcado: cualquier servidor en línea la entrega.",
+      "serversNone": "Aún no hay servidores. Agrega uno en Servidores.",
+      "serversAll": "Todos",
+      "watching": "Viendo",
+      "watchingN": "Nadie viendo | 1 persona viendo | {n} personas viendo"
     },
     "series": {
       "title": "Series",
@@ -648,7 +657,17 @@
       "confirmDeleteEpisode": "¿Eliminar el episodio {n}?",
       "confirmDeleteEpisodeBody": "El cliente ya no podrá verlo. No se puede deshacer.",
       "confirmDelete": "¿Eliminar {name}?",
-      "confirmDeleteBody": "Su {count} episodio también se elimina. No se puede deshacer. | Sus {count} episodios también se eliminan. No se puede deshacer."
+      "confirmDeleteBody": "Su {count} episodio también se elimina. No se puede deshacer. | Sus {count} episodios también se eliminan. No se puede deshacer.",
+      "episodeImage": "Imagen del episodio",
+      "airDate": "Fecha de emisión",
+      "delivery": "Entrega de todos los episodios",
+      "deliveryHint": "Cambia de una vez cómo los players reciben cada episodio de esta serie. Los episodios guardados en el servidor de almacenamiento no cambian. Para un episodio, edita ese episodio.",
+      "deliveryApply": "Aplicar a todos los episodios",
+      "deliveryConfirm": "¿Cambiar la entrega de todos los episodios?",
+      "deliveryConfirm_relay": "Los players recibirán cada episodio por uno de tus servidores (proxy de stream).",
+      "deliveryConfirm_direct": "Los players recibirán la dirección de la fuente de cada episodio. Ninguno de tus servidores queda en medio.",
+      "deliveryConfirm_download": "El servidor de almacenamiento copiará cada episodio. Puede tardar horas en series grandes.",
+      "deliveryDone": "Ningún episodio cambió. | 1 episodio cambió. | {count} episodios cambiaron."
     },
     "import": {
       "cta": "Importar M3U",
@@ -753,7 +772,28 @@
       "primary": "Principal",
       "backupN": "Respaldo {n}",
       "matchTvg": "También comparar canales existentes por tvg-id",
-      "matchTvgHint": "Viene apagado. Muchas listas dan el mismo tvg-id a las versiones FHD, HD y SD, y esto las uniría en un solo canal."
+      "matchTvgHint": "Viene apagado. Muchas listas dan el mismo tvg-id a las versiones FHD, HD y SD, y esto las uniría en un solo canal.",
+      "titleVod": "Importar películas y series",
+      "subtitleVod": "Trae películas y series de una lista M3U. Ves una vista previa antes de cualquier cambio.",
+      "matchVod": "Cuando ya existe una película o serie con el mismo nombre",
+      "nodesVod": "Servidores que entregan las películas y series",
+      "nodesVodHint": "Ninguno marcado: cualquier servidor en línea las entrega. Puedes cambiarlo después en cada película o serie.",
+      "backSeries": "Volver a series",
+      "openMovies": "Abrir películas",
+      "openSeries": "Abrir series",
+      "stage": {
+        "reading_series": "Leyendo las series del proveedor (una por una, por su API).",
+        "importing": "Importando."
+      },
+      "useApi": "Usar player_api cuando esté disponible",
+      "useApiHint": "Si el enlace es de un panel compatible con Xtream (get.php o /playlist/), las categorías, series y episodios vienen de la API del proveedor y no de la lista M3U. Trae todo, sin cortes. Cada película y serie del proveedor se vuelve un ítem, sin unirse a otro con el mismo nombre.",
+      "skipPreview": "Importar sin vista previa",
+      "skipPreviewConfirm": "¿Importar sin ver la vista previa?",
+      "skipPreviewBody": "Todo lo de la lista entra ahora. Cada grupo se vuelve una categoría nueva (o queda sin categoría, según las opciones). Para elegir categorías, usa la vista previa.",
+      "note": {
+        "source_api": "Leído por la player_api del proveedor.",
+        "from_preview": "Usó lo que la vista previa ya había descargado."
+      }
     },
     "notReported": "no informado",
     "reasons": {
@@ -864,24 +904,28 @@
       "pickStorage": "Elige el servidor de almacenamiento que guarda la copia.",
       "noStorage": "Aún no hay servidor de almacenamiento. Marca un servidor como almacenamiento en Servidores.",
       "relay": {
-        "title": "Stream protegido (por un servidor)",
-        "body": "Un servidor busca el archivo y lo envía al reproductor. La dirección de la fuente y la contraseña nunca llegan al cliente. Adelantar funciona y cuenta como conexión. No se copia ni se convierte nada."
+        "title": "Proxy de stream (direct stream)",
+        "body": "Un servidor busca el archivo y lo envía al reproductor. La dirección de la fuente y la contraseña nunca llegan al cliente. Adelantar funciona y cuenta como conexión. No se copia ni se convierte nada.",
+        "short": "Proxy de stream"
       },
       "direct": {
         "title": "Fuente directa",
         "body": "El reproductor recibe el enlace original. Sin servidor en medio y sin límite de conexiones.",
-        "warning": "Los clientes ven la dirección de la fuente y cualquier contraseña en ella. Úsalo solo con enlaces sin credenciales. Los enlaces con usuario y contraseña o con parámetros siguen pasando por un servidor."
+        "warning": "Los clientes ven la dirección de la fuente y cualquier contraseña en ella. Úsalo solo con enlaces sin credenciales. Los enlaces con usuario y contraseña o con parámetros siguen pasando por un servidor.",
+        "short": "Fuente directa"
       },
       "download": {
         "title": "Descargar al almacenamiento",
-        "body": "El servidor de almacenamiento copia el archivo una vez. Después la película se reproduce desde esa copia.",
+        "body": "El servidor de almacenamiento copia el archivo una vez. Después el player recibe esa copia.",
         "node": "Servidor de almacenamiento para la copia",
-        "start": "Empezar descarga"
+        "start": "Empezar descarga",
+        "short": "Descargar al almacenamiento"
       },
       "local": {
         "title": "Archivo ya en el servidor (symlink)",
-        "body": "Usa el archivo donde ya está, sin copiarlo. Si borras o mueves el original, la película deja de funcionar.",
-        "note": "Escribe la ruta completa en el servidor de almacenamiento. Debe estar dentro de las carpetas de medios del servidor."
+        "body": "Usa el archivo donde ya está, sin copiarlo. Si borras o mueves el original, deja de reproducirse.",
+        "note": "Escribe la ruta completa en el servidor de almacenamiento. Debe estar dentro de las carpetas de medios del servidor.",
+        "short": "Archivo en el servidor"
       }
     },
     "bouquetsField": {

@@ -1391,7 +1391,9 @@
           "share_template": "Mensagem padrão de WhatsApp para novos clientes",
           "share_templateHint": "O padrão para quem ainda não escreveu a sua. Vazio usa a mensagem pronta no idioma de cada pessoa.",
           "phone_country_code": "Código do país dos telefones",
-          "phone_country_codeHint": "Colocado nos telefones de clientes digitados sem ele, para os links do WhatsApp. 55 é o Brasil."
+          "phone_country_codeHint": "Colocado nos telefones de clientes digitados sem ele, para os links do WhatsApp. 55 é o Brasil.",
+          "cache_images": "Guardar imagens neste servidor",
+          "cache_imagesHint": "Logos, capas e pôsteres dos provedores são baixados uma vez e entregues pelo seu domínio de clientes. Desligado, os players recebem o endereço original das imagens."
         },
         "streaming": {
           "default_mode": "Modo de entrega",

@@ -33,10 +33,13 @@ export interface MovieForm extends MetaForm {
   country: string
   duration_min: string
   collection: string
+  /** Servers that deliver it. Empty: any online server. */
+  node_ids: number[]
 }
 export interface SeriesForm extends MetaForm {
   cover_url: string
   episode_run_time: string
+  node_ids: number[]
 }
 
 const num = (re = /^\d*$/) => z.string().regex(re, 'content.validation.number')
@@ -115,6 +118,7 @@ export const toMovieForm = (m?: Movie): MovieForm => ({
   country: m?.country ?? '',
   duration_min: m?.duration_s ? String(Math.round(m.duration_s / 60)) : '',
   collection: m?.collection ?? '',
+  node_ids: m?.node_ids ?? [],
 })
 export const movieBody = (f: MovieForm) => ({
   ...metaBody(f),
@@ -128,13 +132,20 @@ export const movieBody = (f: MovieForm) => ({
   country: f.country.trim(),
   duration_s: f.duration_min ? Number(f.duration_min) * 60 : null,
   collection: f.collection.trim(),
+  node_ids: f.node_ids ?? [],
 })
 export const toSeriesForm = (s?: Series): SeriesForm => ({
   ...meta(s),
   cover_url: s?.cover_url ?? '',
   episode_run_time: s?.episode_run_time != null ? String(s.episode_run_time) : '',
+  node_ids: s?.node_ids ?? [],
 })
-export const seriesBody = (f: SeriesForm) => ({ ...metaBody(f), cover_url: f.cover_url.trim(), episode_run_time: toNum(f.episode_run_time) })
+export const seriesBody = (f: SeriesForm) => ({
+  ...metaBody(f),
+  cover_url: f.cover_url.trim(),
+  episode_run_time: toNum(f.episode_run_time),
+  node_ids: f.node_ids ?? [],
+})
 
 /**
  * Form values from a TMDB pick. The name changes only when it is empty, so a

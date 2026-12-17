@@ -101,6 +101,7 @@ const general = computed<SettingsField[]>(() => [
   { key: 'maintenance_message', kind: 'textarea' },
   { key: 'share_template', kind: 'textarea' },
   { key: 'phone_country_code', kind: 'text', plain: true, inputmode: 'numeric' },
+  { key: 'cache_images', kind: 'switch' },
 ])
 const streaming = computed<SettingsField[]>(() => [
   { key: 'default_mode', kind: 'select', options: opt('streaming', 'default_mode', ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct'], true) },

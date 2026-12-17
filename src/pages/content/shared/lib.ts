@@ -172,6 +172,12 @@ export function useAccountCreate(maxConnections: Ref<number | string>): PickerCr
 export const invalidateBouquets = (qc: QueryClient) => qc.invalidateQueries({ predicate: (q) => q.queryKey.includes('bouquets') })
 export const useBouquets = () => useQuery({ queryKey: [QK, 'bouquets'], queryFn: bouquetsApi.all, staleTime: 60_000, meta: { silent: true } })
 export const useNodes = () => useQuery({ queryKey: [QK, 'nodes'], queryFn: nodesApi.all, staleTime: 30_000, meta: { silent: true } })
+/** Server names for a node_ids list (movies, series). Empty list: null, meaning any server. */
+export function useNodeNames() {
+  const nodes = useNodes()
+  return (ids?: number[] | null) =>
+    ids?.length ? ids.map((id) => nodes.data.value?.find((n) => n.id === id)).map((n, i) => n?.name || n?.hostname || `#${ids[i]}`).join(', ') : null
+}
 export const useSourceAccounts = () =>
   useQuery({ queryKey: [QK, 'source-accounts'], queryFn: sourceAccountsApi.all, staleTime: 60_000, meta: { silent: true } })
 

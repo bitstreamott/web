@@ -8,6 +8,7 @@ import { toast } from 'vue-sonner'
 import { seriesApi } from '@/api/content'
 import type { Series } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
+import ViewersCount from '../shared/ViewersCount.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
@@ -18,7 +19,7 @@ import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import FilterSelect from '../shared/FilterSelect.vue'
-import { QK, useCategories, useListState } from '../shared/lib'
+import { QK, useCategories, useListState, useNodeNames } from '../shared/lib'
 
 const { t } = useI18n()
 const fmt = useFormat()
@@ -27,10 +28,14 @@ const { page, perPage, sort, search, filter, params } = useListState(['category_
 const list = useQuery({ queryKey: computed(() => [QK, 'series', params.value]), queryFn: () => seriesApi.list(params.value), placeholderData: keepPreviousData })
 const categories = useCategories('series')
 const categoryName = (id?: number | null) => categories.data.value?.find((c) => c.id === id)?.name
+const serverNames = useNodeNames()
 const isEmpty = computed(() => list.isSuccess.value && !search.value && !filter.category_id.value && list.data.value?.meta.total === 0)
 
 const columns = computed<Column[]>(() => [
+  { key: 'id', label: 'ID', sortable: true, mobile: false },
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
+  { key: 'node_ids', label: t('content.vod.servers'), mobile: false },
+  { key: 'viewers', label: t('content.vod.watching'), align: 'right', mobile: 'meta' },
   { key: 'enabled', label: t('content.fields.status'), mobile: 'badge' },
   { key: 'season_count', label: t('content.series.seasons'), align: 'right', mobile: 'meta' },
   { key: 'episode_count', label: t('content.series.episodes'), align: 'right', mobile: 'meta' },
@@ -93,7 +98,7 @@ function openDup(s: Series) {
     </template>
     <template #cell-name="{ row }">
       <RouterLink :to="`/series/${row.id}`" class="flex min-w-0 items-center gap-2.5 rounded-md hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-        <span class="grid h-10 w-7 shrink-0 place-items-center overflow-hidden rounded border bg-muted">
+        <span class="grid h-14 w-10 shrink-0 place-items-center overflow-hidden rounded border bg-muted">
           <img v-if="row.cover_url" :src="row.cover_url" alt="" class="size-full object-cover" loading="lazy" />
           <Clapperboard v-else class="size-3.5 text-muted-foreground" aria-hidden="true" />
         </span>
@@ -103,6 +108,9 @@ function openDup(s: Series) {
         </span>
       </RouterLink>
     </template>
+    <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
+    <template #cell-viewers="{ row }"><ViewersCount :n="row.viewers ?? 0" /></template>
+    <template #cell-node_ids="{ row }"><span :class="!row.node_ids?.length && 'text-muted-foreground'">{{ serverNames(row.node_ids) ?? t('content.vod.serversAll') }}</span></template>
     <template #cell-enabled="{ row }"><StatusBadge :status="row.enabled === false ? 'disabled' : 'active'" /></template>
     <template #cell-season_count="{ row }">{{ fmt.number(row.season_count) }}</template>
     <template #cell-episode_count="{ row }">{{ fmt.number(row.episode_count) }}</template>

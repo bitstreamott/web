@@ -8,6 +8,7 @@ import { RouterLink } from 'vue-router'
 import { moviesApi } from '@/api/content'
 import type { Movie, MovieBulkAction } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
+import ViewersCount from '../shared/ViewersCount.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
@@ -18,7 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import FilterSelect from '../shared/FilterSelect.vue'
-import { QK, bulkToast, duplicateMany, useBouquets, useCategories, useListState } from '../shared/lib'
+import { QK, bulkToast, duplicateMany, useBouquets, useCategories, useListState, useNodeNames } from '../shared/lib'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import PickDialog from '../shared/PickDialog.vue'
 import TmdbReview from './TmdbReview.vue'
@@ -28,7 +29,8 @@ import VodBulkExtra from './VodBulkExtra.vue'
 const { t } = useI18n()
 const fmt = useFormat()
 const qc = useQueryClient()
-const view = useStorage<'grid' | 'table'>('bs-movies-view', 'grid')
+// The table (one movie per row) is the default; the poster grid stays one click away.
+const view = useStorage<'grid' | 'table'>('bs-movies-view-v2', 'table')
 const { page, perPage, sort, search, filter, params } = useListState(['category_id', 'enabled'] as const, { sort: '-created_at' })
 const selected = ref<(string | number)[]>([])
 
@@ -42,11 +44,15 @@ const total = computed(() => list.data.value?.meta.total ?? 0)
 const categories = useCategories('movie')
 const bouquets = useBouquets()
 const categoryName = (id?: number | null) => categories.data.value?.find((c) => c.id === id)?.name
+const serverNames = useNodeNames()
 const isEmpty = computed(() => list.isSuccess.value && !search.value && !filter.category_id.value && !filter.enabled.value && total.value === 0)
 const pages = computed(() => Math.max(1, Math.ceil(total.value / perPage.value)))
 
 const columns = computed<Column[]>(() => [
+  { key: 'id', label: 'ID', sortable: true, mobile: false },
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
+  { key: 'node_ids', label: t('content.vod.servers'), mobile: false },
+  { key: 'viewers', label: t('content.vod.watching'), align: 'right', mobile: 'meta' },
   { key: 'enabled', label: t('content.fields.status'), mobile: 'badge' },
   { key: 'year', label: t('content.vod.year'), sortable: true, align: 'right', mobile: 'meta' },
   { key: 'rating', label: t('content.vod.rating'), sortable: true, align: 'right', mobile: 'meta' },
@@ -151,7 +157,7 @@ const sub = (m: Movie) => [m.year, categoryName(m.category_id)].filter(Boolean).
     </template>
     <template #cell-name="{ row }">
       <RouterLink :to="`/movies/${row.id}`" class="flex min-w-0 items-center gap-2.5 rounded-md hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-        <span class="grid h-10 w-7 shrink-0 place-items-center overflow-hidden rounded border bg-muted">
+        <span class="grid h-14 w-10 shrink-0 place-items-center overflow-hidden rounded border bg-muted">
           <img v-if="row.poster_url" :src="row.poster_url" alt="" class="size-full object-cover" loading="lazy" />
           <Film v-else class="size-3.5 text-muted-foreground" aria-hidden="true" />
         </span>
@@ -161,6 +167,9 @@ const sub = (m: Movie) => [m.year, categoryName(m.category_id)].filter(Boolean).
         </span>
       </RouterLink>
     </template>
+    <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
+    <template #cell-viewers="{ row }"><ViewersCount :n="row.viewers ?? 0" /></template>
+    <template #cell-node_ids="{ row }"><span :class="!row.node_ids?.length && 'text-muted-foreground'">{{ serverNames(row.node_ids) ?? t('content.vod.serversAll') }}</span></template>
     <template #cell-enabled="{ row }"><StatusBadge :status="row.enabled === false ? 'disabled' : 'active'" /></template>
     <template #cell-year="{ row }">{{ row.year ?? t('content.na') }}</template>
     <template #cell-rating="{ row }">{{ row.rating != null ? fmt.number(row.rating, { maximumFractionDigits: 1 }) : t('content.na') }}</template>

@@ -168,6 +168,8 @@ const MOVIES: [string, number, number, string][] = [
 ]
 
 export const movies: Movie[] = MOVIES.map(([name, category_id, year, genre], i) => ({
+  node_ids: i % 3 === 0 ? [1] : [],
+  viewers: [3, 0, 1, 0, 0, 7, 0, 2][i % 8],
   id: 301 + i,
   name,
   category_id,
@@ -198,6 +200,8 @@ const SERIES: [string, number, number, number][] = [
 ]
 
 export const series: Series[] = SERIES.map(([name, category_id, year, seasons], i) => ({
+  node_ids: [],
+  viewers: [4, 0, 1, 0][i % 4],
   id: 401 + i,
   name,
   category_id,
@@ -233,6 +237,7 @@ export function episodesOf(seriesId: number): Episode[] {
       series_id: seriesId,
       season_number: season.season_number,
       episode_number: e + 1,
+      viewers: e === 0 ? 2 : 0,
       title: `Episode ${e + 1}`,
       source_url: `http://vod.example.com/series/${seriesId}/s${season.season_number}e${e + 1}.mp4`,
       direct_source: false,

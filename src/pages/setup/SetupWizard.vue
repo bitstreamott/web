@@ -189,6 +189,56 @@ watch(
   { immediate: true },
 )
 
+// Progress survives a reload or a closed tab. What was installed (database, Redis, node) the server
+// already reports through the status; this keeps the step and the typed fields. Never passwords,
+// tokens, database URLs or the setup code.
+const SAVED = 'bs-setup-progress'
+function saveProgress() {
+  if (DEMO || index.value >= STEPS.indexOf('domains')) return
+  const v = values
+  localStorage.setItem(SAVED, JSON.stringify({
+    step: step.value,
+    stepOk: stepOk.value,
+    values: {
+      locale: v.locale, timezone: v.timezone, license_key: v.license_key, security: v.security,
+      admin: { username: v.admin?.username, email: v.admin?.email },
+      domain: v.domain, first_node: v.first_node,
+      server: { db: v.server?.db, pgbouncer: v.server?.pgbouncer, redis: v.server?.redis, redis_addr: v.server?.redis_addr, redis_user: v.server?.redis_user, redis_tls: v.server?.redis_tls },
+      cloudflare: { email: v.cloudflare?.email, panel_sub: v.cloudflare?.panel_sub, node_sub: v.cloudflare?.node_sub, panel_proxied: v.cloudflare?.panel_proxied, node_proxied: v.cloudflare?.node_proxied },
+    },
+  }))
+}
+// Restore once, when the status is known: it decides which steps are skipped.
+let restored = false
+watch(
+  () => status.data.value,
+  (d) => {
+    if (!d || DEMO || restored) return
+    restored = true
+    if (d.setup_complete) return localStorage.removeItem(SAVED)
+    let saved: { step?: Step; stepOk?: typeof stepOk.value; values?: Record<string, unknown> }
+    try {
+      saved = JSON.parse(localStorage.getItem(SAVED) ?? '')
+    } catch {
+      return
+    }
+    for (const [k, val] of Object.entries(saved.values ?? {})) {
+      if (val && typeof val === 'object') for (const [k2, v2] of Object.entries(val)) if (v2 !== undefined) setFieldValue(`${k}.${k2}` as never, v2 as never)
+      else if (val !== undefined) setFieldValue(k as never, val as never)
+    }
+    if (typeof saved.values?.locale === 'string' && LOCALES.some((l) => l.code === saved.values?.locale)) setLocale(saved.values.locale as Locale)
+    Object.assign(stepOk.value, saved.stepOk)
+    let i = Math.min(Math.max(0, STEPS.indexOf(saved.step ?? 'locale')), STEPS.indexOf(lastStep.value))
+    // Without the code (it is not saved) resume on Welcome, where the field is.
+    if (codeRequired.value && !values.setup_code && i > STEPS.indexOf('welcome')) i = STEPS.indexOf('welcome')
+    while (i > 0 && i < STEPS.length - 1 && skipStep(STEPS[i]!)) i++
+    index.value = i
+  },
+  { immediate: true },
+)
+// Saved only after the restore, so an empty form never overwrites the saved one.
+watch([index, () => values], () => restored && saveProgress(), { deep: true })
+
 const cfRequired = computed(() => !DEMO && status.data.value?.cloudflare_required !== false)
 // The free license is activated when setup finishes (off only with BS_LICENSE_SKIP in test labs).
 const licenseRequired = computed(() => !DEMO && status.data.value?.license_required !== false)
@@ -296,6 +346,7 @@ const finish = handleSubmit(async (v) => {
       clientHost.value = cloudflare ? cfZone.value : ''
     }
     markSetupDone()
+    localStorage.removeItem(SAVED)
     await go(1)
   } catch (e) {
     if (e instanceof ApiError && e.code === 'setup_code_required') {

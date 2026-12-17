@@ -81,6 +81,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (m) return { data: c.seasonsOf(Number(m[1])) }
   m = /^\/series\/(\d+)\/episodes$/.exec(path)
   if (m) return page(c.episodesOf(Number(m[1])), q)
+  if (/^\/bouquets\/membership\//.test(path)) return { bouquet_ids: [1] }
   m = /^\/bouquets\/(\d+)\/items$/.exec(path)
   if (m) return c.bouquetItems.get(Number(m[1])) ?? { live: [], radio: [], movies: [], series: [] }
   m = /^(.*)\/(\d+)$/.exec(path)
