@@ -163,7 +163,7 @@ export function machineList(): MachineList {
     const mem = wave(seed + 1, N, 45, 6)
     const c = wave(seed + 2, N, conns, conns * 0.1)
     const t = wave(seed + 3, N, tx, tx * 0.12)
-    const points = online ? ts.map((t0, i) => ({ t: t0, cpu: cpu[i], mem: mem[i], conns: c[i], users: Math.round((c[i] ?? 0) * 0.8), tx: t[i], rx: Math.round((t[i] ?? 0) * 0.2), up: t[i], down: Math.round((t[i] ?? 0) * 0.2), rps: Math.round((c[i] ?? 0) / 3), disk: 48 })) : []
+    const points = online ? ts.map((t0, i) => ({ t: t0, cpu: cpu[i], mem: mem[i], conns: c[i], users: Math.round((c[i] ?? 0) * 0.8), tx: t[i], rx: Math.round((t[i] ?? 0) * 0.2), up: t[i], down: Math.round((t[i] ?? 0) * 0.2), rps: Math.round((c[i] ?? 0) / 3), disk: 48, drops: i % 9 === 0 ? 3 : 0 })) : []
     return {
       kind,
       id,
@@ -172,7 +172,7 @@ export function machineList(): MachineList {
       status: online ? 'online' : 'offline',
       uptime_s: online ? 21 * 86400 : null,
       link,
-      metrics: kind === 'control' ? ['cpu', 'mem', 'rps', 'disk'] : ['conns', 'tx', 'rx', 'cpu', 'mem', 'disk'],
+      metrics: kind === 'control' ? ['cpu', 'mem', 'rps', 'disk'] : ['conns', 'tx', 'rx', 'cpu', 'mem', 'disk', 'drops'],
       now: points.at(-1) ?? null,
       points,
     }
@@ -486,8 +486,8 @@ export const settings: Settings = {
     default_headers: '',
     balance_by: 'connections',
     vod_speed_limit: false,
-    vod_limit_percent: 150,
-    vod_bitrate_plus: 0,
+    vod_max_mbps: 10,
+    vod_burst_mb: 30,
     restreamer_bypass_proxy: false,
   },
   client_api: {

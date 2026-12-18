@@ -148,8 +148,11 @@
       "mem": "Memória",
       "dr": "Leitura em disco",
       "dw": "Escrita em disco",
-      "disk": "Disco usado"
+      "disk": "Disco usado",
+      "drops": "Pacotes descartados"
     },
-    "offline": "Sem números enquanto está fora do ar."
+    "offline": "Sem números enquanto está fora do ar.",
+    "expand": "Ampliar",
+    "shrink": "Reduzir"
   }
 }

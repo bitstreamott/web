@@ -2790,6 +2790,8 @@ export interface paths {
          * List live connections
          * @description From Redis, near real time. Resellers see connections of lines in their tree.
          *
+         *     `q` searches the line, content, IP, ISP name, ASN (`28573` or `AS28573`), country code, domain, server and user agent.
+         *
          *     Sortable fields: started_at, bytes_out, bitrate_kbps.
          *
          *     Roles: `admin`, `reseller`. API key scopes: `connections:read`.
@@ -10503,6 +10505,8 @@ export interface components {
             dr?: number;
             dw?: number;
             disk?: number;
+            /** @description Network packets dropped per second (received and lost, receive overruns, transmit drops). Not reported by panel edges. */
+            drops?: number;
         };
         Machine: {
             /** @enum {string} */
@@ -10517,7 +10521,7 @@ export interface components {
             uptime_s: number | null;
             /** @description Panel page of the machine. */
             link: string | null;
-            metrics: ("conns" | "users" | "up" | "down" | "rps" | "rx" | "tx" | "cpu" | "mem" | "dr" | "dw" | "disk")[];
+            metrics: ("conns" | "users" | "up" | "down" | "rps" | "rx" | "tx" | "cpu" | "mem" | "dr" | "dw" | "disk" | "drops")[];
             now: components["schemas"]["MachinePoint"] | null;
             /** @description One point per minute, oldest first, up to 60. */
             points: components["schemas"]["MachinePoint"][];
@@ -11960,22 +11964,22 @@ export interface components {
              */
             balance_by: "connections" | "max_clients" | "bandwidth" | "guaranteed_bandwidth";
             /**
-             * @description VOD speed limit. After vod_limit_percent of a movie, episode or catch-up file, the node sends at the content bitrate plus vod_bitrate_plus percent. Restreamer lines are never limited. Seeks work: a range past the limit is paced from its first byte. Default false.
+             * @description VOD speed limit. Each movie, episode or catch-up response sends its first vod_burst_mb at full speed, then at most vod_max_mbps. A fixed cap: it needs no duration or bitrate, which provider data often gets wrong. A seek is a new response with its own burst. Restreamer lines and direct source items are never limited. Default false.
              * @default false
              */
             vod_speed_limit: boolean;
             /**
              * Format: int32
-             * @description Percent of the file sent at full speed before the limit starts.
-             * @default 20
+             * @description Most megabits per second per response after the burst.
+             * @default 10
              */
-            vod_limit_percent: number;
+            vod_max_mbps: number;
             /**
              * Format: int32
-             * @description Percent above the content bitrate allowed after the limit starts.
-             * @default 60
+             * @description Megabytes of each response sent at full speed, so the video starts and seeks fast.
+             * @default 30
              */
-            vod_bitrate_plus: number;
+            vod_burst_mb: number;
             /**
              * @description Off by default, so restreamer lines go through the proxy like any line. When on, they play straight from a node that requires a proxy.
              * @default false

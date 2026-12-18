@@ -148,8 +148,11 @@
       "mem": "Memory",
       "dr": "Disk read",
       "dw": "Disk write",
-      "disk": "Disk used"
+      "disk": "Disk used",
+      "drops": "Dropped packets"
     },
-    "offline": "No numbers while it is offline."
+    "offline": "No numbers while it is offline.",
+    "expand": "Expand",
+    "shrink": "Shrink"
   }
 }

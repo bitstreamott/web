@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
+import { useLocalStorage } from '@vueuse/core'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { Server, ServerCog } from '@lucide/vue'
+import { Maximize2, Minimize2, Server, ServerCog } from '@lucide/vue'
 import { dashboardApi } from '@/api/ops'
 import type { Machine } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
@@ -29,6 +30,8 @@ const q = useQuery({
   meta: { silent: true },
 })
 const machines = computed(() => q.data.value?.machines ?? [])
+// Wide: one tile per row and the numbers in a larger grid, easier to read on a big screen.
+const wide = useLocalStorage('bs.machines.wide', false)
 
 type Key = Machine['metrics'][number]
 const PCT = new Set<Key>(['cpu', 'mem', 'disk'])
@@ -38,9 +41,10 @@ function value(k: Key, v: number | undefined): string {
   if (k === 'rx' || k === 'tx') return fmt.bitrate(v * 1e6)
   if (k === 'dr' || k === 'dw') return `${fmt.bytes(v * 1e6)}/s`
   if (k === 'rps') return fmt.number(v, { maximumFractionDigits: 1 })
+  if (k === 'drops') return `${fmt.number(v, { maximumFractionDigits: 1 })}/s`
   return fmt.number(v)
 }
-const hot = (k: Key, v: number) => (k === 'down' && v > 0) || (PCT.has(k) && v >= (k === 'disk' ? 85 : 90))
+const hot = (k: Key, v: number) => (k === 'down' && v > 0) || (k === 'drops' && v >= 1) || (PCT.has(k) && v >= (k === 'disk' ? 85 : 90))
 
 function cells(m: Machine) {
   return m.metrics.map((k) => {
@@ -62,8 +66,19 @@ const status = (m: Machine) => (m.online ? 'online' : nodeStatus(m.status === 'o
   <section class="col-span-12 grid grid-cols-12 gap-4" :aria-labelledby="'machines-title'" data-testid="machines">
     <div class="col-span-12 flex items-baseline justify-between gap-2">
       <h2 id="machines-title" class="text-base font-semibold">{{ t('machines.title') }}</h2>
-      <span v-if="machines.length" class="text-xs text-muted-foreground">
+      <span v-if="machines.length" class="flex items-center gap-2 text-xs text-muted-foreground">
         {{ t('machines.subtitle', { count: machines.length }, machines.length) }} · {{ t('machines.lastHour') }}
+        <button
+          type="button"
+          class="grid size-7 place-items-center rounded-md border text-foreground/80 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          :title="wide ? t('machines.shrink') : t('machines.expand')"
+          :aria-label="wide ? t('machines.shrink') : t('machines.expand')"
+          :aria-pressed="wide"
+          data-testid="machines-wide"
+          @click="wide = !wide"
+        >
+          <component :is="wide ? Minimize2 : Maximize2" class="size-3.5" aria-hidden="true" />
+        </button>
       </span>
     </div>
     <QueryError
@@ -89,7 +104,7 @@ const status = (m: Machine) => (m.online ? 'online' : nodeStatus(m.status === 'o
       :key="`${m.kind}-${m.id}`"
       :to="m.link ?? undefined"
       :class="[
-        tileClass,
+        wide ? 'col-span-12 sm:col-span-12 xl:col-span-12 min-[112.5rem]:col-span-12' : tileClass,
         'flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground',
         m.link &&
           'transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-[0_6px_20px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
@@ -118,11 +133,18 @@ const status = (m: Machine) => (m.online ? 'online' : nodeStatus(m.status === 'o
         </div>
       </header>
       <p v-if="!m.online && !m.points.length" class="text-xs text-muted-foreground">{{ t('machines.offline') }}</p>
-      <dl v-else class="grid grid-cols-2 gap-x-4 gap-y-2.5">
+      <dl
+        v-else
+        :class="['grid', wide ? 'grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 gap-x-4 gap-y-2.5']"
+      >
         <div v-for="c in cells(m)" :key="c.k" class="min-w-0">
           <div class="flex items-baseline justify-between gap-2">
-            <dt class="truncate text-xs text-muted-foreground">{{ t(`machines.metric.${c.k}`) }}</dt>
-            <dd :class="['shrink-0 text-[13px] font-semibold tabular', c.bad && 'text-destructive']">{{ c.text }}</dd>
+            <dt :class="['truncate text-muted-foreground', wide ? 'text-sm' : 'text-xs']">
+              {{ t(`machines.metric.${c.k}`) }}
+            </dt>
+            <dd :class="['shrink-0 font-semibold tabular', wide ? 'text-lg' : 'text-[13px]', c.bad && 'text-destructive']">
+              {{ c.text }}
+            </dd>
           </div>
           <Sparkline
             fluid

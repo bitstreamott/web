@@ -130,8 +130,8 @@ const streaming = computed<SettingsField[]>(() => [
   { key: 'max_stream_buffer_mb', kind: 'number' },
   { key: 'max_concurrent_starts_per_node', kind: 'number' },
   { key: 'vod_speed_limit', kind: 'switch' },
-  { key: 'vod_limit_percent', kind: 'number' },
-  { key: 'vod_bitrate_plus', kind: 'number' },
+  { key: 'vod_max_mbps', kind: 'number' },
+  { key: 'vod_burst_mb', kind: 'number' },
   { key: 'restreamer_bypass_proxy', kind: 'switch' },
 ])
 const clientApi = computed<SettingsField[]>(() => [
