@@ -60,17 +60,15 @@ const inputCls =
     :label="t('ops.settings.sections.auditLog')"
     :search-placeholder="t('ops.settings.audit.search')"
   >
-    <template #toolbar>
-      <input v-model.lazy="list.filters.action.value" :class="[inputCls, 'w-36']" :placeholder="t('ops.settings.audit.action')" :aria-label="t('ops.settings.audit.filterAction')" autocapitalize="off" spellcheck="false" />
-      <input v-model.lazy="list.filters.target_type.value" :class="[inputCls, 'w-32']" :placeholder="t('ops.settings.audit.target')" :aria-label="t('ops.settings.audit.filterTarget')" autocapitalize="off" spellcheck="false" />
-      <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
-        {{ t('ops.settings.audit.from') }}
-        <input v-model="list.filters.from.value" type="date" :class="inputCls" />
-      </label>
-      <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
-        {{ t('ops.settings.audit.to') }}
-        <input v-model="list.filters.to.value" type="date" :class="inputCls" />
-      </label>
+    <template #filters>
+      <input v-model.lazy="list.filters.action.value" :class="[inputCls, 'w-full sm:w-44']" :placeholder="t('ops.settings.audit.action')" :aria-label="t('ops.settings.audit.filterAction')" autocapitalize="off" spellcheck="false" />
+      <input v-model.lazy="list.filters.target_type.value" :class="[inputCls, 'w-full sm:w-44']" :placeholder="t('ops.settings.audit.target')" :aria-label="t('ops.settings.audit.filterTarget')" autocapitalize="off" spellcheck="false" />
+      <div class="flex w-full items-center gap-2 sm:w-auto">
+        <span class="text-sm text-muted-foreground">{{ t('ops.settings.audit.from') }}</span>
+        <input v-model="list.filters.from.value" type="date" :class="[inputCls, 'min-w-0 flex-1 sm:w-40 sm:flex-none']" :aria-label="t('ops.settings.audit.from')" :title="t('ops.settings.audit.from')" />
+        <span class="text-sm text-muted-foreground">{{ t('ops.settings.audit.to') }}</span>
+        <input v-model="list.filters.to.value" type="date" :class="[inputCls, 'min-w-0 flex-1 sm:w-40 sm:flex-none']" :aria-label="t('ops.settings.audit.to')" :title="t('ops.settings.audit.to')" />
+      </div>
     </template>
     <template #cell-action="{ row }"><span class="font-mono text-[13px]">{{ row.action }}</span></template>
     <template #cell-at="{ row }">

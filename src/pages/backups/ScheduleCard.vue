@@ -66,7 +66,7 @@ const submit = form.handleSubmit((v) => save.mutate(v))
     <CardContent>
       <QueryError v-if="q.isError.value" :error="q.error.value" compact @retry="q.refetch()" />
       <div v-else-if="q.isPending.value" class="flex flex-col gap-3"><Skeleton v-for="i in 3" :key="i" class="h-10 w-full" /></div>
-      <form v-else id="backup-schedule" class="flex flex-col gap-4" @submit.prevent="submit">
+      <form v-else id="backup-schedule" class="grid gap-4 md:grid-cols-2" @submit.prevent="submit">
         <FormSelect
           name="preset"
           :label="t('ops.backups.schedule.when')"
@@ -75,11 +75,11 @@ const submit = form.handleSubmit((v) => save.mutate(v))
         <FormInput v-if="preset === 'custom'" name="cron" :label="t('ops.backups.schedule.cron')" :description="t('ops.backups.schedule.cronHint')" placeholder="0 4 * * *" plain />
         <template v-if="preset !== 'off'">
           <FormInput name="keep" type="number" inputmode="numeric" :label="t('ops.backups.schedule.keep')" :description="t('ops.backups.schedule.keepHint')" />
-          <FormSwitch name="include_history" :label="t('ops.backups.includeHistory')" :description="t('ops.backups.includeHistoryHint')" />
+          <FormSwitch class="md:col-span-2" name="include_history" :label="t('ops.backups.includeHistory')" :description="t('ops.backups.includeHistoryHint')" />
         </template>
       </form>
     </CardContent>
-    <CardFooter v-if="q.isSuccess.value">
+    <CardFooter v-if="q.isSuccess.value" class="justify-end">
       <Button type="submit" form="backup-schedule" class="h-10 w-full sm:w-auto md:h-8" :disabled="save.isPending.value">{{ t('ops.backups.schedule.save') }}</Button>
     </CardFooter>
   </Card>

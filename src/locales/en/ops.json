@@ -173,7 +173,12 @@
       "emptyBody": "Connections show up here as soon as someone opens a channel.",
       "proxy": "Proxy",
       "allProxies": "All proxies",
-      "viaProxy": "via proxy {name}"
+      "viaProxy": "via proxy {name}",
+      "domain": "Domain",
+      "allDomains": "All domains",
+      "country": "Country",
+      "allCountries": "All countries",
+      "allOutputs": "All formats"
     },
     "credits": {
       "title": "Credits",
@@ -264,7 +269,8 @@
         "license_revoked": "The platform revoked this panel's license. Channels and clients keep working, but you cannot create new ones.",
         "license_unregistered": "The free license is not activated yet. The panel tries again every day. Nothing is blocked.",
         "node_near_clients": "Server {name} has {clients} of {max} viewers ({pct} %).",
-        "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload)."
+        "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload).",
+        "domain_failing": "Domain {domain} of server {name} is not working. Clients are going to the other domains."
       },
       "dailyNote": "A session is counted here when it ends."
     },
@@ -1355,7 +1361,8 @@
         "tmdb": "TMDB",
         "license": "License",
         "server": "Restart",
-        "branding": "Brand"
+        "branding": "Brand",
+        "epg": "Guide (EPG)"
       },
       "about": {
         "general": "Name, addresses and the message apps show to clients.",
@@ -1432,8 +1439,8 @@
           "max_stream_buffer_mbHint": "Memory limit per channel on each server. The oldest part is dropped above it."
         },
         "client_api": {
-          "ip_check": "Check the client IP",
-          "ip_checkHint": "Ties each session to the IP that logged in, so one login is harder to share.",
+          "ip_check": "Check the client IP (live)",
+          "ip_checkHint": "Channels, radio and catch-up. Binds each session to the IP that opened it, so the login is harder to share.",
           "max_failed_logins_per_ip": "Failed app logins before an IP is blocked",
           "allow_ts": "Allow TS",
           "allow_hls": "Allow HLS",
@@ -1447,7 +1454,9 @@
           "trusted_proxies": "Trusted proxies",
           "trusted_proxiesHint": "One IP or range per line. Their forwarded header is used as the client IP.",
           "allow_tsHint": "Off, no client gets TS, even with TS in their allowed outputs.",
-          "allow_hlsHint": "Off, no client gets HLS, even with HLS in their allowed outputs."
+          "allow_hlsHint": "Off, no client gets HLS, even with HLS in their allowed outputs.",
+          "ip_check_vod": "Check the client IP (movies and series)",
+          "ip_check_vodHint": "Off by default. Some apps change IP during a video and fail to open when this is on."
         },
         "security": {
           "panel_allowed_ips": "Who can open the panel",
@@ -1482,6 +1491,11 @@
             "prefix": "Same network (recommended)",
             "exact": "Exact same IP",
             "off": "Off"
+          },
+          "ip_check_vod": {
+            "off": "Off",
+            "prefix": "Same network",
+            "exact": "Exactly the same IP"
           }
         }
       },
@@ -1876,6 +1890,13 @@
         "preview": "Preview",
         "previewMenu": "Menu item",
         "supportCard": "Support"
+      },
+      "domainTabs": {
+        "plan": "Plan",
+        "links": "Your links",
+        "cloudflare": "Cloudflare",
+        "certificates": "Certificates",
+        "servers": "Servers"
       }
     },
     "tickets": {

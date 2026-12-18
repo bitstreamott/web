@@ -186,6 +186,10 @@ function onSearch(v: string) {
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+    <!-- Filters: their own row so they line up on wide screens -->
+    <div v-if="$slots.filters" class="flex flex-wrap items-center gap-2">
+      <slot name="filters" />
+    </div>
 
     <!-- Bulk bar -->
     <div

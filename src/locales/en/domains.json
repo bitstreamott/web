@@ -44,7 +44,7 @@
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Each server has its own domain. Change it on the server page. We recommend the Cloudflare proxy on to protect your data, even though it is not made for video.",
+      "hint": "Each server has its own domains. Change them in the Servers tab. We recommend the Cloudflare proxy on, to hide the servers IP.",
       "none": "No servers yet.",
       "noDomain": "no domain yet"
     },
@@ -112,6 +112,33 @@
       "none": "Do not use",
       "other": "Other domain (type it)",
       "useList": "Pick from my Cloudflare domains"
+    },
+    "pending": {
+      "title": "Change the name servers",
+      "body": "These domains were added to your Cloudflare. They only work after you set these name servers where you bought the domain. It can take a few hours."
+    },
+    "servers": {
+      "title": "Server domains",
+      "subtitle": "The addresses apps use to get video from each server. The first is the main one, the others are backups. On save, the panel creates the DNS and the certificate.",
+      "none": "No servers yet.",
+      "proxied": "Hide the server IP (Cloudflare orange cloud)",
+      "main": "Main",
+      "backup": "Backup",
+      "domain": "Domain",
+      "remove": "Remove {domain}",
+      "add": "Add domain",
+      "save": "Save",
+      "saved": "Domains of {name} saved.",
+      "savedDns": "Domains of {name} saved. DNS and certificate updated.",
+      "proxiedHint": "On: apps connect to Cloudflare, which passes them to the server. The IP stays hidden. Off: apps connect straight to the server IP.",
+      "mode": "How to use the domains",
+      "modes": {
+        "order": "In order",
+        "orderHint": "Always the main one. The others are backups.",
+        "random": "Random",
+        "randomHint": "Picks a domain at each start."
+      },
+      "failover": "If a domain does not work for a client, the panel sends that client to the next one. If it fails for many clients, the domain is left out for 30 minutes and an alert shows."
     }
   },
   "setup": {

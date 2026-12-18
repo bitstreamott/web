@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { Ban, Pause, Play, Unplug, Users } from '@lucide/vue'
+import { Ban, Fingerprint, Pause, Play, Unplug, Users } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced, useIntervalFn } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { connectionsApi, opsNodesApi, securityApi, type List } from '@/api/ops'
+import { connectionsApi, dashboardApi, opsNodesApi, securityApi, type List } from '@/api/ops'
 import type { Connection } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
+import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import { Button } from '@/components/ui/button'
@@ -33,7 +34,7 @@ const qc = useQueryClient()
 const isAdmin = computed(() => auth.role === 'admin')
 const canKill = computed(() => auth.can('connections:kill'))
 
-const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind'], perPage: 50 })
+const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'output'], perPage: 50 })
 const params = refDebounced(list.params, 250)
 const paused = ref(false)
 const hideIps = useHideIps()
@@ -57,11 +58,22 @@ const nodes = useQuery({
   meta: { silent: true },
 })
 
+// Countries with viewers now, most viewers first (same data as the map).
+const geo = useQuery({ queryKey: ['stats', 'geo'], queryFn: dashboardApi.geo, refetchInterval: 30_000, meta: { silent: true } })
+const countries = computed(() => (geo.data.value?.countries ?? []).flatMap((c) => (c.country_code ? [{ code: c.country_code, connections: c.connections ?? 0 }] : [])))
+// Fingerprint on the viewer's line (live viewers only: VOD is never re-encoded).
+const fp = ref<{ lineId: number; name: string } | null>(null)
+const fpOpen = ref(false)
+const fingerprint = (c: Connection) => ((fp.value = { lineId: c.line.id, name: c.line.username }), (fpOpen.value = true))
 const proxies = computed(() => (nodes.data.value ?? []).filter((n) => n.role === 'proxy'))
 
 const now = ref(Date.now())
 useIntervalFn(() => (now.value = Date.now()), 1000)
-const since = (iso: string) => fmt.duration((now.value - new Date(iso).getTime()) / 1000)
+// Fixed "0h 0m 0s" shape so the badge never changes width while it ticks.
+const online = (iso: string) => {
+  const s = Math.max(0, Math.floor((now.value - new Date(iso).getTime()) / 1000))
+  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`
+}
 
 const byOutput = computed(() => {
   const m = { ts: 0, hls: 0, dash: 0 }
@@ -79,10 +91,7 @@ const columns = computed<Column[]>(() => [
   { key: 'content_name', label: t('ops.conns.watching'), mobile: 'meta' },
   ...(isAdmin.value ? [{ key: 'node_name', label: t('ops.conns.node'), mobile: 'meta' as const }] : []),
   { key: 'ip', label: t('ops.conns.ip'), mobile: 'meta' },
-  { key: 'user_agent', label: t('ops.conns.player'), mobile: false, class: 'max-w-56' },
-  { key: 'output', label: t('ops.conns.output'), mobile: 'badge' },
   { key: 'started_at', label: t('ops.conns.duration'), sortable: true, mobile: 'meta', align: 'right' },
-  { key: 'bitrate_kbps', label: t('ops.conns.bitrate'), mobile: 'meta', align: 'right' },
   { key: 'open_time', label: t('ops.conns.openTime'), mobile: false, align: 'right' },
 ])
 
@@ -132,11 +141,11 @@ async function blockIp(c: Connection) {
   toast.success(t('ops.conns.blocked', { ip: c.ip }))
 }
 
-type Filter = 'node_id' | 'proxy_id' | 'country_code' | 'content_kind'
+type Filter = 'node_id' | 'proxy_id' | 'country_code' | 'content_kind' | 'output'
 const filterValue = (f: Filter) => list.filters[f].value || 'all'
 const setFilter = (f: Filter, v: unknown) => (list.filters[f].value = v === 'all' ? '' : String(v))
 const hasFilters = computed(() =>
-  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value),
+  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value || list.filters.output.value),
 )
 </script>
 
@@ -184,32 +193,48 @@ const hasFilters = computed(() =>
     :label="t('nav.connections')"
     :search-placeholder="t('ops.conns.searchPlaceholder')"
   >
-    <template #toolbar>
+    <template #filters>
       <Select v-if="isAdmin" :model-value="filterValue('node_id')" @update:model-value="(v) => setFilter('node_id', v)">
-        <SelectTrigger class="h-10 w-40 md:h-8" :aria-label="t('ops.conns.node')"><SelectValue /></SelectTrigger>
+        <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.node')"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ t('ops.conns.allNodes') }}</SelectItem>
           <SelectItem v-for="n in (nodes.data.value ?? []).filter((x) => x.role !== 'proxy')" :key="n.id" :value="String(n.id)">{{ n.name || n.hostname }}</SelectItem>
         </SelectContent>
       </Select>
       <Select v-if="isAdmin && proxies.length" :model-value="filterValue('proxy_id')" @update:model-value="(v) => setFilter('proxy_id', v)">
-        <SelectTrigger class="h-10 w-40 md:h-8" :aria-label="t('ops.conns.proxy')"><SelectValue /></SelectTrigger>
+        <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.proxy')"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ t('ops.conns.allProxies') }}</SelectItem>
           <SelectItem v-for="n in proxies" :key="n.id" :value="String(n.id)">{{ n.name || n.hostname }}</SelectItem>
         </SelectContent>
       </Select>
+      <Select v-if="countries.length || list.filters.country_code.value" :model-value="filterValue('country_code')" @update:model-value="(v) => setFilter('country_code', v)">
+        <SelectTrigger class="h-10 w-full sm:w-44 md:h-8" :aria-label="t('ops.conns.country')"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('ops.conns.allCountries') }}</SelectItem>
+          <SelectItem v-if="list.filters.country_code.value && !countries.some((c) => c.code === list.filters.country_code.value)" :value="list.filters.country_code.value">
+            <CountryFlag :code="list.filters.country_code.value" decorative /> {{ fmt.country(list.filters.country_code.value) }}
+          </SelectItem>
+          <SelectItem v-for="c in countries" :key="c.code" :value="c.code">
+            <CountryFlag :code="c.code" decorative /> {{ fmt.country(c.code) }} <span class="text-muted-foreground tabular">{{ c.connections }}</span>
+          </SelectItem>
+        </SelectContent>
+      </Select>
       <Select :model-value="filterValue('content_kind')" @update:model-value="(v) => setFilter('content_kind', v)">
-        <SelectTrigger class="h-10 w-36 md:h-8" :aria-label="t('ops.conns.kind')"><SelectValue /></SelectTrigger>
+        <SelectTrigger class="h-10 w-full sm:w-36 md:h-8" :aria-label="t('ops.conns.kind')"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ t('ops.conns.allKinds') }}</SelectItem>
           <SelectItem v-for="k in ['live', 'radio', 'movie', 'episode']" :key="k" :value="k">{{ t(`ops.conns.kinds.${k}`) }}</SelectItem>
         </SelectContent>
       </Select>
-      <Button v-if="list.filters.country_code.value" variant="secondary" class="h-10 md:h-8" :aria-label="t('ops.conns.clearCountry')" @click="list.filters.country_code.value = ''">
-        <CountryFlag :code="list.filters.country_code.value" decorative /> {{ fmt.country(list.filters.country_code.value) }} ×
-      </Button>
-      <label v-if="isAdmin" class="flex min-h-10 items-center gap-2 text-sm text-muted-foreground md:min-h-8">
+      <Select :model-value="filterValue('output')" @update:model-value="(v) => setFilter('output', v)">
+        <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.output')"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('ops.conns.allOutputs') }}</SelectItem>
+          <SelectItem v-for="k in ['ts', 'hls', 'dash']" :key="k" :value="k">{{ k.toUpperCase() }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <label v-if="isAdmin" class="flex min-h-10 items-center gap-2 text-sm text-muted-foreground sm:ml-auto md:min-h-8">
         <Switch v-model="hideIps" /> {{ t('ops.conns.hideIps') }}
       </label>
     </template>
@@ -222,8 +247,11 @@ const hasFilters = computed(() =>
       <RouterLink :to="`/lines/${row.line.id}`" class="font-medium hover:underline">{{ row.line.username }}</RouterLink>
     </template>
     <template #cell-content_name="{ row }">
-      <span class="block max-w-48 truncate">{{ row.content_name || `#${row.content_id}` }}</span>
-      <span class="text-xs text-muted-foreground">{{ t(`ops.conns.kinds.${row.content_kind}`) }}</span>
+      <span class="block max-w-56 truncate" :title="row.content_name ?? undefined">{{ row.content_name || `#${row.content_id}` }}</span>
+      <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        {{ t(`ops.conns.kinds.${row.content_kind}`) }}
+        <span class="rounded bg-muted px-1 font-mono text-[10px] font-medium uppercase">{{ row.output }}</span>
+      </span>
     </template>
     <template #cell-node_name="{ row }">
       <RouterLink v-if="row.node_id" :to="`/nodes/${row.node_id}`" class="hover:underline">{{ row.node_name ?? row.node_id }}</RouterLink>
@@ -231,6 +259,7 @@ const hasFilters = computed(() =>
       <RouterLink v-if="row.proxy_id" :to="`/nodes/${row.proxy_id}`" class="block text-xs text-muted-foreground hover:underline">
         {{ t('ops.conns.viaProxy', { name: row.proxy_name ?? row.proxy_id }) }}
       </RouterLink>
+      <span v-if="row.host" class="block max-w-44 truncate font-mono text-xs text-muted-foreground" :title="`${t('ops.conns.domain')}: ${row.host}`">{{ row.host }}</span>
     </template>
     <template #cell-ip="{ row }">
       <span v-if="row.ip" class="inline-flex items-center gap-1.5 font-mono text-[13px]">
@@ -241,18 +270,15 @@ const hasFilters = computed(() =>
         <CountryFlag :code="row.country_code" />{{ t('ops.conns.ipHidden') }}
       </span>
       <span v-if="row.isp || row.asn" class="block max-w-56 truncate text-xs text-muted-foreground" :title="row.isp ?? undefined">{{ row.isp }}<template v-if="row.isp && row.asn"> · </template><template v-if="row.asn">AS{{ row.asn }}</template></span>
-    </template>
-    <template #cell-user_agent="{ row }">
-      <span class="block max-w-56 truncate text-muted-foreground" :title="row.user_agent">{{ row.user_agent || '-' }}</span>
-    </template>
-    <template #cell-output="{ row }">
-      <span class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase">{{ row.output }}</span>
+      <span v-if="row.user_agent" class="block max-w-56 truncate text-xs text-muted-foreground" :title="`${t('ops.conns.player')}: ${row.user_agent}`">{{ row.user_agent }}</span>
     </template>
     <template #cell-started_at="{ row }">
-      <time :datetime="row.started_at" :title="fmt.dateTime(row.started_at)" class="tabular">{{ since(row.started_at) }}</time>
-    </template>
-    <template #cell-bitrate_kbps="{ row }">
-      <span class="tabular">{{ row.bitrate_kbps ? fmt.bitrate(row.bitrate_kbps * 1000) : '-' }}</span>
+      <time
+        :datetime="row.started_at"
+        :title="fmt.dateTime(row.started_at)"
+        class="inline-block w-[5.75rem] rounded-md border border-success/25 bg-success/12 px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap text-success tabular-nums"
+      >{{ online(row.started_at) }}</time>
+      <span v-if="row.bitrate_kbps" class="tabular mt-0.5 block text-xs text-muted-foreground" :title="t('ops.conns.bitrate')">{{ fmt.bitrate(row.bitrate_kbps * 1000) }}</span>
     </template>
 
     <template #cell-open_time="{ row }">
@@ -260,12 +286,22 @@ const hasFilters = computed(() =>
     </template>
 
     <template #actions="{ row }">
-      <div class="flex flex-wrap justify-end gap-1.5">
-        <Button v-if="isAdmin && row.ip" variant="ghost" size="sm" :aria-label="t('ops.conns.blockFor', { ip: row.ip })" @click="blockIp(row)">
-          <Ban /> <span class="md:sr-only">{{ t('ops.conns.block') }}</span>
+      <div class="flex justify-end gap-1">
+        <Button
+          v-if="isAdmin && (row.content_kind === 'live' || row.content_kind === 'radio')"
+          variant="ghost"
+          size="icon-sm"
+          :title="t('ops.fingerprint.action')"
+          :aria-label="t('ops.fingerprint.title', { name: row.line.username })"
+          @click="fingerprint(row)"
+        >
+          <Fingerprint />
         </Button>
-        <Button v-if="canKill" variant="destructive" size="sm" :aria-label="t('ops.conns.killFor', { name: row.line.username })" @click="kill.mutate(row)">
-          <Unplug /> {{ t('ops.conns.kill') }}
+        <Button v-if="isAdmin && row.ip" variant="ghost" size="icon-sm" :title="t('ops.conns.block')" :aria-label="t('ops.conns.blockFor', { ip: row.ip })" @click="blockIp(row)">
+          <Ban />
+        </Button>
+        <Button v-if="canKill" variant="ghost" size="icon-sm" class="text-destructive hover:bg-destructive/10 hover:text-destructive" :title="t('ops.conns.kill')" :aria-label="t('ops.conns.killFor', { name: row.line.username })" @click="kill.mutate(row)">
+          <Unplug />
         </Button>
       </div>
     </template>
@@ -275,4 +311,5 @@ const hasFilters = computed(() =>
       <span v-else>{{ t('table.empty') }}</span>
     </template>
   </DataTable>
+  <FingerprintDialog v-model:open="fpOpen" :target="fp" />
 </template>

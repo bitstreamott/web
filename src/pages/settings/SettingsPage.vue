@@ -15,6 +15,7 @@ import {
   Shield,
   Power,
   Zap,
+  CalendarRange,
 } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type Component } from 'vue'
@@ -27,6 +28,7 @@ import { LOCALES } from '@/i18n'
 import AiSection from './AiSection.vue'
 import BrandingSection from './BrandingSection.vue'
 import TmdbSection from './TmdbSection.vue'
+import EpgPage from '@/pages/content/epg/EpgPage.vue'
 import ApiKeysSection from './ApiKeysSection.vue'
 import AuditSection from './AuditSection.vue'
 import CacheSection from './CacheSection.vue'
@@ -35,10 +37,12 @@ import CertificatesCard from './CertificatesCard.vue'
 import CloudflareCard from './CloudflareCard.vue'
 import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
 import YourLinks from '@/pages/domains/YourLinks.vue'
+import ServerDomains from '@/pages/domains/ServerDomains.vue'
 import GeoipSection from './GeoipSection.vue'
 import LicenseSection from './LicenseSection.vue'
 import SettingsGroupForm, { type SettingsField } from './SettingsGroupForm.vue'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -53,6 +57,7 @@ const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'geoip', icon: Globe },
   { id: 'ai', icon: Bot },
   { id: 'tmdb', icon: Clapperboard },
+  { id: 'epg', icon: CalendarRange },
   { id: 'domains', icon: LockKeyhole },
   { id: 'apiKeys', icon: KeyRound },
   { id: 'auditLog', icon: ScrollText },
@@ -62,8 +67,14 @@ const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'account', icon: CircleUser },
 ]
 // Nav items that open this page on their own section (see src/router/ops.ts).
-const fromRoute: Record<string, string> = { domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', hostControl: 'server', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
+const fromRoute: Record<string, string> = { epg: 'epg', domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', hostControl: 'server', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
 
+// Domains and HTTPS is long: one tab per card, kept in the URL (?tab=).
+const DOMAIN_TABS = ['plan', 'servers', 'links', 'cloudflare', 'certificates'] as const
+const domainTab = computed({
+  get: () => (DOMAIN_TABS as readonly string[]).includes(String(route.query.tab)) ? String(route.query.tab) : 'plan',
+  set: (tab: string) => void router.replace({ query: { ...route.query, tab } }),
+})
 const section = computed({
   get: () => {
     const q = route.query.section
@@ -125,6 +136,7 @@ const streaming = computed<SettingsField[]>(() => [
 ])
 const clientApi = computed<SettingsField[]>(() => [
   { key: 'ip_check', kind: 'select', options: opt('client_api', 'ip_check', ['prefix', 'exact', 'off']) },
+  { key: 'ip_check_vod', kind: 'select', options: opt('client_api', 'ip_check_vod', ['off', 'prefix', 'exact']) },
   { key: 'max_failed_logins_per_ip', kind: 'number' },
   { key: 'allow_ts', kind: 'switch' },
   { key: 'allow_hls', kind: 'switch' },
@@ -202,12 +214,19 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
       <BrandingSection v-else-if="section === 'branding'" />
       <AiSection v-else-if="section === 'ai'" />
       <TmdbSection v-else-if="section === 'tmdb'" />
+      <EpgPage v-else-if="section === 'epg'" embedded />
       <GeoipSection v-else-if="section === 'geoip'" />
       <template v-else-if="section === 'domains'">
-        <DomainsPlanCard />
-        <YourLinks />
-        <CloudflareCard />
-        <CertificatesCard />
+        <Tabs :model-value="domainTab" @update:model-value="(v) => (domainTab = String(v))">
+          <TabsList class="h-10">
+            <TabsTrigger v-for="k in DOMAIN_TABS" :key="k" :value="k" class="px-3">{{ t(`ops.settings.domainTabs.${k}`) }}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <DomainsPlanCard v-if="domainTab === 'plan'" />
+        <ServerDomains v-else-if="domainTab === 'servers'" />
+        <YourLinks v-else-if="domainTab === 'links'" />
+        <CloudflareCard v-else-if="domainTab === 'cloudflare'" />
+        <CertificatesCard v-else />
       </template>
       <ApiKeysSection v-else-if="section === 'apiKeys'" />
       <AuditSection v-else-if="section === 'auditLog'" />

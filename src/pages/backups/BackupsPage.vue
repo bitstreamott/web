@@ -126,7 +126,7 @@ const upload = useMutation({
     </template>
   </PageHeader>
 
-  <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+  <div class="flex flex-col gap-6">
     <section :aria-label="t('ops.backups.title')">
       <QueryError v-if="q.isError.value" :error="q.error.value" @retry="q.refetch()" />
       <DataTable

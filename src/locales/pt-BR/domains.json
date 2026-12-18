@@ -44,7 +44,7 @@
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Cada servidor tem o próprio domínio. Mude na página do servidor. Recomendamos o proxy da Cloudflare ligado para proteger seus dados, mesmo não sendo feito para vídeo.",
+      "hint": "Cada servidor tem os próprios domínios. Mude na aba Servidores. Recomendamos o proxy da Cloudflare ligado para esconder o IP dos servidores.",
       "none": "Nenhum servidor ainda.",
       "noDomain": "sem domínio ainda"
     },
@@ -112,6 +112,33 @@
       "none": "Não usar",
       "other": "Outro domínio (digitar)",
       "useList": "Escolher entre meus domínios da Cloudflare"
+    },
+    "pending": {
+      "title": "Troque os nameservers",
+      "body": "Estes domínios foram adicionados na sua Cloudflare. Eles só funcionam depois que você colocar estes nameservers no site onde comprou o domínio. Pode levar algumas horas."
+    },
+    "servers": {
+      "title": "Domínios dos servidores",
+      "subtitle": "Os endereços que os apps usam para buscar o vídeo em cada servidor. O primeiro é o principal, os outros ficam de reserva. Ao salvar, o painel cria o DNS e o certificado.",
+      "none": "Nenhum servidor ainda.",
+      "proxied": "Esconder o IP do servidor (nuvem laranja da Cloudflare)",
+      "main": "Principal",
+      "backup": "Reserva",
+      "domain": "Domínio",
+      "remove": "Remover {domain}",
+      "add": "Adicionar domínio",
+      "save": "Salvar",
+      "saved": "Domínios de {name} salvos.",
+      "savedDns": "Domínios de {name} salvos. DNS e certificado atualizados.",
+      "proxiedHint": "Ligado: os apps conectam na Cloudflare, que repassa para o servidor. O IP fica escondido. Desligado: os apps conectam direto no IP do servidor.",
+      "mode": "Como usar os domínios",
+      "modes": {
+        "order": "Na ordem",
+        "orderHint": "Sempre o principal. Os outros são reserva.",
+        "random": "Aleatório",
+        "randomHint": "Sorteia um domínio a cada abertura."
+      },
+      "failover": "Se um domínio não funcionar para um cliente, o painel manda esse cliente para o próximo. Se falhar para muitos clientes, o domínio fica fora de uso por 30 minutos e aparece um alerta."
     }
   },
   "setup": {

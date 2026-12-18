@@ -70,6 +70,35 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/stats/summary': o.statsSummary,
     '/processes': () => ({ generated_at: new Date().toISOString(), machines: o.processMachines() }),
     '/settings': () => o.settings,
+    '/tmdb/settings': () => ({
+      api_key_set: false,
+      api_key_hint: null,
+      key_type: null,
+      key_checked: false,
+      language: '',
+      effective_language: 'pt-BR',
+      auto_match: true,
+      min_confidence: 0.85,
+      attribution: 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+    }),
+    '/domains': () => ({
+      plan: {
+        admin_panel: 'panel.example.com',
+        admin_api: '',
+        reseller_panel: '',
+        client_api: 'example.com',
+        panel_hosting: 'control',
+        client_api_on_admin_hosts: false,
+        admin_proxied: true,
+        client_proxied: true,
+      },
+      nodes: [
+        { id: 1, name: 'node-east-01', hosts: ['s1.example.com', 's1.example.net'], proxied: true, port: 443 },
+        { id: 2, name: 'node-east-02', hosts: ['s2.example.com'], proxied: true, port: 443 },
+      ],
+      warnings: [],
+      spa_origins: [],
+    }),
     '/search': () => ({ lines: [], users: [], streams: [], movies: [], series: [] }),
     '/me': () => JSON.parse(sessionStorage.getItem('bs-demo-user') ?? 'null') as unknown,
   }
@@ -96,5 +125,8 @@ export function demoApi<T>(path: string, opts: RequestOptions): Promise<T> {
   if (method === 'DELETE') return Promise.resolve(undefined as T)
   const current = get(path, opts.query)
   const body = opts.body instanceof FormData ? {} : (opts.body as object | undefined)
+  // A create in a list answers with an id, like the server does.
+  const list = current === EMPTY || (typeof current === 'object' && current !== null && 'meta' in current)
+  if (method === 'POST' && list) return Promise.resolve({ id: 90000 + Math.floor(Math.random() * 9999), ...body } as T)
   return Promise.resolve({ ...(current === EMPTY ? {} : (current as object)), ...body } as T)
 }

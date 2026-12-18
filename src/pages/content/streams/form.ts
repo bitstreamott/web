@@ -71,12 +71,16 @@ export function streamSchema(kind: 'live' | 'radio' | 'created') {
       probe_size: z.string().regex(/^\d*$/, 'content.validation.number'),
       analyze_duration_ms: z.string().regex(/^\d*$/, 'content.validation.number'),
       http_proxy: z.union([z.literal(''), z.string().regex(/^https?:\/\/\S+$/i, 'content.validation.proxy')]),
-      sources: z.array(
-        z.object({
-          url: z.string().trim().regex(SOURCE_URL, 'content.validation.sourceUrl'),
-          headers: z.string().refine((h) => h.split('\n').every((l) => !l.trim() || /^[\w-]+\s*:/.test(l)), 'content.validation.headers'),
-        }),
-      ),
+      // 24/7 channels play a playlist: they have no sources (a new form starts with one empty source row).
+      sources:
+        kind === 'created'
+          ? z.array(z.unknown())
+          : z.array(
+              z.object({
+                url: z.string().trim().regex(SOURCE_URL, 'content.validation.sourceUrl'),
+                headers: z.string().refine((h) => h.split('\n').every((l) => !l.trim() || /^[\w-]+\s*:/.test(l)), 'content.validation.headers'),
+              }),
+            ),
       items: z.array(z.unknown()),
     })
     .loose()
@@ -85,6 +89,7 @@ export function streamSchema(kind: 'live' | 'radio' | 'created') {
         ctx.addIssue({ code: 'custom', path: ['sources'], message: 'content.validation.oneSource' })
       if (kind === 'created' && v.items.length === 0)
         ctx.addIssue({ code: 'custom', path: ['items'], message: 'content.validation.oneItem' })
+      if (kind === 'created') return
       const daysStr = typeof v.archive_days === 'string' ? v.archive_days : ''
       const days = Number(daysStr || 0)
       if (v.archive_enabled && (!/^\d+$/.test(daysStr) || days < 1 || days > 30))

@@ -10,6 +10,7 @@ import { settingsApi } from '@/api/ops'
 import { errorMessage } from '@/api/errors'
 import type { DomainCheck, DomainDnsChange, DomainIssue, DomainsPlan } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
+import PendingZones from './PendingZones.vue'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -104,8 +105,15 @@ const fieldErrors = ref<Record<string, string>>({})
 const issue = (i: DomainIssue) =>
   te(`domainsPlan.issues.${i.code}`) ? t(`domainsPlan.issues.${i.code}`, { hosts: i.hosts.join(', ') }) : i.code
 
+// Domains just added to Cloudflare by the last save, waiting for their name servers.
+const pending = ref<{ name: string; name_servers: string[] }[]>([])
 const save = useMutation({
-  mutationFn: () => domainsApi.save({ ...plan }),
+  // Cloudflare first: a refused key or a domain it will not add stops the save, with the reason.
+  mutationFn: async () => {
+    const hosts = FIELDS.map((f) => plan[f].trim()).filter(Boolean).map((host) => ({ host }))
+    if (hosts.length) pending.value = (await settingsApi.cloudflarePrepare(hosts)).pending
+    return domainsApi.save({ ...plan })
+  },
   onSuccess: (v) => {
     fieldErrors.value = {}
     qc.setQueryData(['domains'], v)
@@ -154,7 +162,7 @@ const dns = useMutation({
 
 const FIELDS = ['admin_panel', 'admin_api', 'reseller_panel', 'client_api'] as const
 // Resellers sign in on the admin address. The reseller field stays only to clear an old value.
-const savedReseller = computed(() => Boolean(view.data.value?.plan.reseller_panel))
+const savedReseller = computed(() => Boolean(view.data.value?.plan?.reseller_panel))
 const visible = computed(() =>
   FIELDS.filter((f) => (f !== 'admin_api' || plan.panel_hosting === 'external') && (f !== 'reseller_panel' || savedReseller.value)),
 )
@@ -340,12 +348,10 @@ const input =
         </ul>
       </div>
     </CardContent>
+    <CardContent v-if="pending.length" class="pt-0"><PendingZones :zones="pending" /></CardContent>
     <CardFooter class="flex flex-wrap justify-end gap-2">
       <Button variant="outline" class="h-10 md:h-9" :disabled="confirming" @click="confirmDns()">
         <LoaderCircle v-if="confirming" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.verify.button') }}
-      </Button>
-      <Button variant="outline" class="h-10 md:h-9" :disabled="dns.isPending.value" @click="dns.mutate()">
-        <LoaderCircle v-if="dns.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.dns.button') }}
       </Button>
       <Button type="submit" form="domains-form" class="h-10 md:h-9" :disabled="save.isPending.value">
         <LoaderCircle v-if="save.isPending.value" class="animate-spin" aria-hidden="true" /> {{ t('domainsPlan.save') }}

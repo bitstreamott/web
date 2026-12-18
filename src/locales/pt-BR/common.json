@@ -83,7 +83,8 @@
     "roles": "Perfis",
     "license": "Licença",
     "profile": "Minha conta",
-    "fingerprint": "Fingerprint"
+    "fingerprint": "Fingerprint",
+    "security": "Segurança"
   },
   "navReseller": {
     "dashboard": "Início",
@@ -308,7 +309,7 @@
     "busy": "Outro backup ou restauração está rodando. Tente de novo quando terminar.",
     "cloudflare_error": "O Cloudflare retornou um erro. Confira as configurações do Cloudflare.",
     "cloudflare_not_configured": "Adicione o token da API do Cloudflare primeiro.",
-    "cloudflare_token_invalid": "O Cloudflare não aceitou o token. Ele precisa de Zone Read e DNS Edit.",
+    "cloudflare_token_invalid": "A Cloudflare recusou a chave. Confira o email e a Global API Key na aba Cloudflare.",
     "cloudflare_unreachable": "Não foi possível falar com o Cloudflare. Tente mais tarde.",
     "confirmation_required": "Confirme esta ação para continuar.",
     "group_in_use": "Há usuários de outro tipo neste grupo. Mova eles primeiro.",
@@ -371,7 +372,8 @@
     "license_key_required": "Informe sua chave de licença. Pegue uma grátis em bitstreamott.com/get-license.",
     "license_key_unknown": "Essa chave de licença não existe. Confira, ou pegue uma grátis em bitstreamott.com/get-license.",
     "license_key_in_use": "Essa chave de licença já está em uso em outro painel. Pegue uma nova grátis em bitstreamott.com/get-license.",
-    "import_running": "Outra importação ainda está rodando. Espere ela terminar ou cancele."
+    "import_running": "Outra importação ainda está rodando. Espere ela terminar ou cancele.",
+    "cloudflare_zone_refused": "A Cloudflare não aceitou adicionar este domínio. Confira se o nome está certo e se ele já não está em outra conta."
   },
   "toast": {
     "copied": "Copiado. É só colar."

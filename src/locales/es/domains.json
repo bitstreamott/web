@@ -44,7 +44,7 @@
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Cada servidor tiene su propio dominio. Cámbialo en la página del servidor. Recomendamos el proxy de Cloudflare activado para proteger tus datos, aunque no esté hecho para video.",
+      "hint": "Cada servidor tiene sus propios dominios. Cámbialos en la pestaña Servidores. Recomendamos el proxy de Cloudflare activo para ocultar la IP de los servidores.",
       "none": "Todavía no hay servidores.",
       "noDomain": "sin dominio todavía"
     },
@@ -112,6 +112,33 @@
       "none": "No usar",
       "other": "Otro dominio (escribirlo)",
       "useList": "Elegir entre mis dominios de Cloudflare"
+    },
+    "pending": {
+      "title": "Cambia los nameservers",
+      "body": "Estos dominios se agregaron a tu Cloudflare. Solo funcionan después de poner estos nameservers donde compraste el dominio. Puede tardar algunas horas."
+    },
+    "servers": {
+      "title": "Dominios de los servidores",
+      "subtitle": "Las direcciones que usan las apps para obtener el video de cada servidor. El primero es el principal, los otros quedan de reserva. Al guardar, el panel crea el DNS y el certificado.",
+      "none": "Aún no hay servidores.",
+      "proxied": "Ocultar la IP del servidor (nube naranja de Cloudflare)",
+      "main": "Principal",
+      "backup": "Reserva",
+      "domain": "Dominio",
+      "remove": "Quitar {domain}",
+      "add": "Agregar dominio",
+      "save": "Guardar",
+      "saved": "Dominios de {name} guardados.",
+      "savedDns": "Dominios de {name} guardados. DNS y certificado actualizados.",
+      "proxiedHint": "Activo: las apps se conectan a Cloudflare, que las pasa al servidor. La IP queda oculta. Inactivo: las apps se conectan directo a la IP del servidor.",
+      "mode": "Cómo usar los dominios",
+      "modes": {
+        "order": "En orden",
+        "orderHint": "Siempre el principal. Los otros son reserva.",
+        "random": "Aleatorio",
+        "randomHint": "Sortea un dominio en cada inicio."
+      },
+      "failover": "Si un dominio no funciona para un cliente, el panel envía ese cliente al siguiente. Si falla para muchos clientes, el dominio queda fuera de uso 30 minutos y aparece una alerta."
     }
   },
   "setup": {

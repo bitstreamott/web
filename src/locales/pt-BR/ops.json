@@ -173,7 +173,12 @@
       "emptyBody": "As conexões aparecem aqui assim que alguém abre um canal.",
       "proxy": "Proxy",
       "allProxies": "Todos os proxies",
-      "viaProxy": "via proxy {name}"
+      "viaProxy": "via proxy {name}",
+      "domain": "Domínio",
+      "allDomains": "Todos os domínios",
+      "country": "País",
+      "allCountries": "Todos os países",
+      "allOutputs": "Todos os formatos"
     },
     "credits": {
       "title": "Créditos",
@@ -264,7 +269,8 @@
         "license_revoked": "A plataforma revogou a licença deste painel. Canais e clientes continuam funcionando, mas não dá para criar novos.",
         "license_unregistered": "A licença gratuita ainda não foi ativada. O painel tenta de novo todo dia. Nada fica bloqueado.",
         "node_near_clients": "O servidor {name} tem {clients} de {max} espectadores ({pct} %).",
-        "node_near_bandwidth": "O servidor {name} envia {mbps} de {max} Mb/s ({pct} % do upload dele)."
+        "node_near_bandwidth": "O servidor {name} envia {mbps} de {max} Mb/s ({pct} % do upload dele).",
+        "domain_failing": "O domínio {domain} do servidor {name} não está funcionando. Os clientes estão indo para os outros domínios."
       },
       "dailyNote": "Uma sessão entra aqui quando termina."
     },
@@ -1355,7 +1361,8 @@
         "tmdb": "TMDB",
         "license": "Licença",
         "server": "Reiniciar",
-        "branding": "Marca"
+        "branding": "Marca",
+        "epg": "Guia (EPG)"
       },
       "about": {
         "general": "Nome, endereços e a mensagem que os apps mostram aos clientes.",
@@ -1432,8 +1439,8 @@
           "max_stream_buffer_mbHint": "Limite de memória por canal em cada servidor. Acima disso, a parte mais antiga é descartada."
         },
         "client_api": {
-          "ip_check": "Conferir o IP do cliente",
-          "ip_checkHint": "Liga cada sessão ao IP que entrou, assim fica mais difícil compartilhar o login.",
+          "ip_check": "Conferir o IP do cliente (ao vivo)",
+          "ip_checkHint": "Canais, rádios e catch-up. Liga cada sessão ao IP que entrou, assim fica mais difícil compartilhar o login.",
           "max_failed_logins_per_ip": "Logins errados no app antes de bloquear o IP",
           "allow_ts": "Permitir TS",
           "allow_hls": "Permitir HLS",
@@ -1447,7 +1454,9 @@
           "trusted_proxies": "Proxies confiáveis",
           "trusted_proxiesHint": "Um IP ou faixa por linha. O cabeçalho encaminhado deles vira o IP do cliente.",
           "allow_tsHint": "Desligado, nenhum cliente recebe TS, mesmo com TS nas saídas permitidas dele.",
-          "allow_hlsHint": "Desligado, nenhum cliente recebe HLS, mesmo com HLS nas saídas permitidas dele."
+          "allow_hlsHint": "Desligado, nenhum cliente recebe HLS, mesmo com HLS nas saídas permitidas dele.",
+          "ip_check_vod": "Conferir o IP do cliente (filmes e séries)",
+          "ip_check_vodHint": "Desligado por padrão. Alguns apps trocam de IP no meio do vídeo e travam ao abrir quando isso está ligado."
         },
         "security": {
           "panel_allowed_ips": "Quem pode abrir o painel",
@@ -1482,6 +1491,11 @@
             "prefix": "Mesma rede (recomendado)",
             "exact": "Exatamente o mesmo IP",
             "off": "Desligado"
+          },
+          "ip_check_vod": {
+            "off": "Desligado",
+            "prefix": "Mesma rede",
+            "exact": "Exatamente o mesmo IP"
           }
         }
       },
@@ -1876,6 +1890,13 @@
         "preview": "Prévia",
         "previewMenu": "Item do menu",
         "supportCard": "Suporte"
+      },
+      "domainTabs": {
+        "plan": "Plano",
+        "links": "Seus links",
+        "cloudflare": "Cloudflare",
+        "certificates": "Certificados",
+        "servers": "Servidores"
       }
     },
     "tickets": {

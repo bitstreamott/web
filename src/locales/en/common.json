@@ -83,7 +83,8 @@
     "roles": "Roles",
     "license": "License",
     "profile": "My account",
-    "fingerprint": "Fingerprint"
+    "fingerprint": "Fingerprint",
+    "security": "Security"
   },
   "navReseller": {
     "dashboard": "Home",
@@ -308,7 +309,7 @@
     "busy": "Another backup or restore is running. Try again when it finishes.",
     "cloudflare_error": "Cloudflare returned an error. Check the Cloudflare settings.",
     "cloudflare_not_configured": "Add the Cloudflare API token first.",
-    "cloudflare_token_invalid": "Cloudflare did not accept the token. It needs Zone Read and DNS Edit.",
+    "cloudflare_token_invalid": "Cloudflare refused the key. Check the email and the Global API Key in the Cloudflare tab.",
     "cloudflare_unreachable": "Cloudflare could not be reached. Try again later.",
     "confirmation_required": "Confirm this action to continue.",
     "group_in_use": "Users of another role are in this group. Move them first.",
@@ -371,7 +372,8 @@
     "license_key_required": "Enter your license key. Get a free one at bitstreamott.com/get-license.",
     "license_key_unknown": "This license key does not exist. Check it, or get a free one at bitstreamott.com/get-license.",
     "license_key_in_use": "This license key is already used by another panel. Get a new free one at bitstreamott.com/get-license.",
-    "import_running": "Another import is still running. Wait for it to finish or cancel it."
+    "import_running": "Another import is still running. Wait for it to finish or cancel it.",
+    "cloudflare_zone_refused": "Cloudflare did not accept this domain. Check the name and that it is not in another account."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

@@ -19,12 +19,33 @@ import { confirm } from '@/composables/useConfirm'
 import { zodForm } from '@/lib/zod-form'
 
 /** TMDB key, language and automatic matching. The key is write only. */
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const qc = useQueryClient()
 const KEY = ['tmdb-settings']
 const q = useQuery({ queryKey: KEY, queryFn: tmdbApi.settings, meta: { silent: true } })
 const FOLLOW = 'follow'
-const LANGS = ['en-US', 'pt-BR', 'es-ES', 'pt-PT', 'es-MX', 'fr-FR', 'de-DE', 'it-IT']
+// TMDB primary translations (GET /configuration/primary_translations). ponytail: fixed list, the key is not needed to pick one.
+const LANGS = [
+  'af-ZA', 'ar-AE', 'ar-BH', 'ar-EG', 'ar-IQ', 'ar-JO', 'ar-LY', 'ar-MA', 'ar-QA', 'ar-SA', 'ar-TD', 'ar-YE', 'be-BY', 'bg-BG', 'bn-BD',
+  'br-FR', 'ca-AD', 'ca-ES', 'ch-GU', 'cs-CZ', 'cy-GB', 'da-DK', 'de-AT', 'de-CH', 'de-DE', 'el-CY', 'el-GR', 'en-AG', 'en-AU', 'en-BB',
+  'en-BZ', 'en-CA', 'en-CM', 'en-GB', 'en-GG', 'en-GH', 'en-GI', 'en-GY', 'en-IE', 'en-JM', 'en-KE', 'en-LC', 'en-MW', 'en-NZ', 'en-PG',
+  'en-TC', 'en-US', 'en-ZM', 'en-ZW', 'eo-EO', 'es-AR', 'es-CL', 'es-DO', 'es-EC', 'es-ES', 'es-GQ', 'es-GT', 'es-HN', 'es-MX', 'es-NI',
+  'es-PA', 'es-PE', 'es-PY', 'es-SV', 'es-UY', 'et-EE', 'eu-ES', 'fa-IR', 'fi-FI', 'fr-BF', 'fr-CA', 'fr-CD', 'fr-CI', 'fr-FR', 'fr-GF',
+  'fr-GP', 'fr-MC', 'fr-ML', 'fr-MU', 'fr-PF', 'ga-IE', 'gd-GB', 'gl-ES', 'he-IL', 'hi-IN', 'hr-HR', 'hu-HU', 'id-ID', 'it-IT', 'it-VA',
+  'ja-JP', 'ka-GE', 'kk-KZ', 'kn-IN', 'ko-KR', 'ky-KG', 'lt-LT', 'lv-LV', 'ml-IN', 'mr-IN', 'ms-MY', 'ms-SG', 'nb-NO', 'nl-BE', 'nl-NL',
+  'no-NO', 'pa-IN', 'pl-PL', 'pt-AO', 'pt-BR', 'pt-MZ', 'pt-PT', 'ro-MD', 'ro-RO', 'ru-RU', 'si-LK', 'sk-SK', 'sl-SI', 'sq-AL', 'sq-XK',
+  'sr-ME', 'sr-RS', 'sv-SE', 'sw-TZ', 'ta-IN', 'te-IN', 'th-TH', 'tl-PH', 'tr-TR', 'uk-UA', 'ur-PK', 'uz-UZ', 'vi-VN', 'zh-CN', 'zh-HK',
+  'zh-SG', 'zh-TW', 'zu-ZA',
+]
+/** "Português (Brasil) · pt-BR" in the panel language, sorted by that name. */
+function langLabel(code: string) {
+  try {
+    const name = new Intl.DisplayNames([locale.value], { type: 'language' }).of(code)
+    return name && name !== code ? `${name.charAt(0).toUpperCase()}${name.slice(1)} · ${code}` : code
+  } catch {
+    return code
+  }
+}
 
 const form = useForm({
   initialValues: { api_key: '', language: FOLLOW, auto_match: true, min_confidence: '85' },
@@ -58,7 +79,7 @@ async function removeKey() {
   if (await confirm({ title: t('ops.settings.tmdb.removeTitle'), description: t('ops.settings.tmdb.removeBody'), confirmText: t('ops.settings.tmdb.remove'), destructive: true }))
     save.mutate({ api_key: null })
 }
-const langOptions = () => [{ value: FOLLOW, label: t('ops.settings.tmdb.followPanel', { lang: q.data.value?.effective_language ?? '' }) }, ...LANGS.map((l) => ({ value: l, label: l }))]
+const langOptions = () => [{ value: FOLLOW, label: t('ops.settings.tmdb.followPanel', { lang: q.data.value?.effective_language ?? '' }) }, ...LANGS.map((l) => ({ value: l, label: langLabel(l) })).sort((x, y) => x.label.localeCompare(y.label, locale.value))]
 </script>
 
 <template>

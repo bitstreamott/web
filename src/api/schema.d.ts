@@ -3907,6 +3907,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cloudflare/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Cloudflare and add missing domains
+         * @description Run before saving the domains plan or a server's domains. It tests the saved key, then makes sure each host has its domain in Cloudflare and in `cloudflare.domains`. A domain the account does not have is added to it and stays `pending` until the registrar points at its name servers. `node_id` marks a streaming host: the domain then covers that server. Without a saved key it answers `connected: false` and changes nothing. Errors: `400 cloudflare_token_invalid`, `400 cloudflare_zone_refused`, `502 cloudflare_unreachable`.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["prepareCloudflare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/panel-edges": {
         parameters: {
             query?: never;
@@ -7352,6 +7374,11 @@ export interface components {
             /** @example TiviMate/4.7.0 */
             user_agent?: string;
             /**
+             * @description Domain the player asked the server for, without the port. Empty for sessions from older servers.
+             * @example s1.example.com
+             */
+            host?: string;
+            /**
              * Format: date-time
              * @description RFC 3339 timestamp in UTC.
              * @example 2026-11-28T14:30:00Z
@@ -7930,9 +7957,11 @@ export interface components {
                  * @example node_offline
                  * @enum {string}
                  */
-                code?: "node_offline" | "streams_error" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth";
+                code?: "node_offline" | "streams_error" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth" | "domain_failing";
                 /**
-                 * @description Values for the translated text (name, count, nodes, lines). `node_near_clients` and `node_near_bandwidth`
+                 * @description Values for the translated text (name, count, nodes, lines). `domain_failing` carries name (the node),
+                 *     domain and reason (`viewers`: many viewers could not reach the server through it; `check`: the
+                 *     periodic DNS and HTTPS check failed). The domain is left out for 30 minutes. `node_near_clients` and `node_near_bandwidth`
                  *     carry name, the current value, max and pct: they fire at 80 % of the node's `max_clients` or of the upload
                  *     its capacity test measured (critical from 100 %). They only warn: nothing is refused.
                  */
@@ -8511,6 +8540,11 @@ export interface components {
             /** @description ASN organization from the current GeoIP database. */
             isp?: string | null;
             user_agent?: string;
+            /**
+             * @description Domain the player asked the server for, without the port. Empty for sessions from older servers.
+             * @example s1.example.com
+             */
+            host?: string;
             /**
              * @example ts
              * @enum {string}
@@ -11528,10 +11562,17 @@ export interface components {
         /** @description Settings group `client_api`. Unknown keys are rejected. */
         SettingsClientApi: {
             /**
+             * @description Binds each live, radio and catch-up link to the IP that opened it.
              * @example prefix
              * @enum {string}
              */
             ip_check?: "prefix" | "off" | "exact";
+            /**
+             * @description The same check for movies and episodes. Off by default.
+             * @example off
+             * @enum {string}
+             */
+            ip_check_vod?: "prefix" | "off" | "exact";
             trusted_proxies?: string[];
             /** @example true */
             allow_hls?: boolean;
@@ -18800,6 +18841,8 @@ export interface operations {
                 proxy_id?: number;
                 owner_id?: number;
                 ip?: string;
+                /** @description Only sessions in this format. */
+                output?: "ts" | "hls" | "dash";
                 country_code?: string;
             };
             header?: never;
@@ -18953,6 +18996,8 @@ export interface operations {
                 node_id?: components["parameters"]["NodeIdQ"];
                 /** @description Only sessions that came through this proxy node. */
                 proxy_id?: number;
+                /** @description Only sessions on this domain (the host the player asked the server for). */
+                host?: string;
                 ip?: string;
             };
             header?: never;
@@ -20815,6 +20860,64 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    prepareCloudflare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hosts: {
+                        /** @example s1.example.com */
+                        host: string;
+                        /**
+                         * Format: int64
+                         * @description The server this streaming host belongs to. Empty or 0 for panel, API and client hosts.
+                         */
+                        node_id?: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description A Cloudflare key is saved. */
+                        connected: boolean;
+                        /** @description Domains waiting for their name servers at the registrar. */
+                        pending: {
+                            /** @example example.com */
+                            name: string;
+                            /** @example pending */
+                            status: string;
+                            name_servers: string[];
+                        }[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description Cloudflare could not be reached (`cloudflare_unreachable`) or failed (`cloudflare_error`). */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listPanelEdges: {

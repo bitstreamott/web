@@ -15,7 +15,8 @@ export const contentPages: Record<string, () => Promise<unknown>> = {
   series: () => import('@/pages/content/vod/SeriesPage.vue'),
   categories: () => import('@/pages/content/catalog/CategoriesPage.vue'),
   bouquets: () => import('@/pages/content/catalog/BouquetsPage.vue'),
-  epg: () => import('@/pages/content/epg/EpgPage.vue'),
+  // EPG lives in Settings now; /epg opens that section.
+  epg: () => import('@/pages/settings/SettingsPage.vue'),
 }
 
 const admin = ['admin'] as const

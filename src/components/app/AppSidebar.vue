@@ -50,7 +50,7 @@ const activePath = computed(() => {
   const match = (p: string) => (p === '/' ? route.path === '/' : route.path === p || route.path.startsWith(`${p}/`))
   const hit = allGroups.value.flatMap((g) => g.items).filter((i) => match(i.path)).sort((a, b) => b.path.length - a.path.length)[0]
   // A page opened from inside Settings (e.g. /license) lights up Settings.
-  return hit?.menuHidden ? '/settings' : hit?.path
+  return hit?.menuHidden ? (hit.menuParent ?? '/settings') : hit?.path
 })
 </script>
 

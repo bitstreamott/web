@@ -365,6 +365,7 @@ export const connections: Connection[] = Array.from({ length: 30 }, (_, i) => {
     asn: 64500 + (i % 12),
     isp: pick(cr, ISPS),
     user_agent: pick(cr, UAS),
+    host: i % 3 === 0 ? 'tv.example.net' : 's1.example.com',
     started_at: iso(-Math.round(2 + cr() * 180) * MIN),
     bytes_out: Math.round((50 + cr() * 2000) * 1024 * 1024),
     bitrate_kbps: Math.round(2500 + cr() * 5500),

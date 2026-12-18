@@ -6,7 +6,7 @@ import type { RouteRecordRaw } from 'vue-router'
  */
 const lines = () => import('@/pages/lines/LinesPage.vue')
 const users = () => import('@/pages/users/UsersPage.vue')
-const security = () => import('@/pages/security/SecurityPage.vue')
+const security = () => import('@/pages/security/SecurityHub.vue')
 const settings = () => import('@/pages/settings/SettingsPage.vue')
 const profile = () => import('@/pages/account/ProfilePage.vue')
 
@@ -21,17 +21,18 @@ export const opsPages: Record<string, () => Promise<unknown>> = {
   hostControl: () => import('@/pages/nodes/HostControlPage.vue'),
   bandwidth: () => import('@/pages/stats/BandwidthPage.vue'),
   resellers: users,
-  admins: users,
+  admins: security,
   subResellers: users,
   groups: () => import('@/pages/users/GroupsPage.vue'),
-  roles: () => import('@/pages/users/RolesPage.vue'),
+  roles: security,
   credits: () => import('@/pages/users/CreditsPage.vue'),
   packages: () => import('@/pages/packages/PackagesPage.vue'),
   nodes: () => import('@/pages/nodes/NodesPage.vue'),
   panelEdges: () => import('@/pages/edges/PanelEdgesPage.vue'),
+  security,
   blockedIps: security,
   blockedGeo: security,
-  database: () => import('@/pages/security/DatabasePage.vue'),
+  database: security,
   tickets: () => import('@/pages/tickets/TicketsPage.vue'),
   backups: () => import('@/pages/backups/BackupsPage.vue'),
   modules: () => import('@/pages/modules/ModulesPage.vue'),

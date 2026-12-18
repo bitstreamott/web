@@ -5,7 +5,6 @@ import {
   BellRing,
   Bot,
   CalendarClock,
-  CalendarRange,
   CircleUser,
   Clapperboard,
   Coins,
@@ -69,6 +68,8 @@ export interface NavItem {
   bottomBar?: boolean
   /** Route kept (links, palette, breadcrumbs) but left out of the side menu: it lives inside Settings. */
   menuHidden?: boolean
+  /** With menuHidden: the menu item it lives in (lit when it is open). Default /settings. */
+  menuParent?: string
 }
 
 export interface NavGroup {
@@ -96,7 +97,6 @@ export const adminNav: NavGroup[] = [
       { name: 'radio', path: '/radio', icon: Radio, permission: 'streams:read' },
       { name: 'categories', path: '/categories', icon: Tags, permission: 'catalog:read' },
       { name: 'bouquets', path: '/bouquets', icon: Layers, permission: 'catalog:read' },
-      { name: 'epg', path: '/epg', icon: CalendarRange, permission: 'epg:read' },
     ],
   },
   {
@@ -126,18 +126,6 @@ export const adminNav: NavGroup[] = [
     ],
   },
   {
-    id: 'security',
-    items: [
-      { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read' },
-      { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read' },
-      { name: 'database', path: '/security/database', icon: Database, permission: 'security:write' },
-      { name: 'apiKeys', path: '/security/api-keys', icon: KeyRound, permission: 'apikeys:read', menuHidden: true },
-      { name: 'auditLog', path: '/security/audit', icon: ScrollText, permission: 'audit:read', menuHidden: true },
-      { name: 'admins', path: '/security/admins', icon: Shield, permission: 'users:read' },
-      { name: 'roles', path: '/security/roles', icon: IdCard, permission: 'roles:read' },
-    ],
-  },
-  {
     id: 'tools',
     items: [
       { name: 'massDelete', path: '/tools/mass-delete', icon: Trash2, permission: 'tools:write' },
@@ -152,6 +140,15 @@ export const adminNav: NavGroup[] = [
     id: 'system',
     items: [
       { name: 'settings', path: '/settings', icon: Settings, permission: 'settings:read' },
+      // One menu item; the pages below open inside it with their own side list (pages/security/SecurityHub.vue).
+      { name: 'security', path: '/security', icon: Shield, permission: 'security:read' },
+      { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read', menuHidden: true, menuParent: '/security' },
+      { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read', menuHidden: true, menuParent: '/security' },
+      { name: 'database', path: '/security/database', icon: Database, permission: 'security:write', menuHidden: true, menuParent: '/security' },
+      { name: 'apiKeys', path: '/security/api-keys', icon: KeyRound, permission: 'apikeys:read', menuHidden: true },
+      { name: 'auditLog', path: '/security/audit', icon: ScrollText, permission: 'audit:read', menuHidden: true },
+      { name: 'admins', path: '/security/admins', icon: UserCog, permission: 'users:read', menuHidden: true, menuParent: '/security' },
+      { name: 'roles', path: '/security/roles', icon: IdCard, permission: 'roles:read', menuHidden: true, menuParent: '/security' },
       { name: 'domains', path: '/settings/domains', icon: LockKeyhole, permission: 'settings:read', menuHidden: true },
       { name: 'ai', path: '/settings/ai', icon: Bot, permission: 'settings:read', menuHidden: true },
       { name: 'tmdb', path: '/settings/tmdb', icon: Film, permission: 'settings:read', menuHidden: true },
