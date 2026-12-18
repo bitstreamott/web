@@ -1081,7 +1081,20 @@
       "directSource": "Fonte direta para filmes e séries",
       "directSourceHint": "Ligado: o app do cliente abre o vídeo direto na fonte. Desligado: o vídeo passa pelo seu servidor.",
       "rules": "Um item cuja URL já existe no painel não entra de novo. O que a fonte remover sai do painel. Se a fonte não responder ou vier vazia, nada é apagado.",
-      "save": "Salvar fonte"
+      "save": "Salvar fonte",
+      "showAdded": "Ver o que entrou",
+      "addedTitle": "O que entrou em {name}",
+      "addedHint": "Itens criados na sincronização de {when}.",
+      "addedMore": "Mostrando os primeiros {n} de {total}.",
+      "addedEmpty": "Nada novo nessa sincronização.",
+      "addedKinds": {
+        "live": "Canal",
+        "radio": "Rádio",
+        "created": "Canal criado",
+        "movie": "Filme",
+        "series": "Série",
+        "episode": "Episódio"
+      }
     }
   }
 }

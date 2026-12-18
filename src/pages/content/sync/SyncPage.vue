@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { CircleAlert, LoaderCircle, Pause, Pencil, Plus, RefreshCw, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { syncApi } from '@/api/content'
-import type { SyncSource } from '@/api/types'
+import type { SyncAddedItem, SyncSource } from '@/api/types'
 import EmptyState from '@/components/common/EmptyState.vue'
+import QueryError from '@/components/common/QueryError.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
@@ -66,6 +68,16 @@ function lastRun(s: SyncSource) {
   return t('content.sync.doneAt', { when, created: r.created ?? 0, removed: r.removed ?? 0 })
 }
 const items = computed(() => sources.data.value ?? [])
+
+// "See what came in": the items the last finished run created.
+const shown = ref<SyncSource | null>(null)
+const created = (s: SyncSource) => (s.last_job?.status === 'done' ? (((s.last_job.result ?? {}) as Record<string, number>).created ?? 0) : 0)
+const added = useQuery({
+  queryKey: computed(() => ['sync', 'added', shown.value?.id, shown.value?.last_job?.id]),
+  queryFn: () => syncApi.added(shown.value!.id),
+  enabled: computed(() => !!shown.value),
+})
+const editPath: Partial<Record<SyncAddedItem['kind'], string>> = { live: 'streams', radio: 'radio', created: 'created-channels', movie: 'movies', series: 'series' }
 </script>
 
 <template>
@@ -100,6 +112,7 @@ const items = computed(() => sources.data.value ?? [])
           <CircleAlert v-if="s.last_job?.status === 'failed'" class="size-3.5" aria-hidden="true" />
           <LoaderCircle v-else-if="busy(s)" class="size-3.5 animate-spin" aria-hidden="true" />
           {{ lastRun(s) }}
+          <Button v-if="created(s)" variant="link" class="h-auto p-0 text-[13px]" @click="shown = s">{{ t('content.sync.showAdded') }}</Button>
         </span>
       </div>
       <div class="flex shrink-0 items-center gap-2">
@@ -115,4 +128,35 @@ const items = computed(() => sources.data.value ?? [])
       </div>
     </li>
   </ul>
+
+  <Sheet :open="!!shown" @update:open="(v) => !v && (shown = null)">
+    <SheetContent class="w-full overflow-y-auto sm:max-w-xl">
+      <SheetHeader>
+        <SheetTitle>{{ t('content.sync.addedTitle', { name: shown?.name ?? '' }) }}</SheetTitle>
+        <SheetDescription>{{ t('content.sync.addedHint', { when: fmt.dateTime(shown?.last_job?.finished_at ?? shown?.last_job?.created_at ?? '') }) }}</SheetDescription>
+      </SheetHeader>
+      <div class="px-4 pb-4">
+        <QueryError v-if="added.isError.value" :error="added.error.value" @retry="added.refetch()" />
+        <div v-else-if="added.isPending.value" class="flex flex-col gap-2">
+          <Skeleton v-for="i in 6" :key="i" class="h-10" />
+        </div>
+        <p v-else-if="!added.data.value?.data.length" class="text-sm text-muted-foreground">{{ t('content.sync.addedEmpty') }}</p>
+        <template v-else>
+          <p v-if="added.data.value.total > added.data.value.data.length" class="mb-2 text-sm text-muted-foreground">
+            {{ t('content.sync.addedMore', { n: fmt.number(added.data.value.data.length), total: fmt.number(added.data.value.total) }) }}
+          </p>
+          <ul class="divide-y">
+            <li v-for="it in added.data.value.data" :key="`${it.kind}-${it.id}`" class="flex items-center justify-between gap-3 py-2">
+              <div class="flex min-w-0 flex-col">
+                <RouterLink v-if="editPath[it.kind]" :to="`/${editPath[it.kind]}/${it.id}`" class="truncate text-sm font-medium hover:underline">{{ it.name }}</RouterLink>
+                <span v-else class="truncate text-sm font-medium">{{ it.name }}</span>
+                <span v-if="it.category" class="truncate text-xs text-muted-foreground">{{ it.category }}</span>
+              </div>
+              <Badge variant="secondary" class="shrink-0">{{ t(`content.sync.addedKinds.${it.kind}`) }}</Badge>
+            </li>
+          </ul>
+        </template>
+      </div>
+    </SheetContent>
+  </Sheet>
 </template>

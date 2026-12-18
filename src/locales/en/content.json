@@ -1081,7 +1081,20 @@
       "directSource": "Direct source for movies and series",
       "directSourceHint": "On: the client app opens the video straight from the source. Off: the video passes through your server.",
       "rules": "An item whose URL is already in the panel is not added again. What the source removes leaves the panel. If the source does not answer or comes back empty, nothing is deleted.",
-      "save": "Save source"
+      "save": "Save source",
+      "showAdded": "See what came in",
+      "addedTitle": "What came in from {name}",
+      "addedHint": "Items created by the sync of {when}.",
+      "addedMore": "Showing the first {n} of {total}.",
+      "addedEmpty": "Nothing new in this sync.",
+      "addedKinds": {
+        "live": "Channel",
+        "radio": "Radio",
+        "created": "Created channel",
+        "movie": "Movie",
+        "series": "Series",
+        "episode": "Episode"
+      }
     }
   }
 }

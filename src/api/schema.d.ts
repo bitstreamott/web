@@ -2165,6 +2165,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sync/sources/{id}/added": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the last sync created
+         * @description Items the last run of the source created: channels, movies, series and episodes that carry the source and were created while that run ran. Oldest first, at most 1000; `total` counts all. Removed items are only counted in `last_job.result.removed`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        get: operations["listSyncSourceAdded"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/groups": {
         parameters: {
             query?: never;
@@ -8717,6 +8739,17 @@ export interface components {
             bouquet_ids?: number[];
             /** Format: int64 */
             account_id?: number | null;
+        };
+        SyncAddedItem: {
+            /** @enum {string} */
+            kind: "live" | "radio" | "created" | "movie" | "series" | "episode";
+            /** Format: int64 */
+            id: number;
+            /** @description For an episode, the series name with season and episode (S01E02) and its title. */
+            name: string;
+            category: string | null;
+            /** Format: date-time */
+            created_at: string;
         };
         SyncSource: {
             /** Format: int64 */
@@ -18163,6 +18196,35 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listSyncSourceAdded: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SyncAddedItem"][];
+                        total: number;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listSyncGroups: {
