@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Trash2 } from '@lucide/vue'
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -35,6 +35,10 @@ function add() {
   const z = props.zones.find((z) => !rows.value.some((x) => x.zone_id === z.id))
   rows.value.push({ zone_id: z?.id ?? '', panel: false, servers: 'all', node_ids: [] })
 }
+function move(i: number, by: number) {
+  const [r] = rows.value.splice(i, 1)
+  rows.value.splice(i + by, 0, r!)
+}
 function toggleNode(r: Row, id: number, on: boolean) {
   r.node_ids = on ? [...r.node_ids.filter((x) => x !== id), id] : r.node_ids.filter((x) => x !== id)
 }
@@ -65,6 +69,8 @@ const save = useMutation({
             <option v-for="z in free(r)" :key="z.id" :value="z.id">{{ z.name }}</option>
           </select>
         </div>
+        <Button variant="ghost" size="icon" :disabled="i === 0" :aria-label="t('ops.settings.cf.moveUp')" @click="move(i, -1)"><ArrowUp /></Button>
+        <Button variant="ghost" size="icon" :disabled="i === rows.length - 1" :aria-label="t('ops.settings.cf.moveDown')" @click="move(i, 1)"><ArrowDown /></Button>
         <Button variant="ghost" size="icon" class="text-destructive" :aria-label="t('ops.settings.cf.removeDomain')" @click="rows.splice(i, 1)"><Trash2 /></Button>
       </div>
       <label class="flex min-h-10 items-center gap-2 text-sm">

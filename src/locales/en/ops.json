@@ -1584,7 +1584,7 @@
         },
         "email": "Cloudflare account email",
         "domains": "Domains",
-        "domainsHint": "Domains of this Cloudflare account the panel uses. Each checked server gets its subdomain in each domain (s1.yourdomain.com also gets s1.otherdomain.com).",
+        "domainsHint": "Domains of this Cloudflare account the panel uses. Each checked server gets its subdomain in each domain (s1.yourdomain.com also gets s1.otherdomain.com). Order matters: clients go to the first domain that covers the server, and the others are backups (or picked at random, with random domain on in the server).",
         "domainsEmpty": "No domains. Add one from your account.",
         "domain": "Domain",
         "removeDomain": "Remove domain",
@@ -1597,7 +1597,9 @@
         },
         "addDomain": "Add domain",
         "saveDomains": "Save domains",
-        "domainsSaved": "Domains saved. DNS records are created on the next sync."
+        "domainsSaved": "Domains saved. DNS records are created on the next sync.",
+        "moveUp": "Move domain up",
+        "moveDown": "Move domain down"
       },
       "cert": {
         "title": "HTTPS certificates",

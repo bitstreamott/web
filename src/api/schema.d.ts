@@ -7268,7 +7268,7 @@ export interface components {
             last_sync_at?: string | null;
             /** @example  */
             last_sync_error?: string;
-            /** @description Cloudflare domains the panel uses. Before a list is saved it holds the one zone of `zone_id`, covering the panel and every server. `zone_id` and `zone_name` follow the first domain with `panel`. */
+            /** @description Cloudflare domains the panel uses, in order. Each server's main domain is the first domain that covers it; the others follow in list order. Before a list is saved it holds the one zone of `zone_id`, covering the panel and every server. `zone_id` and `zone_name` follow the first domain with `panel`. */
             domains?: components["schemas"]["CloudflareDomain"][];
         };
         /** @description One Cloudflare zone of the account. Each host is synced in the domain it ends with (the longest match). */

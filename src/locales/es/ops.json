@@ -1584,7 +1584,7 @@
         },
         "email": "Email de la cuenta de Cloudflare",
         "domains": "Dominios",
-        "domainsHint": "Dominios de esta cuenta de Cloudflare que usa el panel. Cada servidor marcado recibe su subdominio en cada dominio (s1.tudominio.com también recibe s1.otrodominio.com).",
+        "domainsHint": "Dominios de esta cuenta de Cloudflare que usa el panel. Cada servidor marcado recibe su subdominio en cada dominio (s1.tudominio.com también recibe s1.otrodominio.com). El orden importa: los clientes van al primer dominio que cubre el servidor, y los otros quedan de reserva (o se sortean, con dominio aleatorio activo en el servidor).",
         "domainsEmpty": "Ningún dominio. Agrega uno de tu cuenta.",
         "domain": "Dominio",
         "removeDomain": "Quitar dominio",
@@ -1597,7 +1597,9 @@
         },
         "addDomain": "Agregar dominio",
         "saveDomains": "Guardar dominios",
-        "domainsSaved": "Dominios guardados. Los registros DNS se crean en la próxima sincronización."
+        "domainsSaved": "Dominios guardados. Los registros DNS se crean en la próxima sincronización.",
+        "moveUp": "Subir dominio",
+        "moveDown": "Bajar dominio"
       },
       "cert": {
         "title": "Certificados HTTPS",
