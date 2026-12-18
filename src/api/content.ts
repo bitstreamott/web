@@ -49,6 +49,7 @@ import type {
   StreamUpdate,
   MembershipKind,
   TmdbDetails,
+  TmdbAiReviewJob,
   TmdbKind,
   TmdbReviewItem,
   TmdbSearchResult,
@@ -146,6 +147,8 @@ export const tmdbApi = {
   refreshMany: (kind: TmdbKind, ids: number[]) => api<{ queued: number }>('/tmdb/refresh', { body: { kind, ids } }),
   review: (kind?: TmdbKind) => api<{ data: TmdbReviewItem[]; total: number }>('/tmdb/review', { query: { kind } }),
   resolve: (kind: TmdbKind, id: number, tmdb_id: number | null) => api<void>('/tmdb/review', { body: { kind, id, tmdb_id } }),
+  aiReview: () => api<{ available: boolean; job: TmdbAiReviewJob | null }>('/tmdb/review/ai'),
+  aiReviewStart: (kind: TmdbKind) => api<TmdbAiReviewJob>('/tmdb/review/ai', { body: { kind } }),
 }
 
 export const vodJobsApi = {

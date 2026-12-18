@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Film, SearchCheck } from '@lucide/vue'
+import { Film, LoaderCircle, SearchCheck, Sparkles } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { tmdbApi } from '@/api/content'
 import type { TmdbKind, TmdbReviewItem } from '@/api/types'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/composables/useConfirm'
 import { QK } from '../shared/lib'
 import TmdbError from './TmdbError.vue'
 
@@ -26,6 +28,34 @@ const resolve = useMutation({
     void qc.invalidateQueries({ queryKey: [QK, props.kind === 'movie' ? 'movies' : 'series'] })
   },
 })
+
+// AI review: offered only when AI is on with a key. Polls while a run works.
+const ai = useQuery({
+  queryKey: [QK, 'tmdb-review-ai'],
+  queryFn: tmdbApi.aiReview,
+  enabled: computed(() => !!review.data.value?.total || open.value),
+  refetchInterval: (q) => (q.state.data?.job?.status === 'running' ? 3000 : false),
+  meta: { silent: true },
+})
+const job = computed(() => ai.data.value?.job ?? null)
+const running = computed(() => job.value?.status === 'running')
+let wasRunning = false
+watch(running, (now) => {
+  if (wasRunning && !now) {
+    void review.refetch()
+    void qc.invalidateQueries({ queryKey: [QK, props.kind === 'movie' ? 'movies' : 'series'] })
+  }
+  wasRunning = now
+})
+const startAi = useMutation({
+  mutationFn: () => tmdbApi.aiReviewStart(props.kind),
+  onSuccess: () => ai.refetch(),
+})
+async function askAi() {
+  const n = review.data.value?.total ?? 0
+  if (await confirm({ title: t('content.tmdb.ai.confirmTitle', { count: n }, n), description: t('content.tmdb.ai.confirmBody'), confirmText: t('content.tmdb.ai.start') }))
+    startAi.mutate()
+}
 const pct = (c?: number | null) => (c == null ? '' : `${Math.round(c * 100)}%`)
 </script>
 
@@ -36,6 +66,23 @@ const pct = (c?: number | null) => (c == null ? '' : `${Math.round(c * 100)}%`)
     <Button size="sm" variant="outline" @click="open = true">{{ t('content.tmdb.reviewOpen') }}</Button>
   </div>
   <ResponsiveDialog v-model:open="open" :title="t('content.tmdb.reviewTitle')" :description="t('content.tmdb.reviewHint')" class="sm:max-w-3xl">
+    <div class="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
+      <Sparkles class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span class="flex-1" aria-live="polite">
+        <template v-if="running && job">{{ t('content.tmdb.ai.running', { done: job.done, total: job.total }) }}</template>
+        <template v-else-if="job?.status === 'done'">{{ t('content.tmdb.ai.done', { matched: job.matched, total: job.total }) }}</template>
+        <span v-else-if="job?.status === 'failed'" class="text-destructive">{{ t('content.tmdb.ai.failed', { error: job.error ?? '' }) }}</span>
+        <template v-else-if="ai.data.value && !ai.data.value.available">
+          {{ t('content.tmdb.ai.needsKey') }}
+          <RouterLink to="/settings/ai" class="font-medium text-primary underline-offset-4 hover:underline">{{ t('content.tmdb.ai.configure') }}</RouterLink>
+        </template>
+        <template v-else>{{ t('content.tmdb.ai.hint') }}</template>
+      </span>
+      <Button size="sm" variant="outline" :disabled="!ai.data.value?.available || running || startAi.isPending.value || !items.length" @click="askAi">
+        <LoaderCircle v-if="running" class="animate-spin" /><Sparkles v-else /> {{ t('content.tmdb.ai.start') }}
+      </Button>
+    </div>
+    <TmdbError v-if="startAi.error.value" :error="startAi.error.value" />
     <TmdbError v-if="resolve.error.value" :error="resolve.error.value" />
     <p v-if="!items.length" class="py-6 text-center text-sm text-muted-foreground">{{ t('content.tmdb.reviewDone') }}</p>
     <ul class="flex max-h-[65vh] flex-col gap-4 overflow-y-auto">

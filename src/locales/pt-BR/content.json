@@ -885,6 +885,17 @@
         "review": "TMDB: conferir",
         "no_match": "TMDB: não encontrado",
         "skipped": "TMDB: ignorado"
+      },
+      "ai": {
+        "start": "Conferir com IA",
+        "hint": "A IA pode marcar os títulos de que tiver certeza. O resto fica para você.",
+        "needsKey": "Para conferir com IA, ative a IA e cadastre uma chave.",
+        "configure": "Abrir configurações de IA",
+        "confirmTitle": "Conferir {count} item com a IA? | Conferir {count} item com a IA? | Conferir {count} itens com a IA?",
+        "confirmBody": "A IA marca só o título de que tiver certeza. Os outros continuam aqui para você conferir. O uso é cobrado na sua conta do provedor de IA.",
+        "running": "A IA está conferindo: {done} de {total}.",
+        "done": "A IA conferiu {total} e marcou {matched}. Os outros continuam para você conferir.",
+        "failed": "A conferência com IA parou: {error}"
       }
     },
     "vodJobs": {

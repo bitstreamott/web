@@ -5095,6 +5095,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tmdb/review/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * State of the AI review
+         * @description `available` is true when AI is turned on with an API key, so the panel offers the action only then. `job` is the last run (kept 24 hours) or null.
+         *
+         *     Roles: `admin`. API key scopes: `vod:read`.
+         */
+        get: operations["getTmdbAiReview"];
+        put?: never;
+        /**
+         * Let the AI resolve the review queue
+         * @description Sends the review items that have candidates to the configured AI model, 20 at a time, and applies a candidate only when the model is sure and the candidate is in the item's list. Items it is not sure about stay in the queue. It never marks "none of these". Runs in the background, one at a time; poll the GET for progress. Each applied match is audited as `<kind>.tmdb_review` with `by: ai`. The provider is billed on the owner's AI account.
+         *
+         *     Roles: `admin`. API key scopes: `vod:write`, `ai:use`.
+         */
+        post: operations["startTmdbAiReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/movies/{id}/tmdb-refresh": {
         parameters: {
             query?: never;
@@ -6443,6 +6471,22 @@ export interface components {
              * @description Link this TMDB title before refreshing. Omit to use the saved one.
              */
             tmdb_id?: number;
+        };
+        TmdbAiReviewJob: {
+            /** @enum {string} */
+            status: "running" | "done" | "failed";
+            /** @enum {string|null} */
+            kind: "movie" | "series" | null;
+            /** @description Items sent to the AI (review items with candidates). */
+            total: number;
+            done: number;
+            /** @description Items the AI resolved. */
+            matched: number;
+            error: string | null;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
         };
         TmdbReviewItem: {
             /** @enum {string} */
@@ -23001,6 +23045,73 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    getTmdbAiReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        available: boolean;
+                        job: components["schemas"]["TmdbAiReviewJob"] | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    startTmdbAiReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Only this kind. Empty or missing reviews both.
+                     * @enum {string}
+                     */
+                    kind?: "movie" | "series";
+                };
+            };
+        };
+        responses: {
+            /** @description Started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TmdbAiReviewJob"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description `ai_not_configured`, `ai_review_running` or `nothing_to_review`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     refreshMovieTmdb: {

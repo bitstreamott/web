@@ -885,6 +885,17 @@
         "review": "TMDB: needs a check",
         "no_match": "TMDB: not found",
         "skipped": "TMDB: skipped"
+      },
+      "ai": {
+        "start": "Review with AI",
+        "hint": "The AI can mark the titles it is sure about. The rest stay for you.",
+        "needsKey": "To review with AI, turn AI on and add a key.",
+        "configure": "Open AI settings",
+        "confirmTitle": "Review {count} item with AI? | Review {count} item with AI? | Review {count} items with AI?",
+        "confirmBody": "The AI marks only the titles it is sure about. The others stay here for you to review. Usage is billed to your AI provider account.",
+        "running": "The AI is reviewing: {done} of {total}.",
+        "done": "The AI reviewed {total} and marked {matched}. The others stay for you to review.",
+        "failed": "The AI review stopped: {error}"
       }
     },
     "vodJobs": {

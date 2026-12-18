@@ -885,6 +885,17 @@
         "review": "TMDB: revisar",
         "no_match": "TMDB: no encontrado",
         "skipped": "TMDB: omitido"
+      },
+      "ai": {
+        "start": "Revisar con IA",
+        "hint": "La IA puede marcar los títulos de los que esté segura. El resto queda para usted.",
+        "needsKey": "Para revisar con IA, active la IA y agregue una clave.",
+        "configure": "Abrir configuración de IA",
+        "confirmTitle": "¿Revisar {count} elemento con la IA? | ¿Revisar {count} elemento con la IA? | ¿Revisar {count} elementos con la IA?",
+        "confirmBody": "La IA marca solo los títulos de los que esté segura. Los demás quedan aquí para que usted los revise. El uso se cobra en su cuenta del proveedor de IA.",
+        "running": "La IA está revisando: {done} de {total}.",
+        "done": "La IA revisó {total} y marcó {matched}. Los demás quedan para que usted los revise.",
+        "failed": "La revisión con IA se detuvo: {error}"
       }
     },
     "vodJobs": {
