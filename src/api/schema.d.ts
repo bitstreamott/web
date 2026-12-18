@@ -2087,6 +2087,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sync/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List sync sources
+         * @description Sources the panel copies on a schedule (Sincronizador), each with its last run.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        get: operations["listSyncSources"];
+        put?: never;
+        /**
+         * Create a sync source
+         * @description Same reading as the M3U import: an Xtream compatible URL is read through its `player_api`, a year in parentheses leaves the name. An item whose URL already exists in the panel is not created. Items a source created and the source no longer lists are deleted on the next run; a run that reads nothing, or reads a kind only in part, deletes nothing. Only one enabled source may copy each kind, and runs go one at a time.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        post: operations["createSyncSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a sync source
+         * @description A new `url` rewrites the address, and for Xtream panels the user and password, in every item the source created, so the next run keeps them.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        put: operations["updateSyncSource"];
+        post?: never;
+        /**
+         * Delete a sync source
+         * @description The items it created stay in the panel.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        delete: operations["deleteSyncSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/sources/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync a source now
+         * @description Puts the source first in line. Runs are import jobs of kind `sync`; the source shows its `last_job`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        post: operations["runSyncSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the categories of a source
+         * @description Lists the provider categories per kind, for picking which ones to copy.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        post: operations["listSyncGroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/epg/sources": {
         parameters: {
             query?: never;
@@ -8588,6 +8688,72 @@ export interface components {
             data: components["schemas"]["HistorySession"][];
             meta: components["schemas"]["PageMeta"];
         };
+        /** @enum {string} */
+        SyncKind: "live" | "movie" | "series" | "radio";
+        SyncSourceInput: {
+            name: string;
+            /**
+             * Format: uri
+             * @description Provider M3U or Xtream URL. Holds credentials.
+             */
+            url: string;
+            /** @default true */
+            enabled: boolean;
+            kinds: components["schemas"]["SyncKind"][];
+            /** @description Provider categories to copy. Empty copies every category, new ones included. */
+            groups?: string[];
+            /** @description Check times, HH:MM in the panel timezone. */
+            times?: string[];
+            /**
+             * @description Channel and radio mode. Default is the panel default mode.
+             * @enum {string}
+             */
+            mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
+            /** @description Movies and episodes are handed to the player instead of passing through a server. */
+            direct_source?: boolean;
+            node_ids?: number[];
+            bouquet_ids?: number[];
+            /** Format: int64 */
+            account_id?: number | null;
+        };
+        SyncSource: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /**
+             * Format: uri
+             * @description Provider M3U or Xtream URL. Holds credentials.
+             */
+            url: string;
+            /** @default true */
+            enabled: boolean;
+            kinds: components["schemas"]["SyncKind"][];
+            /** @description Provider categories to copy. Empty copies every category, new ones included. */
+            groups: string[];
+            /** @description Check times, HH:MM in the panel timezone. */
+            times: string[];
+            /**
+             * @description Channel and radio mode. Default is the panel default mode.
+             * @enum {string}
+             */
+            mode: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
+            /** @description Movies and episodes are handed to the player instead of passing through a server. */
+            direct_source: boolean;
+            node_ids: number[];
+            bouquet_ids: number[];
+            /** Format: int64 */
+            account_id?: number | null;
+            /**
+             * Format: date-time
+             * @description Set by a run request until the run starts.
+             */
+            requested_at?: string | null;
+            /** Format: date-time */
+            last_run_at?: string | null;
+            last_job?: components["schemas"]["Job"] | null;
+            /** Format: date-time */
+            created_at: string;
+        };
         Job: {
             /**
              * Format: int64
@@ -8595,7 +8761,7 @@ export interface components {
              */
             id: number;
             /**
-             * @description Job kind.
+             * @description Job kind: m3u, panel or sync (a Sincronizador run; `result.removed` counts what the source dropped).
              * @example m3u
              */
             kind: string;
@@ -17844,6 +18010,199 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listSyncSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["SyncSource"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createSyncSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncSourceInput"];
+            };
+        };
+        responses: {
+            /** @description The source. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncSource"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description `sync_kind_taken`: another enabled source already copies one of these kinds. `details.name` names it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateSyncSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncSourceInput"];
+            };
+        };
+        responses: {
+            /** @description The source. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncSource"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `sync_kind_taken`: another enabled source already copies one of these kinds. `details.name` names it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    deleteSyncSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    runSyncSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listSyncGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uri */
+                    url: string;
+                    kinds?: components["schemas"]["SyncKind"][];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Category names per kind (live, movie, series, radio). */
+                        groups: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description `source_unreachable`: the source could not be read. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listEpgSources: {

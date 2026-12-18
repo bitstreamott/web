@@ -21,6 +21,8 @@ import type {
   EpisodeCreate,
   FfmpegInfo,
   Job,
+  SyncSource,
+  SyncSourceInput,
   LogEntry,
   M3uImportRequest,
   Movie,
@@ -186,6 +188,15 @@ export const importsApi = {
   get: (id: number) => api<Job>(`/imports/${id}`),
   list: list<Job>('/imports'),
   cancel: (id: number) => api<Job>(`/imports/${id}/cancel`, { method: 'POST' }),
+}
+
+export const syncApi = {
+  list: () => api<{ items: SyncSource[] }>('/sync/sources').then((r) => r.items),
+  create: (body: SyncSourceInput) => api<SyncSource>('/sync/sources', { body }),
+  update: (id: number, body: SyncSourceInput) => api<SyncSource>(`/sync/sources/${id}`, { method: 'PUT', body }),
+  remove: (id: number) => api<void>(`/sync/sources/${id}`, { method: 'DELETE' }),
+  run: (id: number) => api<void>(`/sync/sources/${id}/run`, { method: 'POST' }),
+  groups: (url: string, kinds: string[]) => api<{ groups: Record<string, string[]> }>('/sync/groups', { body: { url, kinds } }).then((r) => r.groups),
 }
 
 export const nodesApi = {

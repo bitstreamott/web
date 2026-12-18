@@ -84,7 +84,8 @@
     "license": "Licencia",
     "profile": "Mi cuenta",
     "fingerprint": "Fingerprint",
-    "security": "Seguridad"
+    "security": "Seguridad",
+    "sync": "Sincronizador"
   },
   "navReseller": {
     "dashboard": "Inicio",
@@ -373,7 +374,9 @@
     "license_key_unknown": "Esta clave de licencia no existe. Revísala u obtén una gratis en bitstreamott.com/get-license.",
     "license_key_in_use": "Esta clave de licencia ya la usa otro panel. Obtén una nueva gratis en bitstreamott.com/get-license.",
     "import_running": "Otra importación sigue en curso. Espera a que termine o cancélala.",
-    "cloudflare_zone_refused": "Cloudflare no aceptó este dominio. Revisa el nombre y que no esté en otra cuenta."
+    "cloudflare_zone_refused": "Cloudflare no aceptó este dominio. Revisa el nombre y que no esté en otra cuenta.",
+    "sync_kind_taken": "Otra fuente activa ya copia uno de estos tipos.",
+    "source_unreachable": "No se pudo leer la fuente."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

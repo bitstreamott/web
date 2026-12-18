@@ -32,6 +32,7 @@ import {
   Power,
   Puzzle,
   Radio,
+  RefreshCw,
   ScrollText,
   Server,
   Settings,
@@ -97,6 +98,7 @@ export const adminNav: NavGroup[] = [
       { name: 'radio', path: '/radio', icon: Radio, permission: 'streams:read' },
       { name: 'categories', path: '/categories', icon: Tags, permission: 'catalog:read' },
       { name: 'bouquets', path: '/bouquets', icon: Layers, permission: 'catalog:read' },
+      { name: 'sync', path: '/sync', icon: RefreshCw, permission: 'streams:write' },
     ],
   },
   {

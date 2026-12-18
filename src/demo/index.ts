@@ -70,6 +70,18 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/stats/summary': o.statsSummary,
     '/processes': () => ({ generated_at: new Date().toISOString(), machines: o.processMachines() }),
     '/settings': () => o.settings,
+    '/sync/sources': () => {
+      const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+      const job = (id: number, created: number, removed: number) => ({ id, kind: 'sync', status: 'done', dry_run: false, params: {}, progress: {},
+        result: { created, removed }, error: '', created_at: ago(185), started_at: ago(185), finished_at: ago(180) })
+      const base = { enabled: true, mode: 'ffmpeg', node_ids: [], bouquet_ids: [], account_id: null, requested_at: null, created_at: ago(9000) }
+      return { items: [
+        { ...base, id: 1, name: 'Fornecedor principal', url: 'http://provider.example.com/get.php?username=demo&password=demo', kinds: ['live', 'radio'],
+          groups: [], times: ['06:00', '18:00'], direct_source: false, last_run_at: ago(180), last_job: job(501, 12, 3) },
+        { ...base, id: 2, name: 'Filmes e séries', url: 'http://vod.example.com/get.php?username=demo&password=demo', kinds: ['movie', 'series'],
+          groups: ['Lançamentos', 'Séries Netflix', 'Infantil'], times: ['03:00'], direct_source: true, last_run_at: ago(600), last_job: job(498, 47, 0) },
+      ] }
+    },
     '/tmdb/settings': () => ({
       api_key_set: false,
       api_key_hint: null,
