@@ -153,6 +153,7 @@
         "episode": "Episódio"
       },
       "clearCountry": "Remover o filtro de país",
+      "clearContent": "Remover o filtro de conteúdo",
       "hideIps": "Ocultar IPs",
       "ipHidden": "Oculto",
       "searchPlaceholder": "Buscar por cliente, conteúdo, IP, provedor, ASN ou domínio",

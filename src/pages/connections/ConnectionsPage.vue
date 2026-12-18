@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Fingerprint, Pause, Play, Unplug, Users } from '@lucide/vue'
+import { Ban, Fingerprint, Pause, Play, Unplug, Users, X } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced, useIntervalFn } from '@vueuse/core'
 import { computed, ref } from 'vue'
@@ -34,7 +34,7 @@ const qc = useQueryClient()
 const isAdmin = computed(() => auth.role === 'admin')
 const canKill = computed(() => auth.can('connections:kill'))
 
-const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'output'], perPage: 50 })
+const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'content_id', 'output'], perPage: 50 })
 const params = refDebounced(list.params, 250)
 const paused = ref(false)
 const hideIps = useHideIps()
@@ -144,8 +144,11 @@ async function blockIp(c: Connection) {
 type Filter = 'node_id' | 'proxy_id' | 'country_code' | 'content_kind' | 'output'
 const filterValue = (f: Filter) => list.filters[f].value || 'all'
 const setFilter = (f: Filter, v: unknown) => (list.filters[f].value = v === 'all' ? '' : String(v))
+// Set by the "watching" links of the content lists; the name comes from the rows.
+const contentName = computed(() => rows.value.find((r) => String(r.content_id) === list.filters.content_id.value)?.content_name || `#${list.filters.content_id.value}`)
+const clearContent = () => list.set({ content_id: undefined, content_kind: undefined, page: undefined })
 const hasFilters = computed(() =>
-  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value || list.filters.output.value),
+  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value || list.filters.content_id.value || list.filters.output.value),
 )
 </script>
 
@@ -194,6 +197,9 @@ const hasFilters = computed(() =>
     :search-placeholder="t('ops.conns.searchPlaceholder')"
   >
     <template #filters>
+      <Button v-if="list.filters.content_id.value" variant="outline" class="h-10 max-w-56 md:h-8" :aria-label="t('ops.conns.clearContent')" :title="t('ops.conns.clearContent')" @click="clearContent">
+        <span class="truncate">{{ contentName }}</span><X />
+      </Button>
       <Select v-if="isAdmin" :model-value="filterValue('node_id')" @update:model-value="(v) => setFilter('node_id', v)">
         <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.node')"><SelectValue /></SelectTrigger>
         <SelectContent>

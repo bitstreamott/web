@@ -25,6 +25,7 @@ import {
 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
+import { useIntervalFn } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -132,21 +133,18 @@ function servers(s: Stream) {
   })
 }
 
-const uptime = (s: Stream) => Math.max(0, ...statsOf(s.id).map((n) => (onAir(n) ? (n.uptime_s ?? 0) : 0)))
-/** Compact uptime for the fixed-width status column: 2d 4h, 3h 12m, 45m, 12s. */
-function shortUptime(sec: number) {
-  const d = Math.floor(sec / 86400)
-  const h = Math.floor((sec % 86400) / 3600)
-  const m = Math.floor((sec % 3600) / 60)
-  if (d) return `${d}d ${h}h`
-  if (h) return `${h}h ${m}m`
-  if (m) return `${m}m`
-  return `${Math.floor(sec)}s`
+// Ticks between the 7 s stats polls: uptime_s plus the time since that poll.
+const now = ref(Date.now())
+useIntervalFn(() => (now.value = Date.now()), 1000)
+const uptime = (s: Stream) => {
+  const up = Math.max(0, ...statsOf(s.id).map((n) => (onAir(n) ? (n.uptime_s ?? 0) : 0)))
+  return up ? up + Math.max(0, Math.floor((now.value - nodeStats.dataUpdatedAt.value) / 1000)) : 0
 }
-/** On air: the uptime replaces the word (the color tells the state). */
+/** On air: the uptime replaces the word, in the same fixed "0h 0m 0s" box as the connections page. */
 const statusLabel = (s: Stream) => {
   const st = healthStatus(s)
-  return (st === 'online' || st === 'backup') && uptime(s) ? shortUptime(uptime(s)) : undefined
+  const sec = uptime(s)
+  return (st === 'online' || st === 'backup') && sec ? `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m ${sec % 60}s` : undefined
 }
 function statusTitle(s: Stream) {
   const parts = [t(`status.${healthStatus(s)}`)]
@@ -399,10 +397,21 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
       </div>
     </template>
     <template #cell-status="{ row }">
-      <StatusBadge :status="healthStatus(row)" :label="statusLabel(row)" :reason="healthReason(row.health)" compact :title="statusTitle(row)" />
+      <span
+        v-if="statusLabel(row)"
+        :title="statusTitle(row)"
+        :class="[
+          'inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap tabular-nums',
+          healthStatus(row) === 'backup' ? 'border-warning/30 bg-warning/15 text-warning-foreground dark:text-warning' : 'border-success/25 bg-success/12 text-success',
+        ]"
+      >
+        <span aria-hidden="true">{{ statusLabel(row) }}</span>
+        <span class="sr-only">{{ statusTitle(row) }}</span>
+      </span>
+      <StatusBadge v-else :status="healthStatus(row)" :reason="healthReason(row.health)" compact :title="statusTitle(row)" />
     </template>
     <template #cell-clients="{ row }">
-      <RouterLink v-if="row.health.clients" :to="{ path: '/connections', query: { stream_id: row.id } }" class="tabular hover:underline">{{ fmt.number(row.health.clients) }}</RouterLink>
+      <RouterLink v-if="row.health.clients" :to="{ path: '/connections', query: { content_id: row.id, content_kind: kind } }" class="tabular hover:underline">{{ fmt.number(row.health.clients) }}</RouterLink>
       <span v-else class="text-muted-foreground tabular">0</span>
     </template>
     <template #cell-nodes="{ row }">
