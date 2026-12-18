@@ -20,6 +20,7 @@ import { useFormat } from '@/composables/useFormat'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import FilterSelect from '../shared/FilterSelect.vue'
 import { QK, useCategories, useListState, useNodeNames } from '../shared/lib'
+import VodBadges from './VodBadges.vue'
 
 const { t } = useI18n()
 const fmt = useFormat()
@@ -40,7 +41,7 @@ const columns = computed<Column[]>(() => [
   { key: 'season_count', label: t('content.series.seasons'), align: 'right', mobile: 'meta' },
   { key: 'episode_count', label: t('content.series.episodes'), align: 'right', mobile: 'meta' },
   { key: 'year', label: t('content.vod.year'), sortable: true, align: 'right', mobile: 'meta' },
-  { key: 'updated_at', label: t('content.series.updated'), sortable: true, mobile: false },
+  { key: 'badges', label: t('content.vod.badges.label'), mobile: 'meta' },
 ])
 
 const del = useMutation({
@@ -115,7 +116,7 @@ function openDup(s: Series) {
     <template #cell-season_count="{ row }">{{ fmt.number(row.season_count) }}</template>
     <template #cell-episode_count="{ row }">{{ fmt.number(row.episode_count) }}</template>
     <template #cell-year="{ row }">{{ row.year ?? t('content.na') }}</template>
-    <template #cell-updated_at="{ row }">{{ fmt.relative(row.updated_at) }}</template>
+    <template #cell-badges="{ row }"><VodBadges :tmdb-id="row.tmdb_id" :tmdb-status="row.tmdb_status" :delivery="row.delivery ?? []" /></template>
     <template #actions="{ row }">
       <Button variant="ghost" size="icon" as-child><RouterLink :to="`/series/${row.id}`" :aria-label="t('content.actions.editName', { name: row.name })"><Pencil /></RouterLink></Button>
       <Button variant="ghost" size="icon" :aria-label="t('content.duplicate.title', { name: row.name })" @click="openDup(row)"><Copy /></Button>

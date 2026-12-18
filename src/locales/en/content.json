@@ -613,7 +613,21 @@
       "serversNone": "No servers yet. Add one in Servers.",
       "serversAll": "All",
       "watching": "Watching",
-      "watchingN": "Nobody watching | 1 person watching | {n} people watching"
+      "watchingN": "Nobody watching | 1 person watching | {n} people watching",
+      "badges": {
+        "label": "Info",
+        "tmdb": {
+          "matched": "Linked to TMDB",
+          "review": "TMDB match to check",
+          "pending": "Waiting for TMDB",
+          "none": "No TMDB"
+        },
+        "way": {
+          "proxy": "Through the server (direct stream)",
+          "direct": "Direct source",
+          "local": "File on the server"
+        }
+      }
     },
     "series": {
       "title": "Series",

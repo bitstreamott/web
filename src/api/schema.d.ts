@@ -11422,6 +11422,8 @@ export interface components {
              * @example 62
              */
             readonly episode_count: number;
+            /** @description How its episodes reach the player, each way once: proxy (a server relays the file, direct stream), direct (the player opens the source, direct source), local (a file on a storage server). Empty without episodes. */
+            readonly delivery?: ("proxy" | "direct" | "local")[];
             /**
              * Format: date-time
              * @description When the record was created.

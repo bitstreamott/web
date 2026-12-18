@@ -24,6 +24,7 @@ import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import PickDialog from '../shared/PickDialog.vue'
 import TmdbReview from './TmdbReview.vue'
 import VodBulkExtra from './VodBulkExtra.vue'
+import VodBadges from './VodBadges.vue'
 
 /** Movies with a poster grid or a table. The choice is remembered per browser. */
 const { t } = useI18n()
@@ -55,9 +56,7 @@ const columns = computed<Column[]>(() => [
   { key: 'viewers', label: t('content.vod.watching'), align: 'right', mobile: 'meta' },
   { key: 'enabled', label: t('content.fields.status'), mobile: 'badge' },
   { key: 'year', label: t('content.vod.year'), sortable: true, align: 'right', mobile: 'meta' },
-  { key: 'rating', label: t('content.vod.rating'), sortable: true, align: 'right', mobile: 'meta' },
-  { key: 'duration_s', label: t('content.vod.duration'), align: 'right', mobile: 'meta' },
-  { key: 'created_at', label: t('content.vod.added'), sortable: true, mobile: false },
+  { key: 'badges', label: t('content.vod.badges.label'), mobile: 'meta' },
 ])
 
 const bulk = useMutation({
@@ -172,9 +171,9 @@ const sub = (m: Movie) => [m.year, categoryName(m.category_id)].filter(Boolean).
     <template #cell-node_ids="{ row }"><span :class="!row.node_ids?.length && 'text-muted-foreground'">{{ serverNames(row.node_ids) ?? t('content.vod.serversAll') }}</span></template>
     <template #cell-enabled="{ row }"><StatusBadge :status="row.enabled === false ? 'disabled' : 'active'" /></template>
     <template #cell-year="{ row }">{{ row.year ?? t('content.na') }}</template>
-    <template #cell-rating="{ row }">{{ row.rating != null ? fmt.number(row.rating, { maximumFractionDigits: 1 }) : t('content.na') }}</template>
-    <template #cell-duration_s="{ row }">{{ row.duration_s ? fmt.duration(row.duration_s) : t('content.na') }}</template>
-    <template #cell-created_at="{ row }">{{ fmt.date(row.created_at) }}</template>
+    <template #cell-badges="{ row }">
+      <VodBadges :tmdb-id="row.tmdb_id" :tmdb-status="row.tmdb_status" :delivery="[row.source_kind === 'local' ? 'local' : row.direct_source ? 'direct' : 'proxy']" />
+    </template>
     <template #actions="{ row }">
       <Button variant="ghost" size="icon" as-child><RouterLink :to="`/movies/${row.id}`" :aria-label="t('content.actions.editName', { name: row.name })"><Pencil /></RouterLink></Button>
       <Button variant="ghost" size="icon" :aria-label="t('content.duplicate.title', { name: row.name })" @click="openDup(row)"><Copy /></Button>
