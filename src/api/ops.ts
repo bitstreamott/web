@@ -34,6 +34,7 @@ import type {
   CacheTarget,
   Certificate,
   CloudflareChange,
+  CloudflareDomain,
   CloudflareStatus,
   CloudflareZone,
   Connection,
@@ -321,6 +322,7 @@ export const settingsApi = {
     panel_record?: string | null
     panel_proxied?: boolean
     auto_sync?: boolean
+    domains?: CloudflareDomain[]
   }) => patch<CloudflareStatus>('/cloudflare', body),
   setCloudflareToken: (api_token: string, email: string) =>
     api<CloudflareStatus>('/cloudflare/token', { method: 'PUT', body: { api_token, email } }),

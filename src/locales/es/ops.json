@@ -1582,7 +1582,22 @@
           "delete": "Eliminar",
           "none": "Igual"
         },
-        "email": "Email de la cuenta de Cloudflare"
+        "email": "Email de la cuenta de Cloudflare",
+        "domains": "Dominios",
+        "domainsHint": "Dominios de esta cuenta de Cloudflare que usa el panel. Cada servidor marcado recibe su subdominio en cada dominio (s1.tudominio.com también recibe s1.otrodominio.com).",
+        "domainsEmpty": "Ningún dominio. Agrega uno de tu cuenta.",
+        "domain": "Dominio",
+        "removeDomain": "Quitar dominio",
+        "usePanel": "El panel, la API y el dominio de clientes pueden usar este dominio",
+        "useServers": "Servidores en este dominio",
+        "servers": {
+          "all": "Todos",
+          "some": "Solo los elegidos",
+          "none": "Ninguno"
+        },
+        "addDomain": "Agregar dominio",
+        "saveDomains": "Guardar dominios",
+        "domainsSaved": "Dominios guardados. Los registros DNS se crean en la próxima sincronización."
       },
       "cert": {
         "title": "Certificados HTTPS",

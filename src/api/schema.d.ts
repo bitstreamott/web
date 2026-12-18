@@ -7268,6 +7268,26 @@ export interface components {
             last_sync_at?: string | null;
             /** @example  */
             last_sync_error?: string;
+            /** @description Cloudflare domains the panel uses. Before a list is saved it holds the one zone of `zone_id`, covering the panel and every server. `zone_id` and `zone_name` follow the first domain with `panel`. */
+            domains?: components["schemas"]["CloudflareDomain"][];
+        };
+        /** @description One Cloudflare zone of the account. Each host is synced in the domain it ends with (the longest match). */
+        CloudflareDomain: {
+            /** @example 023e105f4ecef8ad9ca31a8372d0c353 */
+            zone_id: string;
+            /**
+             * @description Zone name, read from Cloudflare.
+             * @example example.com
+             */
+            readonly name?: string;
+            /** @description Panel, API, reseller panel and client hosts may use this domain. */
+            panel: boolean;
+            /**
+             * @description Servers that get `<prefix>.<domain>`, where prefix is the first label of the server's public host (`s1` of `s1.example.com`). `some` uses `node_ids`.
+             * @enum {string}
+             */
+            servers: "all" | "none" | "some";
+            node_ids?: number[];
         };
         Connection: {
             /**
@@ -20648,6 +20668,8 @@ export interface operations {
                     panel_record?: string | null;
                     panel_proxied?: boolean;
                     auto_sync?: boolean;
+                    /** @description The whole domain list, replacing the saved one. Saving adds `<prefix>.<domain>` to every server a domain covers and removes it from servers it no longer covers. */
+                    domains?: components["schemas"]["CloudflareDomain"][];
                 };
             };
         };

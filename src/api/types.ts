@@ -167,6 +167,7 @@ export type HostService = S['HostService']
 export type Settings = S['Settings']
 export type SettingsGroup = keyof Settings
 export type CloudflareStatus = S['CloudflareStatus']
+export type CloudflareDomain = S['CloudflareDomain']
 export type GeoIPStatus = S['GeoIPStatus']
 export type GeoIPLookup = S['GeoIPLookup']
 export type CloudflareZone = Ok<'/cloudflare/zones', 'get'>['data'][number]

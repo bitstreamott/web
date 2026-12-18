@@ -1582,7 +1582,22 @@
           "delete": "Delete",
           "none": "Same"
         },
-        "email": "Cloudflare account email"
+        "email": "Cloudflare account email",
+        "domains": "Domains",
+        "domainsHint": "Domains of this Cloudflare account the panel uses. Each checked server gets its subdomain in each domain (s1.yourdomain.com also gets s1.otherdomain.com).",
+        "domainsEmpty": "No domains. Add one from your account.",
+        "domain": "Domain",
+        "removeDomain": "Remove domain",
+        "usePanel": "Panel, API and client domain may use this domain",
+        "useServers": "Servers on this domain",
+        "servers": {
+          "all": "All",
+          "some": "Only the chosen ones",
+          "none": "None"
+        },
+        "addDomain": "Add domain",
+        "saveDomains": "Save domains",
+        "domainsSaved": "Domains saved. DNS records are created on the next sync."
       },
       "cert": {
         "title": "HTTPS certificates",

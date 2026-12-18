@@ -11,7 +11,7 @@ import type { CloudflareChange, CloudflareStatus } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import FormInput from '@/components/form/FormInput.vue'
-import FormSelect from '@/components/form/FormSelect.vue'
+import CloudflareDomains from './CloudflareDomains.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -60,15 +60,15 @@ async function askRemove() {
 
 // Zone and records
 const form = useForm({
-  initialValues: { zone_id: '', panel_record: '', panel_proxied: false, auto_sync: true },
-  validationSchema: zodForm(z.object({ zone_id: z.string(), panel_record: z.string(), panel_proxied: z.boolean(), auto_sync: z.boolean() })),
+  initialValues: { panel_record: '', panel_proxied: false, auto_sync: true },
+  validationSchema: zodForm(z.object({ panel_record: z.string(), panel_proxied: z.boolean(), auto_sync: z.boolean() })),
 })
 watch(
   () => status.data.value,
   (s) =>
     s &&
     form.resetForm({
-      values: { zone_id: s.zone_id ?? '', panel_record: s.panel_record ?? '', panel_proxied: s.panel_proxied ?? false, auto_sync: s.auto_sync },
+      values: { panel_record: s.panel_record ?? '', panel_proxied: s.panel_proxied ?? false, auto_sync: s.auto_sync },
     }),
   { immediate: true },
 )
@@ -80,7 +80,7 @@ const saveConfig = useMutation({
   },
 })
 const submit = form.handleSubmit((v) =>
-  saveConfig.mutate({ zone_id: v.zone_id || undefined, panel_record: v.panel_record || null, panel_proxied: v.panel_proxied, auto_sync: v.auto_sync }),
+  saveConfig.mutate({ panel_record: v.panel_record || null, panel_proxied: v.panel_proxied, auto_sync: v.auto_sync }),
 )
 
 // DNS sync: preview first, then apply.
@@ -139,18 +139,12 @@ const pending = computed(() => (preview.value ?? []).filter((c) => c.action !== 
       </div>
 
       <form v-if="tokenSet" id="cf-form" novalidate class="grid gap-5 border-t pt-5 sm:grid-cols-2" @submit.prevent="submit">
-        <QueryError v-if="zones.error.value" class="sm:col-span-2" compact :error="zones.error.value" @retry="zones.refetch()" />
-        <FormSelect
-          v-else
-          name="zone_id"
-          :label="t('ops.settings.cf.zone')"
-          :placeholder="t('ops.settings.cf.pickZone')"
-          :options="(zones.data.value ?? []).map((z) => ({ value: z.id ?? '', label: z.name ?? '' }))"
-        />
         <FormInput name="panel_record" :label="t('ops.settings.cf.panelRecord')" :description="t('ops.settings.cf.panelRecordHint')" placeholder="panel.example.com" plain />
         <FormSwitch class="sm:col-span-2" name="panel_proxied" :label="t('ops.settings.cf.proxied')" :description="t('ops.settings.cf.proxiedHint')" />
         <FormSwitch class="sm:col-span-2" name="auto_sync" :label="t('ops.settings.cf.autoSync')" :description="t('ops.settings.cf.autoSyncHint')" />
       </form>
+      <QueryError v-if="tokenSet && zones.error.value" compact :error="zones.error.value" @retry="zones.refetch()" />
+      <CloudflareDomains v-else-if="tokenSet && status.data.value" :status="status.data.value" :zones="zones.data.value ?? []" />
 
       <p v-if="status.data.value?.last_sync_at" class="text-[13px] text-muted-foreground">
         {{ t('ops.settings.cf.lastSync', { when: fmt.relative(status.data.value.last_sync_at) }) }}
