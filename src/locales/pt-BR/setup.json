@@ -76,7 +76,10 @@
         "issuing": "Sendo emitido. Leva alguns minutos. Você já pode usar o painel.",
         "valid": "Pronto.",
         "expiring": "Pronto.",
-        "failed": "Não deu certo. Abra Configurações, Certificados para ver o motivo e tentar de novo."
+        "failed": "Não deu certo ainda.",
+        "failedHint": "O domínio ainda não aponta para este servidor. Isso é comum logo após criar o domínio: a mudança de DNS pode levar de alguns minutos a algumas horas. Enquanto isso, use o painel pelo endereço de IP, como agora. Quando o domínio estiver pronto, tente de novo aqui ou em Configurações, Certificados.",
+        "retry": "Tentar de novo",
+        "useIp": "Continuar pelo IP"
       },
       "email": "Email da conta da Cloudflare",
       "willRemove": "Registros antigos que serão apagados ao concluir ({n}):",

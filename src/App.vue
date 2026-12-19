@@ -18,7 +18,8 @@ const { brand, name, mark } = useBranding()
 
 watchEffect(() => {
   const b = brand.value
-  if (b) applyTone(document.documentElement, b.hue, b.chroma)
+  // Only a real brand: a wrong answer (an HTML page) must not blank the theme colours.
+  if (typeof b?.hue === 'number' && typeof b.chroma === 'number') applyTone(document.documentElement, b.hue, b.chroma)
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
   if (icon) {
     icon.type = mark.value ? '' : 'image/svg+xml'

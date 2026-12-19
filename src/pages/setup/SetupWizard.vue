@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, Cloud, Database, ExternalLink, HardDrive, LoaderCircle, Lock, PartyPopper, Server, Shield, SkipForward, Timer } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, Cloud, Database, ExternalLink, HardDrive, LoaderCircle, Lock, PartyPopper, RotateCw, Server, Shield, SkipForward, Timer } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -382,6 +382,19 @@ const certs = useQuery({
   refetchInterval: (q) => (q.state.data?.some((c) => c.status === 'issuing' || c.status === 'pending') ? 5000 : false),
   meta: { silent: true },
 })
+// A failed certificate is almost always a domain that does not point here yet (DNS still
+// propagating). The panel keeps working by IP; the owner can try again once DNS is ready.
+const certFailed = computed(() => certs.data.value?.some((c) => c.status === 'failed') ?? false)
+const retrying = ref(false)
+async function retryCerts() {
+  retrying.value = true
+  try {
+    await Promise.allSettled((certs.data.value ?? []).filter((c) => c.status === 'failed' && c.id != null).map((c) => settingsApi.renewCertificate(c.id!)))
+    await certs.refetch()
+  } finally {
+    retrying.value = false
+  }
+}
 
 function pickLocale(code: Locale) {
   setFieldValue('locale', code)
@@ -723,6 +736,16 @@ const cardBase =
                     </li>
                     <li v-if="!certs.data.value?.length">{{ t('setup.cloudflare.cert.pending') }}</li>
                   </ul>
+                  <template v-if="certFailed">
+                    <p class="mt-3">{{ t('setup.cloudflare.cert.failedHint') }}</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" :disabled="retrying" @click="retryCerts">
+                        <LoaderCircle v-if="retrying" class="animate-spin" aria-hidden="true" /><RotateCw v-else aria-hidden="true" />
+                        {{ t('setup.cloudflare.cert.retry') }}
+                      </Button>
+                      <Button type="button" @click="router.push('/welcome')">{{ t('setup.cloudflare.cert.useIp') }} <ArrowRight aria-hidden="true" /></Button>
+                    </div>
+                  </template>
                 </div>
               </div>
               <div>

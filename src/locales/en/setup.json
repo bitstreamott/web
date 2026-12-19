@@ -76,7 +76,10 @@
         "issuing": "Being issued. This takes a few minutes. You can use the panel meanwhile.",
         "valid": "Ready.",
         "expiring": "Ready.",
-        "failed": "It did not work. Open Settings, Certificates to see why and try again."
+        "failed": "Not done yet.",
+        "failedHint": "The domain does not point to this server yet. This is common right after a domain is created: DNS changes can take from a few minutes to a few hours. Meanwhile, use the panel by its IP address, as now. When the domain is ready, try again here or in Settings, Certificates.",
+        "retry": "Try again",
+        "useIp": "Continue by IP"
       },
       "email": "Cloudflare account email",
       "willRemove": "Old records that will be deleted when you finish ({n}):",
