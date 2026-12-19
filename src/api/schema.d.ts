@@ -699,7 +699,7 @@ export interface paths {
          * List lines
          * @description Resellers see lines owned by themselves and their sub-resellers.
          *
-         *     Sortable fields: id, username, exp_date, created_at, last_activity_at, max_connections.
+         *     Sortable fields: id, username, exp_date, created_at, last_activity_at, max_connections. Default `-id` (newest first).
          *
          *     Roles: `admin`, `reseller`. API key scopes: `lines:read`.
          */
@@ -8149,14 +8149,24 @@ export interface components {
             lines_active: number | null;
             /**
              * Format: int64
-             * @description Same as dashboard totals.streams_running.
+             * @description Live channels and radios on air, 24/7 channels not included. Same as dashboard totals.streams_running.
              */
             streams_online: number | null;
             /**
              * Format: int64
-             * @description Streams not playing (down, stalled, retrying). Same as dashboard totals.streams_error.
+             * @description Live channels and radios not playing (down, stalled, retrying), 24/7 channels not included. Same as dashboard totals.streams_error.
              */
             streams_offline: number | null;
+            /**
+             * Format: int64
+             * @description 24/7 channels on air. Same as dashboard totals.created_running.
+             */
+            created_online: number | null;
+            /**
+             * Format: int64
+             * @description 24/7 channels not playing. Same as dashboard totals.created_error.
+             */
+            created_offline: number | null;
             bandwidth: {
                 /** @description Input, summed over nodes. */
                 rx_mbps: number;
@@ -8245,6 +8255,18 @@ export interface components {
                  * @example 6
                  */
                 streams_error?: number;
+                /**
+                 * Format: int64
+                 * @description 24/7 channels on air (not counted in streams_running).
+                 * @example 12
+                 */
+                created_running?: number;
+                /**
+                 * Format: int64
+                 * @description 24/7 channels not playing (not counted in streams_error).
+                 * @example 0
+                 */
+                created_error?: number;
                 /**
                  * Format: int64
                  * @example 14000

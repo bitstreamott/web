@@ -415,6 +415,8 @@ export function statsSummary(): StatsSummary {
     lines_active: activeLines.length,
     streams_online: streams.filter((s) => s.health.state === 'running' || s.health.state === 'fallback').length,
     streams_offline: streams.filter((s) => s.health.state === 'error' || s.health.state === 'stopped').length,
+    created_online: 4,
+    created_offline: 0,
     bandwidth: {
       rx_mbps: online.reduce((a, n) => a + (n.live?.rx_mbps ?? 0), 0),
       tx_mbps: online.reduce((a, n) => a + (n.live?.tx_mbps ?? 0), 0),

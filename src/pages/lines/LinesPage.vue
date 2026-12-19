@@ -101,6 +101,7 @@ const owners = useQuery({
 })
 
 const columns = computed<Column[]>(() => [
+  { key: 'id', label: 'ID', sortable: true, mobile: false, class: 'w-16' },
   { key: 'username', label: t('ops.access.username'), sortable: true, mobile: 'title', hideable: false },
   { key: 'status', label: t('ops.lines.status'), mobile: 'badge' },
   ...(admin.value ? [{ key: 'owner', label: t('ops.lines.owner'), mobile: false } as Column] : []),
@@ -307,6 +308,7 @@ const chip = (on: boolean) =>
       <Button size="sm" variant="destructive" @click="runBulk('delete')"><Trash2 /> {{ t('ops.lines.bulk.delete') }}</Button>
     </template>
 
+    <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
     <template #cell-username="{ row }">
       <RouterLink :to="`/lines/${row.id}`" class="inline-flex items-center gap-2 font-medium hover:underline">
         <span v-if="row.active_connections > 0" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/12 px-1.5 py-0.5 text-[11px] font-medium text-success">

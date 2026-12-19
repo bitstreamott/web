@@ -25,12 +25,11 @@ import {
 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
-import { useIntervalFn } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { nodesApi, streamsApi, type Paged } from '@/api/content'
-import type { Stream, StreamBulkAction, StreamNodeStats } from '@/api/types'
+import { streamsApi, type Paged } from '@/api/content'
+import type { Stream, StreamBulkAction } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -50,6 +49,7 @@ import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState, useNodes } from '../shared/lib'
 import PickDialog from '../shared/PickDialog.vue'
+import { useNodeStats } from '../shared/uptime'
 
 /** Live channels and radios share this list. The route decides which (nav "streams" or "radio"). */
 const route = useRoute()
@@ -83,37 +83,10 @@ const categories = useCategories(computed(() => kind.value))
 const categoryName = (id?: number | null) => categories.data.value?.find((c) => c.id === id)?.name
 const nodes = useNodes()
 
-/**
- * Per node stats (active source, uptime, which nodes run it). The list endpoint only has the
- * summary, so this reads /nodes/{id}/streams once per node.
- * ponytail: one call per node every 7 s, fine for tens of nodes. Ask the API for these fields on /streams if it grows.
- */
 // Only the rows on screen: a node can carry more channels than one page of this call.
 const rowIds = computed(() => rows.value.map((s) => s.id))
-const nodeStats = useQuery({
-  queryKey: [QK, 'node-streams', rowIds],
-  queryFn: async () => {
-    const all = nodes.data.value ?? []
-    const per = await Promise.all(all.map((n) => nodesApi.streams(n.id, rowIds.value).catch(() => [])))
-    const map = new Map<number, (StreamNodeStats & { node_name: string })[]>()
-    per.forEach((items, i) => {
-      for (const it of items) {
-        if (!it.stream_id || !it.stats) continue
-        const arr = map.get(it.stream_id) ?? []
-        arr.push({ ...it.stats, node_name: it.stats.node_name ?? all[i]?.name ?? all[i]?.hostname ?? '' })
-        map.set(it.stream_id, arr)
-      }
-    })
-    return map
-  },
-  enabled: computed(() => (nodes.data.value?.length ?? 0) > 0 && rowIds.value.length > 0),
-  placeholderData: keepPreviousData,
-  refetchInterval: 7000,
-  meta: { silent: true },
-})
-const statsOf = (id: number) => nodeStats.data.value?.get(id) ?? []
-
-const onAir = (n: StreamNodeStats) => n.state === 'running' || n.state === 'fallback'
+const ns = useNodeStats(rowIds)
+const { statsOf, onAir } = ns
 /** The node whose numbers the row shows: the first one on air, else any. */
 const primary = (s: Stream) => statsOf(s.id).find(onAir) ?? statsOf(s.id)[0]
 
@@ -140,21 +113,13 @@ function servers(s: Stream) {
   })
 }
 
-// Ticks between the 7 s stats polls: uptime_s plus the time since that poll.
-const now = ref(Date.now())
-useIntervalFn(() => (now.value = Date.now()), 1000)
-const uptime = (s: Stream) => {
-  const up = Math.max(0, ...statsOf(s.id).map((n) => (onAir(n) ? (n.uptime_s ?? 0) : 0)))
-  return up ? up + Math.max(0, Math.floor((now.value - nodeStats.dataUpdatedAt.value) / 1000)) : 0
-}
+const uptime = (s: Stream) => ns.uptime(s.id)
 /** On air: the uptime replaces the word, in the same fixed "0h 0m 0s" box as the connections page. */
 const statusLabel = (s: Stream) => {
   const st = healthStatus(s)
-  const sec = uptime(s)
-  return (st === 'online' || st === 'backup') && sec ? `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m ${sec % 60}s` : undefined
+  return st === 'online' || st === 'backup' ? ns.clock(s.id) : undefined
 }
-/** Restarts in the last 24 h on the node that restarted most. */
-const restarts = (s: Stream) => Math.max(0, ...statsOf(s.id).map((x) => x.restarts_24h ?? 0))
+const restarts = (s: Stream) => ns.restarts(s.id)
 /** Amber only for a channel that keeps restarting; a backup source alone stays green. */
 const manyRestarts = 7
 function statusTitle(s: Stream) {

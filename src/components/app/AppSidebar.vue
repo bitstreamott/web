@@ -61,6 +61,7 @@ function badge(path: string): { on?: string; bad?: string } {
   const d = live.data.value
   if (!d) return {}
   if (path === '/streams' && d.streams_online != null) return { on: fmt.number(d.streams_online), bad: d.streams_offline ? fmt.number(d.streams_offline) : undefined }
+  if (path === '/created-channels' && d.created_online != null) return { on: fmt.number(d.created_online), bad: d.created_offline ? fmt.number(d.created_offline) : undefined }
   if (path === '/connections') return { on: fmt.number(d.connections) }
   return {}
 }

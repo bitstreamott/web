@@ -149,7 +149,9 @@
     "in": "entrada",
     "out": "saída",
     "inByNode": "Entrada por servidor",
-    "outByNode": "Saída por servidor"
+    "outByNode": "Saída por servidor",
+    "createdOnline": "24/7 no ar",
+    "createdOffline": "24/7 fora do ar"
   },
   "tour": {
     "stepOf": "Passo {step} de {total}",

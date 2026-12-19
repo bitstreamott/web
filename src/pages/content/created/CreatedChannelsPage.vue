@@ -18,6 +18,7 @@ import { useFormat } from '@/composables/useFormat'
 import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState } from '../shared/lib'
+import { useNodeStats } from '../shared/uptime'
 
 /** Channels made from a looped list of movies and episodes. */
 const { t } = useI18n()
@@ -38,7 +39,7 @@ const isEmpty = computed(() => list.isSuccess.value && !search.value && !filter.
 
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
-  { key: 'status', label: t('content.fields.status'), mobile: 'badge', hideable: false },
+  { key: 'status', label: t('content.fields.status'), mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
   { key: 'items', label: t('content.created.items'), align: 'right', mobile: 'meta' },
   { key: 'total_duration_s', label: t('content.created.length'), align: 'right', mobile: 'meta' },
   { key: 'clients', label: t('content.fields.viewers'), align: 'right', mobile: 'meta' },
@@ -79,6 +80,16 @@ async function bulkDuplicate(ids: number[]) {
   await duplicateMany(ids, new Map((list.data.value?.data ?? []).map((c) => [c.id, c.name])), streamsApi.duplicate, t)
   selected.value = []
   void qc.invalidateQueries({ queryKey: [QK, 'created'] })
+}
+// Time on air, counted like the live list: the clock replaces the word while it plays.
+const ns = useNodeStats(computed(() => (list.data.value?.data ?? []).map((c) => c.id)))
+const clock = (c: CreatedChannel) => {
+  const st = healthStatus(c)
+  return st === 'online' || st === 'backup' ? ns.clock(c.id) : undefined
+}
+const clockTitle = (c: CreatedChannel) => {
+  const n = ns.restarts(c.id)
+  return [t(`status.${healthStatus(c)}`), `${t('content.fields.uptime')} ${fmt.duration(ns.uptime(c.id))}`, t('content.streams.restarts24h', { n }, n)].join('. ')
 }
 const running = (c: CreatedChannel) => ['running', 'starting', 'fallback'].includes(c.health.state)
 </script>
@@ -125,7 +136,17 @@ const running = (c: CreatedChannel) => ['running', 'starting', 'fallback'].inclu
         <span v-if="categoryName(row.category_id)" class="block truncate text-xs text-muted-foreground">{{ categoryName(row.category_id) }}</span>
       </RouterLink>
     </template>
-    <template #cell-status="{ row }"><StatusBadge :status="healthStatus(row)" :reason="healthReason(row.health)" /></template>
+    <template #cell-status="{ row }">
+      <span
+        v-if="clock(row)"
+        :title="clockTitle(row)"
+        class="inline-block w-[5.75rem] rounded-md border border-success/25 bg-success/12 px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap text-success tabular-nums"
+      >
+        <span aria-hidden="true">{{ clock(row) }}</span>
+        <span class="sr-only">{{ clockTitle(row) }}</span>
+      </span>
+      <StatusBadge v-else :status="healthStatus(row)" :reason="healthReason(row.health)" />
+    </template>
     <template #cell-items="{ row }">{{ fmt.number(row.items.length) }}</template>
     <template #cell-total_duration_s="{ row }">{{ fmt.duration(row.total_duration_s) }}</template>
     <template #cell-clients="{ row }">{{ fmt.number(row.health.clients) }}</template>
