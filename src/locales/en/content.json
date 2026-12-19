@@ -1190,6 +1190,13 @@
         "needCreds": "Fill in the user and password of every account.",
         "dupUser": "Each user can appear only once.",
         "badInterval": "The check interval must be from 5 to 1440 minutes."
+      },
+      "now": {
+        "reading": "Now: reading the provider list.",
+        "reading_series": "Now: reading the provider series, one at a time.",
+        "importing": "Now: saving to the catalog.",
+        "count": "{done} of {total} ({pct}%)",
+        "since": "Running for {time}."
       }
     },
     "hotStandby": {

@@ -1190,6 +1190,13 @@
         "needCreds": "Complete el usuario y la contraseña de todas las cuentas.",
         "dupUser": "Cada usuario solo puede aparecer una vez.",
         "badInterval": "El intervalo de verificación debe ser de 5 a 1440 minutos."
+      },
+      "now": {
+        "reading": "Ahora: leyendo la lista del proveedor.",
+        "reading_series": "Ahora: leyendo las series del proveedor, una a la vez.",
+        "importing": "Ahora: guardando en el catálogo.",
+        "count": "{done} de {total} ({pct}%)",
+        "since": "En curso hace {time}."
       }
     },
     "hotStandby": {

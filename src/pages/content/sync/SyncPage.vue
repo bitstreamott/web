@@ -11,6 +11,7 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -69,6 +70,18 @@ function lastRun(s: SyncSource) {
 }
 const items = computed(() => sources.data.value ?? [])
 
+// What a running sync is doing right now: its stage, how far it got and for how long.
+function live(s: SyncSource) {
+  const j = s.last_job
+  if (!j || j.status !== 'running') return null
+  const p = (j.progress ?? {})
+  const total = p.total ?? 0
+  const done = Math.min(p.done ?? 0, total)
+  const stage = p.stage === 'reading_series' || p.stage === 'importing' ? p.stage : 'reading'
+  const since = j.started_at ? Math.max(0, (Date.now() - new Date(j.started_at).getTime()) / 1000) : 0
+  return { stage, done, total, pct: total ? (done / total) * 100 : 0, since }
+}
+
 // "See what came in": the items the last finished run created.
 const shown = ref<SyncSource | null>(null)
 const created = (s: SyncSource) => (s.last_job?.status === 'done' ? (((s.last_job.result ?? {}) as Record<string, number>).created ?? 0) : 0)
@@ -114,6 +127,16 @@ const editPath: Partial<Record<SyncAddedItem['kind'], string>> = { live: 'stream
           {{ lastRun(s) }}
           <Button v-if="created(s)" variant="link" class="h-auto p-0 text-[13px]" @click="shown = s">{{ t('content.sync.showAdded') }}</Button>
         </span>
+        <div v-if="live(s)" class="flex max-w-md flex-col gap-1.5 rounded-md border bg-muted/40 px-3 py-2 text-[13px]" aria-live="polite">
+          <span class="font-medium">{{ t(`content.sync.now.${live(s)!.stage}`) }}</span>
+          <template v-if="live(s)!.total">
+            <Progress :model-value="live(s)!.pct" :aria-label="t(`content.sync.now.${live(s)!.stage}`)" />
+            <span class="text-muted-foreground tabular">
+              {{ t('content.sync.now.count', { done: fmt.number(live(s)!.done), total: fmt.number(live(s)!.total), pct: Math.floor(live(s)!.pct) }) }}
+            </span>
+          </template>
+          <span class="text-muted-foreground">{{ t('content.sync.now.since', { time: fmt.duration(live(s)!.since) }) }}</span>
+        </div>
       </div>
       <div class="flex shrink-0 items-center gap-2">
         <Button variant="outline" :disabled="busy(s) || !s.enabled" @click="run.mutate(s)">
