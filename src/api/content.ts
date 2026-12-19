@@ -206,6 +206,7 @@ export const syncApi = {
   update: (id: number, body: SyncSourceInput) => api<SyncSource>(`/sync/sources/${id}`, { method: 'PUT', body }),
   remove: (id: number) => api<void>(`/sync/sources/${id}`, { method: 'DELETE' }),
   run: (id: number) => api<void>(`/sync/sources/${id}/run`, { method: 'POST' }),
+  balance: (id: number) => api<void>(`/sync/sources/${id}/balance`, { method: 'POST' }),
   added: (id: number) => api<{ data: SyncAddedItem[]; total: number }>(`/sync/sources/${id}/added`),
   groups: (url: string, kinds: string[]) => api<{ groups: Record<string, string[]> }>('/sync/groups', { body: { url, kinds } }).then((r) => r.groups),
 }

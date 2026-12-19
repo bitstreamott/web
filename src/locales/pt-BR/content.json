@@ -1140,6 +1140,56 @@
         "movie": "Filme",
         "series": "Série",
         "episode": "Episódio"
+      },
+      "multi": {
+        "label": "API Xtream (várias contas)",
+        "hint": "Use várias contas deste mesmo painel Xtream. Só o usuário e a senha mudam. O painel distribui os itens em uso entre as contas pelas conexões ativas e move os itens de uma conta que vence ou para de funcionar.",
+        "interval": "Verificar a cada (minutos)",
+        "intervalHint": "De 5 a 1440 minutos. 60 por padrão. Esta verificação roda separada dos horários de sincronização.",
+        "accounts": "Contas",
+        "accountsHint": "A conta da URL da lista sempre é uma delas. Cada verificação lê o status, o vencimento e as conexões de cada conta. Uma conta com 80 % das conexões em uso passa os itens mais assistidos para contas com espaço.",
+        "username": "Usuário",
+        "password": "Senha",
+        "remove": "Remover a conta {name}",
+        "addAccount": "Adicionar conta",
+        "status": "Status",
+        "expires": "Vence em",
+        "noExpiry": "Sem vencimento",
+        "connections": "Conexões",
+        "items": "Itens",
+        "checked": "Última verificação",
+        "notChecked": "Ainda não verificada",
+        "lastError": "Último erro",
+        "since": "desde {when}",
+        "state": {
+          "unknown": "Não verificada",
+          "ok": "Funcionando",
+          "failed": "Com falha"
+        },
+        "error": {
+          "unreachable": "O painel não respondeu.",
+          "login_refused": "Usuário ou senha recusados.",
+          "disabled": "A conta está desativada.",
+          "expired": "A conta venceu."
+        },
+        "checkNow": "Verificar agora",
+        "queued": "As contas serão verificadas em instantes.",
+        "lastCheck": "Última verificação em {when}: {working} de {total} contas funcionando, {moved} itens movidos.",
+        "move": "{kind} {id}: de {from} para {to} ({reason})",
+        "kind": {
+          "stream": "Canal",
+          "movie": "Filme",
+          "episode": "Episódio"
+        },
+        "reason": {
+          "account_failed": "conta com falha",
+          "no_account": "sem conta desta fonte",
+          "near_limit": "conta perto do limite"
+        },
+        "needXtream": "Várias contas precisam de um link de painel Xtream (get.php com usuário e senha).",
+        "needCreds": "Preencha o usuário e a senha de todas as contas.",
+        "dupUser": "Cada usuário só pode aparecer uma vez.",
+        "badInterval": "O intervalo de verificação deve ser de 5 a 1440 minutos."
       }
     },
     "hotStandby": {

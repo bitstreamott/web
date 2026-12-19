@@ -1709,7 +1709,8 @@
           "nodes": "Servidores",
           "settings": "Configurações",
           "security": "Segurança",
-          "backups": "Backups"
+          "backups": "Backups",
+          "postgresql_query": "Consultas ao banco (mysql_query)"
         },
         "edit": "Editar",
         "editFor": "Editar {name}",
@@ -1752,6 +1753,37 @@
           "imports_write": "Rodar importações.",
           "system_read": "Ver informações do sistema.",
           "license_write": "Ativar a licença de novo."
+        },
+        "kind": "Tipo",
+        "allKinds": "Todos os tipos",
+        "kinds": {
+          "native": "API Bitstream",
+          "legacy": "Legada (XUI / XC_VM)"
+        },
+        "kindShort": {
+          "native": "Bitstream",
+          "legacy": "Legada"
+        },
+        "kindHint": {
+          "native": "Para novas integrações e seus próprios scripts.",
+          "legacy": "Para o Sigma e outros sistemas feitos para XUI ou XC_VM. Funciona só na URL legada."
+        },
+        "allowedIpsLegacy": "Um IP ou faixa por linha. Recomendamos o IP do servidor onde o sistema roda. Vazio permite qualquer IP.",
+        "sensitiveWarn": "Aceita só as consultas que clientes XUI como o Sigma enviam, sobre clientes e revendas. Nunca SQL livre. Dê só se o sistema precisar.",
+        "legacyUrl": "URL para o sistema",
+        "legacyUrlHint": "Cole esta URL no Sigma ou em outro sistema XUI. A chave já está nela.",
+        "legacyDesc": {
+          "lines_read": "Ver clientes (get_line, get_lines).",
+          "lines_write": "Criar, alterar, excluir, ativar, desativar, banir e desbanir clientes.",
+          "users_read": "Ver revendas (get_user).",
+          "users_write": "Criar e alterar revendas e seus créditos.",
+          "catalog_read": "Ver planos, pacotes de canais, categorias e canais.",
+          "streams_control": "Iniciar e parar canais.",
+          "connections_read": "Ver conexões ao vivo.",
+          "connections_kill": "Encerrar conexões ao vivo.",
+          "epg_reload": "Atualizar as fontes de guia.",
+          "logs_read": "Ver logs de login e IPs bloqueados.",
+          "postgresql_query": "Responde à ação mysql_query com um conjunto fixo de leituras e alterações em clientes e revendas."
         }
       },
       "audit": {
@@ -1908,6 +1940,22 @@
         "cloudflare": "Cloudflare",
         "certificates": "Certificados",
         "servers": "Servidores"
+      },
+      "legacy": {
+        "title": "API legada (XUI)",
+        "intro": "Permite que o Sigma e outros sistemas feitos para XUI ou XC_VM funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
+        "on": "Ligada",
+        "off": "Desligada",
+        "offHint": "A URL legada não responde. A primeira chave legada liga a API.",
+        "url": "URL base",
+        "otherUrl": "Outra URL",
+        "actions": "Ações aceitas ({count})",
+        "rotate": "Trocar código de acesso",
+        "rotateTitle": "Trocar o código de acesso legado?",
+        "rotateBody": "A URL atual para de funcionar na hora. Todo sistema que a usa precisa receber a nova URL. As chaves continuam as mesmas.",
+        "codeChanged": "Código de acesso trocado. Atualize a URL nos seus sistemas.",
+        "turnedOn": "API legada ligada.",
+        "turnedOff": "API legada desligada."
       }
     },
     "tickets": {

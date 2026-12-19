@@ -1709,7 +1709,8 @@
           "nodes": "Servers",
           "settings": "Settings",
           "security": "Security",
-          "backups": "Backups"
+          "backups": "Backups",
+          "postgresql_query": "Database queries (mysql_query)"
         },
         "edit": "Edit",
         "editFor": "Edit {name}",
@@ -1752,6 +1753,37 @@
           "imports_write": "Run imports.",
           "system_read": "See system information.",
           "license_write": "Activate the license again."
+        },
+        "kind": "Type",
+        "allKinds": "All types",
+        "kinds": {
+          "native": "Bitstream API",
+          "legacy": "Legacy (XUI / XC_VM)"
+        },
+        "kindShort": {
+          "native": "Bitstream",
+          "legacy": "Legacy"
+        },
+        "kindHint": {
+          "native": "For new integrations and your own scripts.",
+          "legacy": "For Sigma and other software made for XUI or XC_VM. Works only on the legacy URL."
+        },
+        "allowedIpsLegacy": "One IP or range per line. We recommend the IP of the server that runs the client. Empty allows any IP.",
+        "sensitiveWarn": "Accepts only the query forms XUI clients such as Sigma send, on clients and resellers. Never raw SQL. Give it only if the client needs it.",
+        "legacyUrl": "URL for the client",
+        "legacyUrlHint": "Paste this URL into Sigma or another XUI client. It already contains the key.",
+        "legacyDesc": {
+          "lines_read": "See clients (get_line, get_lines).",
+          "lines_write": "Create, change, delete, enable, disable, ban and unban clients.",
+          "users_read": "See resellers (get_user).",
+          "users_write": "Create and change resellers and their credits.",
+          "catalog_read": "See plans, channel packages, categories and channels.",
+          "streams_control": "Start and stop channels.",
+          "connections_read": "See live connections.",
+          "connections_kill": "Close live connections.",
+          "epg_reload": "Refresh guide sources.",
+          "logs_read": "See login logs and blocked IPs.",
+          "postgresql_query": "Answers the mysql_query action with a fixed set of reads and changes on clients and resellers."
         }
       },
       "audit": {
@@ -1908,6 +1940,22 @@
         "cloudflare": "Cloudflare",
         "certificates": "Certificates",
         "servers": "Servers"
+      },
+      "legacy": {
+        "title": "Legacy API (XUI)",
+        "intro": "Lets Sigma and other software made for XUI or XC_VM work with this panel without changes. Give the client the URL below and a legacy key.",
+        "on": "On",
+        "off": "Off",
+        "offHint": "The legacy URL does not answer. The first legacy key turns it on.",
+        "url": "Base URL",
+        "otherUrl": "Other URL",
+        "actions": "Supported actions ({count})",
+        "rotate": "Change access code",
+        "rotateTitle": "Change the legacy access code?",
+        "rotateBody": "The current URL stops working right away. Every client that uses it must get the new URL. Keys stay the same.",
+        "codeChanged": "Access code changed. Update the URL in your clients.",
+        "turnedOn": "Legacy API turned on.",
+        "turnedOff": "Legacy API turned off."
       }
     },
     "tickets": {

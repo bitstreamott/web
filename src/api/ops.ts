@@ -16,6 +16,7 @@ import type {
   ApiKeyCreate,
   ApiKeyCreated,
   ApiKeyUpdate,
+  LegacyApi,
   AuditEntry,
   Backup,
   DatabaseAccessCreate,
@@ -352,6 +353,9 @@ export const settingsApi = {
   removeApiKey: (id: number) => del(`/api-keys/${id}`),
   rotateApiKey: (id: number, grace_seconds = 0) =>
     api<ApiKeyCreated>(`/api-keys/${id}/rotate`, { body: { grace_seconds } }),
+  legacyApi: () => api<LegacyApi>('/legacy-api'),
+  updateLegacyApi: (enabled: boolean) => patch<LegacyApi>('/legacy-api', { enabled }),
+  rotateLegacyCode: () => api<LegacyApi>('/legacy-api/rotate-code', { method: 'POST' }),
   audit: list<AuditEntry>('/audit-log'),
   cacheStats: () => api<CacheStats>('/cache/stats'),
   flushCache: (targets: CacheTarget[]) => api<{ flushed: string[] }>('/cache/flush', { body: { targets } }),

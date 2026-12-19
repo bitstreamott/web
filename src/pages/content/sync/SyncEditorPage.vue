@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, LoaderCircle, Plus, Search, X } from '@lucide/vue'
+import { ArrowLeft, LoaderCircle, Plus, RefreshCw, Search, Trash2, X } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -8,17 +8,19 @@ import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { syncApi } from '@/api/content'
 import { errorMessage } from '@/api/errors'
-import type { CategoryKind, StreamMode, SyncSourceInput } from '@/api/types'
+import type { CategoryKind, StreamMode, SyncSource, SyncSourceInput } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { useFormat } from '@/composables/useFormat'
 import { useBouquets, useNodes, useSourceAccounts } from '../shared/lib'
 
 /** Create or edit one sync source. Categories are read from the source on demand. */
 const { t } = useI18n()
+const fmt = useFormat()
 const route = useRoute()
 const router = useRouter()
 const qc = useQueryClient()
@@ -39,8 +41,12 @@ const form = reactive({
   node_ids: [] as number[],
   bouquet_ids: [] as number[],
   account_id: 'none',
+  xtream_multi: false,
+  balance_interval_min: 60,
+  accounts: [] as { username: string; password: string }[],
 })
 const originalUrl = ref('')
+const current = ref<SyncSource | null>(null)
 
 const sources = useQuery({ queryKey: ['sync', 'sources'], queryFn: syncApi.list, enabled: computed(() => id.value !== null) })
 watch(
@@ -61,8 +67,12 @@ watch(
       node_ids: [...s.node_ids],
       bouquet_ids: [...s.bouquet_ids],
       account_id: s.account_id ? String(s.account_id) : 'none',
+      xtream_multi: s.xtream_multi,
+      balance_interval_min: s.balance_interval_min,
+      accounts: s.accounts.map((a) => ({ username: a.username, password: a.password })),
     })
     originalUrl.value = s.url
+    current.value = s
   },
   { immediate: true },
 )
@@ -101,6 +111,22 @@ const loadGroups = useMutation({
 const shown = (kind: string) => (offered.value?.[kind] ?? []).filter((g) => g.toLowerCase().includes(groupFilter.value.toLowerCase()))
 
 const urlOk = computed(() => /^https?:\/\/\S+$/i.test(form.url.trim()))
+// Xtream panel link: get.php?username=..&password=.. or /playlist/user/pass/.
+const isXtream = computed(() => urlOk.value && (/\/get\.php\?(?=.*username=[^&]+)(?=.*password=[^&]+)/i.test(form.url) || /\/playlist\/[^/]+\/[^/]+/.test(form.url)))
+
+// Several accounts: state of the last check, by username.
+const status = computed(() => new Map((current.value?.accounts ?? []).map((a) => [a.username, a])))
+function addAccount() {
+  form.accounts.push({ username: '', password: '' })
+}
+const checkNow = useMutation({
+  mutationFn: () => syncApi.balance(id.value as number),
+  onSuccess: () => {
+    toast.success(t('content.sync.multi.queued'))
+    // The check runs on the leader within about 20 seconds.
+    setTimeout(() => void qc.invalidateQueries({ queryKey: ['sync'] }), 25000)
+  },
+})
 const error = ref('')
 const save = useMutation({
   mutationFn: () => {
@@ -116,6 +142,9 @@ const save = useMutation({
       node_ids: form.node_ids,
       bouquet_ids: form.bouquet_ids,
       account_id: form.account_id === 'none' ? null : Number(form.account_id),
+      xtream_multi: form.xtream_multi,
+      balance_interval_min: form.balance_interval_min,
+      accounts: form.accounts.map((a) => ({ username: a.username.trim(), password: a.password.trim() })),
     }
     return id.value ? syncApi.update(id.value, body) : syncApi.create(body)
   },
@@ -136,6 +165,10 @@ function submit() {
   else if (!urlOk.value) error.value = t('content.import.badUrl')
   else if (!form.kinds.length) error.value = t('content.import.pickKind')
   else if (!form.allGroups && !form.groups.length) error.value = t('content.sync.needGroups')
+  else if (form.xtream_multi && !isXtream.value) error.value = t('content.sync.multi.needXtream')
+  else if (form.xtream_multi && form.accounts.some((a) => !a.username.trim() || !a.password.trim())) error.value = t('content.sync.multi.needCreds')
+  else if (form.xtream_multi && new Set(form.accounts.map((a) => a.username.trim())).size !== form.accounts.length) error.value = t('content.sync.multi.dupUser')
+  else if (form.xtream_multi && !(form.balance_interval_min >= 5 && form.balance_interval_min <= 1440)) error.value = t('content.sync.multi.badInterval')
   else save.mutate()
 }
 </script>
@@ -169,6 +202,53 @@ function submit() {
         <span><span class="block text-sm font-medium">{{ t('content.sync.enabled') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.sync.enabledHint') }}</span></span>
         <Switch v-model="form.enabled" />
       </label>
+    </section>
+
+    <section v-if="isXtream || form.xtream_multi" class="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sync-multi">
+      <label class="flex items-start justify-between gap-4">
+        <span><span id="sync-multi" class="block text-sm font-medium">{{ t('content.sync.multi.label') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.sync.multi.hint') }}</span></span>
+        <Switch v-model="form.xtream_multi" />
+      </label>
+      <template v-if="form.xtream_multi">
+        <div class="flex flex-col gap-1.5">
+          <label for="sync-interval" class="text-sm font-medium">{{ t('content.sync.multi.interval') }}</label>
+          <Input id="sync-interval" v-model.number="form.balance_interval_min" type="number" min="5" max="1440" class="h-11 w-32 md:h-9" />
+          <p class="text-[13px] text-muted-foreground">{{ t('content.sync.multi.intervalHint') }}</p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-sm font-medium">{{ t('content.sync.multi.accounts') }}</span>
+          <p class="text-[13px] text-muted-foreground">{{ t('content.sync.multi.accountsHint') }}</p>
+          <div v-for="(a, i) in form.accounts" :key="i" class="flex flex-col gap-2 rounded-lg border p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <Input v-model="a.username" :aria-label="t('content.sync.multi.username')" :placeholder="t('content.sync.multi.username')" autocapitalize="off" spellcheck="false" class="h-9 w-44 font-mono" />
+              <Input v-model="a.password" :aria-label="t('content.sync.multi.password')" :placeholder="t('content.sync.multi.password')" autocapitalize="off" spellcheck="false" class="h-9 w-44 font-mono" />
+              <Button type="button" variant="ghost" size="icon" :aria-label="t('content.sync.multi.remove', { name: a.username })" @click="form.accounts.splice(i, 1)"><Trash2 /></Button>
+            </div>
+            <dl v-if="status.get(a.username)" class="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-3">
+              <div><dt class="text-muted-foreground">{{ t('content.sync.multi.status') }}</dt><dd :class="status.get(a.username)?.status === 'failed' ? 'text-destructive' : ''">{{ t(`content.sync.multi.state.${status.get(a.username)?.status}`) }}</dd></div>
+              <div><dt class="text-muted-foreground">{{ t('content.sync.multi.expires') }}</dt><dd>{{ status.get(a.username)?.exp_date ? fmt.date(status.get(a.username)?.exp_date as string) : t('content.sync.multi.noExpiry') }}</dd></div>
+              <div><dt class="text-muted-foreground">{{ t('content.sync.multi.connections') }}</dt><dd class="tabular-nums">{{ status.get(a.username)?.active_cons ?? '?' }} / {{ status.get(a.username)?.max_connections === 0 ? '∞' : (status.get(a.username)?.max_connections ?? '?') }}</dd></div>
+              <div><dt class="text-muted-foreground">{{ t('content.sync.multi.items') }}</dt><dd class="tabular-nums">{{ fmt.number(status.get(a.username)?.items ?? 0) }}</dd></div>
+              <div><dt class="text-muted-foreground">{{ t('content.sync.multi.checked') }}</dt><dd>{{ status.get(a.username)?.checked_at ? fmt.dateTime(status.get(a.username)?.checked_at as string) : t('content.sync.multi.notChecked') }}</dd></div>
+              <div v-if="status.get(a.username)?.error"><dt class="text-muted-foreground">{{ t('content.sync.multi.lastError') }}</dt><dd class="text-destructive">{{ t(`content.sync.multi.error.${status.get(a.username)?.error}`) }}<template v-if="status.get(a.username)?.failed_at"> ({{ t('content.sync.multi.since', { when: fmt.dateTime(status.get(a.username)?.failed_at as string) }) }})</template></dd></div>
+            </dl>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" size="sm" :disabled="form.accounts.length >= 100" @click="addAccount"><Plus /> {{ t('content.sync.multi.addAccount') }}</Button>
+            <Button v-if="id && current?.xtream_multi" type="button" variant="outline" size="sm" :disabled="checkNow.isPending.value" @click="checkNow.mutate()">
+              <LoaderCircle v-if="checkNow.isPending.value" class="animate-spin" /><RefreshCw v-else /> {{ t('content.sync.multi.checkNow') }}
+            </Button>
+          </div>
+          <p v-if="current?.last_balance" class="text-[13px] text-muted-foreground">
+            {{ t('content.sync.multi.lastCheck', { when: fmt.dateTime(current.last_balance.at), working: current.last_balance.working, total: current.last_balance.accounts, moved: current.last_balance.moved }) }}
+          </p>
+          <ul v-if="current?.last_balance?.moves.length" class="max-h-48 overflow-y-auto rounded-lg border p-2 text-[13px]">
+            <li v-for="m in current.last_balance.moves" :key="`${m.kind}${m.id}`">
+              {{ t('content.sync.multi.move', { kind: t(`content.sync.multi.kind.${m.kind}`), id: m.id, from: m.from || '?', to: m.to, reason: t(`content.sync.multi.reason.${m.reason}`) }) }}
+            </li>
+          </ul>
+        </div>
+      </template>
     </section>
 
     <section class="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sync-cats">

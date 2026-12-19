@@ -2193,6 +2193,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sync/sources/{id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the accounts of a source now
+         * @description For a source with `xtream_multi`. Each account is read through `player_api` (status, expiry, connections). Items of an expired, disabled or unreachable account move to working accounts. An account at 80 % or more of its connections gives its busiest items to accounts with room. The check runs on its own every `balance_interval_min` minutes; this puts it first in line. The result lands in `last_balance`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        post: operations["balanceSyncSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/sources/{id}/added": {
         parameters: {
             query?: never;
@@ -4524,10 +4546,64 @@ export interface paths {
         /**
          * Rotate an API key secret
          * @description Issues a new secret with the same prefix id, scopes and settings. The old secret stops working after `grace_seconds`.
+         *     A legacy key gets a new 32 character key.
          *
          *     Roles: `admin`, `reseller`. API key scopes: `apikeys:write`.
          */
         post: operations["rotateApiKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy-api": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Legacy API (XUI / XC_VM compatible)
+         * @description State of the legacy API: whether it answers, its access code, the base URLs to give to XUI clients
+         *     (`<url>?api_key=<legacy key>&action=<action>`), the `legacy:*` scopes a legacy key can hold and the actions it serves.
+         *     The access code is separate from the panel's and is created on first read. The wire protocol is in legacy-api.md.
+         *
+         *     Roles: `admin`, `reseller`. API key scopes: `apikeys:read`.
+         */
+        get: operations["getLegacyApi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn the legacy API on or off
+         * @description Off: requests to the legacy code get the same blank page as any unknown path. Keys are kept. Bearer token only.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        patch: operations["updateLegacyApi"];
+        trace?: never;
+    };
+    "/legacy-api/rotate-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New legacy access code
+         * @description Replaces the legacy access code at once. The old URL stops working; clients need the new one. Keys are kept.
+         *     Bearer token only.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["rotateLegacyApiCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6621,6 +6697,12 @@ export interface components {
              * @example 42
              */
             readonly id: number;
+            /**
+             * @description `native`: a `bsk_` key for this API (/api/v1). `legacy`: a 32 character key for the legacy API (XUI / XC_VM
+             *     compatible, see GET /legacy-api and legacy-api.md). Each kind works only on its own API.
+             * @enum {string}
+             */
+            readonly kind: "native" | "legacy";
             /** @example a1b2c3d4 */
             readonly prefix: string;
             readonly owner: components["schemas"]["UserBrief"];
@@ -6646,7 +6728,8 @@ export interface components {
             /** @example Billing integration */
             name: string;
             /**
-             * @description Must be a subset of your own permissions.
+             * @description Must be a subset of your own permissions. Legacy keys take `legacy:*` scopes (GET /legacy-api lists them);
+             *     each one needs the native scopes behind it, and some are for admins or the owner only.
              * @example [
              *       "lines:read",
              *       "lines:write"
@@ -6667,12 +6750,47 @@ export interface components {
              */
             expires_at?: string | null;
         };
+        /** @description The legacy API (XUI / XC_VM compatible admin API). */
+        LegacyApi: {
+            /** @description The legacy API answers. Turned on by the first legacy key. */
+            enabled: boolean;
+            /**
+             * @description First path segment of the legacy API, separate from the panel access code.
+             * @example k3v9q2m8x1pa
+             */
+            access_code: string;
+            /** @description Base URLs to give to XUI clients (API host first, then the panel host when different). */
+            urls: string[];
+            scopes: components["schemas"]["LegacyScope"][];
+            /** @description The XUI actions served. */
+            actions: string[];
+        };
+        /** @description A permission of a legacy key. */
+        LegacyScope: {
+            /** @example legacy:lines:write */
+            name: string;
+            description: string;
+            /** @description Native scopes it acts with. The key owner must hold them all. */
+            native_scopes: string[];
+            /** @description Only admins may put it on a key. */
+            admin_only: boolean;
+            /** @description Only the owner or roles:delegate may put it on a key. */
+            sensitive: boolean;
+        };
         /** @description Fields accepted when creating a ApiKey. Omitted optional fields take the defaults shown. */
         ApiKeyCreate: {
             /** @example Billing integration */
             name: string;
             /**
-             * @description Must be a subset of your own permissions.
+             * @description `legacy` creates a key for the legacy API (XUI / XC_VM compatible). Its scopes are `legacy:*` names from GET
+             *     /legacy-api, it cannot sign requests, and the first legacy key turns the legacy API on.
+             * @default native
+             * @enum {string}
+             */
+            kind: "native" | "legacy";
+            /**
+             * @description Must be a subset of your own permissions. Legacy keys take `legacy:*` scopes (GET /legacy-api lists them);
+             *     each one needs the native scopes behind it, and some are for admins or the owner only.
              * @example [
              *       "lines:read",
              *       "lines:write"
@@ -6695,7 +6813,7 @@ export interface components {
         };
         ApiKeyCreated: components["schemas"]["ApiKey"] & {
             /**
-             * @description Full key, shown once: bsk_<prefix>_<secret>.
+             * @description Full key, shown once: bsk_<prefix>_<secret>, or 32 letters and digits for a legacy key.
              * @example bsk_a1b2c3d4_Q2xvdWQgc2VjcmV0IGtleSBleGFtcGxl
              */
             key: string;
@@ -6709,7 +6827,8 @@ export interface components {
             /** @example Billing integration */
             name?: string;
             /**
-             * @description Must be a subset of your own permissions.
+             * @description Must be a subset of your own permissions. Legacy keys take `legacy:*` scopes (GET /legacy-api lists them);
+             *     each one needs the native scopes behind it, and some are for admins or the owner only.
              * @example [
              *       "lines:read",
              *       "lines:write"
@@ -8843,6 +8962,18 @@ export interface components {
             bouquet_ids?: number[];
             /** Format: int64 */
             account_id?: number | null;
+            /**
+             * @description Several accounts on the same Xtream panel. Needs an Xtream URL. Items are spread across the accounts by active connections, and items of a failed account move to working ones.
+             * @default false
+             */
+            xtream_multi: boolean;
+            /**
+             * @description Minutes between account checks when `xtream_multi` is on. Apart from the sync `times`.
+             * @default 60
+             */
+            balance_interval_min: number;
+            /** @description Accounts on the host of `url` (only the user and password differ). The account of `url` is always added. Leave out to keep the saved accounts; a list replaces them, matched by username. */
+            accounts?: components["schemas"]["SyncSourceAccountInput"][];
         };
         SyncAddedItem: {
             /** @enum {string} */
@@ -8892,6 +9023,74 @@ export interface components {
             last_job?: components["schemas"]["Job"] | null;
             /** Format: date-time */
             created_at: string;
+            xtream_multi: boolean;
+            balance_interval_min: number;
+            /**
+             * Format: date-time
+             * @description Set by a check request until the check runs.
+             */
+            balance_requested_at?: string | null;
+            /** Format: date-time */
+            last_balance_at?: string | null;
+            last_balance?: components["schemas"]["SyncBalance"] | null;
+            accounts: components["schemas"]["SyncSourceAccount"][];
+        };
+        SyncSourceAccountInput: {
+            username: string;
+            password: string;
+        };
+        /** @description One account of an `xtream_multi` source with what the last check read. The items it serves are those whose URL holds its user and password. */
+        SyncSourceAccount: {
+            /** Format: int64 */
+            id: number;
+            username: string;
+            /** @description Shown to admins, like the source URL that holds credentials too. Stored encrypted. */
+            password: string;
+            /**
+             * @description `unknown` until the first check.
+             * @enum {string}
+             */
+            status: "unknown" | "ok" | "failed";
+            /** Format: date-time */
+            exp_date: string | null;
+            /** @description Connections in use, as the provider reports them. */
+            active_cons: number | null;
+            /** @description 0 means unlimited. */
+            max_connections: number | null;
+            /** @description Items of the source using this account. */
+            items: number;
+            /** Format: date-time */
+            checked_at: string | null;
+            /**
+             * Format: date-time
+             * @description When it started failing. Cleared once it works again.
+             */
+            failed_at: string | null;
+            /** @enum {string} */
+            error: "" | "unreachable" | "login_refused" | "disabled" | "expired";
+        };
+        /** @description Last account check of an `xtream_multi` source. */
+        SyncBalance: {
+            /** Format: date-time */
+            at: string;
+            accounts: number;
+            working: number;
+            /** @description Items that changed account. */
+            moved: number;
+            /** @description The first 100 moves. */
+            moves: {
+                /** @enum {string} */
+                kind: "stream" | "movie" | "episode";
+                /** Format: int64 */
+                id: number;
+                /** @description Username. Empty when the item used no account of the source. */
+                from: string;
+                to: string;
+                /** @enum {string} */
+                reason: "account_failed" | "no_account" | "near_limit";
+            }[];
+            /** @description `not_xtream` or `internal`; empty when the check ran. */
+            error: string;
         };
         Job: {
             /**
@@ -18441,6 +18640,40 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    balanceSyncSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `sync_not_multi`: the source does not use several Xtream accounts. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listSyncSourceAdded: {
         parameters: {
             query?: never;
@@ -22145,6 +22378,8 @@ export interface operations {
                 user_id?: number;
                 /** @description Admins only. Every key of every user. */
                 all?: boolean;
+                /** @description Only keys of this kind. */
+                kind?: "native" | "legacy";
             };
             header?: never;
             path?: never;
@@ -22310,6 +22545,82 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getLegacyApi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyApi"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateLegacyApi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyApi"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    rotateLegacyApiCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegacyApi"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
         };
     };

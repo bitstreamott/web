@@ -1140,6 +1140,56 @@
         "movie": "Movie",
         "series": "Series",
         "episode": "Episode"
+      },
+      "multi": {
+        "label": "Xtream API (several accounts)",
+        "hint": "Use several accounts of this same Xtream panel. Only the user and password change. The panel spreads the items in use across the accounts by active connections, and moves the items of an account that expires or stops working.",
+        "interval": "Check every (minutes)",
+        "intervalHint": "From 5 to 1440 minutes. 60 by default. This check runs apart from the sync times.",
+        "accounts": "Accounts",
+        "accountsHint": "The account in the list URL is always one of them. Each check reads the status, expiry and connections of every account. An account at 80 % of its connections passes its busiest items to accounts with room.",
+        "username": "User",
+        "password": "Password",
+        "remove": "Remove account {name}",
+        "addAccount": "Add account",
+        "status": "Status",
+        "expires": "Expires",
+        "noExpiry": "No expiry",
+        "connections": "Connections",
+        "items": "Items",
+        "checked": "Last check",
+        "notChecked": "Not checked yet",
+        "lastError": "Last error",
+        "since": "since {when}",
+        "state": {
+          "unknown": "Not checked",
+          "ok": "Working",
+          "failed": "Failed"
+        },
+        "error": {
+          "unreachable": "The panel did not answer.",
+          "login_refused": "User or password refused.",
+          "disabled": "The account is disabled.",
+          "expired": "The account expired."
+        },
+        "checkNow": "Check now",
+        "queued": "The accounts will be checked in a moment.",
+        "lastCheck": "Last check at {when}: {working} of {total} accounts working, {moved} items moved.",
+        "move": "{kind} {id}: {from} to {to} ({reason})",
+        "kind": {
+          "stream": "Channel",
+          "movie": "Movie",
+          "episode": "Episode"
+        },
+        "reason": {
+          "account_failed": "account failed",
+          "no_account": "no account of this source",
+          "near_limit": "account near its limit"
+        },
+        "needXtream": "Several accounts need an Xtream panel link (get.php with username and password).",
+        "needCreds": "Fill in the user and password of every account.",
+        "dupUser": "Each user can appear only once.",
+        "badInterval": "The check interval must be from 5 to 1440 minutes."
       }
     },
     "hotStandby": {

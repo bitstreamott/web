@@ -13,6 +13,7 @@ import FormSwitch from '@/components/form/FormSwitch.vue'
 import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { msg, zodForm } from '@/lib/zod-form'
 import { useAuthStore } from '@/stores/auth'
@@ -30,10 +31,23 @@ const perms = useQuery({ queryKey: ['permissions'], queryFn: groupsApi.permissio
 const allowed = computed(() =>
   (perms.data.value ?? []).filter((p) => auth.role === 'admin' || (auth.user?.permissions ?? []).includes(p.name)),
 )
+// Legacy (XUI / XC_VM) keys take legacy:* scopes. The server checks the same rules; this only hides what would be refused.
+const kind = computed(() => props.editing?.kind ?? form.values.kind)
+const legacy = useQuery({ queryKey: ['legacy-api'], queryFn: settingsApi.legacyApi, enabled: computed(() => open.value && kind.value === 'legacy'), meta: { silent: true } })
+const held = (names: string[]) => auth.role === 'admin' || names.every((n) => (auth.user?.permissions ?? []).includes(n))
+const legacyAllowed = computed(() =>
+  (legacy.data.value?.scopes ?? []).filter(
+    (s) => held(s.native_scopes) && (!s.admin_only || auth.role === 'admin') && (!s.sensitive || auth.isOwner || auth.can('roles:delegate')),
+  ),
+)
+const scopeList = computed(() => (kind.value === 'legacy' ? legacyAllowed.value : allowed.value))
+const scopeQuery = computed(() => (kind.value === 'legacy' ? legacy : perms))
+// Native "lines:read" groups by "lines", legacy "legacy:lines:read" by "lines" too.
 const groups = computed(() => {
-  const m = new Map<string, typeof allowed.value>()
-  for (const p of allowed.value) {
-    const g = p.name.split(':')[0] ?? p.name
+  const m = new Map<string, { name: string; description?: string; sensitive?: boolean }[]>()
+  for (const p of scopeList.value) {
+    const parts = p.name.split(':')
+    const g = (kind.value === 'legacy' ? parts[1] : parts[0]) ?? p.name
     m.set(g, [...(m.get(g) ?? []), p])
   }
   return [...m.entries()]
@@ -41,9 +55,10 @@ const groups = computed(() => {
 
 const lines = (s: string) => s.split(/[\n,]/).map((x) => x.trim()).filter(Boolean)
 const form = useForm({
-  initialValues: { name: '', scopes: [] as string[], allowed_ips: '', require_signature: false, expires: '' },
+  initialValues: { kind: 'native' as 'native' | 'legacy', name: '', scopes: [] as string[], allowed_ips: '', require_signature: false, expires: '' },
   validationSchema: zodForm(
     z.object({
+      kind: z.enum(['native', 'legacy']),
       name: z.string().trim().min(1, 'validation.required'),
       scopes: z.array(z.string()).min(1, 'ops.settings.keys.pickScope'),
       allowed_ips: z.string().refine((s) => lines(s).every(isCidr), msg('ops.settings.v.cidr')),
@@ -59,6 +74,7 @@ watch(open, (v) => {
     k
       ? {
           values: {
+            kind: k.kind,
             name: k.name ?? '',
             scopes: [...(k.scopes ?? [])],
             allowed_ips: (k.allowed_ips ?? []).join('\n'),
@@ -71,6 +87,11 @@ watch(open, (v) => {
 })
 
 const scopes = computed(() => form.values.scopes ?? [])
+const setKind = (v: unknown) => {
+  if (v !== 'native' && v !== 'legacy') return
+  form.setFieldValue('kind', v)
+  form.setFieldValue('scopes', [])
+}
 const setScopes = (s: string[]) => form.setFieldValue('scopes', [...new Set(s)])
 const toggle = (name: string, on: boolean) => setScopes(on ? [...scopes.value, name] : scopes.value.filter((x) => x !== name))
 const groupState = (items: { name: string }[]) => {
@@ -82,7 +103,7 @@ const toggleGroup = (items: { name: string }[], on: boolean) =>
 const groupLabel = (g: string) => (te(`ops.settings.keys.groups.${g}`) ? t(`ops.settings.keys.groups.${g}`) : te(`ops.groups.areas.${g}`) ? t(`ops.groups.areas.${g}`) : g)
 // The server's descriptions are English: translate by scope name, fall back to its text.
 const scopeDesc = (p: { name: string; description?: string }) => {
-  const k = `ops.settings.keys.scopeDesc.${p.name.replace(':', '_')}`
+  const k = p.name.startsWith('legacy:') ? `ops.settings.keys.legacyDesc.${p.name.slice(7).replaceAll(':', '_')}` : `ops.settings.keys.scopeDesc.${p.name.replace(':', '_')}`
   return te(k) ? t(k) : p.description
 }
 
@@ -105,11 +126,11 @@ const submit = form.handleSubmit((v) => {
     name: v.name.trim(),
     scopes: v.scopes,
     allowed_ips: lines(v.allowed_ips),
-    require_signature: v.require_signature,
+    require_signature: kind.value === 'legacy' ? false : v.require_signature,
     expires_at: v.expires ? new Date(`${v.expires}T23:59:59`).toISOString() : null,
   }
   if (props.editing) update.mutate(body)
-  else create.mutate(body)
+  else create.mutate({ ...body, kind: v.kind })
 })
 const today = new Date().toISOString().slice(0, 10)
 </script>
@@ -124,10 +145,23 @@ const today = new Date().toISOString().slice(0, 10)
     <form id="key-form" novalidate class="flex max-h-[65dvh] flex-col gap-5 overflow-x-hidden overflow-y-auto pb-2 sm:pr-1" @submit.prevent="submit">
       <FormInput name="name" :label="t('ops.settings.keys.name')" :placeholder="t('ops.settings.keys.namePlaceholder')" />
 
+      <fieldset v-if="!editing" class="flex flex-col gap-2">
+        <legend class="mb-1 text-sm font-medium">{{ t('ops.settings.keys.kind') }}</legend>
+        <RadioGroup :model-value="form.values.kind" class="sm:grid-cols-2" @update:model-value="setKind">
+          <label v-for="k in ['native', 'legacy'] as const" :key="k" class="flex cursor-pointer items-start gap-2 rounded-lg border p-3 has-[[data-state=checked]]:border-primary">
+            <RadioGroupItem :value="k" class="mt-0.5" />
+            <span class="min-w-0">
+              <span class="block text-sm font-medium">{{ t(`ops.settings.keys.kinds.${k}`) }}</span>
+              <span class="block text-xs text-muted-foreground">{{ t(`ops.settings.keys.kindHint.${k}`) }}</span>
+            </span>
+          </label>
+        </RadioGroup>
+      </fieldset>
+
       <fieldset class="flex flex-col gap-2" aria-describedby="scopes-error">
         <legend class="mb-1 text-sm font-medium">{{ t('ops.settings.keys.scopes') }}</legend>
-        <QueryError v-if="perms.error.value" compact :error="perms.error.value" @retry="perms.refetch()" />
-        <Skeleton v-else-if="perms.isPending.value" class="h-32 rounded-lg" />
+        <QueryError v-if="scopeQuery.error.value" compact :error="scopeQuery.error.value" @retry="scopeQuery.refetch()" />
+        <Skeleton v-else-if="scopeQuery.isPending.value" class="h-32 rounded-lg" />
         <div v-else class="grid gap-3 sm:grid-cols-2">
           <div v-for="[g, items] in groups" :key="g" class="rounded-lg border p-3">
             <label class="flex items-center gap-2 text-sm font-medium">
@@ -141,6 +175,7 @@ const today = new Date().toISOString().slice(0, 10)
                   <span class="min-w-0">
                     <span class="font-mono text-xs">{{ p.name }}</span>
                     <span v-if="scopeDesc(p)" class="block text-xs text-muted-foreground">{{ scopeDesc(p) }}</span>
+                    <span v-if="p.sensitive" class="mt-1 block rounded bg-warning/15 px-2 py-1 text-xs">{{ t('ops.settings.keys.sensitiveWarn') }}</span>
                   </span>
                 </label>
               </li>
@@ -150,8 +185,18 @@ const today = new Date().toISOString().slice(0, 10)
         <p v-if="form.errors.value.scopes" id="scopes-error" class="text-[13px] font-medium text-destructive">{{ t('ops.settings.keys.pickScope') }}</p>
       </fieldset>
 
-      <FormTextarea name="allowed_ips" :rows="2" :label="t('ops.settings.keys.allowedIps')" :description="t('ops.settings.keys.allowedIpsHint')" />
-      <FormSwitch name="require_signature" :label="t('ops.settings.keys.signature')" :description="t('ops.settings.keys.signatureHint')" />
+      <FormTextarea
+        name="allowed_ips"
+        :rows="2"
+        :label="t('ops.settings.keys.allowedIps')"
+        :description="t(kind === 'legacy' ? 'ops.settings.keys.allowedIpsLegacy' : 'ops.settings.keys.allowedIpsHint')"
+      />
+      <FormSwitch
+        v-if="kind !== 'legacy'"
+        name="require_signature"
+        :label="t('ops.settings.keys.signature')"
+        :description="t('ops.settings.keys.signatureHint')"
+      />
       <div class="flex flex-col gap-1.5">
         <label for="key-expires" class="text-sm font-medium">{{ t('ops.settings.keys.expires') }}</label>
         <input
