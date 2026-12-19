@@ -240,8 +240,27 @@
       "emptyPlaylist": "The playlist is empty. Add movies or episodes above.",
       "removeItem": "Remove {name}",
       "shuffle": "Shuffle",
-      "shuffleHint": "Play in a new random order on each loop.",
-      "incompatible": "Some items use different video settings. Use files with the same codec and resolution."
+      "shuffleHint": "Plays the list in a random order, drawn once. A new order is drawn when the list changes.",
+      "precheck": "Precheck",
+      "precheckHint": "Reads every item and finds what breaks the channel at a switch: another codec, size or audio, a file that cannot be read or an unknown length. It does not block saving.",
+      "precheckRun": "Run precheck",
+      "prechecking": "Checking…",
+      "precheckAgain": "Read all again",
+      "precheckFailed": "The precheck failed. Try again.",
+      "precheckOk": "All items match.",
+      "precheckProblems": "1 item needs attention. | {n} items need attention.",
+      "colItem": "Item",
+      "colLength": "Length",
+      "colVideo": "Video",
+      "colAudio": "Audio",
+      "colResult": "Result",
+      "issue": {
+        "ok": "OK",
+        "different": "Different format",
+        "failed": "Could not read",
+        "no_duration": "Unknown length",
+        "not_checked": "Not read yet"
+      }
     },
     "sources": {
       "hint": "The first source is the main one. If it fails, the next one takes over, in order.",

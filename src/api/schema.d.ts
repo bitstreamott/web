@@ -1255,11 +1255,38 @@ export interface paths {
         put?: never;
         /**
          * Create a createdChannel
-         * @description Fails with `400 incompatible_items` and the offending item ids when items do not share codec parameters.
+         * @description Items of different formats are saved. Run `POST /created-channels/precheck` to find them.
          *
          *     Roles: `admin`. API key scopes: `streams:write`.
          */
         post: operations["createCreatedChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/created-channels/precheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the items of a 24/7 channel
+         * @description Probes the items that have no exact length yet (all of them with `refresh`) on a server and stores the result. Reports items whose
+         *     format differs from the one most items use, items that could not be read and items with no known length. Never blocks a save. Up to
+         *     200 items are probed per call; the rest come back as `not_checked`.
+         *
+         *     The channel plays as if on air since its last list change: on each start it opens the item and the second the clock points to. That
+         *     needs the exact length of every item.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["precheckCreatedChannel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7745,7 +7772,37 @@ export interface components {
              */
             shuffle: boolean;
         };
-        /** @description Exactly one of movie_id or episode_id. Items must share codec parameters (checked with ffprobe), or the channel breaks at the switch. */
+        CreatedChannelPrecheckItem: {
+            /** Format: int64 */
+            movie_id?: number | null;
+            /** Format: int64 */
+            episode_id?: number | null;
+            title?: string;
+            /**
+             * Format: int64
+             * @description Exact length, 0 when unknown.
+             */
+            duration_ms?: number;
+            /** @example h264 */
+            video_codec?: string;
+            /** Format: int32 */
+            width?: number;
+            /** Format: int32 */
+            height?: number;
+            /** @example aac */
+            audio_codec?: string;
+            /** Format: int32 */
+            channels?: number;
+            /** Format: int32 */
+            sample_rate?: number;
+            /**
+             * @description Empty when fine. `different` (format is not the one most items use), `failed` (could not be read), `no_duration`, `not_checked`.
+             * @enum {string}
+             */
+            issue?: "" | "different" | "failed" | "no_duration" | "not_checked";
+            error?: string;
+        };
+        /** @description Exactly one of movie_id or episode_id. Items should share codec parameters, or the channel can break at the switch. `POST /created-channels/precheck` checks them. */
         CreatedChannelItem: {
             /**
              * Format: int64
@@ -11211,6 +11268,12 @@ export interface components {
              * @example 5400
              */
             duration_s?: number;
+            /**
+             * Format: int64
+             * @description Exact length of a movie or episode file in milliseconds. Only on VOD probes. 24/7 channels use it to know where the schedule stands.
+             * @example 5400250
+             */
+            duration_ms?: number;
             /**
              * @description Source is HTTP MPEG-TS, so llod mode can be used.
              * @example true
@@ -16499,6 +16562,45 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    precheckCreatedChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: components["schemas"]["CreatedChannelItem"][];
+                    /** @description Probe every item again. */
+                    refresh?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: int64
+                         * @example 86400000
+                         */
+                        total_duration_ms?: number;
+                        items?: components["schemas"]["CreatedChannelPrecheckItem"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
         };
     };

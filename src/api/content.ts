@@ -11,6 +11,8 @@ import type {
   CategoryKind,
   CreatedChannel,
   CreatedChannelCreate,
+  CreatedChannelItem,
+  CreatedChannelPrecheckItem,
   DuplicateRequest,
   EpgChannel,
   EpgMapping,
@@ -127,7 +129,11 @@ export const sourceAccountsApi = {
   create: (body: SourceAccountCreate) => api<SourceAccount>('/source-accounts', { body }),
 }
 
-export const createdChannelsApi = crud<CreatedChannel, CreatedChannelCreate>('/created-channels')
+export const createdChannelsApi = {
+  ...crud<CreatedChannel, CreatedChannelCreate>('/created-channels'),
+  precheck: (items: Pick<CreatedChannelItem, 'movie_id' | 'episode_id'>[], refresh = false) =>
+    api<{ items: CreatedChannelPrecheckItem[]; total_duration_ms: number }>('/created-channels/precheck', { body: { items, refresh } }),
+}
 
 export const moviesApi = {
   ...crud<Movie, MovieCreate>('/movies'),

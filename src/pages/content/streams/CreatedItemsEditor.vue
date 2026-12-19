@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Clapperboard, Film, Plus, Trash2 } from '@lucide/vue'
+import { Clapperboard, Film, ListChecks, Plus, Trash2 } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useFieldArray } from 'vee-validate'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { moviesApi, seriesApi } from '@/api/content'
-import type { CreatedChannelItem } from '@/api/types'
+import { createdChannelsApi, moviesApi, seriesApi } from '@/api/content'
+import type { CreatedChannelItem, CreatedChannelPrecheckItem } from '@/api/types'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
 import { useFormat } from '@/composables/useFormat'
@@ -43,6 +43,29 @@ function addEpisodes(list: NonNullable<typeof episodes.data.value>) {
   for (const e of list) push({ movie_id: null, episode_id: e.id, title: epTitle(e), duration_s: e.duration_s ?? null })
 }
 const itemLabel = (i: CreatedChannelItem) => i.title || (i.movie_id ? `#${i.movie_id}` : `#${i.episode_id}`)
+
+/** Precheck: probes the items on a server and lists what would break the 24/7 channel. It never blocks a save. */
+const check = ref<{ items: CreatedChannelPrecheckItem[]; total_duration_ms: number } | null>(null)
+const checking = ref(false)
+const checkError = ref(false)
+async function precheck(refresh = false) {
+  checking.value = true
+  checkError.value = false
+  try {
+    check.value = await createdChannelsApi.precheck(
+      fields.value.map((f) => ({ movie_id: f.value.movie_id ?? null, episode_id: f.value.episode_id ?? null })),
+      refresh,
+    )
+  } catch {
+    checkError.value = true
+  } finally {
+    checking.value = false
+  }
+}
+const problems = computed(() => check.value?.items.filter((i) => i.issue) ?? [])
+const fmtSize = (i: CreatedChannelPrecheckItem) => (i.width ? `${i.width}x${i.height}` : '')
+const fmtVideo = (i: CreatedChannelPrecheckItem) => [i.video_codec, fmtSize(i)].filter(Boolean).join(' ')
+const fmtAudio = (i: CreatedChannelPrecheckItem) => [i.audio_codec, i.channels ? `${i.channels} ch` : '', i.sample_rate ? `${i.sample_rate / 1000} kHz` : ''].filter(Boolean).join(' ')
 </script>
 
 <template>
@@ -88,5 +111,46 @@ const itemLabel = (i: CreatedChannelItem) => i.title || (i.movie_id ? `#${i.movi
       </div>
     </template>
   </ReorderList>
+  <div v-if="fields.length" class="flex flex-col gap-2 rounded-lg border p-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p class="text-sm font-medium">{{ t('content.created.precheck') }}</p>
+        <p class="text-xs text-muted-foreground">{{ t('content.created.precheckHint') }}</p>
+      </div>
+      <div class="flex gap-2">
+        <Button v-if="check" size="sm" variant="ghost" :disabled="checking" @click="precheck(true)">{{ t('content.created.precheckAgain') }}</Button>
+        <Button size="sm" variant="outline" :disabled="checking" @click="precheck()"><ListChecks /> {{ checking ? t('content.created.prechecking') : t('content.created.precheckRun') }}</Button>
+      </div>
+    </div>
+    <p v-if="checkError" class="text-sm text-destructive" role="alert">{{ t('content.created.precheckFailed') }}</p>
+    <template v-if="check && !checking">
+      <p class="text-sm" role="status" :class="problems.length ? 'text-warning-foreground dark:text-warning' : 'text-success'">
+        {{ problems.length ? t('content.created.precheckProblems', { n: problems.length }, problems.length) : t('content.created.precheckOk') }}
+        <span class="text-muted-foreground tabular">{{ t('content.created.loopLength', { time: fmt.duration(Math.round(check.total_duration_ms / 1000)) }) }}</span>
+      </p>
+      <div class="max-h-72 overflow-auto">
+        <table class="w-full text-xs">
+          <thead class="text-left text-muted-foreground">
+            <tr>
+              <th class="py-1 pr-2 font-medium">{{ t('content.created.colItem') }}</th>
+              <th class="py-1 pr-2 font-medium">{{ t('content.created.colLength') }}</th>
+              <th class="py-1 pr-2 font-medium">{{ t('content.created.colVideo') }}</th>
+              <th class="py-1 pr-2 font-medium">{{ t('content.created.colAudio') }}</th>
+              <th class="py-1 font-medium">{{ t('content.created.colResult') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(it, i) in check.items" :key="i" class="border-t" :class="it.issue ? 'bg-warning/10' : ''">
+              <td class="max-w-56 truncate py-1 pr-2">{{ it.title || `#${it.movie_id ?? it.episode_id}` }}</td>
+              <td class="py-1 pr-2 tabular">{{ it.duration_ms ? fmt.duration(Math.round(it.duration_ms / 1000)) : '-' }}</td>
+              <td class="py-1 pr-2">{{ fmtVideo(it) || '-' }}</td>
+              <td class="py-1 pr-2">{{ fmtAudio(it) || '-' }}</td>
+              <td class="py-1" :title="it.error || undefined">{{ t(`content.created.issue.${it.issue || 'ok'}`) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </div>
   <FormSwitch name="shuffle" :label="t('content.created.shuffle')" :description="t('content.created.shuffleHint')" />
 </template>

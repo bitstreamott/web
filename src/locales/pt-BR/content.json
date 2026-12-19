@@ -240,8 +240,27 @@
       "emptyPlaylist": "A playlist está vazia. Adicione filmes ou episódios acima.",
       "removeItem": "Remover {name}",
       "shuffle": "Ordem aleatória",
-      "shuffleHint": "Toca em uma ordem nova a cada volta.",
-      "incompatible": "Alguns itens usam configurações de vídeo diferentes. Use arquivos com o mesmo codec e resolução."
+      "shuffleHint": "Toca a lista em ordem aleatória, sorteada uma vez. Uma nova ordem é sorteada quando a lista muda.",
+      "precheck": "Pré-checagem",
+      "precheckHint": "Lê cada item e mostra o que trava o canal na troca: outro codec, tamanho ou áudio, arquivo que não abre ou duração desconhecida. Não impede salvar.",
+      "precheckRun": "Fazer pré-checagem",
+      "prechecking": "Verificando…",
+      "precheckAgain": "Ler tudo de novo",
+      "precheckFailed": "A pré-checagem falhou. Tente de novo.",
+      "precheckOk": "Todos os itens combinam.",
+      "precheckProblems": "1 item precisa de atenção. | {n} itens precisam de atenção.",
+      "colItem": "Item",
+      "colLength": "Duração",
+      "colVideo": "Vídeo",
+      "colAudio": "Áudio",
+      "colResult": "Resultado",
+      "issue": {
+        "ok": "OK",
+        "different": "Formato diferente",
+        "failed": "Não abriu",
+        "no_duration": "Duração desconhecida",
+        "not_checked": "Ainda não lido"
+      }
     },
     "sources": {
       "hint": "A primeira fonte é a principal. Se ela falhar, a próxima assume, em ordem.",

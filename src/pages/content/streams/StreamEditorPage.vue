@@ -261,8 +261,7 @@ const save = handleSubmit(
         const fields = (e.details as { fields?: Record<string, string> } | undefined)?.fields ?? {}
         setErrors(Object.fromEntries(Object.entries(fields).map(([k, m]) => [k, `content.validation.server|${JSON.stringify({ message: m })}`])))
       }
-      if (e instanceof ApiError && e.code === 'incompatible_items') toast.error(t('content.created.incompatible'))
-      else throw e
+      throw e
     } finally {
       restartAfter.value = false
     }
