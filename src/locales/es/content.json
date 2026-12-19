@@ -166,7 +166,8 @@
       "oneItem": "Agrega al menos una película o episodio.",
       "server": "{message}",
       "between": "Usa un número de {min} a {max}.",
-      "rating10": "Usa una nota de 0 a 10, con un decimal."
+      "rating10": "Usa una nota de 0 a 10, con un decimal.",
+      "netProxy": "Use http://, https:// o socks5:// con host y puerto."
     },
     "streams": {
       "restarts24h": "Ningún reinicio en 24 h | 1 reinicio en 24 h | {n} reinicios en 24 h",
@@ -295,7 +296,21 @@
       "testingShort": "Probando",
       "testOne": "Probar {name}",
       "testAll": "Probar todas",
-      "off": "apagada"
+      "off": "apagada",
+      "net": {
+        "label": "Red",
+        "hint": "Cómo el servidor llega a esta fuente. Personalizada aplica proxy, dirección de salida y DNS solo para esta fuente.",
+        "system": "Predeterminado del sistema",
+        "custom": "Personalizada",
+        "proxy": "Proxy",
+        "proxyHint": "http://, https:// o socks5://. Vacío: directo. socks5h:// deja que el proxy resuelva los nombres.",
+        "bind": "Salir por",
+        "bindHint": "IP local o nombre de la interfaz. Vacío: la ruta del sistema.",
+        "dns": "DNS",
+        "dnsServer": "Servidor DNS",
+        "doh": "DNS over HTTPS",
+        "dohUrl": "URL de DNS over HTTPS"
+      }
     },
     "probe": {
       "video": "Video",

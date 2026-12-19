@@ -9,6 +9,7 @@ import { errorMessage } from '@/api/errors'
 import type { ProbeResult } from '@/api/types'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
 import FormInput from '@/components/form/FormInput.vue'
+import FormSelect from '@/components/form/FormSelect.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
@@ -19,7 +20,7 @@ import ProbeView from '../shared/ProbeView.vue'
 import TipButton from '../shared/TipButton.vue'
 import DashChoices from './DashChoices.vue'
 import ReorderList from '../shared/ReorderList.vue'
-import { NONE, emptySource, headerLines, type SourceForm, type StreamForm } from './form'
+import { NONE, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
 
 /**
  * Ordered sources of a stream, bound to the parent form ("sources"). The first is the primary,
@@ -34,6 +35,18 @@ const { fields, push, remove, move } = useFieldArray<SourceForm>('sources')
 const accounts = useSourceAccounts()
 const accountMax = ref<number | string>(0)
 const newAccount = useAccountCreate(accountMax)
+const netModes = computed(() => [
+  { value: 'system', label: t('content.sources.net.system') },
+  { value: 'custom', label: t('content.sources.net.custom') },
+])
+const dnsModes = computed(() => [
+  { value: 'system', label: t('content.sources.net.system') },
+  { value: 'dns', label: t('content.sources.net.dnsServer') },
+  { value: 'doh', label: t('content.sources.net.doh') },
+])
+const proxyPlaceholder = 'socks5://user:pass@10.0.0.1:1080'
+const dnsLabel = (s: SourceForm) => (s.net_dns_mode === 'doh' ? t('content.sources.net.dohUrl') : t('content.sources.net.dnsServer'))
+const dnsPlaceholder = (s: SourceForm) => (s.net_dns_mode === 'doh' ? 'https://cloudflare-dns.com/dns-query' : '1.1.1.1')
 const accountOptions = computed(() => [
   { value: NONE, label: t('content.sources.noAccount') },
   ...(accounts.data.value ?? []).map((a) => ({
@@ -46,7 +59,8 @@ const form = useFormContext<StreamForm>()
 /** Keyed by the field array key: unsaved rows have no id yet. */
 const probes = reactive(new Map<string | number, { loading: boolean; result?: ProbeResult; error?: string }>())
 const expanded = reactive(new Set<string | number>())
-const same = (a: SourceForm, b?: SourceForm) => !!b && a.url === b.url && (a.user_agent ?? '') === (b.user_agent ?? '') && (a.headers ?? '') === (b.headers ?? '')
+const same = (a: SourceForm, b?: SourceForm) =>
+  !!b && a.url === b.url && (a.user_agent ?? '') === (b.user_agent ?? '') && (a.headers ?? '') === (b.headers ?? '') && JSON.stringify(sourceNetwork(a)) === JSON.stringify(sourceNetwork(b))
 
 // One at a time: vee-validate only maps the latest of parallel schema runs to field paths.
 async function valid(i: number) {
@@ -67,6 +81,7 @@ async function run(key: string | number, i: number) {
             url: s.url.trim(),
             user_agent: (s.user_agent ?? '').trim() || form.values.user_agent?.trim() || undefined,
             headers: Object.fromEntries(headerLines(s.headers)),
+            network: sourceNetwork(s),
           })
     probes.set(key, { loading: false, result })
     emit('probed', result)
@@ -216,6 +231,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
             {{ ownHeaders(field.value) ? t('content.headers.own', { n: ownHeaders(field.value) }, ownHeaders(field.value)) : t('content.headers.channel') }}
             <template v-if="field.value.account_id && field.value.account_id !== NONE"> · {{ t('content.sources.account') }}</template>
             <template v-if="field.value.enabled === false"> · {{ t('content.sources.off') }}</template>
+            <template v-if="field.value.net_mode === 'custom'"> · {{ t('content.sources.net.custom') }}</template>
           </summary>
           <div class="mt-3 grid gap-4 rounded-lg border p-3 sm:grid-cols-2">
             <FormInput :name="`sources[${i}].user_agent`" :label="t('content.sources.userAgent')" :description="t('content.sources.userAgentHint')" :placeholder="t('content.headers.useChannel')" plain />
@@ -230,6 +246,15 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
             </FormEntityPicker>
             <div class="sm:col-span-2">
               <FormTextarea :name="`sources[${i}].headers`" :label="t('content.sources.headers')" :description="t('content.sources.headersHint')" :rows="2" :placeholder="t('content.ph.headers')" />
+            </div>
+            <div class="flex flex-col gap-4 sm:col-span-2">
+              <FormSelect :name="`sources[${i}].net_mode`" :label="t('content.sources.net.label')" :description="t('content.sources.net.hint')" :options="netModes" />
+              <div v-if="field.value.net_mode === 'custom'" class="grid gap-4 sm:grid-cols-2">
+                <FormInput :name="`sources[${i}].net_proxy`" :label="t('content.sources.net.proxy')" :description="t('content.sources.net.proxyHint')" :placeholder="proxyPlaceholder" plain />
+                <FormInput :name="`sources[${i}].net_bind`" :label="t('content.sources.net.bind')" :description="t('content.sources.net.bindHint')" placeholder="eth1 / 10.0.0.5" plain />
+                <FormSelect :name="`sources[${i}].net_dns_mode`" :label="t('content.sources.net.dns')" :options="dnsModes" />
+                <FormInput v-if="field.value.net_dns_mode !== 'system'" :name="`sources[${i}].net_dns`" :label="dnsLabel(field.value)" :placeholder="dnsPlaceholder(field.value)" plain />
+              </div>
             </div>
             <FormSwitch :name="`sources[${i}].enabled`" :label="t('content.sources.enabled')" :description="t('content.sources.enabledHint')" />
           </div>

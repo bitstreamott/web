@@ -14,6 +14,12 @@ export interface SourceForm {
   enabled: boolean
   /** DASH representation id; '' = best quality. */
   variant: string
+  /** Network options (SourceNetwork): system defaults, or custom proxy, bind and DNS. */
+  net_mode: 'system' | 'custom'
+  net_proxy: string
+  net_bind: string
+  net_dns_mode: 'system' | 'dns' | 'doh'
+  net_dns: string
   last_status?: StreamSource['last_status']
   last_error?: string
 }
@@ -83,6 +89,7 @@ export function streamSchema(kind: 'live' | 'radio' | 'created') {
               z.object({
                 url: z.string().trim().regex(SOURCE_URL, 'content.validation.sourceUrl'),
                 headers: z.string().refine((h) => h.split('\n').every((l) => !l.trim() || /^[\w-]+\s*:/.test(l)), 'content.validation.headers'),
+                net_proxy: z.union([z.literal(''), z.string().trim().regex(/^(https?|socks5h?):\/\/\S+$/i, 'content.validation.netProxy')]).optional(),
               }),
             ),
       items: z.array(z.unknown()),
@@ -131,6 +138,7 @@ export function toSourceForm(s: StreamSource): SourceForm {
       .join('\n'),
     enabled: s.enabled !== false,
     variant: s.variant ?? '',
+    ...netForm(s.network),
     last_status: s.last_status,
     last_error: s.last_error,
   }
@@ -143,7 +151,26 @@ export const headerLines = (h = '') =>
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()] as [string, string])
     .filter(([k]) => k)
 
-export const emptySource = (): SourceForm => ({ url: '', account_id: NONE, user_agent: '', headers: '', enabled: true, variant: '' })
+export const emptySource = (): SourceForm => ({ url: '', account_id: NONE, user_agent: '', headers: '', enabled: true, variant: '', ...netForm() })
+
+function netForm(n?: StreamSource['network']): Pick<SourceForm, 'net_mode' | 'net_proxy' | 'net_bind' | 'net_dns_mode' | 'net_dns'> {
+  const custom = !!(n?.proxy || n?.bind || n?.dns || n?.doh)
+  return {
+    net_mode: custom ? 'custom' : 'system',
+    net_proxy: n?.proxy ?? '',
+    net_bind: n?.bind ?? '',
+    net_dns_mode: n?.doh ? 'doh' : n?.dns ? 'dns' : 'system',
+    net_dns: n?.doh || n?.dns || '',
+  }
+}
+
+/** The network options as the API takes them; {} = system defaults. */
+export function sourceNetwork(s: SourceForm): NonNullable<StreamSource['network']> {
+  if (s.net_mode !== 'custom') return {}
+  const dns = s.net_dns.trim()
+  const out = { proxy: s.net_proxy.trim(), bind: s.net_bind.trim(), dns: s.net_dns_mode === 'dns' ? dns : '', doh: s.net_dns_mode === 'doh' ? dns : '' }
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v))
+}
 
 export function toForm(s?: Partial<Stream & CreatedChannel>): StreamForm {
   return {
@@ -225,6 +252,7 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
         account_id: s.account_id === NONE ? null : Number(s.account_id),
         enabled: s.enabled,
         variant: str(s.variant),
+        network: sourceNetwork(s),
         headers: Object.fromEntries([...(str(s.user_agent) ? [['User-Agent', str(s.user_agent)]] : []), ...headerLines(s.headers)]),
       }),
     ),

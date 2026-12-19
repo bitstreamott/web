@@ -220,7 +220,7 @@ watch(rows, (now) => {
 // server, and the signal details close the row after the actions.
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
-  { key: 'status', label: t('content.fields.status'), mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
+  { key: 'uptime', label: t('content.fields.status'), sortable: kind.value === 'live', mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
   { key: 'clients', label: t('content.fields.viewers'), sortable: true, align: 'right', mobile: 'meta' },
   { key: 'nodes', label: t('content.streams.serversSource'), mobile: 'meta' },
   { key: 'signal', label: t('content.streams.signal'), mobile: 'meta', afterActions: true, class: 'whitespace-nowrap' },
@@ -411,7 +411,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         </RouterLink>
       </div>
     </template>
-    <template #cell-status="{ row }">
+    <template #cell-uptime="{ row }">
       <span
         v-if="statusLabel(row)"
         :title="statusTitle(row)"

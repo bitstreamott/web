@@ -110,7 +110,7 @@ export const streamsApi = {
   restart: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/restart`, { body: { node_ids } }),
   probe: (id: number, source_id?: number) => api<ProbeResult>(`/streams/${id}/probe`, { body: { source_id } }),
   /** Same as probe, for a source that is not saved yet. */
-  probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string> }) => api<ProbeResult>('/sources/probe', { body }),
+  probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string>; network?: StreamSource['network'] }) => api<ProbeResult>('/sources/probe', { body }),
   logs: (id: number, limit = 200) => api<{ data: LogEntry[] }>(`/streams/${id}/logs`, { query: { limit } }),
   stats: (id: number) => api<{ health: StreamHealth; nodes: StreamNodeStats[] }>(`/streams/${id}/stats`),
   /** One channel per DASH quality, linked to this one (parent_id). */

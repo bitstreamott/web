@@ -1161,7 +1161,8 @@ export interface paths {
          * List streams
          * @description Live channels (kind live). Radios and created channels have their own lists; every other `/streams/{id}/...` action works for all three kinds.
          *
-         *     Sortable fields: position, name, id, created_at, clients.
+         *     Sortable fields: position, name, id, created_at, clients, uptime. `uptime` lists the newest on air first and `-uptime` the oldest;
+         *     channels off air come last either way.
          *
          *     Roles: `admin`. API key scopes: `streams:read`.
          */
@@ -12863,6 +12864,12 @@ export interface components {
              * @example 4800
              */
             bitrate_kbps?: number;
+            /**
+             * Format: int64
+             * @description Seconds on air (the longest across servers). Absent when off air.
+             * @example 3900
+             */
+            uptime_s?: number;
         };
         StreamList: {
             data: components["schemas"]["Stream"][];
@@ -13007,6 +13014,29 @@ export interface components {
              */
             mem_bytes?: number;
         };
+        /** @description How the server reaches this source. Every field is optional; all empty uses the system defaults. Not used for DASH sources. */
+        SourceNetwork: {
+            /**
+             * @description Upstream proxy, `http://`, `https://`, `socks5://` (names resolved here) or `socks5h://` (names resolved by the proxy). `user:password@` is allowed.
+             * @example socks5://user:pass@10.0.0.1:1080
+             */
+            proxy?: string;
+            /**
+             * @description Local IP address, or interface name, the connection leaves from. An interface uses its first address.
+             * @example eth1
+             */
+            bind?: string;
+            /**
+             * @description DNS server, IP with an optional port (53 by default).
+             * @example 1.1.1.1
+             */
+            dns?: string;
+            /**
+             * @description DNS over HTTPS URL. Not together with `dns`.
+             * @example https://cloudflare-dns.com/dns-query
+             */
+            doh?: string;
+        };
         StreamSource: {
             /**
              * Format: int64
@@ -13046,6 +13076,7 @@ export interface components {
              * @example
              */
             variant?: string;
+            network?: components["schemas"]["SourceNetwork"];
             /**
              * @example unknown
              * @enum {string}
@@ -17141,6 +17172,7 @@ export interface operations {
                      * @description Defaults to the first online node.
                      */
                     node_id?: number;
+                    network?: components["schemas"]["SourceNetwork"];
                 };
             };
         };
