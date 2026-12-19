@@ -1766,12 +1766,12 @@
         },
         "kindHint": {
           "native": "Para novas integrações e seus próprios scripts.",
-          "legacy": "Para o Sigma e outros sistemas feitos para XUI ou XC_VM. Funciona só na URL legada."
+          "legacy": "Para sistemas feitos para XUI ou XC_VM. Funciona só na URL legada."
         },
         "allowedIpsLegacy": "Um IP ou faixa por linha. Recomendamos o IP do servidor onde o sistema roda. Vazio permite qualquer IP.",
-        "sensitiveWarn": "Aceita só as consultas que clientes XUI como o Sigma enviam, sobre clientes e revendas. Nunca SQL livre. Dê só se o sistema precisar.",
+        "sensitiveWarn": "Aceita só as consultas que clientes XUI enviam, sobre clientes e revendas. Nunca SQL livre. Dê só se o sistema precisar.",
         "legacyUrl": "URL para o sistema",
-        "legacyUrlHint": "Cole esta URL no Sigma ou em outro sistema XUI. A chave já está nela.",
+        "legacyUrlHint": "Cole esta URL no sistema XUI. A chave já está nela.",
         "legacyDesc": {
           "lines_read": "Ver clientes (get_line, get_lines).",
           "lines_write": "Criar, alterar, excluir, ativar, desativar, banir e desbanir clientes.",
@@ -1943,7 +1943,7 @@
       },
       "legacy": {
         "title": "API legada (XUI)",
-        "intro": "Permite que o Sigma e outros sistemas feitos para XUI ou XC_VM funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
+        "intro": "Permite que sistemas feitos para XUI ou XC_VM funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
         "on": "Ligada",
         "off": "Desligada",
         "offHint": "A URL legada não responde. A primeira chave legada liga a API.",
@@ -2122,7 +2122,7 @@
         "role": "Perfil",
         "roleHint": "O perfil define o que a pessoa pode ver e fazer.",
         "panelLogin": "Pode entrar no painel",
-        "panelLoginHint": "Desligado: o revendedor continua funcionando pela API legada (Sigma) e as linhas dele, mas não abre este painel."
+        "panelLoginHint": "Desligado: o revendedor continua funcionando pela API legada e as linhas dele, mas não abre este painel."
       },
       "detail": {
         "account": "Conta",

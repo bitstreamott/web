@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { zodForm } from '@/lib/zod-form'
 import LoadingRegion from '@/components/common/skeletons/LoadingRegion.vue'
 import SkeletonList from '@/components/common/skeletons/SkeletonList.vue'
+import { creditField } from '@/lib/credits'
 
 /** Create or edit a user group: permissions picker plus reseller limits. */
 const props = defineProps<{ group: UserGroup | null }>()
@@ -33,7 +34,7 @@ const schema = z.object({
   limits: z.object({
     max_trials_per_day: int,
     can_create_subresellers: z.boolean(),
-    subreseller_price: int,
+    subreseller_price: creditField(0),
     allow_change_bouquets: z.boolean(),
     allow_line_restrictions: z.boolean(),
     min_username_length: int,
@@ -153,7 +154,7 @@ const submit = handleSubmit((v) => {
         <p class="-mt-3 text-[13px] text-muted-foreground">{{ t('ops.groups.form.limitsHint') }}</p>
         <div class="grid gap-4 sm:grid-cols-2">
           <FormInput name="limits.max_trials_per_day" type="number" inputmode="numeric" :label="t('ops.groups.form.maxTrials')" :description="t('ops.groups.form.maxTrialsHint')" />
-          <FormInput name="limits.subreseller_price" type="number" inputmode="numeric" :label="t('ops.groups.form.subPrice')" :description="t('ops.groups.form.subPriceHint')" />
+          <FormInput name="limits.subreseller_price" type="number" step="0.01" inputmode="decimal" :label="t('ops.groups.form.subPrice')" :description="t('ops.groups.form.subPriceHint')" />
           <FormInput name="limits.min_username_length" type="number" inputmode="numeric" :label="t('ops.groups.form.minUsername')" :description="t('ops.groups.form.minUsernameHint')" />
           <FormInput name="limits.min_password_length" type="number" inputmode="numeric" :label="t('ops.groups.form.minPassword')" :description="t('ops.groups.form.minPasswordHint')" />
         </div>

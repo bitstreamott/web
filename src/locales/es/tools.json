@@ -351,7 +351,7 @@
       },
       "groupDefault": "Revendedores (predeterminado)",
       "panelLogin": "Los revendedores pueden entrar a este panel",
-      "panelLoginHint": "Desactivado: siguen gestionados por Sigma por la API heredada y no abren el panel. Puede cambiarlo por revendedor después."
+      "panelLoginHint": "Desactivado: siguen gestionados por la API heredada y no abren el panel. Puede cambiarlo por revendedor después."
     }
   }
 }

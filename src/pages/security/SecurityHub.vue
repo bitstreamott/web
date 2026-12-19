@@ -3,6 +3,8 @@ import { Ban, Database, Globe, IdCard, Network, UserCog } from '@lucide/vue'
 import { computed, defineAsyncComponent, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
+import SkeletonTable from '@/components/common/skeletons/SkeletonTable.vue'
 import { useAuthStore } from '@/stores/auth'
 
 /**
@@ -14,14 +16,17 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-const blocks = defineAsyncComponent(() => import('./SecurityPage.vue'))
+// Each page shows its skeleton while its code loads; the page then shows its own until the data arrives.
+const lazy = (loader: () => Promise<Component>, skel: Component = SkeletonTable) =>
+  defineAsyncComponent({ loader: loader as never, loadingComponent: skel, delay: 0 })
+const blocks = lazy(() => import('./SecurityPage.vue'))
 const PAGES: { name: string; path: string; icon: Component; permission: string; page: Component }[] = [
   { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read', page: blocks },
   { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read', page: blocks },
-  { name: 'tailscale', path: '/security/tailscale', icon: Network, permission: 'security:read', page: defineAsyncComponent(() => import('./TailscalePage.vue')) },
-  { name: 'database', path: '/security/database', icon: Database, permission: 'security:write', page: defineAsyncComponent(() => import('./DatabasePage.vue')) },
-  { name: 'admins', path: '/security/admins', icon: UserCog, permission: 'users:read', page: defineAsyncComponent(() => import('@/pages/users/UsersPage.vue')) },
-  { name: 'roles', path: '/security/roles', icon: IdCard, permission: 'roles:read', page: defineAsyncComponent(() => import('@/pages/users/RolesPage.vue')) },
+  { name: 'tailscale', path: '/security/tailscale', icon: Network, permission: 'security:read', page: lazy(() => import('./TailscalePage.vue'), SkeletonForm) },
+  { name: 'database', path: '/security/database', icon: Database, permission: 'security:write', page: lazy(() => import('./DatabasePage.vue'), SkeletonForm) },
+  { name: 'admins', path: '/security/admins', icon: UserCog, permission: 'users:read', page: lazy(() => import('@/pages/users/UsersPage.vue')) },
+  { name: 'roles', path: '/security/roles', icon: IdCard, permission: 'roles:read', page: lazy(() => import('@/pages/users/RolesPage.vue')) },
 ]
 const pages = computed(() => PAGES.filter((p) => auth.can(p.permission)))
 // /security alone opens the first page the user may see.

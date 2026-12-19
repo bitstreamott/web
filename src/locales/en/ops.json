@@ -1766,12 +1766,12 @@
         },
         "kindHint": {
           "native": "For new integrations and your own scripts.",
-          "legacy": "For Sigma and other software made for XUI or XC_VM. Works only on the legacy URL."
+          "legacy": "For software made for XUI or XC_VM. Works only on the legacy URL."
         },
         "allowedIpsLegacy": "One IP or range per line. We recommend the IP of the server that runs the client. Empty allows any IP.",
-        "sensitiveWarn": "Accepts only the query forms XUI clients such as Sigma send, on clients and resellers. Never raw SQL. Give it only if the client needs it.",
+        "sensitiveWarn": "Accepts only the query forms XUI clients send, on clients and resellers. Never raw SQL. Give it only if the client needs it.",
         "legacyUrl": "URL for the client",
-        "legacyUrlHint": "Paste this URL into Sigma or another XUI client. It already contains the key.",
+        "legacyUrlHint": "Paste this URL into the XUI client. It already contains the key.",
         "legacyDesc": {
           "lines_read": "See clients (get_line, get_lines).",
           "lines_write": "Create, change, delete, enable, disable, ban and unban clients.",
@@ -1943,7 +1943,7 @@
       },
       "legacy": {
         "title": "Legacy API (XUI)",
-        "intro": "Lets Sigma and other software made for XUI or XC_VM work with this panel without changes. Give the client the URL below and a legacy key.",
+        "intro": "Lets software made for XUI or XC_VM work with this panel without changes. Give the client the URL below and a legacy key.",
         "on": "On",
         "off": "Off",
         "offHint": "The legacy URL does not answer. The first legacy key turns it on.",
@@ -2122,7 +2122,7 @@
         "role": "Role",
         "roleHint": "The role sets what this person can see and do.",
         "panelLogin": "Can sign in to the panel",
-        "panelLoginHint": "Off: the reseller keeps working through the legacy API (Sigma) and its lines, but cannot open this panel."
+        "panelLoginHint": "Off: the reseller keeps working through the legacy API and its lines, but cannot open this panel."
       },
       "detail": {
         "account": "Account",

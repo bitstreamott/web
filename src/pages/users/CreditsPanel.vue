@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useFormat } from '@/composables/useFormat'
 import { zodForm } from '@/lib/zod-form'
 import { useAuthStore } from '@/stores/auth'
+import { creditField, roundCredits } from '@/lib/credits'
 
 /** Balance, add/remove form and the ledger of one user. Used by the user detail and the credits page. */
 const props = defineProps<{ userId: number; username: string; credits: number; canAdjust: boolean }>()
@@ -31,14 +32,14 @@ const own = computed(() => auth.user?.id === props.userId)
 // --- adjust ---
 const direction = ref<'add' | 'remove'>('add')
 const schema = z.object({
-  amount: z.coerce.number('validation.required').int('validation.invalid').min(1, 'validation.required'),
+  amount: creditField(0.01),
   note: z.string().optional(),
 })
 const { handleSubmit, values, resetForm, setFieldError, isSubmitting } = useForm({
   validationSchema: zodForm(schema),
   initialValues: { amount: '' as unknown as number, note: '' },
 })
-const amount = computed(() => Math.max(0, Math.trunc(Number(values.amount) || 0)))
+const amount = computed(() => Math.max(0, roundCredits(Number(values.amount) || 0)))
 const signed = computed(() => (direction.value === 'add' ? amount.value : -amount.value))
 const myCredits = computed(() => auth.user?.credits ?? 0)
 
@@ -124,7 +125,7 @@ const deltaText = (e: CreditEntry) => (e.delta > 0 ? `+${fmt.number(e.delta)}` :
                 {{ t(`ops.credits.adjust.${d}`) }}
               </button>
             </div>
-            <FormInput name="amount" type="number" inputmode="numeric" :label="t('ops.credits.adjust.amount')" />
+            <FormInput name="amount" type="number" step="0.01" inputmode="decimal" :label="t('ops.credits.adjust.amount')" />
             <FormInput name="note" :label="t('ops.credits.adjust.note')" :placeholder="t('ops.credits.adjust.notePlaceholder')" :description="t('ops.credits.adjust.noteHint')" />
             <div class="space-y-0.5 text-sm text-muted-foreground tabular" aria-live="polite">
               <p>{{ t('ops.credits.adjust.after', { value: fmt.number(credits + signed) }) }}</p>

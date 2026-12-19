@@ -1766,12 +1766,12 @@
         },
         "kindHint": {
           "native": "Para nuevas integraciones y sus propios scripts.",
-          "legacy": "Para Sigma y otros sistemas hechos para XUI o XC_VM. Funciona solo en la URL heredada."
+          "legacy": "Para sistemas hechos para XUI o XC_VM. Funciona solo en la URL heredada."
         },
         "allowedIpsLegacy": "Una IP o rango por línea. Recomendamos la IP del servidor donde corre el sistema. Vacío permite cualquier IP.",
-        "sensitiveWarn": "Acepta solo las consultas que envían los clientes XUI como Sigma, sobre clientes y revendedores. Nunca SQL libre. Dela solo si el sistema la necesita.",
+        "sensitiveWarn": "Acepta solo las consultas que envían los clientes XUI, sobre clientes y revendedores. Nunca SQL libre. Dela solo si el sistema la necesita.",
         "legacyUrl": "URL para el sistema",
-        "legacyUrlHint": "Pegue esta URL en Sigma o en otro sistema XUI. Ya contiene la clave.",
+        "legacyUrlHint": "Pegue esta URL en el sistema XUI. Ya contiene la clave.",
         "legacyDesc": {
           "lines_read": "Ver clientes (get_line, get_lines).",
           "lines_write": "Crear, cambiar, eliminar, activar, desactivar, bloquear y desbloquear clientes.",
@@ -1943,7 +1943,7 @@
       },
       "legacy": {
         "title": "API heredada (XUI)",
-        "intro": "Permite que Sigma y otros sistemas hechos para XUI o XC_VM funcionen con este panel sin cambios. Dé al sistema la URL de abajo y una clave heredada.",
+        "intro": "Permite que sistemas hechos para XUI o XC_VM funcionen con este panel sin cambios. Dé al sistema la URL de abajo y una clave heredada.",
         "on": "Activada",
         "off": "Desactivada",
         "offHint": "La URL heredada no responde. La primera clave heredada la activa.",
@@ -2122,7 +2122,7 @@
         "role": "Perfil",
         "roleHint": "El perfil define lo que esta persona puede ver y hacer.",
         "panelLogin": "Puede entrar al panel",
-        "panelLoginHint": "Desactivado: el revendedor sigue funcionando por la API heredada (Sigma) y sus líneas, pero no abre este panel."
+        "panelLoginHint": "Desactivado: el revendedor sigue funcionando por la API heredada y sus líneas, pero no abre este panel."
       },
       "detail": {
         "account": "Cuenta",

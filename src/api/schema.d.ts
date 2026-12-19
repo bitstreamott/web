@@ -3168,13 +3168,57 @@ export interface paths {
         };
         /**
          * Tailscale status
-         * @description Whether this server is on a tailnet (read from its network interfaces) and the panel addresses over Tailscale. They open the panel without the access code. Turn admin only access on or off with `security.admin_tailscale_only`.
+         * @description Whether Tailscale is installed and connected on this server, its login link when it waits for one, and the panel addresses over Tailscale. They open the panel without the access code. Turn admin only access on or off with `security.admin_tailscale_only`.
          *
          *     Roles: `admin`. API key scopes: `security:read`.
          */
         get: operations["getTailscaleStatus"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/tailscale/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install Tailscale
+         * @description Runs the official Tailscale installer on the panel server, in the background; `installing` stays true until it ends. Owner only, signed in to the panel, with the password and a 2FA code. Answers the Tailscale state (fields of `TailscaleStatus` from the setup helper).
+         *
+         *     Roles: `admin`. API key scopes: `security:write`.
+         */
+        post: operations["installTailscale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/security/tailscale/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect Tailscale
+         * @description Starts `tailscale up` (server DNS and routes untouched) and answers `auth_url`: open it and approve to add the server to the tailnet. Already connected: answers the state. Owner only, signed in to the panel, with the password and a 2FA code. Answers the Tailscale state (fields of `TailscaleStatus` from the setup helper).
+         *
+         *     Roles: `admin`. API key scopes: `security:write`.
+         */
+        post: operations["loginTailscale"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6251,11 +6295,9 @@ export interface components {
             /** Format: date-time */
             at: string;
             user: components["schemas"]["LogUserRef"];
-            /** Format: int64 */
             delta: number;
             /** Format: int64 */
             balance_before: number;
-            /** Format: int64 */
             balance_after: number;
             reason: string;
             actor: components["schemas"]["LogUserRef"] | null;
@@ -6272,7 +6314,6 @@ export interface components {
             target_type: string;
             /** Format: int64 */
             target_id: number | null;
-            /** Format: int64 */
             credits: number | null;
             details: {
                 [key: string]: unknown;
@@ -8039,7 +8080,6 @@ export interface components {
         };
         CreditAdjust: {
             /**
-             * Format: int64
              * @description Positive adds credits, negative removes. For resellers this is a transfer from their own balance to a sub-reseller (or back, when negative).
              * @example 100
              */
@@ -8056,13 +8096,9 @@ export interface components {
              * @example 5
              */
             user_id: number;
-            /**
-             * Format: int64
-             * @example 350
-             */
+            /** @example 350 */
             credits: number;
             /**
-             * Format: int64
              * @description Caller balance after a reseller transfer; null for admins.
              * @example 900
              */
@@ -8071,15 +8107,9 @@ export interface components {
         CreditEntry: {
             /** Format: int64 */
             id: number;
-            /**
-             * Format: int64
-             * @example -3
-             */
+            /** @example -3 */
             delta: number;
-            /**
-             * Format: int64
-             * @example 347
-             */
+            /** @example 347 */
             balance_after: number;
             /**
              * @example admin_adjust
@@ -8236,7 +8266,6 @@ export interface components {
                  */
                 nodes_total?: number;
                 /**
-                 * Format: int64
                  * @description Caller credits (resellers).
                  * @example 250
                  */
@@ -10030,7 +10059,6 @@ export interface components {
              */
             permissions: string[];
             /**
-             * Format: int64
              * @description Credit balance. Always 0 for admins, who do not spend credits.
              * @example 250
              */
@@ -11189,10 +11217,7 @@ export interface components {
              * @example P1D
              */
             trial_duration?: string;
-            /**
-             * Format: int64
-             * @example 0
-             */
+            /** @example 0 */
             trial_credits?: number;
             /**
              * @description ISO 8601 duration added on create and on each renewal.
@@ -11200,7 +11225,6 @@ export interface components {
              */
             official_duration?: string;
             /**
-             * Format: int64
              * @description Credits charged per official create or renewal.
              * @example 1
              */
@@ -11254,10 +11278,7 @@ export interface components {
              * @example P1D
              */
             trial_duration?: string;
-            /**
-             * Format: int64
-             * @example 0
-             */
+            /** @example 0 */
             trial_credits?: number;
             /**
              * @description ISO 8601 duration added on create and on each renewal.
@@ -11265,7 +11286,6 @@ export interface components {
              */
             official_duration?: string;
             /**
-             * Format: int64
              * @description Credits charged per official create or renewal.
              * @example 1
              */
@@ -11323,10 +11343,7 @@ export interface components {
              * @example P1D
              */
             trial_duration?: string;
-            /**
-             * Format: int64
-             * @example 0
-             */
+            /** @example 0 */
             trial_credits?: number;
             /**
              * @description ISO 8601 duration added on create and on each renewal.
@@ -11334,7 +11351,6 @@ export interface components {
              */
             official_duration?: string;
             /**
-             * Format: int64
              * @description Credits charged per official create or renewal.
              * @example 1
              */
@@ -11666,7 +11682,6 @@ export interface components {
             /** @example false */
             can_create_subresellers?: boolean;
             /**
-             * Format: int64
              * @description Credits charged to create a sub-reseller.
              * @example 0
              */
@@ -13699,7 +13714,6 @@ export interface components {
              */
             readonly id: number;
             /**
-             * Format: int64
              * @description Credit balance.
              * @example 250
              */
@@ -13761,7 +13775,7 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
-             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @description Off means the account exists for the legacy XUI API and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
              * @default true
              */
             panel_login: boolean;
@@ -13836,7 +13850,7 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
-             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @description Off means the account exists for the legacy XUI API and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
              * @default true
              */
             panel_login: boolean;
@@ -14026,7 +14040,7 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
-             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @description Off means the account exists for the legacy XUI API and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
              * @default true
              */
             panel_login: boolean;
@@ -14042,6 +14056,21 @@ export interface components {
             notes?: string;
         };
         TailscaleStatus: {
+            /** @description The setup helper (bs-setupd) answered. Without it the panel only reads the network interfaces and cannot install or connect. */
+            helper: boolean;
+            installed: boolean;
+            /** @description The installer runs in the background. Ask again in a few seconds. */
+            installing: boolean;
+            install_error?: string;
+            /**
+             * @description Tailscale backend state, for example NeedsLogin, Starting, Running, Stopped.
+             * @example Running
+             */
+            state?: string;
+            /** @description Open it and approve with the Tailscale account to add this server to the tailnet. */
+            auth_url?: string;
+            /** @description MagicDNS name. */
+            name?: string;
             /** @description The server has a Tailscale address. */
             connected: boolean;
             /**
@@ -14061,7 +14090,12 @@ export interface components {
             /** @description Same as `security.admin_tailscale_only`. */
             admin_only: boolean;
         };
-        /** @description Migrate from the MySQL database of an XUI panel. Runs inside the request and answers the finished job. Available today: `users` (resellers; admins are skipped, existing usernames are skipped and never changed, credits are rounded down, sub-resellers keep their owner). Resellers keep their XUI password for one sign in and must then choose a new one (`Me.password_change_required`). Other include items are listed in `result.not_available`; with only those the job fails and nothing changes. The result is `{users: {found, created, admins_skipped, skipped: [{username, reason}], credits, group_id, sample}}`; reason is `exists`, `invalid_username` or `unknown_password_format`. */
+        /** @description Owner only, with the password and a 2FA code. */
+        TailscaleAction: {
+            password: string;
+            totp_code: string;
+        };
+        /** @description Migrate from the MySQL database of an XUI panel. Runs inside the request and answers the finished job. Available today: `users` (resellers; admins are skipped, existing usernames are skipped and never changed, credits keep two decimals, sub-resellers keep their owner). Resellers keep their XUI password for one sign in and must then choose a new one (`Me.password_change_required`). Other include items are listed in `result.not_available`; with only those the job fails and nothing changes. The result is `{users: {found, created, admins_skipped, skipped: [{username, reason}], credits, group_id, sample}}`; reason is `exists`, `invalid_username` or `unknown_password_format`. */
         PanelImportRequest: {
             /** @example 10.0.0.5 */
             host: string;
@@ -14103,7 +14137,7 @@ export interface components {
              */
             group_id?: number;
             /**
-             * @description The migrated resellers may sign in to this panel. Off keeps them for the legacy API (Sigma) and their lines only.
+             * @description The migrated resellers may sign in to this panel. Off keeps them for the legacy API and their lines only.
              * @default true
              */
             panel_login: boolean;
@@ -15846,13 +15880,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         line: components["schemas"]["Line"];
-                        /**
-                         * Format: int64
-                         * @example 3
-                         */
+                        /** @example 3 */
                         credits_charged: number;
                         /**
-                         * Format: int64
                          * @description Owner balance after the charge.
                          * @example 247
                          */
@@ -20287,6 +20317,78 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    installTailscale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailscaleAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailscaleStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The setup helper refused or failed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    loginTailscale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TailscaleAction"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailscaleStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The setup helper refused or failed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listBlockedIps: {

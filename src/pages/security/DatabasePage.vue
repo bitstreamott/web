@@ -13,7 +13,7 @@ import QueryError from '@/components/common/QueryError.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 import { useFormat } from '@/composables/useFormat'
 import ReauthFields from '@/pages/modules/ReauthFields.vue'
 import { inputCls } from '@/pages/modules/words'
@@ -117,7 +117,7 @@ const connString = computed(() =>
       </span>
     </p>
     <QueryError v-if="q.isError.value" :error="q.error.value" @retry="q.refetch()" />
-    <Skeleton v-else-if="!st" class="h-64 w-full" />
+    <SkeletonForm v-else-if="!st" />
     <p v-else-if="!st.available" class="rounded-lg border p-4 text-sm">{{ st.reason || t('dbsec.notHere') }}</p>
     <div v-else class="grid gap-6 xl:grid-cols-2">
       <!-- How the panel logs in to its own database -->

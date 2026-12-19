@@ -26,6 +26,7 @@ import WizardSteps from '@/components/common/WizardSteps.vue'
 import { Button } from '@/components/ui/button'
 import EditorShell from '@/pages/content/shared/EditorShell.vue'
 import { useEditorGuard } from '@/pages/content/shared/lib'
+import { creditField } from '@/lib/credits'
 
 /** Create (/packages/new) or edit (/packages/:id) a plan. */
 const route = useRoute()
@@ -60,18 +61,17 @@ function split(iso: string | undefined, fallback: [number, Unit]): [number, Unit
 }
 
 const positive = z.coerce.number('validation.required').int('validation.invalid').min(1, 'validation.required')
-const zero = z.coerce.number('validation.required').int('validation.invalid').min(0, 'validation.invalid')
 const schema = z
   .object({
     name: z.string().trim().min(1, 'validation.required'),
     allow_official: z.boolean(),
     official_amount: positive,
     official_unit: z.enum(['days', 'months', 'years']),
-    official_credits: zero,
+    official_credits: creditField(0),
     allow_trial: z.boolean(),
     trial_amount: positive,
     trial_unit: z.enum(['hours', 'days']),
-    trial_credits: zero,
+    trial_credits: creditField(0),
     max_connections: positive,
     allowed_outputs: z.array(z.enum(['ts', 'm3u8', 'mpd'])),
     is_restreamer: z.boolean(),
@@ -213,7 +213,7 @@ const checkRow = 'flex min-h-10 items-center gap-2.5 rounded-md px-1 text-sm'
           <FormInput name="official_amount" type="number" inputmode="numeric" :label="t('ops.packages.form.duration')" />
           <FormSelect name="official_unit" :label="t('ops.packages.form.durationUnit')" :options="unitOptions(['days', 'months', 'years'])" />
           <div class="col-span-2 sm:col-span-1">
-            <FormInput name="official_credits" type="number" inputmode="numeric" :label="t('ops.packages.form.cost')" :description="t('ops.packages.form.costHint')" />
+            <FormInput name="official_credits" type="number" step="0.01" inputmode="decimal" :label="t('ops.packages.form.cost')" :description="t('ops.packages.form.costHint')" />
           </div>
         </div>
         <p v-if="values.allow_official" class="text-sm text-muted-foreground" aria-live="polite">{{ t('ops.packages.form.summary') }}: <span class="font-medium text-foreground">{{ preview.official }}</span></p>
@@ -226,7 +226,7 @@ const checkRow = 'flex min-h-10 items-center gap-2.5 rounded-md px-1 text-sm'
           <FormInput name="trial_amount" type="number" inputmode="numeric" :label="t('ops.packages.form.duration')" />
           <FormSelect name="trial_unit" :label="t('ops.packages.form.durationUnit')" :options="unitOptions(['hours', 'days'])" />
           <div class="col-span-2 sm:col-span-1">
-            <FormInput name="trial_credits" type="number" inputmode="numeric" :label="t('ops.packages.form.cost')" :description="t('ops.packages.form.trialCostHint')" />
+            <FormInput name="trial_credits" type="number" step="0.01" inputmode="decimal" :label="t('ops.packages.form.cost')" :description="t('ops.packages.form.trialCostHint')" />
           </div>
         </div>
         <p v-if="values.allow_trial" class="text-sm text-muted-foreground" aria-live="polite">{{ t('ops.packages.form.summary') }}: <span class="font-medium text-foreground">{{ preview.trial }}</span></p>

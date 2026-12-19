@@ -247,6 +247,8 @@ export const opsNodesApi = {
 
 export const securityApi = {
   tailscale: () => api<TailscaleStatus>('/security/tailscale'),
+  tailscaleAction: (action: 'install' | 'login', body: { password: string; totp_code: string }) =>
+    api<TailscaleStatus>(`/security/tailscale/${action}`, { body }),
   ips: list<BlockedIp>('/security/blocked-ips'),
   addIp: (body: BlockedIpCreate) => api<BlockedIp>('/security/blocked-ips', { body }),
   removeIp: (id: number) => del(`/security/blocked-ips/${id}`),

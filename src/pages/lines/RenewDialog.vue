@@ -16,6 +16,7 @@ import { useDurationLabel } from './duration'
 import NoCreditsBanner from './NoCreditsBanner.vue'
 import LoadingRegion from '@/components/common/skeletons/LoadingRegion.vue'
 import { Skeleton } from '@/components/ui/skeleton'
+import { roundCredits } from '@/lib/credits'
 
 /** Duration chips, new expiry and cost before one confirm. Two taps from a row. */
 const props = defineProps<{ line: Line | null }>()
@@ -47,10 +48,10 @@ watch(sellable, (list) => {
 const pkg = computed(() => sellable.value.find((p) => String(p.id) === packageId.value))
 
 const isReseller = computed(() => auth.role === 'reseller')
-const cost = computed(() => (pkg.value?.official_credits ?? 0) * periods.value)
+const cost = computed(() => roundCredits((pkg.value?.official_credits ?? 0) * periods.value))
 const balance = computed(() => auth.user?.credits ?? 0)
 const short = computed(() => isReseller.value && cost.value > balance.value)
-const priceOf = (n: number) => (pkg.value?.official_credits ?? 0) * n
+const priceOf = (n: number) => roundCredits((pkg.value?.official_credits ?? 0) * n)
 // Still clickable (the message below says why), but visibly out of reach.
 const tooDear = (n: number) => isReseller.value && priceOf(n) > balance.value
 const newExpiry = computed(() => {

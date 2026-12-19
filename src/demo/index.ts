@@ -112,6 +112,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
       spa_origins: [],
     }),
     '/search': () => ({ lines: [], users: [], streams: [], movies: [], series: [] }),
+    '/security/tailscale': () => ({ helper: true, installed: false, installing: false, connected: false, ips: [], panel_urls: [], you_on_tailscale: false, admin_only: false }),
     '/me': () => JSON.parse(sessionStorage.getItem('bs-demo-user') ?? 'null') as unknown,
   }
   if (fixed[path]) return fixed[path]()
