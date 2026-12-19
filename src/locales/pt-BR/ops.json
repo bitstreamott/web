@@ -1523,7 +1523,9 @@
           "accurate": "mais preciso",
           "best": "o mais capaz"
         },
-        "priceNote": "Preço em dólares por 1 milhão de tokens, entrada / saída."
+        "priceNote": "Preço em dólares por 1 milhão de tokens, entrada / saída.",
+        "toolsModel": "Modelo para tarefas do catálogo",
+        "toolsModelHint": "Usado pelos canais 24/7 com IA, que leem muitos títulos. Vazio usa o modelo acima. Um modelo pequeno e rápido basta."
       },
       "geoip": {
         "title": "Localização por IP",

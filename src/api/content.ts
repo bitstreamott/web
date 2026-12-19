@@ -1,5 +1,7 @@
 import { api, type ListParams } from './client'
 import type {
+  AiChannelPlan,
+  AiChannelRevision,
   AiExplainRequest,
   AiExplanation,
   Bouquet,
@@ -10,6 +12,7 @@ import type {
   CategoryCreate,
   CategoryKind,
   CreatedChannel,
+  CreatedChannelCheck,
   CreatedChannelCreate,
   CreatedChannelItem,
   CreatedChannelPrecheckItem,
@@ -134,6 +137,11 @@ export const createdChannelsApi = {
   ...crud<CreatedChannel, CreatedChannelCreate>('/created-channels'),
   precheck: (items: Pick<CreatedChannelItem, 'movie_id' | 'episode_id'>[], refresh = false) =>
     api<{ items: CreatedChannelPrecheckItem[]; total_duration_ms: number }>('/created-channels/precheck', { body: { items, refresh } }),
+  /** AI proposals: nothing is saved until create or update is called with them. */
+  aiPlan: (requests: string[]) => api<AiChannelPlan>('/created-channels/ai/plan', { body: { requests } }),
+  aiRevise: (id: number, goal: 'fix' | 'new_items' | 'refresh', bad: string[] = []) =>
+    api<AiChannelRevision>('/created-channels/ai/revise', { body: { id, goal, bad } }),
+  verify: (id: number) => api<CreatedChannelCheck>(`/created-channels/${id}/verify`, { method: 'POST' }),
 }
 
 export const moviesApi = {

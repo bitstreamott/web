@@ -4537,6 +4537,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/created-channels/ai/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan 24/7 channels from a list of requests
+         * @description The operator writes one request per channel ("Harry Potter saga", "Friends 24h", "80s action"). The AI turns each into catalog searches the server runs (fixed queries on movies and series by name, genre and years), then picks from the titles found. Refs the server did not offer are dropped. Only names, years, genres and durations go to the model, never file paths or source URLs. Nothing is saved: create the channels with POST /created-channels. Signed in users only (no API keys), one AI task at a time per user, shared AI rate limit. Uses `ai.tools_model` when set.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `ai:use`.
+         */
+        post: operations["aiPlanCreatedChannels"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/created-channels/ai/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose a new item list for a 24/7 channel
+         * @description goal `fix` drops items that do not play (send the refs POST /created-channels/{id}/verify found in `bad`) and replaces them with titles of the same theme. `new_items` adds matching titles the channel does not have. `refresh` proposes a new selection on the same theme. The AI may answer `keep` false when the channel is not worth keeping. Same safety rules as the plan. Nothing is saved: apply with PATCH /created-channels/{id} or delete the channel.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `ai:use`.
+         */
+        post: operations["aiReviseCreatedChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/created-channels/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check which items of a 24/7 channel still play
+         * @description Probes each item on a node (up to 200 per call, the rest come back as `not_checked`) and marks disabled titles. No AI. Signed in users only.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["verifyCreatedChannel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api-keys": {
         parameters: {
             query?: never;
@@ -6751,6 +6817,67 @@ export interface components {
             readonly api_key_hint?: string | null;
             /** @description Override for compatible gateways. Private addresses are refused unless the control runs with BS_FETCH_ALLOW_PRIVATE=1. Loopback and link-local are always refused. */
             base_url?: string | null;
+            /**
+             * @description Model for the catalog tasks (24/7 channels with AI). Empty means the main model. A small, fast model is enough.
+             * @example claude-haiku-5-5
+             */
+            tools_model?: string;
+        };
+        /** @description One item of a proposed 24/7 channel, in the shape POST and PATCH /created-channels take. */
+        AiChannelItem: {
+            /** Format: int64 */
+            movie_id: number | null;
+            /** Format: int64 */
+            episode_id: number | null;
+            title: string;
+            duration_s: number;
+        };
+        AiChannelPlan: {
+            channels: {
+                request: string;
+                /** @description Suggested channel name. */
+                name: string;
+                items: components["schemas"]["AiChannelItem"][];
+                /** Format: int64 */
+                duration_s: number;
+                /** @description Titles the request names that the server does not have. */
+                missing: string[];
+                note: string;
+            }[];
+        };
+        AiChannelRevision: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @description The proposed full list, in play order. */
+            items: components["schemas"]["AiChannelItem"][];
+            /** Format: int64 */
+            duration_s: number;
+            /** @description Refs added (m<id> movie, e<id> episode). */
+            added: string[];
+            /** @description Refs removed. */
+            removed: string[];
+            /** @description False when the AI thinks the channel is not worth keeping. The panel asks before deleting it. */
+            keep: boolean;
+            reason: string;
+        };
+        CreatedChannelCheck: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @description Items that do not play (disabled or failed). */
+            bad: number;
+            items: {
+                ref: string;
+                title: string;
+                /**
+                 * @description Empty when it plays. disabled (title turned off), failed (file cannot be read), not_checked (over 200 probes in one call).
+                 * @enum {string}
+                 */
+                issue: "" | "disabled" | "failed" | "not_checked";
+                /** @description Probe error code when failed. */
+                code?: string;
+            }[];
         };
         /** @description An API key for automation. Acts as its owner, limited to its scopes. */
         ApiKey: {
@@ -22582,6 +22709,125 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    aiPlanCreatedChannels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "requests": [
+                 *         "Harry Potter saga",
+                 *         "Friends 24h"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    requests: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiChannelPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The AI answer could not be read (`ai_bad_answer`). Try again. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    aiReviseCreatedChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: int64 */
+                    id: number;
+                    /** @enum {string} */
+                    goal: "fix" | "new_items" | "refresh";
+                    bad?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiChannelRevision"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The AI answer could not be read (`ai_bad_answer`). Try again. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    verifyCreatedChannel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedChannelCheck"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listApiKeys: {

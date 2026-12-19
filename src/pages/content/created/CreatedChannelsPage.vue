@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlay, CircleStop, Copy, ListVideo, Pencil, Plus, RotateCw, Trash2 } from '@lucide/vue'
+import { CirclePlay, CircleStop, Copy, ListVideo, Pencil, Plus, RotateCw, Sparkles, Trash2 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -15,6 +15,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
+import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
 import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState } from '../shared/lib'
@@ -23,6 +24,7 @@ import { useNodeStats } from '../shared/uptime'
 /** Channels made from a looped list of movies and episodes. */
 const { t } = useI18n()
 const fmt = useFormat()
+const auth = useAuthStore()
 const qc = useQueryClient()
 const { page, perPage, sort, search, filter, params } = useListState(['category_id'] as const)
 const selected = ref<(string | number)[]>([])
@@ -97,6 +99,7 @@ const running = (c: CreatedChannel) => ['running', 'starting', 'fallback'].inclu
 <template>
   <PageHeader :title="t('content.created.title')" :description="t('content.created.subtitle')">
     <template #actions>
+      <Button v-if="auth.can('ai:use')" variant="outline" as-child><RouterLink to="/created-channels/ai"><Sparkles /> {{ t('content.createdAi.cta') }}</RouterLink></Button>
       <Button as-child><RouterLink to="/created-channels/new"><Plus /> {{ t('content.created.add') }}</RouterLink></Button>
     </template>
   </PageHeader>

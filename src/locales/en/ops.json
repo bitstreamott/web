@@ -1523,7 +1523,9 @@
           "accurate": "more accurate",
           "best": "most capable"
         },
-        "priceNote": "Price in US dollars per 1 million tokens, input / output."
+        "priceNote": "Price in US dollars per 1 million tokens, input / output.",
+        "toolsModel": "Model for catalog tasks",
+        "toolsModelHint": "Used by the 24/7 channels with AI, which read many titles. Empty uses the model above. A small, fast model is enough."
       },
       "geoip": {
         "title": "IP location",

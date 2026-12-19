@@ -32,6 +32,7 @@ const detail = (path: string, parent: string, component: () => Promise<unknown>,
 export const contentRoutes: RouteRecordRaw[] = [
   detail('streams/:id(\\d+|new)', 'streams', streamEditor, 'streamEdit'),
   detail('radio/:id(\\d+|new)', 'radio', streamEditor, 'radioEdit'),
+  detail('created-channels/ai', 'createdChannels', () => import('@/pages/content/created/CreatedAiPage.vue'), 'createdChannelsAi'),
   detail('created-channels/:id(\\d+|new)', 'createdChannels', streamEditor, 'createdChannelEdit'),
   detail('movies/:id(\\d+|new)', 'movies', () => import('@/pages/content/vod/MovieEditorPage.vue'), 'movieEdit'),
   detail('series/:id(\\d+|new)', 'series', () => import('@/pages/content/vod/SeriesEditorPage.vue'), 'seriesEdit'),

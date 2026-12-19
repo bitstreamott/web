@@ -22,12 +22,13 @@ const qc = useQueryClient()
 const q = useQuery({ queryKey: ['ai-settings'], queryFn: settingsApi.ai, meta: { silent: true } })
 
 const form = useForm({
-  initialValues: { enabled: false, provider: 'anthropic', model: '', api_key: '', base_url: '' },
+  initialValues: { enabled: false, provider: 'anthropic', model: '', tools_model: '', api_key: '', base_url: '' },
   validationSchema: zodForm(
     z.object({
       enabled: z.boolean(),
       provider: z.enum(['anthropic', 'openai']),
       model: z.string(),
+      tools_model: z.string(),
       api_key: z.string(),
       base_url: z.string().refine((v) => v === '' || /^https?:\/\/\S+$/.test(v), 'ops.settings.v.url'),
     }),
@@ -35,7 +36,7 @@ const form = useForm({
 })
 const fill = (s: AiSettings) =>
   form.resetForm({
-    values: { enabled: s.enabled ?? false, provider: s.provider ?? 'anthropic', model: s.model ?? '', api_key: '', base_url: s.base_url ?? '' },
+    values: { enabled: s.enabled ?? false, provider: s.provider ?? 'anthropic', model: s.model ?? '', tools_model: s.tools_model ?? '', api_key: '', base_url: s.base_url ?? '' },
   })
 watch(() => q.data.value, (s) => s && fill(s), { immediate: true })
 
@@ -74,7 +75,7 @@ const submit = form.handleSubmit((v) => {
     form.setFieldError('api_key', 'ops.settings.ai.keyRequired')
     return
   }
-  const body: AiSettings = { enabled: v.enabled, provider: v.provider, model: v.model, base_url: v.base_url || null }
+  const body: AiSettings = { enabled: v.enabled, provider: v.provider, model: v.model, tools_model: v.tools_model, base_url: v.base_url || null }
   if (v.api_key) body.api_key = v.api_key
   save.mutate(body)
 })
@@ -118,6 +119,7 @@ const submit = form.handleSubmit((v) => {
             </Button>
           </div>
         </div>
+        <FormInput name="tools_model" :label="t('ops.settings.ai.toolsModel')" :description="t('ops.settings.ai.toolsModelHint')" placeholder="claude-haiku-5-5" plain />
         <FormInput
           name="api_key"
           type="password"

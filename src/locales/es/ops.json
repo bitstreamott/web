@@ -1523,7 +1523,9 @@
           "accurate": "más preciso",
           "best": "el más capaz"
         },
-        "priceNote": "Precio en dólares por 1 millón de tokens, entrada / salida."
+        "priceNote": "Precio en dólares por 1 millón de tokens, entrada / salida.",
+        "toolsModel": "Modelo para tareas del catálogo",
+        "toolsModelHint": "Lo usan los canales 24/7 con IA, que leen muchos títulos. Vacío usa el modelo de arriba. Basta un modelo pequeño y rápido."
       },
       "geoip": {
         "title": "Ubicación por IP",
