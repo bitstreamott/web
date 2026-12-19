@@ -35,7 +35,7 @@
     "testing": "Probando, unos 20 segundos",
     "port": {
       "label": "Velocidad del puerto de tu plan (Mb/s), opcional",
-      "hint": "Tu proveedor la muestra en el plan, por ejemplo 1000 para 1 Gb/s. La prueba la usa cuando la prueba de velocidad o la tarjeta de red no la informan.",
+      "hint": "Su proveedor lo muestra en el plan, por ejemplo 1000 para 1 Gb/s. Cuando lo informa, este valor cuenta en lugar de la prueba de velocidad, que puede medir muy por debajo de lo real.",
       "save": "Guardar velocidad del puerto"
     }
   }

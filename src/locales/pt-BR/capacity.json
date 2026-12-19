@@ -35,7 +35,7 @@
     "testing": "Testando, uns 20 segundos",
     "port": {
       "label": "Velocidade da porta do seu plano (Mb/s), opcional",
-      "hint": "O seu provedor mostra isso no plano, por exemplo 1000 para 1 Gb/s. O teste usa esse valor quando o teste de velocidade ou a placa de rede não informam.",
+      "hint": "O seu provedor mostra isso no plano, por exemplo 1000 para 1 Gb/s. Quando você informa, esse valor vale no lugar do teste de velocidade, que pode medir bem abaixo do real.",
       "save": "Salvar velocidade da porta"
     }
   }
