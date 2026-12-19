@@ -12029,6 +12029,18 @@ export interface components {
              * @example 30
              */
             primary_return_healthy_seconds?: number;
+            /**
+             * Format: int32
+             * @description Channels with a warm backup reach viewers this many seconds late, so a switch lands before they run out of picture. A larger value covers sources that send long blocks. Applies at once. Default 4.
+             * @example 4
+             */
+            warm_backup_delay_seconds?: number;
+            /**
+             * Format: int32
+             * @description Shortest pause of new video, in milliseconds, that switches a warm backup channel to its backup. Sources that send in blocks get a longer limit learned from their normal pauses. Default 2000.
+             * @example 2000
+             */
+            warm_backup_min_pause_ms?: number;
             /** @example Bitstream/1.0 */
             default_user_agent?: string;
             /**

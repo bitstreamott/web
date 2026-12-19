@@ -482,6 +482,8 @@ export const settings: Settings = {
     max_concurrent_starts_per_node: 10,
     source_failover_seconds: 10,
     primary_return_healthy_seconds: 120,
+    warm_backup_delay_seconds: 4,
+    warm_backup_min_pause_ms: 2000,
     default_user_agent: 'Bitstream/1.0',
     default_headers: '',
     balance_by: 'connections',

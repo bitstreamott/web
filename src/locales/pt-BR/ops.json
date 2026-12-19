@@ -1434,7 +1434,11 @@
           "vod_max_mbps": "Velocidade máxima por conexão (Mb/s)",
           "vod_max_mbpsHint": "10 Mb/s dá folga para 1080p. Conteúdo 4K precisa de uns 30.",
           "vod_burst_mb": "Começo sem limite (MB)",
-          "vod_burst_mbHint": "Enviado na velocidade máxima para o vídeo abrir e avançar rápido. Cada avanço no vídeo começa de novo."
+          "vod_burst_mbHint": "Enviado na velocidade máxima para o vídeo abrir e avançar rápido. Cada avanço no vídeo começa de novo.",
+          "warm_backup_delay_seconds": "Atraso do backup aquecido (segundos)",
+          "warm_backup_delay_secondsHint": "Canais com backup aquecido chegam aos clientes com esse atraso. Mais tempo cobre fontes que mandam o vídeo em blocos longos. Vale na hora.",
+          "warm_backup_min_pause_ms": "Pausa mínima para trocar (milissegundos)",
+          "warm_backup_min_pause_msHint": "Tempo sem vídeo novo que faz o canal trocar para o backup. Fontes que mandam em blocos usam um limite maior, aprendido do ritmo delas."
         },
         "client_api": {
           "ip_check": "Conferir o IP do cliente (ao vivo)",

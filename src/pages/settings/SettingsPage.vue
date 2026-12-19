@@ -122,6 +122,8 @@ const streaming = computed<SettingsField[]>(() => [
   { key: 'default_idle_timeout_s', kind: 'number' },
   { key: 'source_failover_seconds', kind: 'number' },
   { key: 'primary_return_healthy_seconds', kind: 'number' },
+  { key: 'warm_backup_delay_seconds', kind: 'number' },
+  { key: 'warm_backup_min_pause_ms', kind: 'number' },
   { key: 'ts_buffer_seconds', kind: 'number' },
   { key: 'client_prebuffer_seconds', kind: 'number' },
   { key: 'restreamer_prebuffer_seconds', kind: 'number' },
