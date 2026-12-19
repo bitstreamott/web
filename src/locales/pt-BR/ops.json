@@ -1232,10 +1232,7 @@
       "send": "Mostrar fingerprint",
       "sent": "Fingerprint enviado para {count} conexão. | Fingerprint enviado para {count} conexões.",
       "none": "Ninguém está assistindo um canal ao vivo agora.",
-      "action": "Fingerprint",
-      "pageHint": "Canais ao vivo com gente assistindo agora. Marque um canal para descobrir qual cliente repassa o sinal.",
-      "noViewers": "Ninguém está assistindo um canal ao vivo agora.",
-      "viewers": "{count} pessoa assistindo | {count} pessoas assistindo"
+      "action": "Fingerprint"
     },
     "security": {
       "title": "Segurança",

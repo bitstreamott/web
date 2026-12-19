@@ -1232,10 +1232,7 @@
       "send": "Show fingerprint",
       "sent": "Fingerprint sent to {count} connection. | Fingerprint sent to {count} connections.",
       "none": "Nobody is watching a live channel right now.",
-      "action": "Fingerprint",
-      "pageHint": "Live channels people are watching now. Mark a channel to find which client passes the signal on.",
-      "noViewers": "Nobody is watching a live channel now.",
-      "viewers": "{count} person watching | {count} people watching"
+      "action": "Fingerprint"
     },
     "security": {
       "title": "Security",
