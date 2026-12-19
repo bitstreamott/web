@@ -1,5 +1,5 @@
 import { BASE } from '@/config/base'
-import { createRouter, createWebHistory, type RouteMeta, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory, type LocationQuery, type RouteMeta, type RouteRecordRaw } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { setupApi } from '@/api/setup'
 import type { Role } from '@/api/types'
@@ -169,6 +169,18 @@ router.beforeEach(async (to) => {
   // First time on the dashboard (right after setup): the welcome screen comes first, once.
   if (to.name === 'dashboard' && shouldShowWelcome()) return { name: 'welcome' }
   return true
+})
+
+// Lists keep search, filters, sort and page in the URL. Coming back from one of their detail pages
+// (Back, save, breadcrumb) to the bare list path brings that view back.
+const lastList = new Map<string, LocationQuery>()
+router.beforeEach((to, from) => {
+  if (!from.meta.parent && from.path !== to.path) {
+    if (Object.keys(from.query).length) lastList.set(from.path, from.query)
+    else lastList.delete(from.path)
+  }
+  const saved = lastList.get(to.path)
+  if (from.meta.parent && !to.meta.parent && saved && !Object.keys(to.query).length) return { path: to.path, query: saved, hash: to.hash }
 })
 
 /** Called by the wizard when setup finishes, so the guard stops redirecting to /setup. */
