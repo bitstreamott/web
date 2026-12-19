@@ -63,7 +63,7 @@ const brokenLogos = ref(new Set<string>())
 const fmt = useFormat()
 const qc = useQueryClient()
 
-const { page, perPage, sort, search, filter, params } = useListState(['category_id', 'health', 'node_id', 'mode'] as const)
+const { page, perPage, sort, search, filter, params } = useListState(['category_id', 'health', 'node_id', 'mode'] as const, { sort: '-id' })
 const selected = ref<(string | number)[]>([])
 
 const listKey = computed(() => [QK, 'streams', kind.value, params.value])
@@ -219,6 +219,7 @@ watch(rows, (now) => {
 // replaces "on air" in a fixed-width status, the source sits under each
 // server, and the signal details close the row after the actions.
 const columns = computed<Column[]>(() => [
+  { key: 'id', label: 'ID', sortable: true, mobile: false, class: 'w-16' },
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
   { key: 'uptime', label: t('content.fields.status'), sortable: kind.value === 'live', mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
   { key: 'clients', label: t('content.fields.viewers'), sortable: true, align: 'right', mobile: 'meta' },
@@ -411,6 +412,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         </RouterLink>
       </div>
     </template>
+    <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
     <template #cell-uptime="{ row }">
       <span
         v-if="statusLabel(row)"
