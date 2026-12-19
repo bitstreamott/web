@@ -101,16 +101,17 @@
   --chart-3: oklch(0.58 0.1 225);
   --chart-4: oklch(0.7 0.14 135);
   --chart-5: oklch(0.58 0.15 32);
-  --sidebar: oklch(0.99 0.002 230);
-  --sidebar-foreground: oklch(0.27 calc(0.035 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
-  --sidebar-primary: oklch(0.41 calc(0.088 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
-  --sidebar-primary-foreground: oklch(0.98 0.012 92);
-  --sidebar-accent: oklch(0.955 0.006 230);
-  --sidebar-accent-foreground: oklch(0.23 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
-  --sidebar-border: oklch(0.92 0.007 230);
+  /* Grafite menu in both themes (owner's choice, 2026-12-19): the section colours live in AppSidebar. */
+  --sidebar: #15181a;
+  --sidebar-foreground: #e9ecea;
+  --sidebar-primary: #7fd1a8;
+  --sidebar-primary-foreground: #0f1a14;
+  --sidebar-accent: #1f2427;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2a2f32;
   --highlight: oklch(0.88 calc(0.07 * var(--brand-chroma, 1)) calc(172deg + var(--brand-shift, 0deg)));
   --highlight-foreground: oklch(0.25 calc(0.05 * var(--brand-chroma, 1)) calc(165deg + var(--brand-shift, 0deg)));
-  --sidebar-ring: oklch(0.5 calc(0.11 * var(--brand-chroma, 1)) calc(158deg + var(--brand-shift, 0deg)));
+  --sidebar-ring: #7fd1a8;
 }
 
 .dark,
@@ -146,16 +147,17 @@
   --chart-3: oklch(0.72 0.1 225);
   --chart-4: oklch(0.86 0.12 120);
   --chart-5: oklch(0.7 0.15 32);
-  --sidebar: oklch(0.155 calc(0.02 * var(--brand-chroma, 1)) calc(163deg + var(--brand-shift, 0deg)));
-  --sidebar-foreground: oklch(0.9 0.02 92);
-  --sidebar-primary: oklch(0.8 calc(0.12 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
-  --sidebar-primary-foreground: oklch(0.2 calc(0.04 * var(--brand-chroma, 1)) calc(160deg + var(--brand-shift, 0deg)));
-  --sidebar-accent: oklch(0.235 calc(0.022 * var(--brand-chroma, 1)) calc(162deg + var(--brand-shift, 0deg)));
-  --sidebar-accent-foreground: oklch(0.95 0.02 92);
-  --sidebar-border: oklch(0.95 0.02 92 / 9%);
+  /* Grafite menu in both themes (owner's choice, 2026-12-19): the section colours live in AppSidebar. */
+  --sidebar: #15181a;
+  --sidebar-foreground: #e9ecea;
+  --sidebar-primary: #7fd1a8;
+  --sidebar-primary-foreground: #0f1a14;
+  --sidebar-accent: #1f2427;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #2a2f32;
   --highlight: oklch(0.34 calc(0.06 * var(--brand-chroma, 1)) calc(165deg + var(--brand-shift, 0deg)));
   --highlight-foreground: oklch(0.95 0.02 92);
-  --sidebar-ring: oklch(0.72 calc(0.11 * var(--brand-chroma, 1)) calc(152deg + var(--brand-shift, 0deg)));
+  --sidebar-ring: #7fd1a8;
 }
 
 @layer base {

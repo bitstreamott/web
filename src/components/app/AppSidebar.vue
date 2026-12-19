@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
@@ -16,21 +17,27 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { dashboardApi } from '@/api/ops'
 import { navFor, navLabelKey } from '@/config/navigation'
+import { useFormat } from '@/composables/useFormat'
 
-/** Icon tile colour per menu group: soft tint, coloured icon. Literal classes so Tailwind keeps them. */
-const TILE: Record<string, string> = {
-  overview: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
-  content: 'bg-violet-500/12 text-violet-600 dark:text-violet-400',
-  clients: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
-  resellers: 'bg-amber-500/14 text-amber-600 dark:text-amber-400',
-  servers: 'bg-blue-500/12 text-blue-600 dark:text-blue-400',
-  security: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
-  tools: 'bg-orange-500/12 text-orange-600 dark:text-orange-400',
-  system: 'bg-slate-500/14 text-slate-600 dark:text-slate-300',
-  sales: 'bg-teal-500/12 text-teal-600 dark:text-teal-400',
-  account: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400',
-  modules: 'bg-fuchsia-500/12 text-fuchsia-600 dark:text-fuchsia-400',
+/**
+ * Grafite menu: each section has its own colour, shown on the icon and on the
+ * active item (light tint plus coloured text). Colours are picked to read on the
+ * dark menu in both themes.
+ */
+const TONE: Record<string, string> = {
+  overview: '#f2b84b',
+  content: '#7fd1a8',
+  clients: '#7cc4f2',
+  resellers: '#f4a38a',
+  servers: '#b6d97a',
+  security: '#f59fb0',
+  tools: '#9fb4ff',
+  system: '#c3a6ff',
+  sales: '#7fd1a8',
+  account: '#7cc4f2',
+  modules: '#f3a6d0',
 }
 import { useAuthStore } from '@/stores/auth'
 
@@ -38,6 +45,25 @@ const { t } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
 const { state, isMobile, setOpenMobile, peek } = useSidebar()
+const fmt = useFormat()
+
+// Live numbers on the menu, from the same query as the live strip (shared cache, no extra call).
+const live = useQuery({
+  queryKey: ['stats', 'summary'],
+  queryFn: () => dashboardApi.strip(),
+  refetchInterval: 10_000,
+  staleTime: 5_000,
+  retry: false,
+  meta: { silent: true },
+  enabled: computed(() => auth.can('stats:read')),
+})
+function badge(path: string): { on?: string; bad?: string } {
+  const d = live.data.value
+  if (!d) return {}
+  if (path === '/streams' && d.streams_online != null) return { on: fmt.number(d.streams_online), bad: d.streams_offline ? fmt.number(d.streams_offline) : undefined }
+  if (path === '/connections') return { on: fmt.number(d.connections) }
+  return {}
+}
 
 const allGroups = computed(() => navFor(auth.role, auth.can))
 // Pages that live inside Settings stay routable but are not repeated in the menu.
@@ -57,14 +83,15 @@ const activePath = computed(() => {
 <template>
   <Sidebar collapsible="icon" data-tour="sidebar" :aria-label="t('shell.mainNav')">
     <SidebarHeader class="h-14 justify-center px-3 group-data-[collapsible=icon]:px-2">
-      <RouterLink to="/" class="flex items-center rounded-xl group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none border bg-card px-2.5 py-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)]" :aria-label="t('shell.home')">
+      <RouterLink to="/" class="flex items-center rounded-xl group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none border border-sidebar-border bg-card px-2.5 py-1.5" :aria-label="t('shell.home')">
         <ServiceMark v-if="state === 'collapsed' && !peek && !isMobile" class="size-8" />
         <ServiceLogo v-else size="sm" />
       </RouterLink>
     </SidebarHeader>
     <SidebarContent class="gap-0 pb-4">
-      <SidebarGroup v-for="g in groups" :key="g.id" class="py-1.5">
-        <SidebarGroupLabel class="text-[11px] font-semibold tracking-[0.08em] text-sidebar-foreground/60 uppercase">
+      <SidebarGroup v-for="g in groups" :key="g.id" class="py-1.5" :style="{ '--g': TONE[g.id] ?? TONE.modules }">
+        <SidebarGroupLabel class="gap-2 text-[11.5px] font-semibold text-sidebar-foreground/60">
+          <span class="size-1.5 rounded-[2px] bg-[var(--g)]" aria-hidden="true" />
           {{ t(`navGroup.${g.id}`) }}
         </SidebarGroupLabel>
         <SidebarMenu class="gap-0.5">
@@ -73,7 +100,7 @@ const activePath = computed(() => {
               as-child
               :is-active="activePath === item.path"
               :tooltip="t(navLabelKey(item.name, auth.role))"
-              class="h-10 gap-2.5 rounded-lg px-1.5 font-medium text-sidebar-foreground/85 group-data-[collapsible=icon]:px-0.5 data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-[0_6px_16px_-10px_var(--sidebar-primary)] data-[active=true]:hover:bg-sidebar-primary data-[active=true]:hover:text-sidebar-primary-foreground"
+              class="h-9 gap-2.5 rounded-lg px-2.5 font-medium text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-[color-mix(in_oklab,var(--g)_13%,transparent)] data-[active=true]:font-semibold data-[active=true]:text-[var(--g)] data-[active=true]:hover:bg-[color-mix(in_oklab,var(--g)_18%,transparent)] data-[active=true]:hover:text-[var(--g)]"
             >
               <RouterLink
                 :to="item.path"
@@ -81,16 +108,18 @@ const activePath = computed(() => {
                 :aria-current="activePath === item.path ? 'page' : undefined"
                 @click="isMobile && setOpenMobile(false)"
               >
-                <span
-                  :class="[
-                    'grid size-7 shrink-0 place-items-center rounded-md transition-colors',
-                    activePath === item.path ? 'bg-white/20 text-current' : (TILE[g.id] ?? TILE.modules),
-                  ]"
-                  aria-hidden="true"
-                >
-                  <component :is="item.icon" class="size-4" />
-                </span>
-                <span>{{ t(navLabelKey(item.name, auth.role)) }}</span>
+                <component :is="item.icon" class="size-[18px] shrink-0 text-[var(--g)]" aria-hidden="true" />
+                <span class="flex-1 truncate">{{ t(navLabelKey(item.name, auth.role)) }}</span>
+                <template v-if="badge(item.path).on">
+                  <span
+                    v-if="badge(item.path).bad"
+                    class="rounded-full bg-[#5a1f1a] px-1.5 text-[11px] leading-[18px] font-semibold text-[#ffb4a8] group-data-[collapsible=icon]:hidden"
+                    :title="t('live.offline')"
+                  >{{ badge(item.path).bad }}</span>
+                  <span class="flex items-center gap-1 font-mono text-[11px] text-[#7fd1a8] tabular-nums group-data-[collapsible=icon]:hidden">
+                    <span class="size-1.5 rounded-full bg-[#7fd1a8]" aria-hidden="true" />{{ badge(item.path).on }}
+                  </span>
+                </template>
               </RouterLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
