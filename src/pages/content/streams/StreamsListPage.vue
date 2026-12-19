@@ -153,9 +153,17 @@ const statusLabel = (s: Stream) => {
   const sec = uptime(s)
   return (st === 'online' || st === 'backup') && sec ? `${Math.floor(sec / 3600)}h ${Math.floor((sec % 3600) / 60)}m ${sec % 60}s` : undefined
 }
+/** Restarts in the last 24 h on the node that restarted most. */
+const restarts = (s: Stream) => Math.max(0, ...statsOf(s.id).map((x) => x.restarts_24h ?? 0))
+/** Amber only for a channel that keeps restarting; a backup source alone stays green. */
+const manyRestarts = 7
 function statusTitle(s: Stream) {
   const parts = [t(`status.${healthStatus(s)}`)]
-  if (statusLabel(s)) parts.push(`${t('content.fields.uptime')} ${fmt.duration(uptime(s))}`)
+  if (statusLabel(s)) {
+    parts.push(`${t('content.fields.uptime')} ${fmt.duration(uptime(s))}`)
+    const n = restarts(s)
+    parts.push(t('content.streams.restarts24h', { n }, n))
+  }
   const r = healthReason(s.health)
   if (r) parts.push(r)
   return parts.join('. ')
@@ -409,7 +417,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         :title="statusTitle(row)"
         :class="[
           'inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap tabular-nums',
-          healthStatus(row) === 'backup' ? 'border-warning/30 bg-warning/15 text-warning-foreground dark:text-warning' : 'border-success/25 bg-success/12 text-success',
+          restarts(row) > manyRestarts ? 'border-warning/30 bg-warning/15 text-warning-foreground dark:text-warning' : 'border-success/25 bg-success/12 text-success',
         ]"
       >
         <span aria-hidden="true">{{ statusLabel(row) }}</span>

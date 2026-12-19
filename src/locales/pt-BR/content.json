@@ -171,6 +171,7 @@
       "rating10": "Use uma nota de 0 a 10, com uma casa decimal."
     },
     "streams": {
+      "restarts24h": "Nenhum reinício em 24 h | 1 reinício em 24 h | {n} reinícios em 24 h",
       "title": "Canais ao vivo",
       "subtitle": "Seus canais ao vivo, o status de cada um e onde rodam.",
       "add": "Adicionar canal",

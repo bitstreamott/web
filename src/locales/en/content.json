@@ -171,6 +171,7 @@
       "rating10": "Use a rating from 0 to 10, with one decimal place."
     },
     "streams": {
+      "restarts24h": "No restarts in 24 h | 1 restart in 24 h | {n} restarts in 24 h",
       "title": "Live streams",
       "subtitle": "Your live channels, their status and where they run.",
       "add": "Add channel",
