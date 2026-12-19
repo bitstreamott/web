@@ -7,7 +7,8 @@
     "massEdit": "Mass edit",
     "channelOrder": "Channel order",
     "streamTools": "Stream tools",
-    "quickTools": "Quick tools"
+    "quickTools": "Quick tools",
+    "xuiMigration": "XUI migration"
   },
   "tools": {
     "common": {
@@ -316,6 +317,39 @@
         "body": "Count the channels by state, from what the nodes report right now.",
         "button": "Check now"
       }
+    },
+    "xui": {
+      "subtitle": "Bring resellers from an XUI panel database.",
+      "dbTitle": "XUI database",
+      "dbHint": "The MySQL access of the XUI panel. The password is used for this run only and is not saved.",
+      "host": "Server",
+      "port": "Port",
+      "database": "Database",
+      "user": "MySQL user",
+      "password": "MySQL password",
+      "group": "Reseller group",
+      "groupHint": "The group that receives the migrated resellers. Empty: the Resellers group.",
+      "simulate": "Simulate",
+      "migrate": "Migrate",
+      "howTitle": "How it works",
+      "how1": "Resellers come with their credits (rounded down), email, notes and sub-resellers. Admins are not migrated.",
+      "how2": "Each reseller signs in once with the XUI password and must then choose a new one with at least 10 characters.",
+      "how3": "A username that already exists here is skipped and never changed. Simulate first to see the result without saving.",
+      "result": "Migration result",
+      "resultDry": "Simulation result (nothing was saved)",
+      "n": {
+        "found": "Found in XUI",
+        "created": "Resellers created",
+        "admins_skipped": "Admins skipped",
+        "credits": "Credits brought"
+      },
+      "skipped": "{n} skipped | {n} skipped",
+      "reason": {
+        "exists": "already exists",
+        "invalid_username": "invalid username",
+        "unknown_password_format": "unknown password format"
+      },
+      "groupDefault": "Resellers (default)"
     }
   }
 }

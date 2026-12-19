@@ -36,6 +36,7 @@ const pages: Record<string, () => Promise<unknown>> = {
   channelOrder: () => import('@/pages/tools/ChannelOrderPage.vue'),
   streamTools: () => import('@/pages/tools/StreamToolsPage.vue'),
   quickTools: () => import('@/pages/tools/QuickToolsPage.vue'),
+  xuiMigration: () => import('@/pages/tools/XuiMigrationPage.vue'),
 }
 
 /** Loading shape per nav page, for pages that are not a table. */
@@ -69,6 +70,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [{ path: '', name, component, meta: { public: true } }],
   })),
+  {
+    path: '/password-required',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [{ path: '', name: 'passwordRequired', component: () => import('@/pages/auth/PasswordRequiredPage.vue') }],
+  },
   {
     path: '/2fa-required',
     component: () => import('@/layouts/AuthLayout.vue'),
@@ -136,6 +142,10 @@ router.beforeEach(async (to) => {
     return true
   }
   if (!auth.isAuthenticated) return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  // Forced new password (XUI migration, short legacy password): checked before 2FA, like the server.
+  if (auth.user?.password_change_required && to.name !== 'passwordRequired')
+    return { name: 'passwordRequired', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  if (!auth.user?.password_change_required && to.name === 'passwordRequired') return { path: '/' }
   // Forced 2FA: the server refuses everything else until it is on, so there is nowhere else to go.
   if (auth.user?.totp_required && to.name !== 'twofaRequired')
     return { name: 'twofaRequired', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }

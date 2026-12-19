@@ -69,6 +69,7 @@ type AuthMessage = { type: 'ask' } | { type: 'token'; data: TokenResponse }
 let onSessionExpired: () => void = () => {}
 let onTokenRefreshed: (t: TokenResponse) => void = () => {}
 let onTwoFactorRequired: () => void = () => {}
+let onPasswordRequired: () => void = () => {}
 
 export function setAccessToken(token: string | null) {
   accessToken = token
@@ -131,10 +132,13 @@ export function configureSession(handlers: {
   onRefreshed: (t: TokenResponse) => void
   /** 403 2fa_enrollment_required: the account must turn on 2FA before anything else works. */
   onTwoFactorRequired: () => void
+  /** 403 password_change_required: the account must choose a new password first. */
+  onPasswordRequired: () => void
 }) {
   onSessionExpired = handlers.onExpired
   onTokenRefreshed = handlers.onRefreshed
   onTwoFactorRequired = handlers.onTwoFactorRequired
+  onPasswordRequired = handlers.onPasswordRequired
 }
 
 function buildUrl(path: string, query?: Query): string {
@@ -251,6 +255,7 @@ export async function api<T = unknown>(path: string, opts: RequestOptions = {}):
   if (!res.ok) {
     const err = await toApiError(res)
     if (err.code === '2fa_enrollment_required') onTwoFactorRequired()
+    if (err.code === 'password_change_required') onPasswordRequired()
     throw err
   }
   if (res.status === 204) return undefined as T

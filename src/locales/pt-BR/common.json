@@ -255,6 +255,10 @@
       "body": "O dono do painel exige isso para {user}. Você pode usar o painel assim que ativar.",
       "apps": "Você precisa de um app autenticador no celular, como Google Authenticator, Microsoft Authenticator ou Aegis.",
       "signOut": "Sair"
+    },
+    "passwordRequired": {
+      "title": "Escolha uma nova senha",
+      "body": "{user} precisa escolher uma nova senha antes de usar o painel. Use pelo menos 10 caracteres."
     }
   },
   "validation": {

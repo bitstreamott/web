@@ -10015,11 +10015,13 @@ export interface components {
             credits: number;
             /** @example true */
             totp_enabled: boolean;
+            /** @description Two-step sign-in is required (group `require_2fa`, or an admin with `security.require_2fa_admins`) but not turned on. Until it is, every call except `GET /me`, `/auth/logout`, `/auth/refresh`, `/auth/2fa/enroll` and `/auth/2fa/verify` answers `403 2fa_enrollment_required`. The SPA should send the user to the 2FA setup screen. */
+            totp_required?: boolean;
             /**
-             * @description Two-step sign-in is required (group `require_2fa`, or an admin with `security.require_2fa_admins`) but not turned on. Until it is, every call except `GET /me`, `/auth/logout`, `/auth/refresh`, `/auth/2fa/enroll` and `/auth/2fa/verify` answers `403 2fa_enrollment_required`. The SPA should send the user to the 2FA setup screen.
+             * @description The account must choose a new password first (migrated from XUI, or created by the legacy API with a password shorter than 10 characters). Until it does, every call except `GET /me`, `POST /me/password`, `/auth/logout` and `/auth/refresh` answers `403 password_change_required`. Checked before `totp_required`.
              * @example false
              */
-            totp_required?: boolean;
+            password_change_required?: boolean;
             /**
              * @example en
              * @enum {string}
@@ -13707,7 +13709,7 @@ export interface components {
             readonly updated_at: string;
             /** @example reseller_ana */
             username: string;
-            /** @description Write only. Minimum 10 characters. */
+            /** @description Write only. Minimum 10 characters. The legacy XUI API accepts shorter ones (at least the group minimum); the account then must choose a new password at its first panel sign in. */
             password: string;
             /**
              * Format: email
@@ -13777,7 +13779,7 @@ export interface components {
         UserCreate: {
             /** @example reseller_ana */
             username: string;
-            /** @description Write only. Minimum 10 characters. */
+            /** @description Write only. Minimum 10 characters. The legacy XUI API accepts shorter ones (at least the group minimum); the account then must choose a new password at its first panel sign in. */
             password: string;
             /**
              * Format: email
@@ -13962,7 +13964,7 @@ export interface components {
         UserUpdate: {
             /** @example reseller_ana */
             username?: string;
-            /** @description Write only. Minimum 10 characters. */
+            /** @description Write only. Minimum 10 characters. The legacy XUI API accepts shorter ones (at least the group minimum); the account then must choose a new password at its first panel sign in. */
             password?: string;
             /**
              * Format: email
@@ -14000,7 +14002,7 @@ export interface components {
              */
             notes?: string;
         };
-        /** @description Migrate from the MySQL database of an Xtream compatible panel. Reseller passwords cannot be migrated (different hashing); resellers get a reset link. */
+        /** @description Migrate from the MySQL database of an XUI panel. Runs inside the request and answers the finished job. Available today: `users` (resellers; admins are skipped, existing usernames are skipped and never changed, credits are rounded down, sub-resellers keep their owner). Resellers keep their XUI password for one sign in and must then choose a new one (`Me.password_change_required`). Other include items are listed in `result.not_available`; with only those the job fails and nothing changes. The result is `{users: {found, created, admins_skipped, skipped: [{username, reason}], credits, group_id, sample}}`; reason is `exists`, `invalid_username` or `unknown_password_format`. */
         PanelImportRequest: {
             /** @example 10.0.0.5 */
             host: string;
@@ -14013,7 +14015,7 @@ export interface components {
             database: string;
             /** @example readonly */
             username: string;
-            /** @description Kept encrypted only for the job lifetime. */
+            /** @description Used for this request only, never stored. */
             password: string;
             /**
              * @example [
@@ -14031,8 +14033,16 @@ export interface components {
              * @default true
              */
             keep_ids: boolean;
-            /** @default false */
+            /**
+             * @description Read and check everything, then roll back. The result shows what would be created.
+             * @default false
+             */
             dry_run: boolean;
+            /**
+             * Format: int64
+             * @description Reseller group for the migrated resellers. Default the group named Resellers, else the first reseller group.
+             */
+            group_id?: number;
         };
         ModuleFilterHook: {
             /** @enum {string} */
@@ -14204,7 +14214,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Authenticated, but the role, group permission, API key scope or IP allowlist does not allow this call, or the target is outside your reseller tree. `2fa_enrollment_required` means the account must turn on two-step sign-in first (see `Me.totp_required`). */
+        /** @description Authenticated, but the role, group permission, API key scope or IP allowlist does not allow this call, or the target is outside your reseller tree. `2fa_enrollment_required` means the account must turn on two-step sign-in first (see `Me.totp_required`). `password_change_required` means it must choose a new password first (see `Me.password_change_required`). */
         Forbidden: {
             headers: {
                 [name: string]: unknown;

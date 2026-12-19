@@ -7,7 +7,8 @@
     "massEdit": "Edición masiva",
     "channelOrder": "Orden de canales",
     "streamTools": "Herramientas de streams",
-    "quickTools": "Herramientas rápidas"
+    "quickTools": "Herramientas rápidas",
+    "xuiMigration": "Migrar desde XUI"
   },
   "tools": {
     "common": {
@@ -316,6 +317,39 @@
         "body": "Cuenta los canales por estado, con lo que informan los nodos ahora.",
         "button": "Ver ahora"
       }
+    },
+    "xui": {
+      "subtitle": "Traiga los revendedores de la base de un panel XUI.",
+      "dbTitle": "Base de XUI",
+      "dbHint": "El acceso MySQL del panel XUI. La contraseña se usa solo en esta ejecución y no se guarda.",
+      "host": "Servidor",
+      "port": "Puerto",
+      "database": "Base",
+      "user": "Usuario MySQL",
+      "password": "Contraseña MySQL",
+      "group": "Grupo de reventa",
+      "groupHint": "El grupo que recibe los revendedores migrados. Vacío: el grupo Revendedores.",
+      "simulate": "Simular",
+      "migrate": "Migrar",
+      "howTitle": "Cómo funciona",
+      "how1": "Los revendedores llegan con sus créditos (redondeados hacia abajo), email, notas y subrevendedores. Los admins no se migran.",
+      "how2": "Cada revendedor entra una vez con la contraseña de XUI y debe elegir una nueva, de al menos 10 caracteres.",
+      "how3": "Un usuario que ya existe aquí se omite y no se cambia. Simule antes para ver el resultado sin guardar.",
+      "result": "Resultado de la migración",
+      "resultDry": "Resultado de la simulación (no se guardó nada)",
+      "n": {
+        "found": "Encontrados en XUI",
+        "created": "Revendedores creados",
+        "admins_skipped": "Admins omitidos",
+        "credits": "Créditos traídos"
+      },
+      "skipped": "{n} omitido | {n} omitidos",
+      "reason": {
+        "exists": "ya existe",
+        "invalid_username": "usuario no válido",
+        "unknown_password_format": "contraseña en formato desconocido"
+      },
+      "groupDefault": "Revendedores (predeterminado)"
     }
   }
 }

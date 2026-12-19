@@ -28,6 +28,7 @@ import type {
   SyncAddedItem,
   LogEntry,
   M3uImportRequest,
+  PanelImportRequest,
   Movie,
   MovieBulkAction,
   MovieCreate,
@@ -195,6 +196,8 @@ export const epgApi = {
 
 export const importsApi = {
   m3u: (body: M3uImportRequest) => api<Job>('/imports/m3u', { body }),
+  /** XUI migration; runs inside the request and returns the finished job. */
+  panel: (body: PanelImportRequest) => api<Job>('/imports/panel', { body }),
   get: (id: number) => api<Job>(`/imports/${id}`),
   list: list<Job>('/imports'),
   cancel: (id: number) => api<Job>(`/imports/${id}/cancel`, { method: 'POST' }),

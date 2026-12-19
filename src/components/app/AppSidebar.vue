@@ -83,7 +83,7 @@ const activePath = computed(() => {
 <template>
   <Sidebar collapsible="icon" data-tour="sidebar" :aria-label="t('shell.mainNav')">
     <SidebarHeader class="h-14 justify-center px-3 group-data-[collapsible=icon]:px-2">
-      <RouterLink to="/" class="flex items-center rounded-xl group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none border border-sidebar-border bg-card px-2.5 py-1.5" :aria-label="t('shell.home')">
+      <RouterLink to="/" class="flex items-center rounded-xl px-1.5 py-1.5 group-data-[collapsible=icon]:p-0 [&_.text-foreground]:text-sidebar-foreground" :aria-label="t('shell.home')">
         <ServiceMark v-if="state === 'collapsed' && !peek && !isMobile" class="size-8" />
         <ServiceLogo v-else size="sm" />
       </RouterLink>

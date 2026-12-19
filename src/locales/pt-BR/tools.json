@@ -7,7 +7,8 @@
     "massEdit": "Edição em massa",
     "channelOrder": "Ordem dos canais",
     "streamTools": "Ferramentas de streams",
-    "quickTools": "Ferramentas rápidas"
+    "quickTools": "Ferramentas rápidas",
+    "xuiMigration": "Migrar do XUI"
   },
   "tools": {
     "common": {
@@ -316,6 +317,39 @@
         "body": "Conta os canais por estado, com o que os servidores informam agora.",
         "button": "Ver agora"
       }
+    },
+    "xui": {
+      "subtitle": "Traga os revendedores do banco de um painel XUI.",
+      "dbTitle": "Banco do XUI",
+      "dbHint": "O acesso MySQL do painel XUI. A senha é usada só nesta execução e não fica salva.",
+      "host": "Servidor",
+      "port": "Porta",
+      "database": "Banco",
+      "user": "Usuário MySQL",
+      "password": "Senha MySQL",
+      "group": "Grupo de revenda",
+      "groupHint": "O grupo que recebe os revendedores migrados. Vazio: o grupo Revendedores.",
+      "simulate": "Simular",
+      "migrate": "Migrar",
+      "howTitle": "Como funciona",
+      "how1": "Os revendedores vêm com os créditos (arredondados para baixo), email, observações e sub-revendas. Admins não são migrados.",
+      "how2": "Cada revendedor entra uma vez com a senha do XUI e precisa escolher uma nova, com pelo menos 10 caracteres.",
+      "how3": "Um usuário que já existe aqui é pulado e não é alterado. Simule antes para ver o resultado sem salvar.",
+      "result": "Resultado da migração",
+      "resultDry": "Resultado da simulação (nada foi salvo)",
+      "n": {
+        "found": "Encontrados no XUI",
+        "created": "Revendedores criados",
+        "admins_skipped": "Admins pulados",
+        "credits": "Créditos trazidos"
+      },
+      "skipped": "{n} pulado | {n} pulados",
+      "reason": {
+        "exists": "já existe",
+        "invalid_username": "usuário inválido",
+        "unknown_password_format": "senha em formato desconhecido"
+      },
+      "groupDefault": "Revendedores (padrão)"
     }
   }
 }

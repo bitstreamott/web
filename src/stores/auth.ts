@@ -66,6 +66,11 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = { ...user.value, totp_required: true }
       void router.push({ name: 'twofaRequired', query: { redirect: router.currentRoute.value.fullPath } })
     },
+    onPasswordRequired: () => {
+      if (!user.value || user.value.password_change_required) return
+      user.value = { ...user.value, password_change_required: true }
+      void router.push({ name: 'passwordRequired', query: { redirect: router.currentRoute.value.fullPath } })
+    },
   })
 
   /** Called once by the router before the first navigation: restores the session from the refresh cookie. */

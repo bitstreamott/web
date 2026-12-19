@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { msg, zodForm } from '@/lib/zod-form'
 
 const { t } = useI18n()
+const emit = defineEmits<{ done: [] }>()
 const form = useForm({
   initialValues: { current: '', next: '', repeat: '' },
   validationSchema: zodForm(
@@ -38,6 +39,7 @@ const save = useMutation({
   onSuccess: () => {
     form.resetForm()
     toast.success(t('ops.profile.password.changed'))
+    emit('done')
   },
   onError: (e) => {
     const fields = e instanceof ApiError ? ((e.details as { fields?: Record<string, string> } | undefined)?.fields ?? {}) : {}

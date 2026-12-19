@@ -255,6 +255,10 @@
       "body": "The panel owner requires it for {user}. You can use the panel as soon as it is on.",
       "apps": "You need an authenticator app on your phone, like Google Authenticator, Microsoft Authenticator or Aegis.",
       "signOut": "Sign out"
+    },
+    "passwordRequired": {
+      "title": "Choose a new password",
+      "body": "{user} must choose a new password before using the panel. Use at least 10 characters."
     }
   },
   "validation": {
