@@ -1513,7 +1513,16 @@
         "baseUrl": "Custom address",
         "baseUrlHint": "Only for compatible gateways. Leave empty to use the provider directly.",
         "privacy": "We send only stats and log lines about the thing you ask about. Client passwords, source credentials and client IPs are removed first.",
-        "keyRequired": "You changed the provider or the address. Enter the API key again so the saved one is not sent to a new place."
+        "keyRequired": "You changed the provider or the address. Enter the API key again so the saved one is not sent to a new place.",
+        "suggested": "Suggested:",
+        "modelTags": {
+          "balanced": "balanced",
+          "lower": "lower cost",
+          "cheap": "cheapest",
+          "accurate": "more accurate",
+          "best": "most capable"
+        },
+        "priceNote": "Price in US dollars per 1 million tokens, input / output."
       },
       "geoip": {
         "title": "IP location",

@@ -1513,7 +1513,16 @@
         "baseUrl": "Dirección personalizada",
         "baseUrlHint": "Solo para gateways compatibles. Déjalo vacío para usar el proveedor directo.",
         "privacy": "Solo enviamos estadísticas y líneas de log de lo que preguntas. Las contraseñas de clientes, credenciales de fuentes e IPs de clientes se quitan antes.",
-        "keyRequired": "Cambiaste el proveedor o la dirección. Escribe la clave de API otra vez para que la guardada no vaya a otro lugar."
+        "keyRequired": "Cambiaste el proveedor o la dirección. Escribe la clave de API otra vez para que la guardada no vaya a otro lugar.",
+        "suggested": "Sugerencias:",
+        "modelTags": {
+          "balanced": "equilibrado",
+          "lower": "costo menor",
+          "cheap": "más barato",
+          "accurate": "más preciso",
+          "best": "el más capaz"
+        },
+        "priceNote": "Precio en dólares por 1 millón de tokens, entrada / salida."
       },
       "geoip": {
         "title": "Ubicación por IP",

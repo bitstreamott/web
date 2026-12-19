@@ -376,7 +376,8 @@
     "import_running": "Outra importação ainda está rodando. Espere ela terminar ou cancele.",
     "cloudflare_zone_refused": "A Cloudflare não aceitou adicionar este domínio. Confira se o nome está certo e se ele já não está em outra conta.",
     "sync_kind_taken": "Outra fonte ativa já copia um desses tipos.",
-    "source_unreachable": "Não foi possível ler a fonte."
+    "source_unreachable": "Não foi possível ler a fonte.",
+    "ai_request_rejected": "O provedor de IA recusou o teste. Confira o nome do modelo e o endereço da API."
   },
   "toast": {
     "copied": "Copiado. É só colar."

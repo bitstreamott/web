@@ -4392,7 +4392,7 @@ export interface paths {
         head?: never;
         /**
          * Update AI provider settings
-         * @description The key is tested with a tiny request before saving.
+         * @description The key is tested with a tiny request before saving. When the provider refuses that request for another reason than the key (an unknown model, a wrong URL), the answer is `422 ai_request_rejected` with the provider's message.
          *
          *     Roles: `admin`. API key scopes: `settings:write`.
          */
@@ -21882,6 +21882,15 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            /** @description The provider refused the test request (`ai_request_rejected`); the message says why. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
         };
     };

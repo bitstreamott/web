@@ -53,6 +53,22 @@ const keyRequired = computed(() => {
   if (!s?.api_key_set) return false
   return form.values.provider !== (s.provider ?? 'anthropic') || (form.values.base_url || '') !== (s.base_url ?? '')
 })
+// Suggested models per provider (Dec 2026), price in USD per 1M tokens in / out. First is the pick. Click fills the field.
+const suggestions = computed(() =>
+  form.values.provider === 'openai'
+    ? [
+        { id: 'gpt-6.2-sol', tag: 'balanced', price: '$2 / $10' },
+        { id: 'gpt-6.1-terra', tag: 'lower', price: '$1 / $5' },
+        { id: 'gpt-6-luna', tag: 'cheap', price: '$0.10 / $0.50' },
+        { id: 'gpt-6.3-astra', tag: 'best', price: '$8 / $40' },
+      ]
+    : [
+        { id: 'claude-sonnet-5-5', tag: 'balanced', price: '$2 / $10' },
+        { id: 'claude-opus-5-5', tag: 'accurate', price: '$4 / $20' },
+        { id: 'claude-haiku-5-5', tag: 'cheap', price: '$0.10 / $0.50' },
+        { id: 'claude-fable-5-2', tag: 'best', price: '$8 / $40' },
+      ],
+)
 const submit = form.handleSubmit((v) => {
   if (keyRequired.value && !v.api_key) {
     form.setFieldError('api_key', 'ops.settings.ai.keyRequired')
@@ -83,7 +99,25 @@ const submit = form.handleSubmit((v) => {
             { value: 'openai', label: 'OpenAI' },
           ]"
         />
-        <FormInput name="model" :label="t('ops.settings.ai.model')" :placeholder="form.values.provider === 'openai' ? 'gpt-4.1' : 'claude-sonnet-4-5'" plain />
+        <div class="flex flex-col gap-2">
+          <FormInput name="model" :label="t('ops.settings.ai.model')" :placeholder="suggestions[0]!.id" plain />
+          <div class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span>{{ t('ops.settings.ai.suggested') }}</span>
+            <span class="w-full">{{ t('ops.settings.ai.priceNote') }}</span>
+            <Button
+              v-for="m in suggestions"
+              :key="m.id"
+              type="button"
+              size="sm"
+              :variant="form.values.model === m.id ? 'secondary' : 'outline'"
+              class="h-7 px-2 text-xs"
+              :aria-pressed="form.values.model === m.id"
+              @click="form.setFieldValue('model', m.id)"
+            >
+              <span class="font-mono">{{ m.id }}</span> · {{ t(`ops.settings.ai.modelTags.${m.tag}`) }} · <span class="tabular-nums">{{ m.price }}</span>
+            </Button>
+          </div>
+        </div>
         <FormInput
           name="api_key"
           type="password"
