@@ -88,11 +88,13 @@ const nodes = useNodes()
  * summary, so this reads /nodes/{id}/streams once per node.
  * ponytail: one call per node every 7 s, fine for tens of nodes. Ask the API for these fields on /streams if it grows.
  */
+// Only the rows on screen: a node can carry more channels than one page of this call.
+const rowIds = computed(() => rows.value.map((s) => s.id))
 const nodeStats = useQuery({
-  queryKey: [QK, 'node-streams'],
+  queryKey: [QK, 'node-streams', rowIds],
   queryFn: async () => {
     const all = nodes.data.value ?? []
-    const per = await Promise.all(all.map((n) => nodesApi.streams(n.id).catch(() => [])))
+    const per = await Promise.all(all.map((n) => nodesApi.streams(n.id, rowIds.value).catch(() => [])))
     const map = new Map<number, (StreamNodeStats & { node_name: string })[]>()
     per.forEach((items, i) => {
       for (const it of items) {
@@ -104,7 +106,8 @@ const nodeStats = useQuery({
     })
     return map
   },
-  enabled: computed(() => (nodes.data.value?.length ?? 0) > 0),
+  enabled: computed(() => (nodes.data.value?.length ?? 0) > 0 && rowIds.value.length > 0),
+  placeholderData: keepPreviousData,
   refetchInterval: 7000,
   meta: { silent: true },
 })
@@ -216,8 +219,8 @@ const columns = computed<Column[]>(() => [
 ])
 
 const healthOptions = computed(() => [
-  { value: 'green', label: t('content.health.green') },
-  { value: 'yellow', label: t('content.health.yellow') },
+  { value: 'live', label: t('content.health.live') },
+  { value: 'backup', label: t('content.health.backup') },
   { value: 'red', label: t('content.health.red') },
   { value: 'grey', label: t('content.health.grey') },
 ])

@@ -55,7 +55,7 @@ const items = computed<Item[]>(() => {
   const on = d.streams_online ?? 0
   const off = d.streams_offline ?? 0
   out.push(
-    { key: 'on', icon: MonitorPlay, value: on, label: t('live.online'), to: { path: '/streams', query: { health: 'green' } }, format: count, tone: on > 0 ? 'ok' : undefined },
+    { key: 'on', icon: MonitorPlay, value: on, label: t('live.online'), to: { path: '/streams', query: { health: 'live' } }, format: count, tone: on > 0 ? 'ok' : undefined },
     { key: 'off', icon: MonitorOff, value: off, label: t('live.offline'), to: { path: '/streams', query: { health: 'red' } }, format: count, tone: off > 0 ? 'bad' : undefined },
   )
   if (d.bandwidth) {

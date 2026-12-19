@@ -206,7 +206,8 @@ export const syncApi = {
 
 export const nodesApi = {
   all: () => api<Paged<Node>>('/nodes', { query: { per_page: 500 } }).then((r) => r.data),
-  streams: (id: number) => api<Paged<NodeStream>>(`/nodes/${id}/streams`, { query: { per_page: 500 } }).then((r) => r.data),
+  streams: (id: number, streamIds: number[]) =>
+    api<Paged<NodeStream>>(`/nodes/${id}/streams`, { query: { per_page: 500, stream_ids: streamIds.join(',') } }).then((r) => r.data),
 }
 
 export const systemApi = {

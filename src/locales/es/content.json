@@ -66,6 +66,8 @@
       "disabled": "Desactivado"
     },
     "health": {
+      "live": "Al aire",
+      "backup": "Usando respaldo",
       "green": "En línea",
       "yellow": "Atención",
       "red": "Sin conexión o con error",

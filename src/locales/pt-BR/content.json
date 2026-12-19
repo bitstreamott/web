@@ -66,6 +66,8 @@
       "disabled": "Desativado"
     },
     "health": {
+      "live": "No ar",
+      "backup": "Usando reserva",
       "green": "No ar",
       "yellow": "Atenção",
       "red": "Fora do ar ou com erro",

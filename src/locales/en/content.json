@@ -66,6 +66,8 @@
       "disabled": "Disabled"
     },
     "health": {
+      "live": "On air",
+      "backup": "On a backup source",
       "green": "Online",
       "yellow": "Warning",
       "red": "Offline or error",

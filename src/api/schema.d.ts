@@ -16226,8 +16226,8 @@ export interface operations {
                 bouquet_id?: components["parameters"]["BouquetIdQ"];
                 /** @description Only the sub channels of this stream. */
                 parent_id?: number;
-                /** @description Filter by health color. */
-                health?: "green" | "yellow" | "red" | "grey";
+                /** @description Filter by health color. `live` is on air from any source (the summary's online count). `backup` is on air from a backup source. */
+                health?: "live" | "backup" | "green" | "yellow" | "red" | "grey";
                 mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
                 /** @description `mapped` or `unmapped`. */
                 epg?: "mapped" | "unmapped";
@@ -19173,6 +19173,8 @@ export interface operations {
                 page?: components["parameters"]["Page"];
                 /** @description Items per page. Maximum 500. */
                 per_page?: components["parameters"]["PerPage"];
+                /** @description Only these channels, comma separated (up to 500). */
+                stream_ids?: string;
                 state?: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen";
             };
             header?: never;

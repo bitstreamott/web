@@ -32,7 +32,7 @@ const collections: Record<string, readonly object[]> = {
 }
 
 function matches(row: Row, key: string, v: unknown): boolean {
-  if (key === 'health') return (row.health as Row | undefined)?.color === v
+  if (key === 'health') { const h = row.health as Row | undefined; return v === 'live' ? h?.state === 'running' || h?.state === 'fallback' : v === 'backup' ? h?.state === 'fallback' : h?.color === v }
   if (key === 'status' && v === 'online') return Number(row.active_connections) > 0
   if (key === 'status' && v === 'trial') return row.is_trial === true
   if (key === 'exp_after') return str(row.exp_date) >= String(v)
