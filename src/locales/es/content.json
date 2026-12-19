@@ -1109,7 +1109,7 @@
     },
     "hotStandby": {
       "label": "Mantener un respaldo listo",
-      "hint": "Toma dos fuentes al mismo tiempo. Si la que está al aire se detiene, el canal cambia a la otra al instante, sin esperar. Usa el doble de conexiones del proveedor y el doble de ancho de banda de entrada.",
+      "hint": "Toma dos fuentes al mismo tiempo. Si la que está al aire se detiene, el canal cambia a la otra al instante, sin esperar. Usa el doble de conexiones del proveedor y el doble de ancho de banda de entrada. El canal queda siempre encendido y llega a los clientes con 4 segundos de retraso, para que el cambio ocurra sin congelarse.",
       "needTwo": "Necesita al menos dos fuentes.",
       "schedule": "Horarios",
       "scheduleHint": "Elija los días y horarios en que la segunda fuente queda encendida. Fuera de ellos, el canal usa una sola fuente. La hora es la zona horaria del panel.",

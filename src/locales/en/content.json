@@ -1109,7 +1109,7 @@
     },
     "hotStandby": {
       "label": "Keep a warm backup",
-      "hint": "Pulls two sources at the same time. If the one on air stops, the channel switches to the other at once, without waiting. Uses twice the provider connections and twice the input bandwidth.",
+      "hint": "Pulls two sources at the same time. If the one on air stops, the channel switches to the other at once, without waiting. Uses twice the provider connections and twice the input bandwidth. The channel stays on all the time and reaches viewers 4 seconds late, so the switch happens without a freeze.",
       "needTwo": "Needs at least two sources.",
       "schedule": "Hours",
       "scheduleHint": "Choose the days and hours when the second source stays on. Outside them, the channel uses one source. Times use the panel timezone.",

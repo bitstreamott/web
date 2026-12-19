@@ -12519,7 +12519,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;
@@ -12723,7 +12723,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;
@@ -13104,7 +13104,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;
