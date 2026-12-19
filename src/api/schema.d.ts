@@ -12031,7 +12031,7 @@ export interface components {
             primary_return_healthy_seconds?: number;
             /**
              * Format: int32
-             * @description Channels with a warm backup reach viewers this many seconds late, so a switch lands before they run out of picture. A larger value covers sources that send long blocks. Applies at once. Default 4.
+             * @description Channels with a warm backup reach viewers this many seconds late, so a switch lands before they run out of picture. A larger value covers sources that send long blocks. Applies at once. Default 8.
              * @example 4
              */
             warm_backup_delay_seconds?: number;
@@ -12531,7 +12531,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it late by streaming.warm_backup_delay_seconds (default 8), so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;
@@ -12735,7 +12735,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it late by streaming.warm_backup_delay_seconds (default 8), so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;
@@ -13116,7 +13116,7 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
-             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it 4 seconds late, so a switch lands before they run out of picture. Default false.
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. The channel then runs all the time (on_demand is ignored) and viewers get it late by streaming.warm_backup_delay_seconds (default 8), so a switch lands before they run out of picture. Default false.
              * @example false
              */
             hot_standby?: boolean;

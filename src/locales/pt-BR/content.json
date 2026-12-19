@@ -1109,7 +1109,7 @@
     },
     "hotStandby": {
       "label": "Aquecer canal de backup",
-      "hint": "Puxa duas fontes ao mesmo tempo. Se a que está no ar parar, o canal troca na hora para a outra, sem esperar. Usa o dobro de conexões no provedor e o dobro de banda de entrada. O canal fica sempre ligado e chega aos clientes com 4 segundos de atraso, para a troca acontecer sem travar.",
+      "hint": "Puxa duas fontes ao mesmo tempo. Se a que está no ar parar, o canal troca na hora para a outra, sem esperar. Usa o dobro de conexões no provedor e o dobro de banda de entrada. O canal fica sempre ligado e chega aos clientes com alguns segundos de atraso (8 por padrão, em Configurações > Padrões de entrega), para a troca acontecer sem travar.",
       "needTwo": "Precisa de pelo menos duas fontes.",
       "schedule": "Horários",
       "scheduleHint": "Escolha os dias e horários em que a segunda fonte fica ligada. Fora deles, o canal usa uma fonte só. O horário é o fuso do painel.",
