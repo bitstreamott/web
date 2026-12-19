@@ -147,8 +147,6 @@
       "deleted": "{name} excluído.",
       "fixErrors": "Alguns campos precisam de ajuste. Confira o formulário.",
       "notSavedYet": "Ainda não salvo.",
-      "restartTitle": "Salvar vai reiniciar o canal",
-      "restartBody": "Você mudou o que o canal toca (fontes, modo ou flags). Quem está assistindo perde a imagem por alguns segundos enquanto ele reinicia.",
       "adultHint": "Fica oculto para clientes sem acesso a conteúdo adulto, mesmo se a categoria não for adulta.",
       "internalNotes": "Observações internas"
     },

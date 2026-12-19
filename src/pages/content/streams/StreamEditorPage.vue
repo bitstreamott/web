@@ -198,13 +198,6 @@ const liveStats = useQuery({
 })
 const headerStream = computed(() => (stream.value && liveStats.data.value ? { ...stream.value, health: liveStats.data.value.health } : stream.value))
 
-/** What the node plays. Name, order, notes, on-demand and the like apply without a restart. */
-function deliveryKey(b: ReturnType<typeof toBody>) {
-  const x = b as Record<string, unknown> & { sources?: { url?: string; account_id?: number | null; enabled?: boolean; headers?: object }[] }
-  const src = (x.sources ?? []).map((s) => JSON.stringify([s.url, s.account_id ?? null, s.enabled !== false, s.headers ?? {}])).sort()
-  return JSON.stringify([x.mode, x.user_agent, x.http_proxy, x.probe_size, x.analyze_duration_ms, x.custom_sid, x.ffmpeg_input_args, x.ffmpeg_output_args, src])
-}
-const isLive = computed(() => ['running', 'fallback', 'starting', 'frozen'].includes(headerStream.value?.health?.state ?? ''))
 
 const sections = computed(() =>
   [
@@ -249,11 +242,7 @@ const restartAfter = ref(false)
 const save = handleSubmit(
   async (v) => {
     const isNew = id.value == null
-    // A plain save restarts a running channel only when what it plays changed: say so first.
-    if (!isNew && !restartAfter.value && kind.value !== 'created' && isLive.value && item.data.value) {
-      const before = deliveryKey(toBody(toForm(item.data.value as Stream & CreatedChannel), kind.value))
-      if (before !== deliveryKey(toBody(v, kind.value)) && !(await confirm({ title: t('content.editor.restartTitle'), description: t('content.editor.restartBody'), confirmText: t('content.editor.saveRestart') }))) return
-    }
+    // A plain save only stores the config: the channel uses it on its next start or restart.
     try {
       const saved = await persist(v)
       await bouquetsField.value?.save(saved.id)

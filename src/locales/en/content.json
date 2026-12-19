@@ -147,8 +147,6 @@
       "deleted": "{name} deleted.",
       "fixErrors": "Some fields need a fix. Check the form.",
       "notSavedYet": "Not saved yet.",
-      "restartTitle": "Saving restarts the channel",
-      "restartBody": "You changed what the channel plays (sources, mode or flags). Viewers lose the picture for a few seconds while it restarts.",
       "adultHint": "Hidden from clients that do not allow adult content, even if the category is not adult.",
       "internalNotes": "Internal notes"
     },
