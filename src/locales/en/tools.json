@@ -349,7 +349,9 @@
         "invalid_username": "invalid username",
         "unknown_password_format": "unknown password format"
       },
-      "groupDefault": "Resellers (default)"
+      "groupDefault": "Resellers (default)",
+      "panelLogin": "Resellers can sign in to this panel",
+      "panelLoginHint": "Off: they stay managed by Sigma through the legacy API and cannot open the panel. You can change it per reseller later."
     }
   }
 }

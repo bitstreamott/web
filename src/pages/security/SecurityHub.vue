@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Database, Globe, IdCard, UserCog } from '@lucide/vue'
+import { Ban, Database, Globe, IdCard, Network, UserCog } from '@lucide/vue'
 import { computed, defineAsyncComponent, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,6 +18,7 @@ const blocks = defineAsyncComponent(() => import('./SecurityPage.vue'))
 const PAGES: { name: string; path: string; icon: Component; permission: string; page: Component }[] = [
   { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read', page: blocks },
   { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read', page: blocks },
+  { name: 'tailscale', path: '/security/tailscale', icon: Network, permission: 'security:read', page: defineAsyncComponent(() => import('./TailscalePage.vue')) },
   { name: 'database', path: '/security/database', icon: Database, permission: 'security:write', page: defineAsyncComponent(() => import('./DatabasePage.vue')) },
   { name: 'admins', path: '/security/admins', icon: UserCog, permission: 'users:read', page: defineAsyncComponent(() => import('@/pages/users/UsersPage.vue')) },
   { name: 'roles', path: '/security/roles', icon: IdCard, permission: 'roles:read', page: defineAsyncComponent(() => import('@/pages/users/RolesPage.vue')) },

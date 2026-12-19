@@ -3159,6 +3159,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/security/tailscale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tailscale status
+         * @description Whether this server is on a tailnet (read from its network interfaces) and the panel addresses over Tailscale. They open the panel without the access code. Turn admin only access on or off with `security.admin_tailscale_only`.
+         *
+         *     Roles: `admin`. API key scopes: `security:read`.
+         */
+        get: operations["getTailscaleStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/security/blocked-ips": {
         parameters: {
             query?: never;
@@ -12207,6 +12229,8 @@ export interface components {
             panel_allowed_ips?: string[];
             /** @description Refuse the panel when it is opened by IP address; only its domain works. Loopback and IPs let in with `bs-access allow` on the server still pass. Can be turned on only from a session opened by domain. */
             panel_domain_only?: boolean;
+            /** @description Admins sign in and use the panel only from a Tailscale address (the direct peer, never a forwarded header), from the server itself, or from an IP let in with `bs-access allow`. Other admin sessions answer `403 admin_tailscale_only`. Resellers, API keys, the legacy XUI API and the client API are not affected. Can be turned on only from a session opened through Tailscale. On the server, `bs-access tailscale off` turns it off. Over Tailscale the panel opens without the access code. */
+            admin_tailscale_only?: boolean;
             /**
              * Format: int32
              * @example 5
@@ -13737,6 +13761,11 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
+             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @default true
+             */
+            panel_login: boolean;
+            /**
              * @example en
              * @enum {string}
              */
@@ -13806,6 +13835,11 @@ export interface components {
             parent_id?: number | null;
             /** @default true */
             enabled: boolean;
+            /**
+             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @default true
+             */
+            panel_login: boolean;
             /**
              * @example en
              * @enum {string}
@@ -13992,6 +14026,11 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
+             * @description Off means the account exists for the legacy XUI API (Sigma) and its lines but cannot sign in to the panel (login and sessions answer `403 panel_login_disabled`). Only admins change it, only for resellers.
+             * @default true
+             */
+            panel_login: boolean;
+            /**
              * @example en
              * @enum {string}
              */
@@ -14001,6 +14040,26 @@ export interface components {
              * @example
              */
             notes?: string;
+        };
+        TailscaleStatus: {
+            /** @description The server has a Tailscale address. */
+            connected: boolean;
+            /**
+             * @example [
+             *       "100.101.102.103"
+             *     ]
+             */
+            ips: string[];
+            /**
+             * @example [
+             *       "http://100.101.102.103:2082/"
+             *     ]
+             */
+            panel_urls: string[];
+            /** @description This request came through Tailscale, so admin only access can be turned on now. */
+            you_on_tailscale: boolean;
+            /** @description Same as `security.admin_tailscale_only`. */
+            admin_only: boolean;
         };
         /** @description Migrate from the MySQL database of an XUI panel. Runs inside the request and answers the finished job. Available today: `users` (resellers; admins are skipped, existing usernames are skipped and never changed, credits are rounded down, sub-resellers keep their owner). Resellers keep their XUI password for one sign in and must then choose a new one (`Me.password_change_required`). Other include items are listed in `result.not_available`; with only those the job fails and nothing changes. The result is `{users: {found, created, admins_skipped, skipped: [{username, reason}], credits, group_id, sample}}`; reason is `exists`, `invalid_username` or `unknown_password_format`. */
         PanelImportRequest: {
@@ -14043,6 +14102,11 @@ export interface components {
              * @description Reseller group for the migrated resellers. Default the group named Resellers, else the first reseller group.
              */
             group_id?: number;
+            /**
+             * @description The migrated resellers may sign in to this panel. Off keeps them for the legacy API (Sigma) and their lines only.
+             * @default true
+             */
+            panel_login: boolean;
         };
         ModuleFilterHook: {
             /** @enum {string} */
@@ -14214,7 +14278,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Authenticated, but the role, group permission, API key scope or IP allowlist does not allow this call, or the target is outside your reseller tree. `2fa_enrollment_required` means the account must turn on two-step sign-in first (see `Me.totp_required`). `password_change_required` means it must choose a new password first (see `Me.password_change_required`). */
+        /** @description Authenticated, but the role, group permission, API key scope or IP allowlist does not allow this call, or the target is outside your reseller tree. `2fa_enrollment_required` means the account must turn on two-step sign-in first (see `Me.totp_required`). `password_change_required` means it must choose a new password first (see `Me.password_change_required`). `admin_tailscale_only` means admins must use the panel through Tailscale (`security.admin_tailscale_only`). `panel_login_disabled` means the account may not use the panel (`User.panel_login`). */
         Forbidden: {
             headers: {
                 [name: string]: unknown;
@@ -20201,6 +20265,28 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getTailscaleStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailscaleStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listBlockedIps: {

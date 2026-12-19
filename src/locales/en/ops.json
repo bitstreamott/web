@@ -2120,7 +2120,9 @@
         "doneBody": "Account created. Send these details now: the password is not shown again.",
         "done": "Done",
         "role": "Role",
-        "roleHint": "The role sets what this person can see and do."
+        "roleHint": "The role sets what this person can see and do.",
+        "panelLogin": "Can sign in to the panel",
+        "panelLoginHint": "Off: the reseller keeps working through the legacy API (Sigma) and its lines, but cannot open this panel."
       },
       "detail": {
         "account": "Account",

@@ -56,6 +56,7 @@ const schema = z.object({
   locale: z.enum(['en', 'pt-BR', 'es']),
   notes: z.string().optional(),
   enabled: z.boolean(),
+  panel_login: z.boolean(),
 })
 const { handleSubmit, isSubmitting, meta, resetForm, values } = useForm({
   validationSchema: zodForm(schema),
@@ -67,6 +68,7 @@ const { handleSubmit, isSubmitting, meta, resetForm, values } = useForm({
     locale: props.user.locale ?? 'en',
     notes: props.user.notes ?? '',
     enabled: props.user.enabled,
+    panel_login: props.user.panel_login ?? true,
   },
 })
 
@@ -91,6 +93,7 @@ const submit = handleSubmit((v) =>
           locale: v.locale,
           notes: v.notes ?? '',
           enabled: v.enabled,
+          ...(isAdmin.value && props.user.role === 'reseller' ? { panel_login: v.panel_login } : {}),
           ...(isAdmin.value ? { group_id: Number(v.group_id) } : {}),
           ...(isAdmin.value && props.user.role === 'reseller' ? { parent_id: v.parent_id && v.parent_id !== NONE ? Number(v.parent_id) : null } : {}),
         },
@@ -119,6 +122,7 @@ const submit = handleSubmit((v) =>
         <FormSelect name="locale" :label="t('ops.users.form.locale')" :options="LOCALES.map((l) => ({ value: l.code, label: l.label }))" />
         <FormTextarea v-if="!isSelf || isAdmin" name="notes" :rows="3" :label="t('ops.users.form.notes')" :description="t('ops.users.form.notesHint')" />
         <FormSwitch v-if="!isSelf" name="enabled" :label="t('ops.users.form.enabled')" :description="t('ops.users.form.enabledHint')" />
+        <FormSwitch v-if="isAdmin && user.role === 'reseller'" name="panel_login" :label="t('ops.users.form.panelLogin')" :description="t('ops.users.form.panelLoginHint')" />
         <div class="flex justify-end">
           <Button type="submit" size="lg" class="h-11 w-full sm:w-auto md:h-9" :disabled="isSubmitting || !meta.dirty">{{ t('ops.users.detail.save') }}</Button>
         </div>

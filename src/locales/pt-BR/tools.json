@@ -349,7 +349,9 @@
         "invalid_username": "usuário inválido",
         "unknown_password_format": "senha em formato desconhecido"
       },
-      "groupDefault": "Revendedores (padrão)"
+      "groupDefault": "Revendedores (padrão)",
+      "panelLogin": "Revendedores podem entrar neste painel",
+      "panelLoginHint": "Desligado: continuam sendo geridos pelo Sigma pela API legada e não abrem o painel. Dá para mudar por revendedor depois."
     }
   }
 }

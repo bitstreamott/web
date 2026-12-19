@@ -84,7 +84,8 @@
     "license": "License",
     "profile": "My account",
     "security": "Security",
-    "sync": "Sync"
+    "sync": "Sync",
+    "tailscale": "Tailscale"
   },
   "navReseller": {
     "dashboard": "Home",
@@ -682,5 +683,23 @@
   "license": {
     "banner": "The platform revoked this panel's license. Channels and clients keep working, but you cannot create new ones.",
     "bannerLink": "See why"
+  },
+  "tailscale": {
+    "subtitle": "A private network between your devices and this server. Admins can be limited to it.",
+    "connected": "Connected",
+    "notConnected": "Not installed",
+    "openBy": "Open the panel through Tailscale (no access code needed):",
+    "youOn": "You are using the panel through Tailscale now.",
+    "youOff": "You are not using the panel through Tailscale now.",
+    "install": "Tailscale is not on this server. Install it as root on the server:",
+    "installHint": "Sign in with your Tailscale account when asked, then reload this page.",
+    "adminOnly": "Admins only through Tailscale",
+    "adminOnlyHint": "Admins sign in only through Tailscale. Resellers, API keys, the legacy XUI API (Sigma) and the client API keep working on the public domain.",
+    "on": "On",
+    "off": "Off",
+    "needTailnet": "Open the panel through Tailscale first. Turning this on from outside would lock you out.",
+    "recover": "Lost Tailscale access? On the server, as root, run:",
+    "turnedOn": "Admins now sign in only through Tailscale.",
+    "turnedOff": "Admins can sign in from anywhere again."
   }
 }

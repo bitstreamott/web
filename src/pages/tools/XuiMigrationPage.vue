@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { useFormat } from '@/composables/useFormat'
 
 /**
@@ -20,7 +21,7 @@ import { useFormat } from '@/composables/useFormat'
  */
 const { t } = useI18n()
 const fmt = useFormat()
-const form = reactive({ host: '', port: '3306', database: 'xui', username: '', password: '', group: '' })
+const form = reactive({ host: '', port: '3306', database: 'xui', username: '', password: '', group: '', panelLogin: true })
 const groups = useQuery({ queryKey: ['user-groups', 'all'], queryFn: () => groupsApi.list({ per_page: 200 }) })
 const groupOptions = computed(() =>
   (groups.data.value?.data ?? []).filter((g) => g.role === 'reseller').map((g) => ({ value: String(g.id), label: g.name })),
@@ -47,6 +48,7 @@ const run = useMutation({
       include: ['users'],
       keep_ids: false,
       dry_run: dry,
+      panel_login: form.panelLogin,
     }
     if (form.group) body.group_id = Number(form.group)
     return importsApi.panel(body)
@@ -95,6 +97,13 @@ const ready = computed(() => form.host && form.database && form.username && form
           </select>
           <p class="text-xs text-muted-foreground">{{ t('tools.xui.groupHint') }}</p>
         </div>
+        <label class="flex items-start gap-3 sm:col-span-2">
+          <Switch v-model="form.panelLogin" class="mt-0.5" />
+          <span class="grid gap-0.5">
+            <span class="text-sm font-medium">{{ t('tools.xui.panelLogin') }}</span>
+            <span class="text-xs text-muted-foreground">{{ t('tools.xui.panelLoginHint') }}</span>
+          </span>
+        </label>
       </CardContent>
       <CardFooter class="flex flex-wrap gap-2">
         <Button variant="outline" :disabled="!ready" @click="run.mutate(true)">{{ t('tools.xui.simulate') }}</Button>

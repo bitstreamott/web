@@ -2120,7 +2120,9 @@
         "doneBody": "Cuenta creada. Envía estos datos ahora: la contraseña no se muestra de nuevo.",
         "done": "Listo",
         "role": "Perfil",
-        "roleHint": "El perfil define lo que esta persona puede ver y hacer."
+        "roleHint": "El perfil define lo que esta persona puede ver y hacer.",
+        "panelLogin": "Puede entrar al panel",
+        "panelLoginHint": "Desactivado: el revendedor sigue funcionando por la API heredada (Sigma) y sus líneas, pero no abre este panel."
       },
       "detail": {
         "account": "Cuenta",

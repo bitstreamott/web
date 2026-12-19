@@ -146,6 +146,7 @@ export const adminNav: NavGroup[] = [
       { name: 'security', path: '/security', icon: Shield, permission: 'security:read' },
       { name: 'blockedIps', path: '/security/ips', icon: Ban, permission: 'security:read', menuHidden: true, menuParent: '/security' },
       { name: 'blockedGeo', path: '/security/geo', icon: Globe, permission: 'security:read', menuHidden: true, menuParent: '/security' },
+      { name: 'tailscale', path: '/security/tailscale', icon: Network, permission: 'security:read', menuHidden: true, menuParent: '/security' },
       { name: 'database', path: '/security/database', icon: Database, permission: 'security:write', menuHidden: true, menuParent: '/security' },
       { name: 'apiKeys', path: '/security/api-keys', icon: KeyRound, permission: 'apikeys:read', menuHidden: true },
       { name: 'auditLog', path: '/security/audit', icon: ScrollText, permission: 'audit:read', menuHidden: true },

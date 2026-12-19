@@ -237,6 +237,7 @@ const user = (id: number, username: string, role: PanelUser['role'], credits: nu
   group_id,
   parent_id,
   enabled: true,
+  panel_login: true,
   totp_enabled: role === 'admin',
   line_count: 0,
   locale: 'en',

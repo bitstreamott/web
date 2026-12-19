@@ -2120,7 +2120,9 @@
         "doneBody": "Conta criada. Envie estes dados agora: a senha não aparece de novo.",
         "done": "Concluir",
         "role": "Perfil",
-        "roleHint": "O perfil define o que a pessoa pode ver e fazer."
+        "roleHint": "O perfil define o que a pessoa pode ver e fazer.",
+        "panelLogin": "Pode entrar no painel",
+        "panelLoginHint": "Desligado: o revendedor continua funcionando pela API legada (Sigma) e as linhas dele, mas não abre este painel."
       },
       "detail": {
         "account": "Conta",

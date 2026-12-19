@@ -64,6 +64,7 @@ const schema = z.object({
   locale: z.enum(['en', 'pt-BR', 'es']),
   notes: z.string().optional(),
   enabled: z.boolean(),
+  panel_login: z.boolean(),
 })
 
 const initial = () => ({
@@ -75,6 +76,7 @@ const initial = () => ({
   locale: locale.value as 'en' | 'pt-BR' | 'es',
   notes: '',
   enabled: true,
+  panel_login: true,
 })
 const { handleSubmit, setFieldValue, resetForm, validateField, values, isSubmitting, meta } = useForm({ validationSchema: zodForm(schema), initialValues: initial() })
 
@@ -109,12 +111,13 @@ const submit = handleSubmit((v) =>
     locale: v.locale,
     notes: v.notes ?? '',
     enabled: v.enabled,
+    panel_login: isAdmin.value && role.value === 'reseller' ? v.panel_login : true,
   }),
 )
 
 // Wizard: login, access, review, result. Next checks only the fields of the current step.
 const STEPS = ['login', 'access', 'review', 'result'] as const
-const FIELDS: string[][] = [['username', 'password', 'email'], ['group_id', 'parent_id', 'locale', 'notes', 'enabled'], []]
+const FIELDS: string[][] = [['username', 'password', 'email'], ['group_id', 'parent_id', 'locale', 'notes', 'enabled', 'panel_login'], []]
 const step = ref(0)
 const done = ref<{ id: number; username: string; password: string } | null>(null)
 async function next() {
@@ -174,6 +177,7 @@ useEditorGuard(dirty, () => (step.value === 2 && !isSubmitting.value ? submit() 
       <FormSelect name="locale" :label="t('ops.users.form.locale')" :options="LOCALES.map((l) => ({ value: l.code, label: l.label }))" />
       <FormTextarea name="notes" :rows="2" :label="t('ops.users.form.notes')" :description="t('ops.users.form.notesHint')" />
       <FormSwitch name="enabled" :label="t('ops.users.form.enabled')" :description="t('ops.users.form.enabledHint')" />
+      <FormSwitch v-if="isAdmin && role === 'reseller'" name="panel_login" :label="t('ops.users.form.panelLogin')" :description="t('ops.users.form.panelLoginHint')" />
     </div>
     <div v-if="step === 2" class="flex flex-col gap-3">
       <p class="text-sm text-muted-foreground">{{ t('ops.wizard.review') }}</p>

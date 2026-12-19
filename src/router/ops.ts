@@ -33,6 +33,7 @@ export const opsPages: Record<string, () => Promise<unknown>> = {
   blockedIps: security,
   blockedGeo: security,
   database: security,
+  tailscale: security,
   tickets: () => import('@/pages/tickets/TicketsPage.vue'),
   backups: () => import('@/pages/backups/BackupsPage.vue'),
   modules: () => import('@/pages/modules/ModulesPage.vue'),

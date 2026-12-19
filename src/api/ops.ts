@@ -7,6 +7,7 @@ import { api, type ListParams } from './client'
 import type { paths } from './schema'
 import type {
   ClusterStats,
+  TailscaleStatus,
   MachineList,
   ServiceHealth,
   AiExplainRequest,
@@ -245,6 +246,7 @@ export const opsNodesApi = {
 }
 
 export const securityApi = {
+  tailscale: () => api<TailscaleStatus>('/security/tailscale'),
   ips: list<BlockedIp>('/security/blocked-ips'),
   addIp: (body: BlockedIpCreate) => api<BlockedIp>('/security/blocked-ips', { body }),
   removeIp: (id: number) => del(`/security/blocked-ips/${id}`),

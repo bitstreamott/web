@@ -84,7 +84,8 @@
     "license": "Licencia",
     "profile": "Mi cuenta",
     "security": "Seguridad",
-    "sync": "Sincronizador"
+    "sync": "Sincronizador",
+    "tailscale": "Tailscale"
   },
   "navReseller": {
     "dashboard": "Inicio",
@@ -682,5 +683,23 @@
   "license": {
     "banner": "La plataforma revocó la licencia de este panel. Los canales y los clientes siguen funcionando, pero no puedes crear nuevos.",
     "bannerLink": "Ver el motivo"
+  },
+  "tailscale": {
+    "subtitle": "Una red privada entre sus dispositivos y este servidor. Puede limitar los admins a ella.",
+    "connected": "Conectado",
+    "notConnected": "No instalado",
+    "openBy": "Abra el panel por Tailscale (no necesita el código de acceso):",
+    "youOn": "Está usando el panel por Tailscale ahora.",
+    "youOff": "No está usando el panel por Tailscale ahora.",
+    "install": "Tailscale no está en este servidor. Instálelo como root en el servidor:",
+    "installHint": "Entre con su cuenta de Tailscale cuando lo pida y luego recargue esta página.",
+    "adminOnly": "Admins solo por Tailscale",
+    "adminOnlyHint": "Los admins entran solo por Tailscale. Revendedores, claves de API, la API heredada XUI (Sigma) y la API de clientes siguen en el dominio público.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "needTailnet": "Abra el panel por Tailscale primero. Activarlo desde fuera lo dejaría sin acceso.",
+    "recover": "¿Perdió el acceso por Tailscale? En el servidor, como root, ejecute:",
+    "turnedOn": "Ahora los admins entran solo por Tailscale.",
+    "turnedOff": "Los admins vuelven a entrar desde cualquier lugar."
   }
 }
