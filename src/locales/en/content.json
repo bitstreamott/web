@@ -1106,6 +1106,50 @@
         "series": "Series",
         "episode": "Episode"
       }
+    },
+    "hotStandby": {
+      "label": "Keep a warm backup",
+      "hint": "Pulls two sources at the same time. If the one on air stops, the channel switches to the other at once, without waiting. Uses twice the provider connections and twice the input bandwidth.",
+      "needTwo": "Needs at least two sources.",
+      "schedule": "Hours",
+      "scheduleHint": "Choose the days and hours when the second source stays on. Outside them, the channel uses one source. Times use the panel timezone.",
+      "always": "24 hours, every day",
+      "to": "to",
+      "days": "Days",
+      "from": "From",
+      "until": "Until",
+      "add": "Add hours",
+      "remove": "Remove hours",
+      "midnight": "A range that ends before it starts goes past midnight. Until 00:00 runs to the end of the day.",
+      "useAlways": "Use 24 hours",
+      "save": "Save hours",
+      "rangeInvalid": "Each range needs at least one day, a start and an end.",
+      "check": "Check sources",
+      "checkHint": "For the switch to keep the video playing, the sources must have the same format.",
+      "saveFirst": "Save the channel to check its sources.",
+      "testing": "Testing…",
+      "failed": "The source did not answer.",
+      "col": {
+        "source": "Source",
+        "video": "Video",
+        "size": "Resolution",
+        "fps": "Frames/s",
+        "audio": "Audio",
+        "result": "Result"
+      },
+      "verdict": {
+        "same": "Same",
+        "size": "Different resolution or frame rate. The switch works, but the picture changes.",
+        "codec": "Different format. The instant switch is not done with this source.",
+        "": ""
+      },
+      "state": {
+        "ready": "Backup ready",
+        "mismatch": "Backup in another format",
+        "starting": "Backup connecting",
+        "no_slot": "Backup has no free provider connection"
+      },
+      "stateSource": "source {n}"
     }
   }
 }

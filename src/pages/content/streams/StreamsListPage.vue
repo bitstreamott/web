@@ -129,7 +129,11 @@ function servers(s: Stream) {
     const pos = n.active_source_position
     const host = pos != null ? safeHost(s.sources?.[pos]?.url) : ''
     const source = pos != null ? `${t('content.streams.sourceOf', { n: pos + 1, total })}${host ? ` · ${host}` : ''}` : ''
-    return { name: n.node_name, host, pos, source, title: [n.node_name, source].filter(Boolean).join(': ') }
+    // Warm backup: its state and source, when the channel has one.
+    const standby = n.standby
+      ? `${t(`content.hotStandby.state.${n.standby}`)}${n.standby_source_position != null ? ` · ${t('content.hotStandby.stateSource', { n: n.standby_source_position + 1 })}` : ''}`
+      : ''
+    return { name: n.node_name, host, pos, source, standby, standbyState: n.standby, title: [[n.node_name, source].filter(Boolean).join(': '), standby].filter(Boolean).join('. ') }
   })
 }
 
@@ -419,6 +423,13 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         <li v-for="n in servers(row).slice(0, 2)" :key="n.name" class="max-w-40 min-w-0 2xl:max-w-56" :title="n.title">
           <span class="block truncate text-sm">{{ n.name }}</span>
           <span v-if="n.source" :class="['block truncate font-mono text-xs', (n.pos ?? 0) > 0 ? 'text-warning-foreground dark:text-warning' : 'text-muted-foreground']">{{ n.source }}</span>
+          <span
+            v-if="n.standby"
+            :class="[
+              'block truncate text-xs',
+              n.standbyState === 'ready' ? 'text-success' : n.standbyState === 'starting' ? 'text-muted-foreground' : 'text-warning-foreground dark:text-warning',
+            ]"
+          >{{ n.standby }}</span>
         </li>
         <li v-if="servers(row).length > 2" class="text-xs text-muted-foreground" :title="servers(row).slice(2).map((n) => n.title).join(', ')">+{{ servers(row).length - 2 }}</li>
       </ul>

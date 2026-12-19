@@ -146,7 +146,8 @@
         "container": "Container",
         "is_adult": "Conteúdo adulto",
         "custom_sid": "SID personalizado (Enigma2)",
-        "epg": "Guia (EPG)"
+        "epg": "Guia (EPG)",
+        "hot_standby": "Aquecer canal de backup"
       },
       "restart": "Reiniciar agora os canais rodando",
       "restartHint": "Necessário para um novo modo ou saída DASH. Sem isso, os canais pegam a mudança na próxima partida.",

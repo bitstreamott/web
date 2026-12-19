@@ -1106,6 +1106,50 @@
         "series": "Serie",
         "episode": "Episodio"
       }
+    },
+    "hotStandby": {
+      "label": "Mantener un respaldo listo",
+      "hint": "Toma dos fuentes al mismo tiempo. Si la que está al aire se detiene, el canal cambia a la otra al instante, sin esperar. Usa el doble de conexiones del proveedor y el doble de ancho de banda de entrada.",
+      "needTwo": "Necesita al menos dos fuentes.",
+      "schedule": "Horarios",
+      "scheduleHint": "Elija los días y horarios en que la segunda fuente queda encendida. Fuera de ellos, el canal usa una sola fuente. La hora es la zona horaria del panel.",
+      "always": "24 horas, todos los días",
+      "to": "a",
+      "days": "Días",
+      "from": "Desde",
+      "until": "Hasta",
+      "add": "Agregar horario",
+      "remove": "Quitar horario",
+      "midnight": "Un horario que termina antes de empezar pasa la medianoche. Hasta 00:00 llega al final del día.",
+      "useAlways": "Usar 24 horas",
+      "save": "Guardar horarios",
+      "rangeInvalid": "Cada horario necesita al menos un día, inicio y fin.",
+      "check": "Revisar fuentes",
+      "checkHint": "Para que el cambio no corte el video, las fuentes deben tener el mismo formato.",
+      "saveFirst": "Guarde el canal para revisar las fuentes.",
+      "testing": "Probando…",
+      "failed": "La fuente no respondió.",
+      "col": {
+        "source": "Fuente",
+        "video": "Video",
+        "size": "Resolución",
+        "fps": "Cuadros/s",
+        "audio": "Audio",
+        "result": "Resultado"
+      },
+      "verdict": {
+        "same": "Igual",
+        "size": "Resolución o cuadros diferentes. El cambio funciona, pero la imagen cambia.",
+        "codec": "Formato diferente. El cambio instantáneo no se hace con esta fuente.",
+        "": ""
+      },
+      "state": {
+        "ready": "Respaldo listo",
+        "mismatch": "Respaldo con otro formato",
+        "starting": "Respaldo conectando",
+        "no_slot": "Respaldo sin conexión libre en el proveedor"
+      },
+      "stateSource": "fuente {n}"
     }
   }
 }

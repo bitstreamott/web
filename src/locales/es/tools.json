@@ -146,7 +146,8 @@
         "container": "Contenedor",
         "is_adult": "Contenido para adultos",
         "custom_sid": "SID personalizado",
-        "epg": "Guía (EPG)"
+        "epg": "Guía (EPG)",
+        "hot_standby": "Mantener un respaldo listo"
       },
       "restart": "Reiniciar ahora los canales en marcha",
       "restartHint": "Hace falta para un modo o salida DASH nuevos. Sin esto, los canales toman el cambio en su próximo arranque.",

@@ -69,6 +69,7 @@ const fields: Field[] = [
   { key: 'archive_node_id', kind: 'node', types: ['live', 'created'] },
   { key: 'fast_detection', kind: 'bool', types: S },
   { key: 'priority_backup', kind: 'bool', types: S },
+  { key: 'hot_standby', kind: 'bool', types: S },
   { key: 'rating', kind: 'number', types: ['movie', 'series', 'episode'], min: 0, max: 10, step: 0.1 },
   { key: 'year', kind: 'number', types: ['movie', 'series'], min: 1880, max: 2200 },
   { key: 'container', kind: 'text', types: ['movie', 'episode'] },
@@ -85,7 +86,7 @@ const restart = ref(false)
 function reset() {
   for (const k of Object.keys(change)) change[k] = false
   Object.assign(values, { enabled: true, on_demand: true, idle_timeout_s: 60, mode: 'ffmpeg', dash_output: 'off', archive_enabled: true, archive_days: 7,
-    archive_node_id: '', fast_detection: true, priority_backup: true, rating: 7, year: new Date().getFullYear(), container: 'mp4', category_id: '', is_adult: true, custom_sid: '' })
+    archive_node_id: '', fast_detection: true, priority_backup: true, hot_standby: true, rating: 7, year: new Date().getFullYear(), container: 'mp4', category_id: '', is_adult: true, custom_sid: '' })
   lists.bouquets = { op: 'add', ids: [] }
   lists.nodes = { op: 'add', ids: [] }
   restart.value = false

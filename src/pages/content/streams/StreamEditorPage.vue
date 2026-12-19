@@ -35,6 +35,7 @@ import AdaptiveSection from './AdaptiveSection.vue'
 import ArchiveSection from './ArchiveSection.vue'
 import CreatedItemsEditor from './CreatedItemsEditor.vue'
 import FlagsEditor from './FlagsEditor.vue'
+import HotStandbyField from './HotStandbyField.vue'
 import { NONE, streamSchema, toBody, toForm, type StreamForm } from './form'
 import LivePanel from './LivePanel.vue'
 import NodesEditor from './NodesEditor.vue'
@@ -396,6 +397,7 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
         <p class="text-[13px] text-muted-foreground">{{ t('content.healthChecks.hint') }}</p>
         <FormSwitch name="fast_detection" :label="t('content.healthChecks.fast')" :description="t('content.healthChecks.fastHint')" />
         <FormSwitch name="priority_backup" :label="t('content.healthChecks.priority')" :description="t('content.healthChecks.priorityHint')" />
+        <HotStandbyField :stream-id="id ?? undefined" :sources="values.sources ?? []" />
         <FormSwitch name="fps_restart" :label="t('content.healthChecks.fps')" :description="t('content.healthChecks.fpsHint')" />
         <div v-if="values.fps_restart" class="max-w-xs">
           <FormInput name="fps_threshold" :label="t('content.healthChecks.fpsThreshold')" :description="t('content.healthChecks.fpsThresholdHint')" inputmode="numeric" />

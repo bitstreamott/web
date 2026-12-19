@@ -1106,6 +1106,50 @@
         "series": "Série",
         "episode": "Episódio"
       }
+    },
+    "hotStandby": {
+      "label": "Aquecer canal de backup",
+      "hint": "Puxa duas fontes ao mesmo tempo. Se a que está no ar parar, o canal troca na hora para a outra, sem esperar. Usa o dobro de conexões no provedor e o dobro de banda de entrada.",
+      "needTwo": "Precisa de pelo menos duas fontes.",
+      "schedule": "Horários",
+      "scheduleHint": "Escolha os dias e horários em que a segunda fonte fica ligada. Fora deles, o canal usa uma fonte só. O horário é o fuso do painel.",
+      "always": "24 horas, todos os dias",
+      "to": "às",
+      "days": "Dias",
+      "from": "Das",
+      "until": "Até",
+      "add": "Adicionar horário",
+      "remove": "Remover horário",
+      "midnight": "Um horário que termina antes de começar passa da meia-noite. Até 00:00 vai até o fim do dia.",
+      "useAlways": "Usar 24 horas",
+      "save": "Salvar horários",
+      "rangeInvalid": "Cada horário precisa de pelo menos um dia, início e fim.",
+      "check": "Conferir fontes",
+      "checkHint": "Para a troca não travar o vídeo, as fontes precisam ter o mesmo formato.",
+      "saveFirst": "Salve o canal para conferir as fontes.",
+      "testing": "Testando…",
+      "failed": "A fonte não respondeu.",
+      "col": {
+        "source": "Fonte",
+        "video": "Vídeo",
+        "size": "Resolução",
+        "fps": "Quadros/s",
+        "audio": "Áudio",
+        "result": "Resultado"
+      },
+      "verdict": {
+        "same": "Igual",
+        "size": "Resolução ou quadros diferentes. A troca funciona, mas a imagem muda.",
+        "codec": "Formato diferente. A troca instantânea não é feita com esta fonte.",
+        "": ""
+      },
+      "state": {
+        "ready": "Reserva pronta",
+        "mismatch": "Reserva com formato diferente",
+        "starting": "Reserva conectando",
+        "no_slot": "Reserva sem vaga no provedor"
+      },
+      "stateSource": "fonte {n}"
     }
   }
 }

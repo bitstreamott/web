@@ -7044,6 +7044,8 @@ export interface components {
             archive_node_id?: number | null;
             fast_detection?: boolean;
             priority_backup?: boolean;
+            hot_standby?: boolean;
+            hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             is_adult?: boolean;
             /** @description Same value on every channel. It does not need to be unique. */
             custom_sid?: string;
@@ -12517,6 +12519,13 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @example false
+             */
+            hot_standby?: boolean;
+            /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
+            hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
+            /**
              * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [
              *       1021,
@@ -12714,6 +12723,13 @@ export interface components {
              */
             priority_backup?: boolean;
             /**
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @example false
+             */
+            hot_standby?: boolean;
+            /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
+            hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
+            /**
              * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [
              *       1021,
@@ -12777,6 +12793,26 @@ export interface components {
             data: components["schemas"]["Stream"][];
             meta: components["schemas"]["PageMeta"];
         };
+        StandbyWindow: {
+            /**
+             * @description Weekdays, 0 is Sunday.
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            days: number[];
+            /** @example 18:00 */
+            from: string;
+            /**
+             * @description End, exclusive. A value not after from crosses midnight; equal to from means the whole day. 24:00 is allowed.
+             * @example 23:30
+             */
+            to: string;
+        };
         StreamNodeStats: {
             /**
              * Format: int64
@@ -12828,6 +12864,16 @@ export interface components {
              * @example 0.82
              */
             slow_speed?: number;
+            /**
+             * @description Warm backup state. ready: playing in the background. mismatch: playing, but with another codec or picture size than the source on air. starting: connecting. no_slot: the provider account has no free connection. Absent when the warm backup is off or outside its hours.
+             * @enum {string}
+             */
+            standby?: "ready" | "mismatch" | "starting" | "no_slot";
+            /**
+             * @description Position of the warm backup source. Absent when there is none.
+             * @example 1
+             */
+            standby_source_position?: number;
             /**
              * @description Video codec of the running program (ffmpeg name). Empty when unknown or the node is older.
              * @example h264
@@ -13057,6 +13103,13 @@ export interface components {
              * @example true
              */
             priority_backup?: boolean;
+            /**
+             * @description Warm backup. The node keeps a second source running and switches to it at once when the source on air stops sending media, without waiting for the stall limit. The channel then stays on that source. Uses twice the provider connections and input bandwidth. Needs at least two sources. Default false.
+             * @example false
+             */
+            hot_standby?: boolean;
+            /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
+            hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             /**
              * @description Adaptive HLS: live channels offered as qualities of this one, usually its sub channels. With at least one, `/live/U/P/{id}.m3u8` answers a master playlist (highest bitrate first) and every quality of one viewer shares one connection slot. Copy only, nothing is transcoded. Empty (default): one quality, as before. The channel itself may be listed. Not for created channels.
              * @example [

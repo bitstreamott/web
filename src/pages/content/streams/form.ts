@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { CreatedChannel, CreatedChannelItem, Stream, StreamMode, StreamSource } from '@/api/types'
+import type { CreatedChannel, CreatedChannelItem, Stream, StandbyWindow, StreamMode, StreamSource } from '@/api/types'
 import { msg } from '@/lib/zod-form'
 import { toNum } from '../shared/lib'
 
@@ -48,6 +48,10 @@ export interface StreamForm {
   fps_threshold: string
   audio_restart_loss: boolean
   priority_backup: boolean
+  /** Warm backup: a second source runs in the background (StreamConfig.HotStandby). */
+  hot_standby: boolean
+  /** Weekly ranges in the panel timezone; empty = always. */
+  hot_standby_schedule: StandbyWindow[]
   archive_days: string
   archive_node_id: string
   /** Adaptive HLS: live channels offered as qualities of this one. */
@@ -169,6 +173,8 @@ export function toForm(s?: Partial<Stream & CreatedChannel>): StreamForm {
     fps_threshold: String((s as Stream | undefined)?.fps_threshold ?? 90),
     audio_restart_loss: (s as Stream | undefined)?.audio_restart_loss ?? false,
     priority_backup: (s as Stream | undefined)?.priority_backup ?? true,
+    hot_standby: (s as Stream | undefined)?.hot_standby ?? false,
+    hot_standby_schedule: ((s as Stream | undefined)?.hot_standby_schedule ?? []).map((w) => ({ ...w, days: [...w.days] })),
     archive_days: String((s as Stream | undefined)?.archive_days ?? 7),
     archive_node_id: (s as Stream | undefined)?.archive_node_id ? String((s as Stream).archive_node_id) : NONE,
     adaptive_variants: [...((s as Stream | undefined)?.adaptive_variants ?? [])],
@@ -201,6 +207,9 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
     fps_threshold: toNum(f.fps_threshold) ?? 90,
     audio_restart_loss: !!f.audio_restart_loss,
     priority_backup: f.priority_backup !== false,
+    // One source cannot have a warm backup: the option stays off.
+    hot_standby: !!f.hot_standby && (f.sources?.length ?? 0) > 1,
+    hot_standby_schedule: f.hot_standby_schedule ?? [],
     archive_days: toNum(f.archive_days) ?? 7,
     archive_node_id: !f.archive_node_id || f.archive_node_id === NONE ? null : Number(f.archive_node_id),
     ...(kind === 'live' ? { adaptive_variants: f.adaptive_variants ?? [] } : {}),

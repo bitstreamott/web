@@ -146,7 +146,8 @@
         "container": "Container",
         "is_adult": "Adult content",
         "custom_sid": "Custom SID",
-        "epg": "Guide (EPG)"
+        "epg": "Guide (EPG)",
+        "hot_standby": "Keep a warm backup"
       },
       "restart": "Restart running channels now",
       "restartHint": "Needed for a new mode or DASH output. Without it, channels pick the change up on their next start.",
