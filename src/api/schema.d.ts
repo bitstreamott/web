@@ -14434,7 +14434,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
             /** @description Cloudflare could not be reached (`cloudflare_unreachable`) or failed (`cloudflare_error`). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14492,7 +14492,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
             /** @description Cloudflare could not be reached (`cloudflare_unreachable`) or failed (`cloudflare_error`). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14532,7 +14532,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
             /** @description Cloudflare (`cloudflare_unreachable`, `cloudflare_error`) or the license server (`license_server_unreachable`, `license_rejected`) could not be used. Nothing was created; try again. */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18307,7 +18307,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
             /** @description `source_unreachable`: the source could not be read. */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18880,7 +18880,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
             /** @description The SSH server could not be reached (`ssh_unreachable`). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21381,7 +21381,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
             /** @description Cloudflare could not be reached (`cloudflare_unreachable`) or failed (`cloudflare_error`). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21544,7 +21544,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             /** @description Cloudflare returned an error (cloudflare_error). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -22217,7 +22217,7 @@ export interface operations {
             };
             429: components["responses"]["TooManyRequests"];
             /** @description The license server could not be reached (`license_server_unreachable`) or refused (`license_rejected`). */
-            502: {
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
