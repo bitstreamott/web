@@ -116,17 +116,37 @@ const interactive = (e: Event) => (e.target as HTMLElement).closest('a, button, 
 function onRowClick(e: MouseEvent, key: string | number) {
   if (props.rowSelect && !interactive(e)) toggleRow(key, !selected.value.includes(key))
 }
-// Press on a row and move over others: they all take the first row's new state.
+// Press on a row and move (or roll the wheel): every row from the first one to the row under the
+// pointer takes the first row's new state. Recomputed from a snapshot, so moving back undoes.
 const drag = ref<boolean | null>(null)
-function onRowDown(e: MouseEvent, key: string | number) {
+let base: (string | number)[] = []
+let anchor = 0
+let pointer = { x: 0, y: 0 }
+function onRowDown(e: MouseEvent, i: number) {
   if (!props.rowSelect || e.button !== 0 || interactive(e)) return
   e.preventDefault() // no text selection while dragging
-  drag.value = !selected.value.includes(key)
-  toggleRow(key, drag.value)
+  base = [...selected.value]
+  anchor = i
+  pointer = { x: e.clientX, y: e.clientY }
+  drag.value = !selected.value.includes(pageKeys.value[i]!)
+  dragTo(i)
 }
-function onRowEnter(key: string | number) {
-  if (drag.value !== null) toggleRow(key, drag.value)
+function dragTo(i: number) {
+  const set = new Set(base)
+  for (const k of pageKeys.value.slice(Math.min(anchor, i), Math.max(anchor, i) + 1)) {
+    if (drag.value) set.add(k)
+    else set.delete(k)
+  }
+  selected.value = [...set]
 }
+function track(e?: MouseEvent) {
+  if (drag.value === null) return
+  if (e) pointer = { x: e.clientX, y: e.clientY }
+  const tr = document.elementFromPoint(pointer.x, pointer.y)?.closest<HTMLElement>('tr[data-row]')
+  if (tr) dragTo(Number(tr.dataset.row))
+}
+useEventListener(window, 'mousemove', (e) => track(e))
+useEventListener(window, 'scroll', () => track(), { capture: true, passive: true })
 useEventListener(window, 'mouseup', () => (drag.value = null))
 function toggleRow(key: string | number, on: boolean) {
   if (on === selected.value.includes(key)) return
@@ -281,16 +301,16 @@ function onSearch(v: string) {
             </td>
           </tr>
           <tr
-            v-for="row in rows"
+            v-for="(row, i) in rows"
             v-else
             :key="keyOf(row)"
+            :data-row="i"
             :data-state="selected.includes(keyOf(row)) ? 'selected' : undefined"
             :class="[
               'group/row border-b transition-colors last:border-0 hover:bg-muted/40',
               rowSelect ? 'cursor-pointer data-[state=selected]:bg-primary/12 data-[state=selected]:hover:bg-primary/16' : 'data-[state=selected]:bg-accent/40',
             ]"
-            @mousedown="onRowDown($event, keyOf(row))"
-            @mouseenter="onRowEnter(keyOf(row))"
+            @mousedown="onRowDown($event, i)"
           >
             <td v-if="selectable" class="px-2 2xl:px-3">
               <Checkbox
