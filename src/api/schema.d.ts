@@ -25261,6 +25261,8 @@ export interface operations {
                             name: string;
                             detail: string | null;
                             enabled: boolean;
+                            /** @description Live, radio and 24/7 only. The channel starts when the first viewer opens it. */
+                            on_demand?: boolean;
                         }[];
                         meta: components["schemas"]["PageMeta"];
                     };

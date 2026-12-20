@@ -29,7 +29,8 @@
       "close": "Cerrar",
       "air": "Al aire",
       "viewers": "Clientes",
-      "offAir": "Fuera del aire"
+      "offAir": "Fuera del aire",
+      "onDemand": "Bajo demanda"
     },
     "types": {
       "live": "Canales en vivo",

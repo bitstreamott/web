@@ -29,7 +29,8 @@
       "close": "Close",
       "air": "On air",
       "viewers": "Viewers",
-      "offAir": "Off air"
+      "offAir": "Off air",
+      "onDemand": "On demand"
     },
     "types": {
       "live": "Live channels",

@@ -78,6 +78,13 @@ const isStream = computed(() => ['live', 'radio', 'created'].includes(props.type
 const ids = computed(() => (isStream.value ? rows.value.map((r) => r.id) : []))
 const live = useNodeStats(ids)
 const onAir = (id: number) => live.statsOf(id).some(live.onAir)
+/** Same fixed width box as the uptime on the channel lists. */
+const airPill = (r: ToolsItem) =>
+  onAir(r.id)
+    ? { text: t('content.health.live'), cls: 'border-success/25 bg-success/12 text-success' }
+    : r.on_demand
+      ? { text: t('tools.common.onDemand'), cls: 'border-border bg-muted text-muted-foreground' }
+      : { text: t('tools.common.offAir'), cls: 'border-destructive/25 bg-destructive/10 text-destructive' }
 const viewers = (id: number) => live.statsOf(id).reduce((n, s) => n + (s.clients ?? 0), 0)
 
 const columns = computed<Column[]>(() => [
@@ -138,9 +145,8 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
       </Button>
     </template>
     <template #cell-air="{ row }">
-      <span class="inline-flex items-center gap-1.5 text-sm">
-        <span :class="['size-2 rounded-full', onAir(row.id as number) ? 'bg-emerald-500' : 'bg-muted-foreground/40']" aria-hidden="true" />
-        {{ onAir(row.id as number) ? t('content.health.live') : t('tools.common.offAir') }}
+      <span :class="['inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center text-[11px] font-medium whitespace-nowrap', airPill(row as ToolsItem).cls]">
+        {{ airPill(row as ToolsItem).text }}
       </span>
     </template>
     <template #cell-viewers="{ row }">{{ viewers(row.id as number) }}</template>
