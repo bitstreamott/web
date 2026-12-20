@@ -41,7 +41,10 @@
       "isAdult": "Adult content"
     },
     "filters": {
-      "all": "All"
+      "all": "All",
+      "search": "Search",
+      "none": "Nothing found",
+      "clear": "Clear filters"
     },
     "kinds": {
       "live": "Live",

@@ -26,7 +26,10 @@
       "type": "Tipo",
       "selectAllMatching": "Selecionar todos os {count} | Selecionar o {count} encontrado | Selecionar todos os {count} encontrados",
       "selectedAll": "Nada selecionado. | 1 item selecionado. | {count} itens selecionados.",
-      "close": "Fechar"
+      "close": "Fechar",
+      "air": "No ar",
+      "viewers": "Clientes",
+      "offAir": "Fora do ar"
     },
     "types": {
       "live": "Canais ao vivo",

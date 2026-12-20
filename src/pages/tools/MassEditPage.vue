@@ -21,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
+import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import ItemPicker from './ItemPicker.vue'
 
 /**
@@ -172,6 +173,10 @@ async function tmdb() {
   }
 }
 
+const listSearch = reactive<Record<string, string>>({})
+/** Case and accent blind "contains", for the bouquet and server lists. */
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const matches = (name: string | null | undefined, q = '') => fold(name ?? '').includes(fold(q.trim()))
 const inputCls =
   'h-10 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:h-8 md:text-sm dark:bg-input/30'
 </script>
@@ -235,12 +240,9 @@ const inputCls =
                   {{ t(`tools.edit.epg.${how}`) }}
                 </Button>
               </div>
-              <Select v-if="epg.how !== 'clear'" :model-value="epg.source" @update:model-value="(v) => (epg.source = String(v))">
-                <SelectTrigger class="w-full" :aria-label="t('tools.edit.epg.source')"><SelectValue :placeholder="t('tools.edit.epg.source')" /></SelectTrigger>
-                <SelectContent class="max-h-72">
-                  <SelectItem v-for="s in epgSources.data.value ?? []" :key="s.id" :value="String(s.id)">{{ s.name }}</SelectItem>
-                </SelectContent>
-              </Select>
+              <FilterSelect
+v-if="epg.how !== 'clear'" v-model="epg.source" block required :label="t('tools.edit.epg.source')" :all-label="'…'"
+                :options="(epgSources.data.value ?? []).map((s) => ({ value: String(s.id), label: s.name }))" />
               <label v-if="epg.how === 'pattern'" class="flex flex-col gap-1 text-sm">
                 {{ t('tools.edit.epg.patternLabel') }}
                 <input v-model="epg.pattern" maxlength="255" spellcheck="false" :class="[inputCls, 'font-mono']" />
@@ -253,18 +255,15 @@ const inputCls =
                 <SelectItem v-for="o in f.options" :key="o" :value="o">{{ t(`tools.edit.opt.${o}`) }}</SelectItem>
               </SelectContent>
             </Select>
-            <Select v-else-if="f.kind === 'category' || f.kind === 'node'" :model-value="String(values[f.key]) || '__none'" @update:model-value="(v) => (values[f.key] = v === '__none' ? '' : String(v))">
-              <SelectTrigger class="w-full" :aria-label="t(`tools.edit.field.${f.key}`)"><SelectValue /></SelectTrigger>
-              <SelectContent class="max-h-72">
-                <SelectItem value="__none">{{ t('tools.edit.none') }}</SelectItem>
-                <template v-if="f.kind === 'category'">
-                  <SelectItem v-for="c in cats.data.value ?? []" :key="c.id" :value="String(c.id)">{{ c.name }}</SelectItem>
-                </template>
-                <template v-else>
-                  <SelectItem v-for="n in nodes.data.value ?? []" :key="n.id" :value="String(n.id)">{{ n.name }}</SelectItem>
-                </template>
-              </SelectContent>
-            </Select>
+            <FilterSelect
+              v-else-if="f.kind === 'category' || f.kind === 'node'"
+              :model-value="String(values[f.key] ?? '')"
+              block
+              :label="t(`tools.edit.field.${f.key}`)"
+              :all-label="t('tools.edit.none')"
+              :options="(f.kind === 'category' ? cats.data.value : nodes.data.value)?.map((o) => ({ value: String(o.id), label: o.name ?? String(o.id) })) ?? []"
+              @update:model-value="(v) => (values[f.key] = v)"
+            />
             <template v-else-if="f.kind === 'list'">
               <div class="flex gap-1" role="radiogroup" :aria-label="t('tools.edit.how')">
                 <Button
@@ -279,8 +278,9 @@ const inputCls =
                   {{ t(`tools.edit.op.${op}`) }}
                 </Button>
               </div>
+              <input v-model="listSearch[f.key]" type="search" :placeholder="t('content.filters.search')" :aria-label="t('content.filters.search')" :class="inputCls" />
               <div class="flex max-h-48 flex-col gap-1 overflow-y-auto rounded-lg border p-2">
-                <label v-for="o in (f.key === 'nodes' ? nodes.data.value : bouquets.data.value) ?? []" :key="o.id" class="flex items-center gap-2 text-sm">
+                <label v-for="o in ((f.key === 'nodes' ? nodes.data.value : bouquets.data.value) ?? []).filter((o) => matches(o.name, listSearch[f.key]))" :key="o.id" class="flex items-center gap-2 text-sm">
                   <Checkbox :model-value="lists[f.key]!.ids.includes(o.id)" @update:model-value="(v) => toggle(lists[f.key]!, o.id, v === true)" />
                   {{ o.name }}
                 </label>

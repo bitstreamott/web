@@ -26,7 +26,10 @@
       "type": "Type",
       "selectAllMatching": "Select all {count} | Select the {count} matching | Select all {count} matching",
       "selectedAll": "Nothing selected. | 1 item selected. | {count} items selected.",
-      "close": "Close"
+      "close": "Close",
+      "air": "On air",
+      "viewers": "Viewers",
+      "offAir": "Off air"
     },
     "types": {
       "live": "Live channels",

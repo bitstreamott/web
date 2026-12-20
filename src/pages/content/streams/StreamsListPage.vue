@@ -322,11 +322,14 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
     :label="t(kind === 'radio' ? 'content.radios.title' : 'content.streams.title')"
     :search-placeholder="t('content.streams.searchPlaceholder')"
   >
-    <template #toolbar>
+    <template #filters>
       <FilterSelect v-model="filter.category_id.value" :label="t('content.fields.category')" :options="categoryOptions" />
       <FilterSelect v-if="kind === 'live'" v-model="filter.health.value" :label="t('content.fields.status')" :options="healthOptions" />
       <FilterSelect v-if="nodeOptions.length" v-model="filter.node_id.value" :label="t('content.fields.node')" :options="nodeOptions" />
       <FilterSelect v-if="kind === 'live'" v-model="filter.mode.value" :label="t('content.fields.mode')" :options="modeOptions" />
+      <Button v-if="Object.values(filter).some((f) => f.value)" variant="ghost" size="sm" @click="Object.values(filter).forEach((f) => (f.value = ''))">
+        {{ t('content.filters.clear') }}
+      </Button>
     </template>
 
     <template #bulk>

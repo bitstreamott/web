@@ -41,7 +41,10 @@
       "isAdult": "Contenido para adultos"
     },
     "filters": {
-      "all": "Todos"
+      "all": "Todos",
+      "search": "Buscar",
+      "none": "No se encontró nada",
+      "clear": "Borrar filtros"
     },
     "kinds": {
       "live": "En vivo",

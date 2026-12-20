@@ -14,6 +14,7 @@ import QueryError from '@/components/common/QueryError.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
+import { useNodeStats } from '@/pages/content/shared/uptime'
 
 /**
  * The filterable, searchable list of the mass tools (GET /tools/items). Selection is a list of
@@ -73,9 +74,22 @@ const q = useQuery({
 const rows = computed<ToolsItem[]>(() => q.data.value?.data ?? [])
 const total = computed(() => q.data.value?.meta.total ?? 0)
 
+// Live, radio and 24/7: on air or not and viewers, from the same node stats the channel lists poll.
+const isStream = computed(() => ['live', 'radio', 'created'].includes(props.type))
+const ids = computed(() => (isStream.value ? rows.value.map((r) => r.id) : []))
+const live = useNodeStats(ids)
+const onAir = (id: number) => live.statsOf(id).some(live.onAir)
+const viewers = (id: number) => live.statsOf(id).reduce((n, s) => n + (s.clients ?? 0), 0)
+
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('tools.common.name'), sortable: true, mobile: 'title', hideable: false },
   { key: 'detail', label: t(`tools.detail.${props.type}`), mobile: 'meta' },
+  ...(isStream.value
+    ? ([
+        { key: 'air', label: t('tools.common.air'), mobile: 'badge' },
+        { key: 'viewers', label: t('tools.common.viewers'), align: 'right', class: 'tabular', mobile: 'meta' },
+      ] as Column[])
+    : []),
   { key: 'enabled', label: t('tools.common.status'), mobile: 'badge' },
   { key: 'id', label: 'ID', sortable: true, align: 'right', mobile: 'meta', class: 'tabular' },
 ])
@@ -124,6 +138,13 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
         <ListChecks /> {{ t('tools.common.selectAllMatching', { count: total }, total) }}
       </Button>
     </template>
+    <template #cell-air="{ row }">
+      <span class="inline-flex items-center gap-1.5 text-sm">
+        <span :class="['size-2 rounded-full', onAir(row.id as number) ? 'bg-emerald-500' : 'bg-muted-foreground/40']" aria-hidden="true" />
+        {{ onAir(row.id as number) ? t('content.health.live') : t('tools.common.offAir') }}
+      </span>
+    </template>
+    <template #cell-viewers="{ row }">{{ viewers(row.id as number) }}</template>
     <template #cell-detail="{ row }">{{ (row as ToolsItem).detail ?? '' }}</template>
     <template #cell-enabled="{ row }">
       <Badge :variant="(row as ToolsItem).enabled ? 'secondary' : 'outline'">
