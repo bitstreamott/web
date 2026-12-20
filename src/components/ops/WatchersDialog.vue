@@ -46,7 +46,8 @@ const conns = useQuery({
   refetchInterval: 5000,
   meta: { silent: true },
 })
-const rows = computed(() => conns.data.value?.data ?? [])
+// Oldest connection first. ISO timestamps sort as strings.
+const rows = computed(() => [...(conns.data.value?.data ?? [])].sort((a, b) => a.started_at.localeCompare(b.started_at)))
 const total = computed(() => conns.data.value?.meta.total ?? 0)
 const fullList = computed(() =>
   target.value?.kind === 'series' ? '/connections' : { path: '/connections', query: { content_id: target.value?.id, content_kind: target.value?.kind } },
