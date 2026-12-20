@@ -1244,7 +1244,12 @@
         "starting": "Respaldo conectando",
         "no_slot": "Respaldo sin conexión libre en el proveedor"
       },
-      "stateSource": "fuente {n}"
+      "stateSource": "fuente {n}",
+      "switch": "Cambiar a la reserva",
+      "switched": "{name} está cambiando a la fuente de reserva.",
+      "switchFailed": "Ningún servidor tiene la reserva lista todavía. Espere unos segundos e intente de nuevo.",
+      "mismatchTitle": "La reserva tiene otro formato",
+      "mismatchBody": "El códec de video o audio, o el tamaño de la imagen, es distinto de la fuente al aire. Algunos aparatos se detienen en el cambio y el cliente tiene que abrir el canal de nuevo."
     },
     "createdAi": {
       "title": "Canales 24/7 con IA",

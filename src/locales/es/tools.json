@@ -30,7 +30,8 @@
       "air": "Al aire",
       "viewers": "Clientes",
       "offAir": "Fuera del aire",
-      "onDemand": "Bajo demanda"
+      "onDemand": "Bajo demanda",
+      "selectShown": "Seleccionar los {count} de la pantalla"
     },
     "types": {
       "live": "Canales en vivo",

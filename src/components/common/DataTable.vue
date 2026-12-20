@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends object">
 import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Columns3, ListChecks, Search, X } from '@lucide/vue'
-import { useElementBounding, useStorage, useWindowSize } from '@vueuse/core'
+import { useElementBounding, useEventListener, useStorage, useWindowSize } from '@vueuse/core'
 import { computed, ref, useSlots } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
@@ -112,11 +112,24 @@ const showToTop = computed(() => tall.value && !showToEnd.value && box.top.value
 const jump = (where: 'start' | 'end') =>
   window.scrollTo({ top: where === 'end' ? document.documentElement.scrollHeight : 0, behavior: 'smooth' })
 
+const interactive = (e: Event) => (e.target as HTMLElement).closest('a, button, input, select, textarea, label, [role=checkbox]')
 function onRowClick(e: MouseEvent, key: string | number) {
-  if (!props.rowSelect || (e.target as HTMLElement).closest('a, button, input, select, textarea, label, [role=checkbox]')) return
-  toggleRow(key, !selected.value.includes(key))
+  if (props.rowSelect && !interactive(e)) toggleRow(key, !selected.value.includes(key))
 }
+// Press on a row and move over others: they all take the first row's new state.
+const drag = ref<boolean | null>(null)
+function onRowDown(e: MouseEvent, key: string | number) {
+  if (!props.rowSelect || e.button !== 0 || interactive(e)) return
+  e.preventDefault() // no text selection while dragging
+  drag.value = !selected.value.includes(key)
+  toggleRow(key, drag.value)
+}
+function onRowEnter(key: string | number) {
+  if (drag.value !== null) toggleRow(key, drag.value)
+}
+useEventListener(window, 'mouseup', () => (drag.value = null))
 function toggleRow(key: string | number, on: boolean) {
+  if (on === selected.value.includes(key)) return
   selected.value = on ? [...selected.value, key] : selected.value.filter((k) => k !== key)
 }
 
@@ -276,7 +289,8 @@ function onSearch(v: string) {
               'group/row border-b transition-colors last:border-0 hover:bg-muted/40',
               rowSelect ? 'cursor-pointer data-[state=selected]:bg-primary/12 data-[state=selected]:hover:bg-primary/16' : 'data-[state=selected]:bg-accent/40',
             ]"
-            @click="onRowClick($event, keyOf(row))"
+            @mousedown="onRowDown($event, keyOf(row))"
+            @mouseenter="onRowEnter(keyOf(row))"
           >
             <td v-if="selectable" class="px-2 2xl:px-3">
               <Checkbox

@@ -1244,7 +1244,12 @@
         "starting": "Backup connecting",
         "no_slot": "Backup has no free provider connection"
       },
-      "stateSource": "source {n}"
+      "stateSource": "source {n}",
+      "switch": "Switch to backup",
+      "switched": "{name} is switching to the backup source.",
+      "switchFailed": "No server has the backup ready yet. Wait a few seconds and try again.",
+      "mismatchTitle": "The backup has a different format",
+      "mismatchBody": "Its video or audio codec or picture size is not the same as the source on air. Some TV boxes stop on the switch and the viewer has to open the channel again."
     },
     "createdAi": {
       "title": "24/7 channels with AI",

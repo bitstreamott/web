@@ -1244,7 +1244,12 @@
         "starting": "Reserva conectando",
         "no_slot": "Reserva sem vaga no provedor"
       },
-      "stateSource": "fonte {n}"
+      "stateSource": "fonte {n}",
+      "switch": "Trocar para a reserva",
+      "switched": "{name} está trocando para a fonte reserva.",
+      "switchFailed": "Nenhum servidor está com a reserva pronta ainda. Espere alguns segundos e tente de novo.",
+      "mismatchTitle": "A reserva tem outro formato",
+      "mismatchBody": "O codec de vídeo ou áudio, ou o tamanho da imagem, é diferente da fonte no ar. Alguns aparelhos param na troca e o cliente precisa abrir o canal de novo."
     },
     "createdAi": {
       "title": "Canais 24/7 com IA",

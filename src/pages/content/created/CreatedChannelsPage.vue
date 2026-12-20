@@ -18,7 +18,7 @@ import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
-import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState } from '../shared/lib'
+import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState, useNodes } from '../shared/lib'
 import { useNodeStats } from '../shared/uptime'
 
 /** Channels made from a looped list of movies and episodes. */
@@ -26,7 +26,7 @@ const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()
 const qc = useQueryClient()
-const { page, perPage, sort, search, filter, params } = useListState(['category_id'] as const)
+const { page, perPage, sort, search, filter, params } = useListState(['category_id', 'health', 'node_id'] as const)
 const selected = ref<(string | number)[]>([])
 
 const list = useQuery({
@@ -37,7 +37,16 @@ const list = useQuery({
 })
 const categories = useCategories('live')
 const categoryName = (id?: number | null) => categories.data.value?.find((c) => c.id === id)?.name
-const isEmpty = computed(() => list.isSuccess.value && !search.value && !filter.category_id.value && list.data.value?.meta.total === 0)
+const nodes = useNodes()
+// Same filters as the live channel list (no mode: a 24/7 channel always runs through ffmpeg).
+const healthOptions = computed(() => [
+  { value: 'live', label: t('content.health.live') },
+  { value: 'red', label: t('content.health.red') },
+  { value: 'grey', label: t('content.health.grey') },
+])
+const nodeOptions = computed(() => (nodes.data.value ?? []).map((n) => ({ value: String(n.id), label: n.name || n.hostname })))
+const anyFilter = computed(() => Object.values(filter).some((f) => f.value))
+const isEmpty = computed(() => list.isSuccess.value && !search.value && !anyFilter.value && list.data.value?.meta.total === 0)
 
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
@@ -123,9 +132,15 @@ const running = (c: CreatedChannel) => ['running', 'starting', 'fallback'].inclu
     selectable
     storage-key="content-created"
     :label="t('content.created.title')"
+    :search-placeholder="t('content.streams.searchPlaceholder')"
   >
-    <template #toolbar>
+    <template #filters>
       <FilterSelect v-model="filter.category_id.value" :label="t('content.fields.category')" :options="(categories.data.value ?? []).map((c) => ({ value: String(c.id), label: c.name }))" />
+      <FilterSelect v-model="filter.health.value" :label="t('content.fields.status')" :options="healthOptions" />
+      <FilterSelect v-if="nodeOptions.length" v-model="filter.node_id.value" :label="t('content.fields.node')" :options="nodeOptions" />
+      <Button v-if="anyFilter" variant="ghost" size="sm" @click="Object.values(filter).forEach((f) => (f.value = ''))">
+        {{ t('content.filters.clear') }}
+      </Button>
     </template>
     <template #bulk="{ keys }">
       <Button variant="outline" size="sm" @click="bulk.mutate({ ids: keys.map(Number), action: 'start' })"><CirclePlay /> {{ t('content.actions.start') }}</Button>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import {
+  ArrowLeftRight,
   CirclePlay,
   CircleStop,
   Clock,
@@ -223,6 +224,25 @@ const action = useMutation({
   onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(listKey.value, ctx.prev),
   onSettled: () => qc.invalidateQueries({ queryKey: [QK, 'streams'] }),
 })
+
+/** Warm backup ready on some node: the row offers "Switch to backup". */
+const standbyOf = (s: Stream) => statsOf(s.id).filter((n) => n.standby === 'ready' || n.standby === 'mismatch')
+const switchBackup = useMutation({
+  mutationFn: (s: Stream) => streamsApi.switchStandby(s.id, standbyOf(s).map((n) => n.node_id).filter((id): id is number => id != null)),
+  onSuccess: (r, s) => {
+    const ok = (r.nodes ?? []).some((n) => n.accepted)
+    if (ok) toast.success(t('content.hotStandby.switched', { name: s.name }))
+    else toast.error(t('content.hotStandby.switchFailed'))
+  },
+  onSettled: () => qc.invalidateQueries({ queryKey: [QK] }),
+})
+async function askSwitch(s: Stream) {
+  if (standbyOf(s).some((n) => n.standby === 'mismatch')) {
+    const go = await confirm({ title: t('content.hotStandby.mismatchTitle'), description: t('content.hotStandby.mismatchBody'), confirmText: t('content.hotStandby.switch') })
+    if (!go) return
+  }
+  switchBackup.mutate(s)
+}
 
 const bulk = useMutation({
   mutationFn: (v: { ids: number[]; action: StreamBulkAction; params?: Record<string, unknown> }) => streamsApi.bulk(v.ids, v.action, v.params),
@@ -469,6 +489,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem as-child><RouterLink :to="`${base}/${row.id}`"><Pencil /> {{ t('content.actions.edit') }}</RouterLink></DropdownMenuItem>
+          <DropdownMenuItem v-if="standbyOf(row).length" @select="askSwitch(row)"><ArrowLeftRight /> {{ t('content.hotStandby.switch') }}</DropdownMenuItem>
           <DropdownMenuItem @select="openDup(row)"><Copy /> {{ t('content.actions.duplicate') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="kind === 'live'" @select="fp = { contentId: row.id, name: row.name }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="row.enabled !== false" @select="bulk.mutate({ ids: [row.id], action: 'disable' })"><PowerOff /> {{ t('content.actions.disable') }}</DropdownMenuItem>

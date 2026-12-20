@@ -112,6 +112,7 @@ export const streamsApi = {
   start: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/start`, { body: { node_ids } }),
   stop: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/stop`, { body: { node_ids } }),
   restart: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/restart`, { body: { node_ids } }),
+  switchStandby: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/switch-standby`, { body: { node_ids } }),
   probe: (id: number, source_id?: number) => api<ProbeResult>(`/streams/${id}/probe`, { body: { source_id } }),
   /** Same as probe, for a source that is not saved yet. */
   probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string>; network?: StreamSource['network'] }) => api<ProbeResult>('/sources/probe', { body }),

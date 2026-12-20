@@ -143,6 +143,9 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
       <Button variant="outline" size="sm" :disabled="matching || total === 0" @click="selectAll">
         <ListChecks /> {{ t('tools.common.selectAllMatching', { count: total }, total) }}
       </Button>
+      <Button variant="outline" size="sm" :disabled="!rows.length" @click="selected = [...new Set([...selected, ...rows.map((r) => r.id)])]">
+        <ListChecks /> {{ t('tools.common.selectShown', { count: rows.length }, rows.length) }}
+      </Button>
     </template>
     <template #cell-air="{ row }">
       <span :class="['inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center text-[11px] font-medium whitespace-nowrap', airPill(row as ToolsItem).cls]">

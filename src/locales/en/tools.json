@@ -30,7 +30,8 @@
       "air": "On air",
       "viewers": "Viewers",
       "offAir": "Off air",
-      "onDemand": "On demand"
+      "onDemand": "On demand",
+      "selectShown": "Select the {count} on screen"
     },
     "types": {
       "live": "Live channels",

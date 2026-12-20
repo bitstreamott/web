@@ -1531,6 +1531,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/{id}/switch-standby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put the warm backup on air
+         * @description Channels with a warm backup (hot_standby): the backup source goes on air now, without a gap. The channel stays on it and the source that was on air becomes the warm backup, so the same call switches back. A node with no backup ready answers `accepted: false`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["switchStreamStandby"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/streams/{id}/probe": {
         parameters: {
             query?: never;
@@ -16997,6 +17019,8 @@ export interface operations {
                 enabled?: components["parameters"]["EnabledQ"];
                 /** @description Only items that belong to this bouquet. */
                 bouquet_id?: components["parameters"]["BouquetIdQ"];
+                /** @description Filter by health color, as on /streams. `live` is on air. */
+                health?: "live" | "backup" | "green" | "yellow" | "red" | "grey";
             };
             header?: never;
             path?: never;
@@ -17505,6 +17529,58 @@ export interface operations {
         };
     };
     restartStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NodeTarget"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nodes?: {
+                            /** Format: int64 */
+                            node_id?: number;
+                            accepted?: boolean;
+                            error?: string;
+                            /**
+                             * @description error as a code to translate.
+                             * @enum {string}
+                             */
+                            code?: "not_assigned" | "node_offline" | "node_error";
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `no_nodes`: the stream is not assigned to any node yet. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    switchStreamStandby: {
         parameters: {
             query?: never;
             header?: never;
