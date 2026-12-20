@@ -11,7 +11,6 @@ import type { CategoryKind, ToolsItem, ToolsItemType } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import QueryError from '@/components/common/QueryError.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import { useNodeStats } from '@/pages/content/shared/uptime'
@@ -90,7 +89,6 @@ const columns = computed<Column[]>(() => [
         { key: 'viewers', label: t('tools.common.viewers'), align: 'right', class: 'tabular', mobile: 'meta' },
       ] as Column[])
     : []),
-  { key: 'enabled', label: t('tools.common.status'), mobile: 'badge' },
   { key: 'id', label: 'ID', sortable: true, align: 'right', mobile: 'meta', class: 'tabular' },
 ])
 
@@ -127,6 +125,7 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
     :loading="q.isPending.value"
     :refreshing="q.isFetching.value && !q.isPending.value"
     selectable
+    row-select
     :label="t(`tools.types.${type}`)"
     :search-placeholder="t('tools.common.search')"
   >
@@ -146,11 +145,6 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
     </template>
     <template #cell-viewers="{ row }">{{ viewers(row.id as number) }}</template>
     <template #cell-detail="{ row }">{{ (row as ToolsItem).detail ?? '' }}</template>
-    <template #cell-enabled="{ row }">
-      <Badge :variant="(row as ToolsItem).enabled ? 'secondary' : 'outline'">
-        {{ (row as ToolsItem).enabled ? t('tools.common.enabled') : t('tools.common.disabled') }}
-      </Badge>
-    </template>
     <template #bulk="slot"><slot name="bulk" v-bind="slot" /></template>
   </DataTable>
 </template>

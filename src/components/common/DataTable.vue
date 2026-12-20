@@ -40,6 +40,8 @@ const props = withDefaults(
     /** Old rows stay on screen while a new page, sort or search loads (keepPreviousData). Shows a thin bar. */
     refreshing?: boolean
     selectable?: boolean
+    /** A click anywhere on the row toggles it (links, buttons and inputs keep their own click). */
+    rowSelect?: boolean
     /** Persists the column chooser per table in localStorage. */
     storageKey?: string
     searchPlaceholder?: string
@@ -110,6 +112,10 @@ const showToTop = computed(() => tall.value && !showToEnd.value && box.top.value
 const jump = (where: 'start' | 'end') =>
   window.scrollTo({ top: where === 'end' ? document.documentElement.scrollHeight : 0, behavior: 'smooth' })
 
+function onRowClick(e: MouseEvent, key: string | number) {
+  if (!props.rowSelect || (e.target as HTMLElement).closest('a, button, input, select, textarea, label, [role=checkbox]')) return
+  toggleRow(key, !selected.value.includes(key))
+}
 function toggleRow(key: string | number, on: boolean) {
   selected.value = on ? [...selected.value, key] : selected.value.filter((k) => k !== key)
 }
@@ -266,7 +272,11 @@ function onSearch(v: string) {
             v-else
             :key="keyOf(row)"
             :data-state="selected.includes(keyOf(row)) ? 'selected' : undefined"
-            class="group/row border-b transition-colors last:border-0 hover:bg-muted/40 data-[state=selected]:bg-accent/40"
+            :class="[
+              'group/row border-b transition-colors last:border-0 hover:bg-muted/40',
+              rowSelect ? 'cursor-pointer data-[state=selected]:bg-primary/12 data-[state=selected]:hover:bg-primary/16' : 'data-[state=selected]:bg-accent/40',
+            ]"
+            @click="onRowClick($event, keyOf(row))"
           >
             <td v-if="selectable" class="px-2 2xl:px-3">
               <Checkbox
@@ -310,7 +320,8 @@ function onSearch(v: string) {
         v-for="row in rows"
         v-else
         :key="keyOf(row)"
-        :class="['rounded-xl border bg-card p-4', selected.includes(keyOf(row)) && 'border-primary/40 bg-accent/30']"
+        :class="['rounded-xl border bg-card p-4', rowSelect && 'cursor-pointer', selected.includes(keyOf(row)) && (rowSelect ? 'border-primary/50 bg-primary/12' : 'border-primary/40 bg-accent/30')]"
+        @click="onRowClick($event, keyOf(row))"
       >
         <div class="flex items-start gap-3">
           <Checkbox
