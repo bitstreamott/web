@@ -167,7 +167,7 @@ const sub = (m: Movie) => [m.year, categoryName(m.category_id)].filter(Boolean).
       </RouterLink>
     </template>
     <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
-    <template #cell-viewers="{ row }"><ViewersCount :n="row.viewers ?? 0" /></template>
+    <template #cell-viewers="{ row }"><ViewersCount :n="row.viewers ?? 0" :target="{ kind: 'movie', id: row.id, name: row.name }" /></template>
     <template #cell-node_ids="{ row }"><span :class="!row.node_ids?.length && 'text-muted-foreground'">{{ serverNames(row.node_ids) ?? t('content.vod.serversAll') }}</span></template>
     <template #cell-enabled="{ row }"><StatusBadge :status="row.enabled === false ? 'disabled' : 'active'" /></template>
     <template #cell-year="{ row }">{{ row.year ?? t('content.na') }}</template>

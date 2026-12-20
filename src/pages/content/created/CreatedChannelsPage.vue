@@ -2,6 +2,7 @@
 import { CirclePlay, CircleStop, Copy, ListVideo, Pencil, Plus, RotateCw, Sparkles, Trash2 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
+import { showWatchers } from '@/composables/useWatchers'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -167,7 +168,10 @@ const running = (c: CreatedChannel) => ['running', 'starting', 'fallback'].inclu
     </template>
     <template #cell-items="{ row }">{{ fmt.number(row.items.length) }}</template>
     <template #cell-total_duration_s="{ row }">{{ fmt.duration(row.total_duration_s) }}</template>
-    <template #cell-clients="{ row }">{{ fmt.number(row.health.clients) }}</template>
+    <template #cell-clients="{ row }">
+      <button v-if="row.health.clients" type="button" class="cursor-pointer tabular hover:underline" @click="showWatchers({ kind: 'live', id: row.id, name: row.name })">{{ fmt.number(row.health.clients) }}</button>
+      <span v-else class="text-muted-foreground tabular">0</span>
+    </template>
     <template #actions="{ row }">
       <Button v-if="running(row)" variant="ghost" size="icon" :aria-label="t('content.streams.stopName', { name: row.name })" @click="op.mutate({ c: row, op: 'stop' })"><CircleStop /></Button>
       <Button v-else variant="ghost" size="icon" :aria-label="t('content.streams.startName', { name: row.name })" @click="op.mutate({ c: row, op: 'start' })"><CirclePlay /></Button>

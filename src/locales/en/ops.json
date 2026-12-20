@@ -126,6 +126,11 @@
       "resumeUpdates": "Resume updates",
       "actionsFor": "Actions for {name}"
     },
+    "watchers": {
+      "title": "Watching {name}",
+      "empty": "Nobody is watching right now.",
+      "openAll": "Open in Connections"
+    },
     "conns": {
       "subtitle": "Who is watching right now. Updates every 5 seconds.",
       "summary": "Summary",

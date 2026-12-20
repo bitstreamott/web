@@ -11,6 +11,7 @@ import LiveStrip from '@/components/app/LiveStrip.vue'
 import MobileBottomNav from '@/components/app/MobileBottomNav.vue'
 import OnboardingTour from '@/components/app/OnboardingTour.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import WatchersDialog from '@/components/ops/WatchersDialog.vue'
 import PageSkeleton from '@/components/common/skeletons/PageSkeleton.vue'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { liveStripOpen } from '@/composables/useLiveStrip'
@@ -80,4 +81,5 @@ onUnmounted(() => {
     <OnboardingTour />
   </SidebarProvider>
   <ConfirmDialog />
+  <WatchersDialog />
 </template>

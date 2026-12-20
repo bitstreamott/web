@@ -20103,6 +20103,8 @@ export interface operations {
                 node_id?: components["parameters"]["NodeIdQ"];
                 /** @description Only sessions that came through this proxy node. */
                 proxy_id?: number;
+                /** @description Only viewers of an episode of this series. */
+                series_id?: number;
                 owner_id?: number;
                 ip?: string;
                 /** @description Only sessions in this format. */

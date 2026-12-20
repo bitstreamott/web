@@ -126,6 +126,11 @@
       "resumeUpdates": "Retomar atualização",
       "actionsFor": "Ações para {name}"
     },
+    "watchers": {
+      "title": "Assistindo {name}",
+      "empty": "Ninguém está assistindo agora.",
+      "openAll": "Abrir em Conexões"
+    },
     "conns": {
       "subtitle": "Quem está assistindo agora. Atualiza a cada 5 segundos.",
       "summary": "Resumo",

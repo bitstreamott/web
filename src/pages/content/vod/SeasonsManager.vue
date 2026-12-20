@@ -121,7 +121,7 @@ const seasonName = (s: Season) => s.name || (s.season_number === 0 ? t('content.
         <li v-for="e in eps" :key="e.id" class="flex items-center gap-3 px-3 py-2 text-sm">
           <span class="w-10 shrink-0 font-mono text-xs text-muted-foreground">E{{ String(e.episode_number).padStart(2, '0') }}</span>
           <span class="min-w-0 flex-1 truncate">{{ e.title || t('content.series.episodeN', { n: e.episode_number }) }}</span>
-          <ViewersCount v-if="e.viewers" :n="e.viewers" />
+          <ViewersCount v-if="e.viewers" :n="e.viewers" :target="{ kind: 'episode', id: e.id, name: e.title || t('content.series.episodeN', { n: e.episode_number }) }" />
           <span v-if="e.duration_s" class="hidden text-xs text-muted-foreground tabular sm:inline">{{ fmt.duration(e.duration_s) }}</span>
           <StatusBadge v-if="e.enabled === false" status="disabled" size="sm" />
           <Button variant="ghost" size="icon-sm" :aria-label="t('content.series.editEpisodeN', { n: e.episode_number })" @click="openEpisode(e)"><Pencil /></Button>

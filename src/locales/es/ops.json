@@ -126,6 +126,11 @@
       "resumeUpdates": "Reanudar actualización",
       "actionsFor": "Acciones para {name}"
     },
+    "watchers": {
+      "title": "Viendo {name}",
+      "empty": "Nadie está viendo ahora.",
+      "openAll": "Abrir en Conexiones"
+    },
     "conns": {
       "subtitle": "Quién está mirando ahora. Se actualiza cada 5 segundos.",
       "summary": "Resumen",
