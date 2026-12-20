@@ -260,67 +260,86 @@
       "killAll": {
         "title": "Cerrar todas las conexiones",
         "body": "Todos los clientes se desconectan ahora. Los players suelen reconectar solos.",
-        "button": "Cerrar todas",
         "confirm": "¿Cerrar todas las conexiones ahora?"
       },
       "killOne": {
         "title": "Cerrar conexiones de un cliente o canal",
         "body": "Desconecta a un cliente, o a todos los que ven un canal.",
-        "button": "Cerrar",
         "confirm": "¿Cerrar estas conexiones ahora?"
       },
       "restart": {
-        "title": "Reiniciar canales",
-        "body": "Reinicia todos los canales, o solo los de un nodo.",
-        "button": "Reiniciar",
+        "title": "Reiniciar todos los canales",
+        "body": "Reinicie todos los canales, o solo los de un servidor.",
         "confirm": "¿Reiniciar estos canales ahora? Los clientes ven una pausa corta."
       },
-      "expired": {
-        "title": "Clientes vencidos",
-        "body": "Desactiva o borra todos los clientes cuya fecha de fin ya pasó."
-      },
       "expiredDisable": {
-        "button": "Desactivar",
-        "confirm": "¿Desactivar todos los clientes vencidos?"
+        "confirm": "¿Desactivar todos los clientes vencidos?",
+        "title": "Desactivar clientes vencidos",
+        "body": "Desactiva todos los clientes que ya pasaron la fecha de vencimiento."
       },
       "expiredDelete": {
-        "button": "Borrar",
-        "confirm": "¿Borrar todos los clientes vencidos?"
+        "confirm": "¿Borrar todos los clientes vencidos?",
+        "title": "Eliminar clientes vencidos",
+        "body": "Elimina todos los clientes que ya pasaron la fecha de vencimiento."
       },
       "clearLogs": {
         "title": "Limpiar logs viejos",
         "body": "Borra eventos de log e historial de conexiones más viejos que los días elegidos. El registro de auditoría se queda.",
-        "button": "Limpiar",
         "confirm": "¿Limpiar los logs viejos?"
       },
       "flush": {
         "title": "Vaciar la caché del panel",
         "body": "Rehace catálogo, listas, guía y datos de líneas en la próxima petición.",
-        "button": "Vaciar caché",
         "confirm": "¿Vaciar toda la caché del panel?"
       },
-      "regenerate": {
-        "title": "Rehacer listas o guía",
-        "body": "Hace que los players reciban listas o guía nuevas en su próxima petición."
-      },
       "playlists": {
-        "button": "Listas",
-        "confirm": "¿Rehacer las listas?"
+        "confirm": "¿Rehacer las listas?",
+        "title": "Rehacer las listas",
+        "body": "Los reproductores reciben listas nuevas en el próximo pedido."
       },
       "epg": {
-        "button": "Guía",
-        "confirm": "¿Rehacer la guía?"
+        "confirm": "¿Rehacer la guía?",
+        "title": "Rehacer la guía",
+        "body": "Los reproductores reciben la guía nueva en el próximo pedido."
       },
       "unblock": {
         "title": "Desbloquear todas las IPs",
         "body": "Quita todas las IPs bloqueadas, manuales y automáticas.",
-        "button": "Desbloquear todas",
         "confirm": "¿Desbloquear todas las IPs?"
       },
       "health": {
         "title": "Ver la salud de los canales",
-        "body": "Cuenta los canales por estado, con lo que informan los nodos ahora.",
-        "button": "Ver ahora"
+        "body": "Cuenta los canales por estado, con lo que informan los nodos ahora."
+      },
+      "run": "Ejecutar",
+      "running": "Ejecutando",
+      "stopped": "{ok} canales detenidos, {failed} fallaron.",
+      "tab": {
+        "streams": "Canales",
+        "lines": "Clientes",
+        "logs": "Logs",
+        "general": "General",
+        "security": "Seguridad"
+      },
+      "restartLive": {
+        "title": "Reiniciar canales al aire",
+        "body": "Reinicia solo los canales en vivo que están al aire ahora.",
+        "confirm": "¿Reiniciar los canales al aire ahora? Los clientes ven una pausa corta."
+      },
+      "restartDown": {
+        "title": "Reiniciar canales con falla",
+        "body": "Intenta de nuevo los canales en vivo que están fuera del aire.",
+        "confirm": "¿Reiniciar los canales con falla ahora?"
+      },
+      "stopLive": {
+        "title": "Detener canales al aire",
+        "body": "Detiene todos los canales en vivo al aire. Los clientes se desconectan.",
+        "confirm": "¿Detener todos los canales al aire ahora?"
+      },
+      "stopDown": {
+        "title": "Detener canales con falla",
+        "body": "Detiene los canales en vivo fuera del aire, para que dejen de reintentar.",
+        "confirm": "¿Detener los canales con falla ahora?"
       }
     },
     "xui": {

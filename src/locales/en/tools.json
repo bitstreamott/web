@@ -260,67 +260,86 @@
       "killAll": {
         "title": "Close all connections",
         "body": "Every viewer is disconnected now. Players usually reconnect on their own.",
-        "button": "Close all",
         "confirm": "Close every connection now?"
       },
       "killOne": {
         "title": "Close connections of a client or channel",
         "body": "Disconnect one client, or everyone watching one channel.",
-        "button": "Close",
         "confirm": "Close these connections now?"
       },
       "restart": {
-        "title": "Restart channels",
-        "body": "Restart every channel, or only those on one node.",
-        "button": "Restart",
+        "title": "Restart all channels",
+        "body": "Restart every channel, or only the ones on one server.",
         "confirm": "Restart these channels now? Viewers see a short pause."
       },
-      "expired": {
-        "title": "Expired clients",
-        "body": "Turn off or delete every client whose end date has passed."
-      },
       "expiredDisable": {
-        "button": "Turn off",
-        "confirm": "Turn off every expired client?"
+        "confirm": "Turn off every expired client?",
+        "title": "Disable expired lines",
+        "body": "Disables every line past its expiry date."
       },
       "expiredDelete": {
-        "button": "Delete",
-        "confirm": "Delete every expired client?"
+        "confirm": "Delete every expired client?",
+        "title": "Delete expired lines",
+        "body": "Deletes every line past its expiry date."
       },
       "clearLogs": {
         "title": "Clear old logs",
         "body": "Remove log events and connection history older than the days you choose. The audit log stays.",
-        "button": "Clear",
         "confirm": "Clear the old logs?"
       },
       "flush": {
         "title": "Flush the panel cache",
         "body": "Rebuild cached catalog, playlists, guide and client data on the next request.",
-        "button": "Flush cache",
         "confirm": "Flush the whole panel cache?"
       },
-      "regenerate": {
-        "title": "Rebuild playlists or guide",
-        "body": "Make players get fresh playlists or a fresh guide on their next request."
-      },
       "playlists": {
-        "button": "Playlists",
-        "confirm": "Rebuild the playlists?"
+        "confirm": "Rebuild the playlists?",
+        "title": "Rebuild playlists",
+        "body": "Players get new playlists on their next request."
       },
       "epg": {
-        "button": "Guide",
-        "confirm": "Rebuild the guide?"
+        "confirm": "Rebuild the guide?",
+        "title": "Rebuild the guide",
+        "body": "Players get the new guide on their next request."
       },
       "unblock": {
         "title": "Unblock all IPs",
         "body": "Remove every blocked IP, manual and automatic.",
-        "button": "Unblock all",
         "confirm": "Unblock every IP?"
       },
       "health": {
         "title": "Check channel health",
-        "body": "Count the channels by state, from what the nodes report right now.",
-        "button": "Check now"
+        "body": "Count the channels by state, from what the nodes report right now."
+      },
+      "run": "Run",
+      "running": "Running",
+      "stopped": "{ok} channels stopped, {failed} failed.",
+      "tab": {
+        "streams": "Channels",
+        "lines": "Lines",
+        "logs": "Logs",
+        "general": "General",
+        "security": "Security"
+      },
+      "restartLive": {
+        "title": "Restart channels on air",
+        "body": "Restarts only the live channels that are on air now.",
+        "confirm": "Restart the channels on air now? Viewers see a short pause."
+      },
+      "restartDown": {
+        "title": "Restart failing channels",
+        "body": "Tries again the live channels that are off air.",
+        "confirm": "Restart the failing channels now?"
+      },
+      "stopLive": {
+        "title": "Stop channels on air",
+        "body": "Stops every live channel that is on air. Viewers are dropped.",
+        "confirm": "Stop every channel on air now?"
+      },
+      "stopDown": {
+        "title": "Stop failing channels",
+        "body": "Stops the live channels that are off air, so they stop retrying.",
+        "confirm": "Stop the failing channels now?"
       }
     },
     "xui": {

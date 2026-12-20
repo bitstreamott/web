@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { Activity, Ban, CalendarX, DatabaseZap, FileClock, ListRestart, RefreshCw, Unplug, Unlock, type LucideIcon } from '@lucide/vue'
+import { FileClock, Play, Shield, Users, Wrench, type LucideIcon } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { nodesApi, streamsApi } from '@/api/content'
 import { toastError } from '@/api/errors'
 import { inChunks, toolsApi, type Reauth } from '@/api/tools'
 import { api } from '@/api/client'
 import { linesApi } from '@/api/ops'
-import type { StreamHealthSummary } from '@/api/types'
+import type { StreamBulkAction, StreamHealthSummary } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
@@ -20,7 +22,7 @@ import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import SearchSelect from '@/pages/content/shared/SearchSelect.vue'
 import StrongConfirm from './StrongConfirm.vue'
 
-/** Quick tools: one card per action, each with a plain description and a confirm. */
+/** Quick tools: one row per action, grouped in tabs. Every action asks before it runs. */
 const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()
@@ -29,7 +31,7 @@ const nodeOptions = computed(() => (nodes.data.value ?? []).map((n) => ({ value:
 
 const busy = ref('')
 async function simple(key: string, fn: () => Promise<string>, opts: { destructive?: boolean } = {}) {
-  const ok = await confirm({ title: t(`tools.quick.${key}.confirm`), confirmText: t(`tools.quick.${key}.button`), destructive: opts.destructive })
+  const ok = await confirm({ title: t(`tools.quick.${key}.confirm`), confirmText: t('tools.quick.run'), destructive: opts.destructive })
   if (!ok) return
   busy.value = key
   try {
@@ -60,6 +62,28 @@ const restartNode = ref('')
 const logDays = ref(30)
 const health = ref<StreamHealthSummary | null>(null)
 
+const bulk = async (ids: number[], action: StreamBulkAction) => {
+  const r = await inChunks(ids, 50, (c) => streamsApi.bulk(c, action), () => {})
+  return t(action === 'stop' ? 'tools.quick.stopped' : 'tools.quick.restarted', { ok: r.succeeded.length, failed: r.failed.length })
+}
+/** Live channels by health color, every page. */
+async function idsByHealth(h: 'live' | 'red') {
+  const ids: number[] = []
+  for (let page = 1; ; page++) {
+    const r = await streamsApi.list({ health: h, per_page: 500, page })
+    ids.push(...r.data.map((s) => s.id))
+    if (!r.data.length || ids.length >= r.meta.total) return ids
+  }
+}
+const byHealth = (key: string, h: 'live' | 'red', action: StreamBulkAction, destructive = false) =>
+  simple(key, async () => bulk(await idsByHealth(h), action), { destructive })
+
+const restart = () =>
+  simple('restart', async () => {
+    const f = { node_id: restartNode.value ? Number(restartNode.value) : undefined }
+    const ids = (await Promise.all((['live', 'radio', 'created'] as const).map((k) => toolsApi.match(k, f)))).flatMap((r) => r.ids)
+    return bulk(ids, 'restart')
+  })
 const killAll = () => simple('killAll', async () => t('tools.quick.killed', { count: (await toolsApi.killConnections({ all: true })).killed }), { destructive: true })
 const killOne = () =>
   simple('killOne', async () => {
@@ -67,13 +91,6 @@ const killOne = () =>
       ? await api<{ killed: number }>(`/lines/${lineId.value}/kill`, { method: 'POST' })
       : await toolsApi.killConnections({ content_id: Number(streamId.value) })
     return t('tools.quick.killed', { count: r.killed })
-  })
-const restart = () =>
-  simple('restart', async () => {
-    const f = { node_id: restartNode.value ? Number(restartNode.value) : undefined }
-    const ids = (await Promise.all((['live', 'radio', 'created'] as const).map((k) => toolsApi.match(k, f)))).flatMap((r) => r.ids)
-    const r = await inChunks(ids, 50, (c) => streamsApi.bulk(c, 'restart'), () => {})
-    return t('tools.quick.restarted', { ok: r.succeeded.length, failed: r.failed.length })
   })
 const flush = (targets: string[], key: string) => simple(key, async () => (await toolsApi.flushCache(targets), t('tools.quick.done')))
 const expired = (action: 'disable' | 'delete') =>
@@ -108,83 +125,115 @@ async function checkHealth() {
 
 interface Tool {
   key: string
-  icon: LucideIcon
   perm: string
+  run: () => unknown
   danger?: boolean
+  disabled?: () => boolean
 }
-const tools = computed<Tool[]>(() =>
+interface Tab {
+  key: string
+  icon: LucideIcon
+  tools: Tool[]
+}
+const tabs = computed<Tab[]>(() =>
   (
     [
-      { key: 'killAll', icon: Unplug, perm: 'connections:kill', danger: true },
-      { key: 'killOne', icon: Unplug, perm: 'connections:kill' },
-      { key: 'restart', icon: ListRestart, perm: 'streams:write' },
-      { key: 'expired', icon: CalendarX, perm: 'lines:write', danger: true },
-      { key: 'clearLogs', icon: FileClock, perm: 'logs:write', danger: true },
-      { key: 'flush', icon: DatabaseZap, perm: 'settings:write' },
-      { key: 'regenerate', icon: RefreshCw, perm: 'settings:write' },
-      { key: 'unblock', icon: Unlock, perm: 'security:write', danger: true },
-      { key: 'health', icon: Activity, perm: 'streams:read' },
-    ] as Tool[]
-  ).filter((x) => auth.can(x.perm)),
+      {
+        key: 'streams',
+        icon: Play,
+        tools: [
+          { key: 'restart', perm: 'streams:write', run: restart },
+          { key: 'restartLive', perm: 'streams:write', run: () => byHealth('restartLive', 'live', 'restart') },
+          { key: 'restartDown', perm: 'streams:write', run: () => byHealth('restartDown', 'red', 'restart') },
+          { key: 'stopLive', perm: 'streams:write', danger: true, run: () => byHealth('stopLive', 'live', 'stop', true) },
+          { key: 'stopDown', perm: 'streams:write', run: () => byHealth('stopDown', 'red', 'stop') },
+          { key: 'health', perm: 'streams:read', run: checkHealth },
+          { key: 'killAll', perm: 'connections:kill', danger: true, run: killAll },
+          { key: 'killOne', perm: 'connections:kill', run: killOne, disabled: () => !lineId.value && !streamId.value },
+        ],
+      },
+      {
+        key: 'lines',
+        icon: Users,
+        tools: [
+          { key: 'expiredDisable', perm: 'lines:write', run: () => expired('disable') },
+          { key: 'expiredDelete', perm: 'lines:write', danger: true, run: () => expired('delete') },
+        ],
+      },
+      { key: 'logs', icon: FileClock, tools: [{ key: 'clearLogs', perm: 'logs:write', danger: true, run: clearLogs, disabled: () => !logDays.value }] },
+      {
+        key: 'general',
+        icon: Wrench,
+        tools: [
+          { key: 'flush', perm: 'settings:write', run: () => flush(['all'], 'flush') },
+          { key: 'playlists', perm: 'settings:write', run: () => flush(['playlists'], 'playlists') },
+          { key: 'epg', perm: 'settings:write', run: () => flush(['epg'], 'epg') },
+        ],
+      },
+      { key: 'security', icon: Shield, tools: [{ key: 'unblock', perm: 'security:write', danger: true, run: unblock }] },
+    ] as Tab[]
+  )
+    .map((tab) => ({ ...tab, tools: tab.tools.filter((x) => auth.can(x.perm)) }))
+    .filter((tab) => tab.tools.length),
 )
+const tab = ref('streams')
+watch(tabs, (v) => v.length && !v.some((x) => x.key === tab.value) && (tab.value = v[0]!.key), { immediate: true })
 const inputCls =
   'h-10 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:h-9 md:text-sm dark:bg-input/30'
 </script>
 
 <template>
-  <PageHeader pinned :title="t('nav.quickTools')" :description="t('tools.quick.subtitle')" />
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-    <Card v-for="tool in tools" :key="tool.key" class="flex flex-col">
-      <CardHeader>
-        <CardTitle class="flex items-center gap-2 text-base">
-          <component :is="tool.icon" class="size-4" :class="tool.danger ? 'text-destructive' : 'text-muted-foreground'" aria-hidden="true" />
-          {{ t(`tools.quick.${tool.key}.title`) }}
-        </CardTitle>
-        <CardDescription>{{ t(`tools.quick.${tool.key}.body`) }}</CardDescription>
-      </CardHeader>
-      <CardContent class="flex flex-1 flex-col gap-2">
-        <template v-if="tool.key === 'killOne'">
-          <div class="flex flex-col gap-1 text-sm"><span id="qt-line">{{ t('tools.quick.lineId') }}</span><SearchSelect v-model="lineId" cache-key="qt-line" :fetch="findLine" described-by="qt-line" clearable @pick="streamId = null" /></div>
-          <div class="flex flex-col gap-1 text-sm"><span id="qt-stream">{{ t('tools.quick.streamId') }}</span><SearchSelect v-model="streamId" cache-key="qt-stream" :fetch="findStream" described-by="qt-stream" clearable @pick="lineId = null" /></div>
-        </template>
-        <FilterSelect v-else-if="tool.key === 'restart'" v-model="restartNode" :label="t('tools.common.node')" :options="nodeOptions" />
-        <label v-else-if="tool.key === 'clearLogs'" class="flex flex-col gap-1 text-sm">
-          {{ t('tools.quick.days') }}<input v-model.number="logDays" type="number" min="1" max="3650" :class="inputCls" />
-        </label>
-        <dl v-else-if="tool.key === 'health' && health" class="grid grid-cols-2 gap-1 text-sm" aria-live="polite">
-          <dt class="font-medium">{{ t('tools.quick.total') }}</dt>
-          <dd class="text-right font-medium tabular">{{ fmt.number(health.total) }}</dd>
-          <template v-for="(n, s) in health.states" :key="s">
-            <dt class="text-muted-foreground">{{ t(`tools.quick.state.${s}`) }}</dt>
-            <dd class="text-right tabular">{{ fmt.number(n) }}</dd>
+  <PageHeader pinned :title="t('nav.quickTools')" :description="t('tools.quick.subtitle')">
+    <template v-if="auth.can('tools:write')" #actions>
+      <Button variant="outline" as-child><RouterLink to="/tools/streams">{{ t('nav.streamTools') }}</RouterLink></Button>
+    </template>
+  </PageHeader>
+  <Card class="gap-0 overflow-hidden py-0">
+    <Tabs v-model="tab">
+      <TabsList class="h-auto w-full justify-start gap-1 overflow-x-auto overflow-y-hidden rounded-none border-b bg-muted/40 p-1">
+        <TabsTrigger v-for="x in tabs" :key="x.key" :value="x.key" class="h-10 flex-none px-4 sm:flex-1">
+          <component :is="x.icon" aria-hidden="true" />{{ t(`tools.quick.tab.${x.key}`) }}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent v-for="x in tabs" :key="x.key" :value="x.key" class="grid gap-x-10 p-4 sm:p-6 lg:grid-cols-2">
+        <div v-for="tool in x.tools" :key="tool.key" class="flex flex-col gap-3 border-b py-4 last:border-b-0 lg:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
+          <div class="flex items-center gap-4">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium" :class="tool.danger && 'text-destructive'">{{ t(`tools.quick.${tool.key}.title`) }}</p>
+              <p class="text-sm text-muted-foreground">{{ t(`tools.quick.${tool.key}.body`) }}</p>
+            </div>
+            <Button class="w-28 shrink-0" :variant="tool.danger ? 'destructive' : 'default'" :disabled="!!busy || tool.disabled?.()" @click="tool.run()">
+              {{ busy === tool.key ? t('tools.quick.running') : t('tools.quick.run') }}
+            </Button>
+          </div>
+          <template v-if="tool.key === 'killOne'">
+            <div class="grid gap-2 sm:grid-cols-2">
+              <div class="flex flex-col gap-1 text-sm"><span id="qt-line">{{ t('tools.quick.lineId') }}</span><SearchSelect v-model="lineId" cache-key="qt-line" :fetch="findLine" described-by="qt-line" clearable @pick="streamId = null" /></div>
+              <div class="flex flex-col gap-1 text-sm"><span id="qt-stream">{{ t('tools.quick.streamId') }}</span><SearchSelect v-model="streamId" cache-key="qt-stream" :fetch="findStream" described-by="qt-stream" clearable @pick="lineId = null" /></div>
+            </div>
           </template>
-        </dl>
-      </CardContent>
-      <CardFooter class="flex flex-wrap gap-2">
-        <Button v-if="tool.key === 'killAll'" variant="outline" class="text-destructive" :disabled="!!busy" @click="killAll">{{ t('tools.quick.killAll.button') }}</Button>
-        <Button v-else-if="tool.key === 'killOne'" variant="outline" :disabled="!!busy || (!lineId && !streamId)" @click="killOne">{{ t('tools.quick.killOne.button') }}</Button>
-        <Button v-else-if="tool.key === 'restart'" variant="outline" :disabled="!!busy" @click="restart">{{ t('tools.quick.restart.button') }}</Button>
-        <template v-else-if="tool.key === 'expired'">
-          <Button variant="outline" :disabled="!!busy" @click="expired('disable')">{{ t('tools.quick.expiredDisable.button') }}</Button>
-          <Button variant="outline" class="text-destructive" :disabled="!!busy" @click="expired('delete')">{{ t('tools.quick.expiredDelete.button') }}</Button>
-        </template>
-        <Button v-else-if="tool.key === 'clearLogs'" variant="outline" class="text-destructive" :disabled="!!busy || !logDays" @click="clearLogs">{{ t('tools.quick.clearLogs.button') }}</Button>
-        <Button v-else-if="tool.key === 'flush'" variant="outline" :disabled="!!busy" @click="flush(['all'], 'flush')">{{ t('tools.quick.flush.button') }}</Button>
-        <template v-else-if="tool.key === 'regenerate'">
-          <Button variant="outline" :disabled="!!busy" @click="flush(['playlists'], 'playlists')">{{ t('tools.quick.playlists.button') }}</Button>
-          <Button variant="outline" :disabled="!!busy" @click="flush(['epg'], 'epg')">{{ t('tools.quick.epg.button') }}</Button>
-        </template>
-        <Button v-else-if="tool.key === 'unblock'" variant="outline" class="text-destructive" :disabled="!!busy" @click="unblock"><Ban /> {{ t('tools.quick.unblock.button') }}</Button>
-        <Button v-else-if="tool.key === 'health'" variant="outline" :disabled="!!busy" @click="checkHealth">{{ t('tools.quick.health.button') }}</Button>
-      </CardFooter>
-    </Card>
-  </div>
+          <FilterSelect v-else-if="tool.key === 'restart'" v-model="restartNode" :label="t('tools.common.node')" :options="nodeOptions" />
+          <label v-else-if="tool.key === 'clearLogs'" class="flex max-w-48 flex-col gap-1 text-sm">
+            {{ t('tools.quick.days') }}<input v-model.number="logDays" type="number" min="1" max="3650" :class="inputCls" />
+          </label>
+          <dl v-else-if="tool.key === 'health' && health" class="grid grid-cols-2 gap-1 rounded-lg bg-muted/40 p-3 text-sm" aria-live="polite">
+            <dt class="font-medium">{{ t('tools.quick.total') }}</dt>
+            <dd class="text-right font-medium tabular">{{ fmt.number(health.total) }}</dd>
+            <template v-for="(n, s) in health.states" :key="s">
+              <dt class="text-muted-foreground">{{ t(`tools.quick.state.${s}`) }}</dt>
+              <dd class="text-right tabular">{{ fmt.number(n) }}</dd>
+            </template>
+          </dl>
+        </div>
+      </TabsContent>
+    </Tabs>
+  </Card>
   <StrongConfirm
     v-model:open="strongOpen"
     :title="strong ? t(`tools.quick.${strong.key}.confirm`) : ''"
     :word="strong?.word"
     :reauth="strong?.reauth"
-    :confirm-text="strong ? t(`tools.quick.${strong.key}.button`) : ''"
+    :confirm-text="t('tools.quick.run')"
     :run="runStrong"
   />
 </template>
