@@ -12465,7 +12465,7 @@ export interface components {
             /**
              * Format: int32
              * @description A new live TS viewer starts on a keyframe at least this many seconds behind live and gets that backlog at once, so the player starts without waiting. 0: the newest keyframe. The ring of every channel keeps this plus about one GOP (shared by all viewers).
-             * @example 4
+             * @example 10
              */
             client_prebuffer_seconds?: number;
             /**
@@ -12474,6 +12474,36 @@ export interface components {
              * @example 1
              */
             restreamer_prebuffer_seconds?: number;
+            /**
+             * Format: int32
+             * @description How long a viewer waits for a stopped on demand channel to start before getting an error.
+             * @example 15
+             */
+            on_demand_start_wait_seconds?: number;
+            /**
+             * Format: int32
+             * @description How far one live TS viewer may fall behind (megabytes queued) before it skips to live.
+             * @example 16
+             */
+            slow_client_queue_mb?: number;
+            /**
+             * Format: int32
+             * @description How long a live TS viewer's connection may accept no data before it is cut.
+             * @example 60
+             */
+            slow_client_stall_seconds?: number;
+            /**
+             * Format: int32
+             * @description ffmpeg probesize in bytes for channels that set none. 0: automatic (a fast probe, and a bigger one once when the audio is missing).
+             * @example 0
+             */
+            default_probe_size?: number;
+            /**
+             * Format: int32
+             * @description ffmpeg analyzeduration in milliseconds for channels that set none. 0: automatic.
+             * @example 0
+             */
+            default_analyze_duration_ms?: number;
             /**
              * Format: int32
              * @example 4

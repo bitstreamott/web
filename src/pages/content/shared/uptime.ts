@@ -42,8 +42,11 @@ export function useNodeStats(rowIds: Ref<number[]>) {
   // Ticks between the 7 s stats polls: uptime_s plus the time since that poll.
   const now = ref(Date.now())
   useIntervalFn(() => (now.value = Date.now()), 1000)
-  /** Seconds on air on the node that has been on air longest; 0 when off air. */
+  /** Seconds on air on the node that has been on air longest; 0 when off air or still loading. */
   const uptime = (id: number) => {
+    // While new rows load, the old rows' data stands in and dataUpdatedAt is 0:
+    // "now minus 0" read as decades. Show nothing (the status word) until real data.
+    if (q.isPlaceholderData.value || !q.dataUpdatedAt.value) return 0
     const up = Math.max(0, ...statsOf(id).map((n) => (onAir(n) ? (n.uptime_s ?? 0) : 0)))
     return up ? up + Math.max(0, Math.floor((now.value - q.dataUpdatedAt.value) / 1000)) : 0
   }
