@@ -1964,7 +1964,8 @@
         "links": "Seus links",
         "cloudflare": "Cloudflare",
         "certificates": "Certificados",
-        "servers": "Servidores"
+        "servers": "Servidores",
+        "extra": "Domínios extras"
       },
       "legacy": {
         "title": "API legada (XUI)",
@@ -2472,6 +2473,45 @@
       "steps": "Etapas",
       "review": "Confira os dados e crie.",
       "create": "Criar"
+    },
+    "domains": {
+      "extra": {
+        "title": "Domínios extras do painel",
+        "subtitle": "Abra o painel por outro domínio, de uma conta Cloudflare que o painel não controla. Você configura o Cloudflare. O painel só confere se está certo.",
+        "cfTitle": "Este domínio sempre passa pelo Cloudflare. Na sua conta Cloudflare:",
+        "step1": "Crie um registro A com o nome do domínio apontando para o IP deste servidor.",
+        "step2": "Deixe o proxy ligado (nuvem laranja). Sem o proxy o painel não abre, porque as portas do painel só aceitam o Cloudflare.",
+        "step3": "Para abrir sem porta no endereço, crie uma Origin Rule que troca a porta 443 pela 2083. Sem ela, use https://dominio:2083/.",
+        "step4": "Em SSL/TLS use o modo Full. Depois que o certificado do domínio ficar válido, pode usar Full (strict).",
+        "host": "Domínio",
+        "hostHint": "Não vale o domínio principal do painel, nem um domínio da conta Cloudflare conectada ou dos servidores.",
+        "add": "Adicionar e testar",
+        "checking": "Testando...",
+        "check": "Testar de novo",
+        "remove": "Remover",
+        "removeTitle": "Remover {host}?",
+        "removeBody": "O painel deixa de abrir por este domínio. O Cloudflare não é alterado.",
+        "empty": "Nenhum domínio extra.",
+        "checkedAt": "Testado {when}.",
+        "okToast": "{host} chega ao painel.",
+        "failToast": "{host} ainda não chega ao painel. Veja o motivo na lista.",
+        "okStandard": "Pronto. O painel abre em",
+        "okPanelPort": "Funciona só com a porta 2083. Crie a Origin Rule para abrir sem porta. Endereço:",
+        "status": {
+          "ok": "Funcionando",
+          "pending": "Não testado",
+          "dns_missing": "Sem DNS",
+          "not_cloudflare": "Sem proxy",
+          "unreachable": "Não chega"
+        },
+        "why": {
+          "dns_missing": "O domínio ainda não resolve. Crie o registro A e espere alguns minutos.",
+          "not_cloudflare": "O domínio aponta direto para um servidor. Ligue o proxy do Cloudflare (nuvem laranja).",
+          "unreachable": "O Cloudflare não traz este domínio até o painel. Confira o IP do registro e a Origin Rule.",
+          "pending": "",
+          "ok": ""
+        }
+      }
     }
   }
 }

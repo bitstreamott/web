@@ -1964,7 +1964,8 @@
         "links": "Tus enlaces",
         "cloudflare": "Cloudflare",
         "certificates": "Certificados",
-        "servers": "Servidores"
+        "servers": "Servidores",
+        "extra": "Dominios extra"
       },
       "legacy": {
         "title": "API heredada (XUI)",
@@ -2472,6 +2473,45 @@
       "steps": "Pasos",
       "review": "Revisa los datos y crea.",
       "create": "Crear"
+    },
+    "domains": {
+      "extra": {
+        "title": "Dominios extra del panel",
+        "subtitle": "Abre el panel en otro dominio, de una cuenta Cloudflare que el panel no controla. Tú configuras Cloudflare. El panel solo lo comprueba.",
+        "cfTitle": "Este dominio siempre pasa por Cloudflare. En tu cuenta Cloudflare:",
+        "step1": "Crea un registro A con el nombre del dominio apuntando a la IP de este servidor.",
+        "step2": "Deja el proxy activado (nube naranja). Sin el proxy el panel no abre, porque los puertos del panel solo aceptan Cloudflare.",
+        "step3": "Para abrir sin puerto en la dirección, crea una Origin Rule que cambia el puerto 443 por el 2083. Sin ella, usa https://dominio:2083/.",
+        "step4": "En SSL/TLS usa el modo Full. Cuando el certificado del dominio sea válido, puedes usar Full (strict).",
+        "host": "Dominio",
+        "hostHint": "No se permite el dominio principal del panel, ni un dominio de la cuenta Cloudflare conectada o de los servidores.",
+        "add": "Agregar y probar",
+        "checking": "Probando...",
+        "check": "Probar de nuevo",
+        "remove": "Quitar",
+        "removeTitle": "¿Quitar {host}?",
+        "removeBody": "El panel deja de abrir en este dominio. Cloudflare no cambia.",
+        "empty": "Ningún dominio extra.",
+        "checkedAt": "Probado {when}.",
+        "okToast": "{host} llega al panel.",
+        "failToast": "{host} todavía no llega al panel. Mira el motivo en la lista.",
+        "okStandard": "Listo. El panel abre en",
+        "okPanelPort": "Funciona solo con el puerto 2083. Crea la Origin Rule para abrir sin puerto. Dirección:",
+        "status": {
+          "ok": "Funcionando",
+          "pending": "Sin probar",
+          "dns_missing": "Sin DNS",
+          "not_cloudflare": "Sin proxy",
+          "unreachable": "No llega"
+        },
+        "why": {
+          "dns_missing": "El dominio todavía no resuelve. Crea el registro A y espera unos minutos.",
+          "not_cloudflare": "El dominio apunta directo a un servidor. Activa el proxy de Cloudflare (nube naranja).",
+          "unreachable": "Cloudflare no trae este dominio al panel. Revisa la IP del registro y la Origin Rule.",
+          "pending": "",
+          "ok": ""
+        }
+      }
     }
   }
 }

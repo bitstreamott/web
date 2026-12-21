@@ -35,6 +35,7 @@ import CacheSection from './CacheSection.vue'
 import HostControlPage from '@/pages/nodes/HostControlPage.vue'
 import CertificatesCard from './CertificatesCard.vue'
 import CloudflareCard from './CloudflareCard.vue'
+import ExtraPanelDomains from '@/pages/domains/ExtraPanelDomains.vue'
 import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
 import YourLinks from '@/pages/domains/YourLinks.vue'
 import ServerDomains from '@/pages/domains/ServerDomains.vue'
@@ -70,7 +71,7 @@ const SECTIONS: { id: string; icon: Component }[] = [
 const fromRoute: Record<string, string> = { epg: 'epg', domains: 'domains', ai: 'ai', tmdb: 'tmdb', cache: 'cache', hostControl: 'server', license: 'license', apiKeys: 'apiKeys', auditLog: 'auditLog' }
 
 // Domains and HTTPS is long: one tab per card, kept in the URL (?tab=).
-const DOMAIN_TABS = ['plan', 'servers', 'links', 'cloudflare', 'certificates'] as const
+const DOMAIN_TABS = ['plan', 'servers', 'links', 'cloudflare', 'extra', 'certificates'] as const
 const domainTab = computed({
   get: () => (DOMAIN_TABS as readonly string[]).includes(String(route.query.tab)) ? String(route.query.tab) : 'plan',
   set: (tab: string) => void router.replace({ query: { ...route.query, tab } }),
@@ -233,6 +234,7 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
         <ServerDomains v-else-if="domainTab === 'servers'" />
         <YourLinks v-else-if="domainTab === 'links'" />
         <CloudflareCard v-else-if="domainTab === 'cloudflare'" />
+        <ExtraPanelDomains v-else-if="domainTab === 'extra'" />
         <CertificatesCard v-else />
       </template>
       <ApiKeysSection v-else-if="section === 'apiKeys'" />

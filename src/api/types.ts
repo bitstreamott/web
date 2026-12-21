@@ -233,6 +233,7 @@ export type LogAiRequest = S['LogAiRequest']
 // Domains plan (admin/domains)
 export type DomainsPlan = S['DomainsPlan']
 export type DomainsView = S['DomainsView']
+export type DomainsExtraHost = S['DomainsExtraHost']
 export type DomainIssue = S['DomainIssue']
 export type DomainCheck = S['DomainCheck']
 export type DomainDnsChange = S['DomainDnsChange']

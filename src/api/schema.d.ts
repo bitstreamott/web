@@ -4401,6 +4401,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/domains/extra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a panel domain proxied by another Cloudflare account
+         * @description Adds one more panel host that the owner proxies through a Cloudflare account the panel does not manage, then checks it like `POST /domains/extra/{host}/check`. The panel never changes that account: the owner creates the proxied record (orange cloud) and, to drop the port from the address, an Origin Rule from 443 to the panel HTTPS port. Hosts of the domains plan, of the connected Cloudflare domains and of the servers are refused.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["addExtraPanelDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/domains/extra/{host}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a panel domain proxied by another Cloudflare account
+         * @description The name must resolve only to Cloudflare addresses, and a request to it must come back to this panel: on 443 (`ports` standard) or on the panel HTTPS port (`ports` panel). With 443 working, an http-01 certificate is ordered so Cloudflare can use SSL Full (strict).
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["checkExtraPanelDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/domains/extra/{host}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a panel domain proxied by another Cloudflare account
+         * @description Roles: `admin`. API key scopes: `settings:write`.
+         */
+        delete: operations["removeExtraPanelDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/domains/probe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Answer a domain check
+         * @description Answers the token of a domain check that is running now, so the panel knows a request to the domain reached it. No authentication.
+         */
+        get: operations["probeDomain"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/domains/dns": {
         parameters: {
             query?: never;
@@ -7727,6 +7811,25 @@ export interface components {
             admin_proxied: boolean;
             /** @default true */
             client_proxied: boolean;
+            /** @description More panel hosts proxied by Cloudflare accounts the panel does not manage. Changed with `/domains/extra`, never with `PUT /domains`. */
+            readonly extra_hosts?: components["schemas"]["DomainsExtraHost"][];
+        };
+        DomainsExtraHost: {
+            host: string;
+            /**
+             * @description `not_cloudflare`: the name points straight at a server; the panel ports only accept Cloudflare. `unreachable`: Cloudflare does not bring the name to this panel.
+             * @enum {string}
+             */
+            status: "pending" | "ok" | "dns_missing" | "not_cloudflare" | "unreachable";
+            /**
+             * @description `standard`: the panel opens on https://host/. `panel`: only with the panel HTTPS port (https://host:2083/), add an Origin Rule to drop it.
+             * @enum {string}
+             */
+            ports: "standard" | "panel" | "";
+            addresses: string[];
+            error: string;
+            /** Format: date-time */
+            checked_at: string | null;
         };
         DomainIssue: {
             /**
@@ -22562,6 +22665,109 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    addExtraPanelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example painel.outrodominio.com */
+                    host: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainsView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    checkExtraPanelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainsView"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    removeExtraPanelDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainsView"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    probeDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The token */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     syncDomainsDns: {

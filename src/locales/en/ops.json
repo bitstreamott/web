@@ -1964,7 +1964,8 @@
         "links": "Your links",
         "cloudflare": "Cloudflare",
         "certificates": "Certificates",
-        "servers": "Servers"
+        "servers": "Servers",
+        "extra": "Extra domains"
       },
       "legacy": {
         "title": "Legacy API (XUI)",
@@ -2472,6 +2473,45 @@
       "steps": "Steps",
       "review": "Check the details, then create.",
       "create": "Create"
+    },
+    "domains": {
+      "extra": {
+        "title": "Extra panel domains",
+        "subtitle": "Open the panel on another domain, from a Cloudflare account the panel does not manage. You set up Cloudflare. The panel only checks it.",
+        "cfTitle": "This domain always goes through Cloudflare. In your Cloudflare account:",
+        "step1": "Create an A record with the domain name pointing to this server IP.",
+        "step2": "Keep the proxy on (orange cloud). Without the proxy the panel does not open, because the panel ports only accept Cloudflare.",
+        "step3": "To open it without a port in the address, create an Origin Rule that changes port 443 to 2083. Without it, use https://domain:2083/.",
+        "step4": "In SSL/TLS use Full mode. Once the domain certificate is valid, you can use Full (strict).",
+        "host": "Domain",
+        "hostHint": "The main panel domain, a domain of the connected Cloudflare account and server domains are not allowed.",
+        "add": "Add and test",
+        "checking": "Testing...",
+        "check": "Test again",
+        "remove": "Remove",
+        "removeTitle": "Remove {host}?",
+        "removeBody": "The panel stops opening on this domain. Cloudflare is not changed.",
+        "empty": "No extra domains.",
+        "checkedAt": "Tested {when}.",
+        "okToast": "{host} reaches the panel.",
+        "failToast": "{host} does not reach the panel yet. See the reason in the list.",
+        "okStandard": "Ready. The panel opens at",
+        "okPanelPort": "Works only with port 2083. Create the Origin Rule to open it without a port. Address:",
+        "status": {
+          "ok": "Working",
+          "pending": "Not tested",
+          "dns_missing": "No DNS",
+          "not_cloudflare": "No proxy",
+          "unreachable": "Not reaching"
+        },
+        "why": {
+          "dns_missing": "The domain does not resolve yet. Create the A record and wait a few minutes.",
+          "not_cloudflare": "The domain points straight at a server. Turn on the Cloudflare proxy (orange cloud).",
+          "unreachable": "Cloudflare does not bring this domain to the panel. Check the record IP and the Origin Rule.",
+          "pending": "",
+          "ok": ""
+        }
+      }
     }
   }
 }
