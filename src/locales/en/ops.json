@@ -127,6 +127,8 @@
       "actionsFor": "Actions for {name}"
     },
     "watchers": {
+      "lineTitle": "Connections of {name}",
+      "lineEmpty": "No connections right now.",
       "title": "Watching {name}",
       "empty": "Nobody is watching right now.",
       "openAll": "Open in Connections"
@@ -574,7 +576,7 @@
       "clientTelegram": "Client Telegram",
       "clientTelegramHint": "Optional. Like @maria_tv or t.me/maria_tv.",
       "newUsername": "New random username",
-      "activeCol": "Active connections"
+      "activeCol": "Active conn."
     },
     "nodes": {
       "subtitle": "Your servers. Check their load and get tuning tips.",

@@ -26,7 +26,7 @@ import {
 } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
-import { showWatchers } from '@/composables/useWatchers'
+import ViewersCount from '@/pages/content/shared/ViewersCount.vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -417,8 +417,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
       <StatusBadge v-else :status="healthStatus(row)" :reason="healthReason(row.health)" compact :title="statusTitle(row)" />
     </template>
     <template #cell-clients="{ row }">
-      <button v-if="row.health.clients" type="button" class="cursor-pointer tabular hover:underline" @click="showWatchers({ kind, id: row.id, name: row.name })">{{ fmt.number(row.health.clients) }}</button>
-      <span v-else class="text-muted-foreground tabular">0</span>
+      <ViewersCount :n="row.health.clients ?? 0" :target="{ kind, id: row.id, name: row.name }" />
     </template>
     <template #cell-nodes="{ row }">
       <ul v-if="servers(row).length" class="flex flex-col gap-1">

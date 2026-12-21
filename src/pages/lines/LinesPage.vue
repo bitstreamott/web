@@ -32,6 +32,7 @@ import EntityPicker from '@/components/common/EntityPicker.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import ViewersCount from '@/pages/content/shared/ViewersCount.vue'
 import { modText, moduleSlot } from '@/modules/sdk'
 import { Button } from '@/components/ui/button'
 import {
@@ -332,9 +333,7 @@ const chip = (on: boolean) =>
       <span v-else class="text-muted-foreground">{{ t('ops.lines.noExpiry') }}</span>
     </template>
     <template #cell-active_connections="{ row }">
-      <span :class="row.active_connections >= (row.max_connections ?? 1) ? 'font-medium text-warning-foreground dark:text-warning' : ''">
-        {{ row.active_connections }}
-      </span>
+      <ViewersCount :n="row.active_connections" :target="{ kind: 'line', id: row.id, name: row.client_name || row.username || '' }" :label="t('ops.lines.activeCol')" />
     </template>
     <template #cell-max_connections="{ row }"><span class="tabular">{{ row.max_connections ?? 1 }}</span></template>
     <template #cell-last_activity_at="{ row }">

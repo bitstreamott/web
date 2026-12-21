@@ -127,6 +127,8 @@
       "actionsFor": "Ações para {name}"
     },
     "watchers": {
+      "lineTitle": "Conexões de {name}",
+      "lineEmpty": "Nenhuma conexão agora.",
       "title": "Assistindo {name}",
       "empty": "Ninguém está assistindo agora.",
       "openAll": "Abrir em Conexões"
@@ -574,7 +576,7 @@
       "clientTelegram": "Telegram do cliente",
       "clientTelegramHint": "Opcional. Por exemplo @maria_tv ou t.me/maria_tv.",
       "newUsername": "Novo usuário aleatório",
-      "activeCol": "Conexões ativas"
+      "activeCol": "Con. ativas"
     },
     "nodes": {
       "subtitle": "Seus servidores. Veja a carga e receba dicas de ajuste.",

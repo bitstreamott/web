@@ -37,6 +37,7 @@ const canKill = computed(() => auth.can('connections:kill'))
 const query = computed(() => {
   const x = target.value
   if (!x) return {}
+  if (x.kind === 'line') return { line_id: x.id, per_page: 200 }
   return x.kind === 'series' ? { series_id: x.id, per_page: 200 } : { content_kind: x.kind, content_id: x.id, per_page: 200 }
 })
 const conns = useQuery({
@@ -49,8 +50,9 @@ const conns = useQuery({
 // Oldest connection first. ISO timestamps sort as strings.
 const rows = computed(() => [...(conns.data.value?.data ?? [])].sort((a, b) => a.started_at.localeCompare(b.started_at)))
 const total = computed(() => conns.data.value?.meta.total ?? 0)
+const isLine = computed(() => target.value?.kind === 'line')
 const fullList = computed(() =>
-  target.value?.kind === 'series' ? '/connections' : { path: '/connections', query: { content_id: target.value?.id, content_kind: target.value?.kind } },
+  isLine.value ? { path: '/connections', query: { line_id: target.value?.id } } : target.value?.kind === 'series' ? '/connections' : { path: '/connections', query: { content_id: target.value?.id, content_kind: target.value?.kind } },
 )
 
 const now = ref(Date.now())
@@ -70,7 +72,7 @@ const kill = useMutation({
 <template>
   <ResponsiveDialog
     v-model:open="open"
-    :title="t('ops.watchers.title', { name: target?.name ?? '' })"
+    :title="t(isLine ? 'ops.watchers.lineTitle' : 'ops.watchers.title', { name: target?.name ?? '' })"
     :description="conns.data.value ? t('ops.conns.total', { count: fmt.number(total) }, total) : undefined"
     class="sm:max-w-2xl"
   >
@@ -78,11 +80,12 @@ const kill = useMutation({
     <div v-else-if="conns.isPending.value" class="flex flex-col gap-2 py-1" aria-busy="true">
       <Skeleton v-for="i in 3" :key="i" class="h-12 w-full" />
     </div>
-    <p v-else-if="!rows.length" class="py-6 text-center text-sm text-muted-foreground">{{ t('ops.watchers.empty') }}</p>
+    <p v-else-if="!rows.length" class="py-6 text-center text-sm text-muted-foreground">{{ t(isLine ? 'ops.watchers.lineEmpty' : 'ops.watchers.empty') }}</p>
     <ul v-else class="divide-y">
       <li v-for="c in rows" :key="c.session_id" class="flex items-center gap-3 py-2">
         <div class="min-w-0 flex-1">
-          <RouterLink :to="`/lines/${c.line.id}`" class="font-medium hover:underline" @click="open = false">{{ c.line.username }}</RouterLink>
+          <span v-if="isLine" class="font-medium">{{ c.content_name || '-' }}</span>
+          <RouterLink v-else :to="`/lines/${c.line.id}`" class="font-medium hover:underline" @click="open = false">{{ c.line.username }}</RouterLink>
           <span v-if="target?.kind === 'series' && c.content_name" class="ml-1.5 text-xs text-muted-foreground">{{ c.content_name }}</span>
           <span class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1 font-mono">

@@ -34,7 +34,7 @@ const qc = useQueryClient()
 const isAdmin = computed(() => auth.role === 'admin')
 const canKill = computed(() => auth.can('connections:kill'))
 
-const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'content_id', 'output'], perPage: 50 })
+const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'content_id', 'output', 'line_id'], perPage: 50 })
 const params = refDebounced(list.params, 250)
 const paused = ref(false)
 const hideIps = useHideIps()
