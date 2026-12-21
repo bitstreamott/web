@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RotateCw } from '@lucide/vue'
+import { Plus, RotateCw } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/auth'
 
 /** The legacy API (XUI compatible): on/off, base URLs, access code and supported actions. */
 const props = defineProps<{ state: LegacyApi }>()
+const emit = defineEmits<{ create: [] }>()
 const { t } = useI18n()
 const auth = useAuthStore()
 const qc = useQueryClient()
@@ -53,22 +54,26 @@ async function askRotate() {
         <h3 id="legacy-api" class="text-sm font-medium">{{ t('ops.settings.legacy.title') }}</h3>
         <p class="max-w-prose text-[13px] text-muted-foreground">{{ t('ops.settings.legacy.intro') }}</p>
       </div>
-      <label v-if="canManage" class="flex items-center gap-2 text-sm">
-        <Switch :model-value="props.state.enabled" :disabled="toggle.isPending.value" @update:model-value="(v: boolean) => toggle.mutate(v)" />
-        {{ t(props.state.enabled ? 'ops.settings.legacy.on' : 'ops.settings.legacy.off') }}
-      </label>
-      <span v-else class="text-sm text-muted-foreground">{{ t(props.state.enabled ? 'ops.settings.legacy.on' : 'ops.settings.legacy.off') }}</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <label v-if="canManage" class="flex items-center gap-2 text-sm">
+          <Switch :model-value="props.state.enabled" :disabled="toggle.isPending.value" @update:model-value="(v: boolean) => toggle.mutate(v)" />
+          {{ t(props.state.enabled ? 'ops.settings.legacy.on' : 'ops.settings.legacy.off') }}
+        </label>
+        <span v-else class="text-sm text-muted-foreground">{{ t(props.state.enabled ? 'ops.settings.legacy.on' : 'ops.settings.legacy.off') }}</span>
+        <Button class="h-10 sm:h-8" @click="emit('create')"><Plus /> {{ t('ops.settings.keys.create') }}</Button>
+      </div>
     </div>
     <p v-if="!props.state.enabled" class="text-[13px] text-muted-foreground">{{ t('ops.settings.legacy.offHint') }}</p>
     <CopyField v-for="(u, i) in props.state.urls" :key="u" :label="i === 0 ? t('ops.settings.legacy.url') : t('ops.settings.legacy.otherUrl')" :value="u" mono />
-    <details class="text-sm">
-      <summary class="cursor-pointer text-[13px] font-medium">{{ t('ops.settings.legacy.actions', { count: props.state.actions.length }) }}</summary>
-      <ul class="mt-2 flex flex-wrap gap-1.5">
-        <li v-for="a in props.state.actions" :key="a" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{{ a }}</li>
-      </ul>
-    </details>
-    <div v-if="canManage">
-      <Button variant="outline" size="sm" :disabled="rotate.isPending.value" @click="askRotate"><RotateCw /> {{ t('ops.settings.legacy.rotate') }}</Button>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <details class="text-sm">
+        <summary class="cursor-pointer text-[13px] font-medium">{{ t('ops.settings.legacy.actions', { count: props.state.actions.length }) }}</summary>
+        <ul class="mt-2 flex flex-wrap gap-1.5">
+          <li v-for="a in props.state.actions" :key="a" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{{ a }}</li>
+        </ul>
+      </details>
+      <Button v-if="canManage" variant="outline" size="sm" :disabled="rotate.isPending.value" @click="askRotate"><RotateCw /> {{ t('ops.settings.legacy.rotate') }}</Button>
     </div>
+    <slot />
   </section>
 </template>

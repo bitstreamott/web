@@ -1788,7 +1788,7 @@
         "allowedIpsLegacy": "One IP or range per line. We recommend the IP of the server that runs the client. Empty allows any IP.",
         "sensitiveWarn": "Accepts only the query forms XUI clients send, on clients and resellers. Never raw SQL. Give it only if the client needs it.",
         "legacyUrl": "URL for the client",
-        "legacyUrlHint": "Paste this URL into the XUI client. It already contains the key.",
+        "legacyUrlHint": "In the XUI client, use this URL and the key above.",
         "legacyDesc": {
           "lines_read": "See clients (get_line, get_lines).",
           "lines_write": "Create, change, delete, enable, disable, ban and unban clients.",

@@ -20,7 +20,8 @@ import { useAuthStore } from '@/stores/auth'
 import { isCidr } from './cidr'
 
 /** Creates a key, or edits one when `editing` is set (the secret never changes here, use rotate for that). */
-const props = defineProps<{ editing?: ApiKey | null }>()
+/** kind: the block the dialog was opened from; the type picker is then hidden. */
+const props = defineProps<{ editing?: ApiKey | null; kind?: 'native' | 'legacy' }>()
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ created: [key: ApiKeyCreated]; updated: [key: ApiKey] }>()
 const { t, te } = useI18n()
@@ -83,7 +84,7 @@ watch(open, (v) => {
             expires: k.expires_at ? k.expires_at.slice(0, 10) : '',
           },
         }
-      : undefined,
+      : { values: { kind: props.kind ?? 'native', name: '', scopes: [], allowed_ips: '', require_signature: false, expires: '' } },
   )
 })
 
@@ -146,7 +147,7 @@ const today = new Date().toISOString().slice(0, 10)
     <form id="key-form" novalidate class="flex max-h-[65dvh] flex-col gap-5 overflow-x-hidden overflow-y-auto pb-2 sm:pr-1" @submit.prevent="submit">
       <FormInput name="name" :label="t('ops.settings.keys.name')" :placeholder="t('ops.settings.keys.namePlaceholder')" />
 
-      <fieldset v-if="!editing" class="flex flex-col gap-2">
+      <fieldset v-if="!editing && !props.kind" class="flex flex-col gap-2">
         <legend class="mb-1 text-sm font-medium">{{ t('ops.settings.keys.kind') }}</legend>
         <RadioGroup :model-value="form.values.kind" class="sm:grid-cols-2" @update:model-value="setKind">
           <label v-for="k in ['native', 'legacy'] as const" :key="k" class="flex cursor-pointer items-start gap-2 rounded-lg border p-3 has-[[data-state=checked]]:border-primary">

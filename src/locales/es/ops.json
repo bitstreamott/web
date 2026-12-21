@@ -1788,7 +1788,7 @@
         "allowedIpsLegacy": "Una IP o rango por línea. Recomendamos la IP del servidor donde corre el sistema. Vacío permite cualquier IP.",
         "sensitiveWarn": "Acepta solo las consultas que envían los clientes XUI, sobre clientes y revendedores. Nunca SQL libre. Dela solo si el sistema la necesita.",
         "legacyUrl": "URL para el sistema",
-        "legacyUrlHint": "Pegue esta URL en el sistema XUI. Ya contiene la clave.",
+        "legacyUrlHint": "En el sistema XUI, use esta URL y la clave de arriba.",
         "legacyDesc": {
           "lines_read": "Ver clientes (get_line, get_lines).",
           "lines_write": "Crear, cambiar, eliminar, activar, desactivar, bloquear y desbloquear clientes.",
