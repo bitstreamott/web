@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
+import { domainsApi } from '@/api/domains'
+import { errorMessage } from '@/api/errors'
 import { settingsApi } from '@/api/ops'
 import type { CloudflareStatus, CloudflareZone } from '@/api/types'
 import { Button } from '@/components/ui/button'
@@ -46,12 +48,20 @@ function toggleNode(r: Row, id: number, on: boolean) {
 }
 
 const save = useMutation({
-  mutationFn: () => settingsApi.updateCloudflare({ domains: rows.value.filter((r) => r.zone_id) }),
-  onSuccess: (s) => {
+  // Then write the records, Origin Rules and certificates of every domain
+  // (the plan's hosts in each panel domain), or the new domains do not answer.
+  mutationFn: async () => {
+    const s = await settingsApi.updateCloudflare({ domains: rows.value.filter((r) => r.zone_id) })
     qc.setQueryData(['cloudflare'], s)
+    await domainsApi.dns()
+    return s
+  },
+  onSuccess: () => {
     void qc.invalidateQueries({ queryKey: ['nodes'] })
+    void qc.invalidateQueries({ queryKey: ['domains'] })
     toast.success(t('ops.settings.cf.domainsSaved'))
   },
+  onError: (e) => toast.error(errorMessage(e)),
 })
 </script>
 
