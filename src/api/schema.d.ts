@@ -4711,6 +4711,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api-keys/{id}/rotate-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New access code for a legacy key
+         * @description Gives a legacy key a new access code at once. The old URL stops working for this key; the key itself stays the same.
+         *     Other keys keep their codes. 409 for native keys and revoked keys. Bearer token only.
+         *
+         *     Roles: `admin`, `reseller`. API key scopes: `apikeys:write`.
+         */
+        post: operations["rotateApiKeyCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legacy-api": {
         parameters: {
             query?: never;
@@ -4720,9 +4743,9 @@ export interface paths {
         };
         /**
          * Legacy API (XUI compatible)
-         * @description State of the legacy API: whether it answers, its access code, the base URLs to give to XUI clients
-         *     (`<url>?api_key=<legacy key>&action=<action>`), the `legacy:*` scopes a legacy key can hold and the actions it serves.
-         *     The access code is separate from the panel's and is created on first read. The wire protocol is in legacy-api.md.
+         * @description State of the legacy API: whether it answers, the hosts it answers on, the `legacy:*` scopes a legacy key can hold and
+         *     the actions it serves. Each legacy key has its own access code (ApiKey `access_code`): its URL is
+         *     `<url><access_code>/?api_key=<legacy key>&action=<action>`. The wire protocol is in legacy-api.md.
          *
          *     Roles: `admin`, `reseller`. API key scopes: `apikeys:read`.
          */
@@ -4734,34 +4757,11 @@ export interface paths {
         head?: never;
         /**
          * Turn the legacy API on or off
-         * @description Off: requests to the legacy code get the same blank page as any unknown path. Keys are kept. Bearer token only.
+         * @description Off: requests to any legacy access code get the same blank page as any unknown path. Keys are kept. Bearer token only.
          *
          *     Roles: `admin`. API key scopes: `settings:write`.
          */
         patch: operations["updateLegacyApi"];
-        trace?: never;
-    };
-    "/legacy-api/rotate-code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * New legacy access code
-         * @description Replaces the legacy access code at once. The old URL stops working; clients need the new one. Keys are kept.
-         *     Bearer token only.
-         *
-         *     Roles: `admin`. API key scopes: `settings:write`.
-         */
-        post: operations["rotateLegacyApiCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/audit-log": {
@@ -6961,17 +6961,17 @@ export interface components {
              * @example 2026-11-28T14:30:00Z
              */
             expires_at?: string | null;
+            /**
+             * @description Legacy keys only (null for native keys). The first path segment of this key's XUI URL; the key works only under it. Separate from the panel access code. Change it with POST /api-keys/{id}/rotate-code.
+             * @example k3v9q2m8x1pa
+             */
+            access_code?: string | null;
         };
         /** @description The legacy API (XUI compatible admin API). */
         LegacyApi: {
             /** @description The legacy API answers. Turned on by the first legacy key. */
             enabled: boolean;
-            /**
-             * @description First path segment of the legacy API, separate from the panel access code.
-             * @example k3v9q2m8x1pa
-             */
-            access_code: string;
-            /** @description Base URLs to give to XUI clients (API host first, then the panel host when different). */
+            /** @description Hosts the legacy API answers on (API host first, then the panel host when different). A key's URL is one of them plus its `access_code` and a slash. */
             urls: string[];
             scopes: components["schemas"]["LegacyScope"][];
             /** @description The XUI actions served. */
@@ -23122,6 +23122,34 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    rotateApiKeyCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKey"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getLegacyApi: {
         parameters: {
             query?: never;
@@ -23170,29 +23198,6 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
-        };
-    };
-    rotateLegacyApiCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LegacyApi"];
-                };
-            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];

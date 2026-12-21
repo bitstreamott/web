@@ -359,7 +359,7 @@ export const settingsApi = {
     api<ApiKeyCreated>(`/api-keys/${id}/rotate`, { body: { grace_seconds } }),
   legacyApi: () => api<LegacyApi>('/legacy-api'),
   updateLegacyApi: (enabled: boolean) => patch<LegacyApi>('/legacy-api', { enabled }),
-  rotateLegacyCode: () => api<LegacyApi>('/legacy-api/rotate-code', { method: 'POST' }),
+  rotateApiKeyCode: (id: number) => api<ApiKey>(`/api-keys/${id}/rotate-code`, { method: 'POST' }),
   audit: list<AuditEntry>('/audit-log'),
   cacheStats: () => api<CacheStats>('/cache/stats'),
   flushCache: (targets: CacheTarget[]) => api<{ flushed: string[] }>('/cache/flush', { body: { targets } }),

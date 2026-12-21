@@ -38,7 +38,7 @@ const revealOpen = computed({ get: () => revealed.value !== null, set: (v) => !v
 const legacy = useQuery({ queryKey: ['legacy-api'], queryFn: settingsApi.legacyApi, meta: { silent: true } })
 const legacyUrl = computed(() => {
   const base = legacy.data.value?.urls[0]
-  return revealed.value?.kind === 'legacy' && base ? base : ''
+  return revealed.value?.kind === 'legacy' && base && revealed.value.access_code ? `${base}${revealed.value.access_code}/` : ''
 })
 function onCreated(k: ApiKeyCreated) {
   if (k.kind === 'legacy') void legacy.refetch() // the first legacy key turns the legacy API on
@@ -57,6 +57,22 @@ async function askRotate(k: ApiKey) {
     confirmText: t('ops.settings.keys.rotate'),
   })
   if (ok) rotate.mutate(k)
+}
+const rotateCode = useMutation({
+  mutationFn: (k: ApiKey) => settingsApi.rotateApiKeyCode(k.id),
+  onSuccess: (k) => {
+    void refresh()
+    toast.success(t('ops.settings.keys.codeChanged', { name: k.name }))
+  },
+})
+async function askRotateCode(k: ApiKey) {
+  const ok = await confirm({
+    title: t('ops.settings.keys.rotateCodeTitle', { name: k.name }),
+    description: t('ops.settings.keys.rotateCodeBody'),
+    confirmText: t('ops.settings.keys.rotateCode'),
+    destructive: true,
+  })
+  if (ok) rotateCode.mutate(k)
 }
 const remove = useMutation({
   mutationFn: (k: ApiKey) => settingsApi.removeApiKey(k.id),
@@ -93,7 +109,7 @@ async function askRemove(k: ApiKey) {
     </section>
 
     <LegacyApiCard v-if="legacy.data.value" :state="legacy.data.value" @create="openCreate('legacy')">
-      <ApiKeyList kind="legacy" @edit="(k) => (editing = k)" @rotate="askRotate" @remove="askRemove" />
+      <ApiKeyList kind="legacy" :base="legacy.data.value.urls[0]" @edit="(k) => (editing = k)" @rotate="askRotate" @rotate-code="askRotateCode" @remove="askRemove" />
     </LegacyApiCard>
   </div>
 

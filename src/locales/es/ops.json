@@ -1801,7 +1801,14 @@
           "epg_reload": "Actualizar las fuentes de guía.",
           "logs_read": "Ver registros de acceso e IPs bloqueadas.",
           "postgresql_query": "Responde a la acción mysql_query con un conjunto fijo de lecturas y cambios en clientes y revendedores."
-        }
+        },
+        "url": "URL",
+        "copyUrl": "Copiar la URL de {name}",
+        "rotateCode": "Cambiar código",
+        "rotateCodeFor": "Cambiar el código de acceso de {name}",
+        "rotateCodeTitle": "¿Cambiar el código de acceso de {name}?",
+        "rotateCodeBody": "La URL de esta clave deja de funcionar al instante. El sistema que usa esta clave necesita la nueva URL. La clave sigue igual, y las otras claves no cambian.",
+        "codeChanged": "Código de {name} cambiado. Actualice la URL en el sistema."
       },
       "audit": {
         "action": "Acción",
@@ -1960,17 +1967,12 @@
       },
       "legacy": {
         "title": "API heredada (XUI)",
-        "intro": "Permite que sistemas hechos para XUI funcionen con este panel sin cambios. Dé al sistema la URL de abajo y una clave heredada.",
+        "intro": "Permite que sistemas hechos para XUI funcionen con este panel sin cambios. Cada clave heredada tiene su propia URL. Dé al sistema la URL y la clave.",
         "on": "Activada",
         "off": "Desactivada",
-        "offHint": "La URL heredada no responde. La primera clave heredada la activa.",
+        "offHint": "Las URL heredadas no responden. La primera clave heredada enciende la API.",
         "url": "URL base",
-        "otherUrl": "Otra URL",
         "actions": "Acciones aceptadas ({count})",
-        "rotate": "Cambiar código de acceso",
-        "rotateTitle": "¿Cambiar el código de acceso heredado?",
-        "rotateBody": "La URL actual deja de funcionar al instante. Cada sistema que la usa debe recibir la nueva URL. Las claves no cambian.",
-        "codeChanged": "Código de acceso cambiado. Actualice la URL en sus sistemas.",
         "turnedOn": "API heredada activada.",
         "turnedOff": "API heredada desactivada."
       }

@@ -113,8 +113,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     }),
     '/legacy-api': () => ({
       enabled: true,
-      access_code: 'demo1234',
-      urls: ['https://panel.example.com/demo1234/'],
+      urls: ['https://panel.example.com/'],
       actions: ['get_line', 'get_lines', 'create_line', 'edit_line', 'user_info', 'get_user'],
       scopes: ['lines:read', 'lines:write', 'users:read', 'users:write', 'catalog:read', 'streams:control', 'connections:read', 'connections:kill', 'epg:reload', 'logs:read', 'postgresql_query'].map((n) => ({
         name: `legacy:${n}`,

@@ -1,18 +1,16 @@
 <script setup lang="ts">
-import { Plus, RotateCw } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { settingsApi } from '@/api/ops'
 import type { LegacyApi } from '@/api/types'
-import CopyField from '@/components/common/CopyField.vue'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { confirm } from '@/composables/useConfirm'
 import { useAuthStore } from '@/stores/auth'
 
-/** The legacy API (XUI compatible): on/off, base URLs, access code and supported actions. */
+/** The legacy API (XUI compatible): on/off and supported actions. Each key has its own URL, listed in the slot. */
 const props = defineProps<{ state: LegacyApi }>()
 const emit = defineEmits<{ create: [] }>()
 const { t } = useI18n()
@@ -29,22 +27,6 @@ const toggle = useMutation({
     toast.success(t(s.enabled ? 'ops.settings.legacy.turnedOn' : 'ops.settings.legacy.turnedOff'))
   },
 })
-const rotate = useMutation({
-  mutationFn: settingsApi.rotateLegacyCode,
-  onSuccess: (s) => {
-    store(s)
-    toast.success(t('ops.settings.legacy.codeChanged'))
-  },
-})
-async function askRotate() {
-  const ok = await confirm({
-    title: t('ops.settings.legacy.rotateTitle'),
-    description: t('ops.settings.legacy.rotateBody'),
-    confirmText: t('ops.settings.legacy.rotate'),
-    destructive: true,
-  })
-  if (ok) rotate.mutate()
-}
 </script>
 
 <template>
@@ -64,7 +46,6 @@ async function askRotate() {
       </div>
     </div>
     <p v-if="!props.state.enabled" class="text-[13px] text-muted-foreground">{{ t('ops.settings.legacy.offHint') }}</p>
-    <CopyField v-for="(u, i) in props.state.urls" :key="u" :label="i === 0 ? t('ops.settings.legacy.url') : t('ops.settings.legacy.otherUrl')" :value="u" mono />
     <div class="flex flex-wrap items-start justify-between gap-2">
       <details class="text-sm">
         <summary class="cursor-pointer text-[13px] font-medium">{{ t('ops.settings.legacy.actions', { count: props.state.actions.length }) }}</summary>
@@ -72,7 +53,6 @@ async function askRotate() {
           <li v-for="a in props.state.actions" :key="a" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{{ a }}</li>
         </ul>
       </details>
-      <Button v-if="canManage" variant="outline" size="sm" :disabled="rotate.isPending.value" @click="askRotate"><RotateCw /> {{ t('ops.settings.legacy.rotate') }}</Button>
     </div>
     <slot />
   </section>

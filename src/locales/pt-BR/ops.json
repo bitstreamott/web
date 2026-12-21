@@ -1801,7 +1801,14 @@
           "epg_reload": "Atualizar as fontes de guia.",
           "logs_read": "Ver logs de login e IPs bloqueados.",
           "postgresql_query": "Responde à ação mysql_query com um conjunto fixo de leituras e alterações em clientes e revendas."
-        }
+        },
+        "url": "URL",
+        "copyUrl": "Copiar a URL de {name}",
+        "rotateCode": "Trocar código",
+        "rotateCodeFor": "Trocar o código de acesso de {name}",
+        "rotateCodeTitle": "Trocar o código de acesso de {name}?",
+        "rotateCodeBody": "A URL desta chave para de funcionar na hora. O sistema que usa esta chave precisa receber a nova URL. A chave continua a mesma, e as outras chaves não mudam.",
+        "codeChanged": "Código de {name} trocado. Atualize a URL no sistema."
       },
       "audit": {
         "action": "Ação",
@@ -1960,17 +1967,12 @@
       },
       "legacy": {
         "title": "API legada (XUI)",
-        "intro": "Permite que sistemas feitos para XUI funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
+        "intro": "Permite que sistemas feitos para XUI funcionem com este painel sem mudanças. Cada chave legada tem a sua própria URL. Passe ao sistema a URL e a chave.",
         "on": "Ligada",
         "off": "Desligada",
-        "offHint": "A URL legada não responde. A primeira chave legada liga a API.",
+        "offHint": "As URLs legadas não respondem. A primeira chave legada liga a API.",
         "url": "URL base",
-        "otherUrl": "Outra URL",
         "actions": "Ações aceitas ({count})",
-        "rotate": "Trocar código de acesso",
-        "rotateTitle": "Trocar o código de acesso legado?",
-        "rotateBody": "A URL atual para de funcionar na hora. Todo sistema que a usa precisa receber a nova URL. As chaves continuam as mesmas.",
-        "codeChanged": "Código de acesso trocado. Atualize a URL nos seus sistemas.",
         "turnedOn": "API legada ligada.",
         "turnedOff": "API legada desligada."
       }

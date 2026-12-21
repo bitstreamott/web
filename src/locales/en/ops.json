@@ -1801,7 +1801,14 @@
           "epg_reload": "Refresh guide sources.",
           "logs_read": "See login logs and blocked IPs.",
           "postgresql_query": "Answers the mysql_query action with a fixed set of reads and changes on clients and resellers."
-        }
+        },
+        "url": "URL",
+        "copyUrl": "Copy the URL of {name}",
+        "rotateCode": "New code",
+        "rotateCodeFor": "New access code for {name}",
+        "rotateCodeTitle": "Give {name} a new access code?",
+        "rotateCodeBody": "The URL of this key stops working at once. The system that uses this key needs the new URL. The key stays the same, and other keys do not change.",
+        "codeChanged": "{name} has a new code. Update the URL in the system."
       },
       "audit": {
         "action": "Action",
@@ -1960,17 +1967,12 @@
       },
       "legacy": {
         "title": "Legacy API (XUI)",
-        "intro": "Lets software made for XUI work with this panel without changes. Give the client the URL below and a legacy key.",
+        "intro": "Lets software made for XUI work with this panel without changes. Each legacy key has its own URL. Give the client the URL and the key.",
         "on": "On",
         "off": "Off",
-        "offHint": "The legacy URL does not answer. The first legacy key turns it on.",
+        "offHint": "The legacy URLs do not answer. The first legacy key turns the API on.",
         "url": "Base URL",
-        "otherUrl": "Other URL",
         "actions": "Supported actions ({count})",
-        "rotate": "Change access code",
-        "rotateTitle": "Change the legacy access code?",
-        "rotateBody": "The current URL stops working right away. Every client that uses it must get the new URL. Keys stay the same.",
-        "codeChanged": "Access code changed. Update the URL in your clients.",
         "turnedOn": "Legacy API turned on.",
         "turnedOff": "Legacy API turned off."
       }
