@@ -11,6 +11,7 @@ import type { CloudflareChange, CloudflareStatus } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import FormInput from '@/components/form/FormInput.vue'
+import CloudflareAccounts from './CloudflareAccounts.vue'
 import CloudflareDomains from './CloudflareDomains.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
@@ -143,6 +144,7 @@ const pending = computed(() => (preview.value ?? []).filter((c) => c.action !== 
         <FormSwitch class="sm:col-span-2" name="panel_proxied" :label="t('ops.settings.cf.proxied')" :description="t('ops.settings.cf.proxiedHint')" />
         <FormSwitch class="sm:col-span-2" name="auto_sync" :label="t('ops.settings.cf.autoSync')" :description="t('ops.settings.cf.autoSyncHint')" />
       </form>
+      <CloudflareAccounts v-if="tokenSet && status.data.value" :status="status.data.value" />
       <QueryError v-if="tokenSet && zones.error.value" compact :error="zones.error.value" @retry="zones.refetch()" />
       <CloudflareDomains v-else-if="tokenSet && status.data.value" :status="status.data.value" :zones="zones.data.value ?? []" />
 

@@ -1641,7 +1641,17 @@
         "saveDomains": "Save domains",
         "domainsSaved": "Domains saved. DNS records are created on the next sync.",
         "moveUp": "Move domain up",
-        "moveDown": "Move domain down"
+        "moveDown": "Move domain down",
+        "accounts": {
+          "title": "Other Cloudflare accounts",
+          "hint": "Connect other accounts to use their domains. Then add the domains to the list below and choose what each one is for. DNS, Origin Rules and certificates use the account of each domain.",
+          "label": "Account name",
+          "add": "Connect account",
+          "added": "Account connected.",
+          "remove": "Disconnect",
+          "removeTitle": "Disconnect {name}?",
+          "removeBody": "Remove this account's domains from the list first. Cloudflare is not changed."
+        }
       },
       "cert": {
         "title": "HTTPS certificates",

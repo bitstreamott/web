@@ -4147,6 +4147,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cloudflare/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect another Cloudflare account
+         * @description Its domains can then be added to the domain list like the main account's. DNS, Origin Rules and certificates of each domain use the key of its own account. The main account must be connected first.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["addCloudflareAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cloudflare/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect another Cloudflare account
+         * @description Refused while a domain of the account is in the domain list.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        delete: operations["removeCloudflareAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cloudflare/sync": {
         parameters: {
             query?: never;
@@ -7924,6 +7968,15 @@ export interface components {
             last_sync_error?: string;
             /** @description Cloudflare domains the panel uses, in order. Each server's main domain is the first domain that covers it; the others follow in list order. Before a list is saved it holds the one zone of `zone_id`, covering the panel and every server. `zone_id` and `zone_name` follow the first domain with `panel`. */
             domains?: components["schemas"]["CloudflareDomain"][];
+            /** @description Other Cloudflare accounts besides the main one. Their domains appear in `/cloudflare/zones` with the account id. */
+            accounts?: components["schemas"]["CloudflareAccount"][];
+        };
+        CloudflareAccount: {
+            id: string;
+            /** @example Conta B */
+            label: string;
+            /** @description Last 4 characters of the key. */
+            hint: string;
         };
         /** @description One Cloudflare zone of the account. Each host is synced in the domain it ends with (the longest match). */
         CloudflareDomain: {
@@ -7942,6 +7995,8 @@ export interface components {
              */
             servers: "all" | "none" | "some";
             node_ids?: number[];
+            /** @description Id of the Cloudflare account that holds the domain. Empty for the main account. Set from the zone when the list is saved. */
+            readonly account?: string;
         };
         Connection: {
             /**
@@ -22266,6 +22321,8 @@ export interface operations {
                             name?: string;
                             /** @example active */
                             status?: string;
+                            /** @description Id of the account that sees the zone. Empty for the main account. */
+                            account?: string;
                         }[];
                     };
                 };
@@ -22274,6 +22331,57 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    addCloudflareAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    label: string;
+                    /** @description Email of the account. With it, api_token is the Global API Key; without it, an API token. */
+                    email?: string;
+                    api_token: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloudflareStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    removeCloudflareAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     syncCloudflareDns: {

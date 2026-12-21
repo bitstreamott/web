@@ -31,6 +31,8 @@ watch(
 const dirty = computed(() => JSON.stringify(rows.value) !== baseline.value)
 const free = (r: Row) => props.zones.filter((z) => z.id === r.zone_id || !rows.value.some((x) => x.zone_id === z.id))
 
+const accountLabel = (id: string) => props.status.accounts?.find((a) => a.id === id)?.label ?? id
+
 function add() {
   const z = props.zones.find((z) => !rows.value.some((x) => x.zone_id === z.id))
   rows.value.push({ zone_id: z?.id ?? '', panel: false, servers: 'all', node_ids: [] })
@@ -66,7 +68,7 @@ const save = useMutation({
           <label :for="`cf-zone-${i}`" class="text-sm font-medium">{{ t('ops.settings.cf.domain') }}</label>
           <select :id="`cf-zone-${i}`" v-model="r.zone_id" class="h-11 rounded-lg border border-input bg-card px-3 text-base md:h-9 md:text-sm dark:bg-input/30">
             <option value="" disabled>{{ t('ops.settings.cf.pickZone') }}</option>
-            <option v-for="z in free(r)" :key="z.id" :value="z.id">{{ z.name }}</option>
+            <option v-for="z in free(r)" :key="z.id" :value="z.id">{{ z.name }}{{ z.account ? ` (${accountLabel(z.account)})` : '' }}</option>
           </select>
         </div>
         <Button variant="ghost" size="icon" :disabled="i === 0" :aria-label="t('ops.settings.cf.moveUp')" @click="move(i, -1)"><ArrowUp /></Button>

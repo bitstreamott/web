@@ -1641,7 +1641,17 @@
         "saveDomains": "Guardar dominios",
         "domainsSaved": "Dominios guardados. Los registros DNS se crean en la próxima sincronización.",
         "moveUp": "Subir dominio",
-        "moveDown": "Bajar dominio"
+        "moveDown": "Bajar dominio",
+        "accounts": {
+          "title": "Otras cuentas Cloudflare",
+          "hint": "Conecta otras cuentas para usar sus dominios. Después agrega los dominios a la lista de abajo y elige para qué sirve cada uno. DNS, Origin Rules y certificados usan la cuenta de cada dominio.",
+          "label": "Nombre de la cuenta",
+          "add": "Conectar cuenta",
+          "added": "Cuenta conectada.",
+          "remove": "Desconectar",
+          "removeTitle": "¿Desconectar {name}?",
+          "removeBody": "Quita antes los dominios de esta cuenta de la lista. Cloudflare no cambia."
+        }
       },
       "cert": {
         "title": "Certificados HTTPS",

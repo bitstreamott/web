@@ -332,6 +332,8 @@ export const settingsApi = {
   setCloudflareToken: (api_token: string, email: string) =>
     api<CloudflareStatus>('/cloudflare/token', { method: 'PUT', body: { api_token, email } }),
   removeCloudflareToken: () => del('/cloudflare/token'),
+  addCloudflareAccount: (body: { label: string; email?: string; api_token: string }) => api<CloudflareStatus>('/cloudflare/accounts', { method: 'POST', body }),
+  removeCloudflareAccount: (id: string) => del(`/cloudflare/accounts/${encodeURIComponent(id)}`),
   cloudflareZones: () => api<{ data: CloudflareZone[] }>('/cloudflare/zones').then((r) => r.data),
   /** Tests the key and adds missing domains to Cloudflare before a save. node_id marks a server's streaming host. */
   cloudflarePrepare: (hosts: { host: string; node_id?: number }[]) =>
