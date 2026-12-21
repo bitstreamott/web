@@ -57,5 +57,7 @@ export function useNodeStats(rowIds: Ref<number[]>) {
   }
   /** Restarts in the last 24 h on the node that restarted most. */
   const restarts = (id: number) => Math.max(0, ...statsOf(id).map((x) => x.restarts_24h ?? 0))
-  return { q, statsOf, onAir, uptime, clock, restarts }
+  /** True until stats for the rows on screen arrive (first load, or old page's data standing in). */
+  const loading = computed(() => rowIds.value.length > 0 && (nodes.isPending.value || (!!nodes.data.value?.length && (q.isPlaceholderData.value || !q.data.value))))
+  return { q, statsOf, onAir, uptime, clock, restarts, loading }
 }

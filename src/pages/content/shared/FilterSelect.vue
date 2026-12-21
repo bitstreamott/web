@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, ChevronDown, Search } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
@@ -25,6 +25,16 @@ const fold = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 const allText = computed(() => props.allLabel ?? t('content.filters.all'))
 const current = computed(() => props.options.find((o) => o.value === model.value)?.label ?? allText.value)
 const items = computed(() => (props.required ? props.options : [{ value: '', label: allText.value }, ...props.options]).filter((o) => fold(o.label).includes(fold(q.value.trim()))))
+
+// Reopening with a choice made: center that choice in the list instead of starting at the top.
+const list = ref<HTMLUListElement>()
+watch(open, async (o) => {
+  if (!o) return
+  await nextTick()
+  const ul = list.value
+  const li = ul?.querySelector<HTMLElement>('[aria-selected="true"]')
+  if (ul && li) ul.scrollTop = li.offsetTop - ul.clientHeight / 2 + li.offsetHeight / 2
+})
 
 function pick(v: string) {
   model.value = v
@@ -55,7 +65,7 @@ variant="outline" role="combobox" :aria-label="label" :aria-expanded="open"
           @keydown.enter.prevent="items[0] && pick(items[0].value)"
         />
       </div>
-      <ul class="max-h-72 overflow-y-auto" role="listbox" :aria-label="label">
+      <ul ref="list" class="relative max-h-72 overflow-y-auto" role="listbox" :aria-label="label">
         <li v-for="o in items" :key="o.value || '__all'" role="option" :aria-selected="o.value === model">
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none" @click="pick(o.value)">
             <span class="truncate">{{ o.label }}</span>

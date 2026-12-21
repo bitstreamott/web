@@ -12,6 +12,7 @@ import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import QueryError from '@/components/common/QueryError.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import { useNodeStats } from '@/pages/content/shared/uptime'
 
@@ -82,6 +83,8 @@ const onAir = (id: number) => live.statsOf(id).some(live.onAir)
 const airPill = (r: ToolsItem) =>
   onAir(r.id)
     ? { text: t('content.health.live'), cls: 'border-success/25 bg-success/12 text-success' }
+    : live.statsOf(r.id).some((s) => s.state === 'starting')
+      ? { text: t('content.state.starting'), cls: 'border-warning/30 bg-warning/15 text-warning-foreground dark:text-warning' }
     : r.on_demand
       ? { text: t('tools.common.onDemand'), cls: 'border-border bg-muted text-muted-foreground' }
       : { text: t('tools.common.offAir'), cls: 'border-destructive/25 bg-destructive/10 text-destructive' }
@@ -148,11 +151,15 @@ defineExpose({ filter, total, refetch: () => q.refetch() })
       </Button>
     </template>
     <template #cell-air="{ row }">
-      <span :class="['inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center text-[11px] font-medium whitespace-nowrap', airPill(row as ToolsItem).cls]">
+      <Skeleton v-if="live.loading.value" class="h-5 w-[5.75rem]" />
+      <span v-else :class="['inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center text-[11px] font-medium whitespace-nowrap', airPill(row as ToolsItem).cls]">
         {{ airPill(row as ToolsItem).text }}
       </span>
     </template>
-    <template #cell-viewers="{ row }">{{ viewers(row.id as number) }}</template>
+    <template #cell-viewers="{ row }">
+      <Skeleton v-if="live.loading.value" class="ml-auto h-4 w-6" />
+      <template v-else>{{ viewers(row.id as number) }}</template>
+    </template>
     <template #cell-detail="{ row }">{{ (row as ToolsItem).detail ?? '' }}</template>
     <template #bulk="slot"><slot name="bulk" v-bind="slot" /></template>
   </DataTable>
