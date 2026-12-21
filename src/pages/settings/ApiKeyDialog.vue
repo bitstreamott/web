@@ -31,7 +31,7 @@ const perms = useQuery({ queryKey: ['permissions'], queryFn: groupsApi.permissio
 const allowed = computed(() =>
   (perms.data.value ?? []).filter((p) => auth.role === 'admin' || (auth.user?.permissions ?? []).includes(p.name)),
 )
-// Legacy (XUI / XC_VM) keys take legacy:* scopes. The server checks the same rules; this only hides what would be refused.
+// Legacy (XUI) keys take legacy:* scopes. The server checks the same rules; this only hides what would be refused.
 const kind = computed(() => props.editing?.kind ?? form.values.kind)
 const legacy = useQuery({ queryKey: ['legacy-api'], queryFn: settingsApi.legacyApi, enabled: computed(() => open.value && kind.value === 'legacy'), meta: { silent: true } })
 const held = (names: string[]) => auth.role === 'admin' || names.every((n) => (auth.user?.permissions ?? []).includes(n))
@@ -62,7 +62,8 @@ const form = useForm({
       name: z.string().trim().min(1, 'validation.required'),
       scopes: z.array(z.string()).min(1, 'ops.settings.keys.pickScope'),
       allowed_ips: z.string().refine((s) => lines(s).every(isCidr), msg('ops.settings.v.cidr')),
-      require_signature: z.boolean(),
+      // Optional: the switch is hidden (and its value dropped) for legacy keys.
+      require_signature: z.boolean().optional(),
       expires: z.string(),
     }),
   ),
@@ -126,7 +127,7 @@ const submit = form.handleSubmit((v) => {
     name: v.name.trim(),
     scopes: v.scopes,
     allowed_ips: lines(v.allowed_ips),
-    require_signature: kind.value === 'legacy' ? false : v.require_signature,
+    require_signature: kind.value === 'legacy' ? false : (v.require_signature ?? false),
     expires_at: v.expires ? new Date(`${v.expires}T23:59:59`).toISOString() : null,
   }
   if (props.editing) update.mutate(body)
