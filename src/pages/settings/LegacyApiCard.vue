@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { confirm } from '@/composables/useConfirm'
 import { useAuthStore } from '@/stores/auth'
 
-/** The legacy API (XUI / XC_VM compatible): on/off, base URLs, access code and supported actions. */
+/** The legacy API (XUI compatible): on/off, base URLs, access code and supported actions. */
 const props = defineProps<{ state: LegacyApi }>()
 const { t } = useI18n()
 const auth = useAuthStore()

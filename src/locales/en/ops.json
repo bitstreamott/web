@@ -1775,7 +1775,7 @@
         "allKinds": "All types",
         "kinds": {
           "native": "Bitstream API",
-          "legacy": "Legacy (XUI / XC_VM)"
+          "legacy": "Legacy (XUI)"
         },
         "kindShort": {
           "native": "Bitstream",
@@ -1783,7 +1783,7 @@
         },
         "kindHint": {
           "native": "For new integrations and your own scripts.",
-          "legacy": "For software made for XUI or XC_VM. Works only on the legacy URL."
+          "legacy": "For software made for XUI. Works only on the legacy URL."
         },
         "allowedIpsLegacy": "One IP or range per line. We recommend the IP of the server that runs the client. Empty allows any IP.",
         "sensitiveWarn": "Accepts only the query forms XUI clients send, on clients and resellers. Never raw SQL. Give it only if the client needs it.",
@@ -1960,7 +1960,7 @@
       },
       "legacy": {
         "title": "Legacy API (XUI)",
-        "intro": "Lets software made for XUI or XC_VM work with this panel without changes. Give the client the URL below and a legacy key.",
+        "intro": "Lets software made for XUI work with this panel without changes. Give the client the URL below and a legacy key.",
         "on": "On",
         "off": "Off",
         "offHint": "The legacy URL does not answer. The first legacy key turns it on.",

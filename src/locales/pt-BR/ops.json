@@ -1775,7 +1775,7 @@
         "allKinds": "Todos os tipos",
         "kinds": {
           "native": "API Bitstream",
-          "legacy": "Legada (XUI / XC_VM)"
+          "legacy": "Legada (XUI)"
         },
         "kindShort": {
           "native": "Bitstream",
@@ -1783,7 +1783,7 @@
         },
         "kindHint": {
           "native": "Para novas integrações e seus próprios scripts.",
-          "legacy": "Para sistemas feitos para XUI ou XC_VM. Funciona só na URL legada."
+          "legacy": "Para sistemas feitos para XUI. Funciona só na URL legada."
         },
         "allowedIpsLegacy": "Um IP ou faixa por linha. Recomendamos o IP do servidor onde o sistema roda. Vazio permite qualquer IP.",
         "sensitiveWarn": "Aceita só as consultas que clientes XUI enviam, sobre clientes e revendas. Nunca SQL livre. Dê só se o sistema precisar.",
@@ -1960,7 +1960,7 @@
       },
       "legacy": {
         "title": "API legada (XUI)",
-        "intro": "Permite que sistemas feitos para XUI ou XC_VM funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
+        "intro": "Permite que sistemas feitos para XUI funcionem com este painel sem mudanças. Passe ao sistema a URL abaixo e uma chave legada.",
         "on": "Ligada",
         "off": "Desligada",
         "offHint": "A URL legada não responde. A primeira chave legada liga a API.",

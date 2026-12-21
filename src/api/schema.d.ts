@@ -4719,7 +4719,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Legacy API (XUI / XC_VM compatible)
+         * Legacy API (XUI compatible)
          * @description State of the legacy API: whether it answers, its access code, the base URLs to give to XUI clients
          *     (`<url>?api_key=<legacy key>&action=<action>`), the `legacy:*` scopes a legacy key can hold and the actions it serves.
          *     The access code is separate from the panel's and is created on first read. The wire protocol is in legacy-api.md.
@@ -6910,7 +6910,7 @@ export interface components {
              */
             readonly id: number;
             /**
-             * @description `native`: a `bsk_` key for this API (/api/v1). `legacy`: a 32 character key for the legacy API (XUI / XC_VM
+             * @description `native`: a `bsk_` key for this API (/api/v1). `legacy`: a 32 character key for the legacy API (XUI
              *     compatible, see GET /legacy-api and legacy-api.md). Each kind works only on its own API.
              * @enum {string}
              */
@@ -6962,7 +6962,7 @@ export interface components {
              */
             expires_at?: string | null;
         };
-        /** @description The legacy API (XUI / XC_VM compatible admin API). */
+        /** @description The legacy API (XUI compatible admin API). */
         LegacyApi: {
             /** @description The legacy API answers. Turned on by the first legacy key. */
             enabled: boolean;
@@ -6994,7 +6994,7 @@ export interface components {
             /** @example Billing integration */
             name: string;
             /**
-             * @description `legacy` creates a key for the legacy API (XUI / XC_VM compatible). Its scopes are `legacy:*` names from GET
+             * @description `legacy` creates a key for the legacy API (XUI compatible). Its scopes are `legacy:*` names from GET
              *     /legacy-api, it cannot sign requests, and the first legacy key turns the legacy API on.
              * @default native
              * @enum {string}
