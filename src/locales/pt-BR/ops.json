@@ -245,7 +245,6 @@
     },
     "dash": {
       "attention": {
-        "unstable": "{count} canal está instável | {count} canais estão instáveis",
         "nodesOffline": "{count} servidor está fora do ar | {count} servidores estão fora do ar"
       },
       "noData": "Ainda não há dados para este período.",
@@ -276,7 +275,8 @@
         "license_unregistered": "A licença gratuita ainda não foi ativada. O painel tenta de novo todo dia. Nada fica bloqueado.",
         "node_near_clients": "O servidor {name} tem {clients} de {max} espectadores ({pct} %).",
         "node_near_bandwidth": "O servidor {name} envia {mbps} de {max} Mb/s ({pct} % do upload dele).",
-        "domain_failing": "O domínio {domain} do servidor {name} não está funcionando. Os clientes estão indo para os outros domínios."
+        "domain_failing": "O domínio {domain} do servidor {name} não está funcionando. Os clientes estão indo para os outros domínios.",
+        "streams_backup": "{count} canal está tocando pela fonte reserva. | {count} canais estão tocando pela fonte reserva."
       },
       "dailyNote": "Uma sessão entra aqui quando termina."
     },
@@ -1808,7 +1808,8 @@
         "rotateCodeFor": "Trocar o código de acesso de {name}",
         "rotateCodeTitle": "Trocar o código de acesso de {name}?",
         "rotateCodeBody": "A URL desta chave para de funcionar na hora. O sistema que usa esta chave precisa receber a nova URL. A chave continua a mesma, e as outras chaves não mudam.",
-        "codeChanged": "Código de {name} trocado. Atualize a URL no sistema."
+        "codeChanged": "Código de {name} trocado. Atualize a URL no sistema.",
+        "secret": "Chave de API"
       },
       "audit": {
         "action": "Ação",

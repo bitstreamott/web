@@ -30,10 +30,7 @@ export function useAttention(d: Ref<Dashboard | undefined>) {
       const n = Number(a.params?.count ?? 0)
       out.push({ key: `a${i}`, text: t(`ops.dash.alerts.${a.code}`, { ...a.params, count: n }, n), to: a.link ?? undefined, severity: a.severity ?? 'warning' })
     }
-    const red = (v.problem_streams ?? []).filter((s) => s.color === 'red').length
-    const yellow = (v.problem_streams ?? []).filter((s) => s.color === 'yellow').length
-    if (red) out.push({ key: 'red', text: t('dashboard.attention.items.offline', { count: red }, red), to: '/streams?status=error', severity: 'critical' })
-    if (yellow) out.push({ key: 'yellow', text: t('ops.dash.attention.unstable', { count: yellow }, yellow), to: '/streams', severity: 'warning' })
+    // Channels not playing or on a backup source come as server alerts (streams_error, streams_backup), with full counts.
     const offline = (v.nodes ?? []).filter((n) => n.status === 'offline').length
     if (offline && !(v.alerts ?? []).some((a) => a.code === 'node_offline'))
       out.push({ key: 'nodes', text: t('ops.dash.attention.nodesOffline', { count: offline }, offline), to: '/nodes', severity: 'critical' })

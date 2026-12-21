@@ -8490,7 +8490,7 @@ export interface components {
                 /** @description English explanation. Translate code and node instead. */
                 reason?: string;
                 /**
-                 * @description not_playing (red) or backup (yellow, running on a backup source).
+                 * @description not_playing (red) or backup (yellow, running on a backup source). The same colours as the channel list (`/streams?health=red` and `health=backup`).
                  * @enum {string}
                  */
                 code?: "not_playing" | "backup";
@@ -8526,7 +8526,7 @@ export interface components {
                  * @example node_offline
                  * @enum {string}
                  */
-                code?: "node_offline" | "streams_error" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth" | "domain_failing";
+                code?: "node_offline" | "streams_error" | "streams_backup" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth" | "domain_failing";
                 /**
                  * @description Values for the translated text (name, count, nodes, lines). `domain_failing` carries name (the node),
                  *     domain and reason (`viewers`: many viewers could not reach the server through it; `check`: the

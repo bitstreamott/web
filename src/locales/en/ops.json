@@ -245,7 +245,6 @@
     },
     "dash": {
       "attention": {
-        "unstable": "{count} channel is unstable | {count} channels are unstable",
         "nodesOffline": "{count} server is offline | {count} servers are offline"
       },
       "noData": "No data for this period yet.",
@@ -276,7 +275,8 @@
         "license_unregistered": "The free license is not activated yet. The panel tries again every day. Nothing is blocked.",
         "node_near_clients": "Server {name} has {clients} of {max} viewers ({pct} %).",
         "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload).",
-        "domain_failing": "Domain {domain} of server {name} is not working. Clients are going to the other domains."
+        "domain_failing": "Domain {domain} of server {name} is not working. Clients are going to the other domains.",
+        "streams_backup": "{count} channel is playing from a backup source. | {count} channels are playing from a backup source."
       },
       "dailyNote": "A session is counted here when it ends."
     },
@@ -1808,7 +1808,8 @@
         "rotateCodeFor": "New access code for {name}",
         "rotateCodeTitle": "Give {name} a new access code?",
         "rotateCodeBody": "The URL of this key stops working at once. The system that uses this key needs the new URL. The key stays the same, and other keys do not change.",
-        "codeChanged": "{name} has a new code. Update the URL in the system."
+        "codeChanged": "{name} has a new code. Update the URL in the system.",
+        "secret": "API key"
       },
       "audit": {
         "action": "Action",

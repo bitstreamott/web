@@ -118,7 +118,7 @@ async function askRemove(k: ApiKey) {
 
   <ResponsiveDialog v-model:open="revealOpen" role="alertdialog" :title="t('ops.settings.keys.revealTitle')" :description="t('ops.settings.keys.revealBody')">
     <div v-if="revealed" class="flex flex-col gap-3 pb-2">
-      <CopyField :label="revealed.name" :value="revealed.key" mono />
+      <CopyField :label="t('ops.settings.keys.secret')" :value="revealed.key" mono />
       <template v-if="legacyUrl">
         <CopyField :label="t('ops.settings.keys.legacyUrl')" :value="legacyUrl" mono wrap />
         <p class="text-[13px] text-muted-foreground">{{ t('ops.settings.keys.legacyUrlHint') }}</p>
