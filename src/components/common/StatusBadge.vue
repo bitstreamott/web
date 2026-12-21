@@ -30,6 +30,8 @@ const props = defineProps<{
   label?: string
   /** No reason subline (one line, stable height); the reason stays for screen readers. */
   compact?: boolean
+  /** Only the colored icon; the word goes to the tooltip and screen readers. */
+  iconOnly?: boolean
 }>()
 
 const { t } = useI18n()
@@ -52,7 +54,11 @@ const s = computed(() => styles[props.status])
 </script>
 
 <template>
-  <span class="inline-flex flex-col items-start gap-0.5">
+  <span v-if="iconOnly" :class="['inline-flex', s.cls.split(' ').find((c) => c.startsWith('text-'))]" :title="t(`status.${status}`)">
+    <component :is="s.icon" :class="['size-4.5', s.spin && 'animate-spin']" aria-hidden="true" />
+    <span class="sr-only">{{ t(`status.${status}`) }}</span>
+  </span>
+  <span v-else class="inline-flex flex-col items-start gap-0.5">
     <span
       :class="[
         'inline-flex items-center gap-1 rounded-full font-medium ring-1 ring-inset whitespace-nowrap',

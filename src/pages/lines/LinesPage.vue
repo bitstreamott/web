@@ -312,8 +312,8 @@ const chip = (on: boolean) =>
     <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
     <template #cell-username="{ row }">
       <RouterLink :to="`/lines/${row.id}`" class="inline-flex items-center gap-2 font-medium hover:underline">
-        <span v-if="row.active_connections > 0" class="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/12 px-1.5 py-0.5 text-[11px] font-medium text-success">
-          <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />{{ t('ops.lines.online') }}
+        <span v-if="row.active_connections > 0" class="size-2 shrink-0 rounded-full bg-success" :title="t('ops.lines.online')">
+          <span class="sr-only">{{ t('ops.lines.online') }}</span>
         </span>
         <span class="flex min-w-0 flex-col">
           <span class="truncate">{{ row.client_name || row.username }}</span>
@@ -321,11 +321,14 @@ const chip = (on: boolean) =>
         </span>
       </RouterLink>
     </template>
-    <template #cell-status="{ row }"><StatusBadge :status="lineStatus(row)" size="sm" /></template>
+    <template #cell-status="{ row }"><StatusBadge :status="lineStatus(row)" icon-only /></template>
     <template #cell-owner="{ row }"><span class="text-muted-foreground">{{ row.owner.username }}</span></template>
     <template #cell-package_id="{ row }">{{ packageName(row.package_id) ?? '-' }}</template>
     <template #cell-exp_date="{ row }">
-      <time v-if="row.exp_date" :datetime="row.exp_date" :title="fmt.dateTime(row.exp_date)" :class="expiryTone(row)">{{ fmt.relative(row.exp_date) }}</time>
+      <time v-if="row.exp_date" :datetime="row.exp_date" :title="fmt.relative(row.exp_date)" :class="['flex flex-col leading-tight', expiryTone(row)]">
+        <span class="tabular">{{ fmt.date(row.exp_date, { dateStyle: 'short' }) }}</span>
+        <span class="text-xs tabular opacity-70">{{ fmt.date(row.exp_date, { timeStyle: 'short' }) }}</span>
+      </time>
       <span v-else class="text-muted-foreground">{{ t('ops.lines.noExpiry') }}</span>
     </template>
     <template #cell-active_connections="{ row }">
