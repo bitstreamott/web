@@ -107,7 +107,8 @@ const columns = computed<Column[]>(() => [
   ...(admin.value ? [{ key: 'owner', label: t('ops.lines.owner'), mobile: false } as Column] : []),
   { key: 'package_id', label: t('ops.lines.package'), mobile: false },
   { key: 'exp_date', label: t('ops.lines.expires'), sortable: true, mobile: 'meta' },
-  { key: 'active_connections', label: t('ops.lines.screensCol'), align: 'right', mobile: 'meta' },
+  { key: 'active_connections', label: t('ops.lines.activeCol'), sortable: true, align: 'right', mobile: 'meta' },
+  { key: 'max_connections', label: t('ops.lines.screensCol'), sortable: true, align: 'right', mobile: false },
   { key: 'last_activity_at', label: t('ops.lines.lastSeen'), sortable: true, mobile: false },
   { key: 'reseller_notes', label: t('ops.lines.note'), mobile: false, defaultHidden: true },
   { key: 'created_at', label: t('ops.lines.createdAt'), sortable: true, mobile: false, defaultHidden: true },
@@ -329,9 +330,10 @@ const chip = (on: boolean) =>
     </template>
     <template #cell-active_connections="{ row }">
       <span :class="row.active_connections >= (row.max_connections ?? 1) ? 'font-medium text-warning-foreground dark:text-warning' : ''">
-        {{ t('ops.lines.screensUsed', { used: row.active_connections, max: row.max_connections ?? 1 }) }}
+        {{ row.active_connections }}
       </span>
     </template>
+    <template #cell-max_connections="{ row }"><span class="tabular">{{ row.max_connections ?? 1 }}</span></template>
     <template #cell-last_activity_at="{ row }">
       <span class="text-muted-foreground">{{ row.active_connections > 0 ? t('ops.lines.now') : row.last_activity_at ? fmt.relative(row.last_activity_at) : t('ops.common.never') }}</span>
     </template>

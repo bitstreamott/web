@@ -99,7 +99,7 @@ const chip =
           <RouterLink :to="it.to" :class="chip">
             <component :is="it.icon" class="size-4" aria-hidden="true" />
             <span class="tabular font-medium text-foreground"><Num :value="it.value" :format="it.format" /></span>
-            <span class="text-xs">{{ it.label }}</span>
+            <span class="sr-only">{{ it.label }}</span>
           </RouterLink>
         </TooltipTrigger>
         <TooltipContent side="bottom" class="block p-2">
@@ -121,7 +121,7 @@ const chip =
       >
         <component :is="it.icon" :class="['size-4', it.tone === 'ok' && 'text-success']" aria-hidden="true" />
         <span :class="['tabular font-medium', it.tone === 'bad' ? 'text-destructive' : 'text-foreground']"><Num :value="it.value" :format="it.format" /></span>
-        <span class="text-xs">{{ it.label }}</span>
+        <span :class="it.nodes ? 'sr-only' : 'text-xs'">{{ it.label }}</span>
       </RouterLink>
     </template>
   </nav>

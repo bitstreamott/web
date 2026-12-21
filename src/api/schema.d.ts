@@ -699,7 +699,7 @@ export interface paths {
          * List lines
          * @description Resellers see lines owned by themselves and their sub-resellers.
          *
-         *     Sortable fields: id, username, exp_date, created_at, last_activity_at, max_connections. Default `-id` (newest first).
+         *     Sortable fields: id, username, exp_date, created_at, last_activity_at, max_connections, active_connections (live, from the session registry). Default `-id` (newest first).
          *
          *     Roles: `admin`, `reseller`. API key scopes: `lines:read`.
          */

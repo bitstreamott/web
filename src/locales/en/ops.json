@@ -573,7 +573,8 @@
       "clientHint": "Who uses this access. Optional, for your contact and for the WhatsApp message.",
       "clientTelegram": "Client Telegram",
       "clientTelegramHint": "Optional. Like @maria_tv or t.me/maria_tv.",
-      "newUsername": "New random username"
+      "newUsername": "New random username",
+      "activeCol": "Active connections"
     },
     "nodes": {
       "subtitle": "Your servers. Check their load and get tuning tips.",

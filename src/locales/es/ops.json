@@ -573,7 +573,8 @@
       "clientHint": "Quién usa este cliente. Opcional, para su contacto y para el mensaje de WhatsApp.",
       "clientTelegram": "Telegram del cliente",
       "clientTelegramHint": "Opcional. Por ejemplo @maria_tv o t.me/maria_tv.",
-      "newUsername": "Nuevo usuario aleatorio"
+      "newUsername": "Nuevo usuario aleatorio",
+      "activeCol": "Conexiones activas"
     },
     "nodes": {
       "subtitle": "Tus servidores. Revisa la carga y recibe consejos de ajuste.",
