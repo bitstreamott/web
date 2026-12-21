@@ -16063,6 +16063,10 @@ export interface operations {
                 q?: components["parameters"]["Q"];
                 /** @description Filter by status. `expiring` means active and expiring in 7 days. `online` means it has live connections. */
                 status?: "active" | "expired" | "disabled" | "banned" | "expiring" | "online" | "trial";
+                /** @description `restreamer` lists restreamer lines only, `client` the other lines. Combines with `status`. */
+                kind?: "restreamer" | "client";
+                /** @description Live connections now. `online`: at least one. `offline`: none. `full`: every screen in use (live connections at or above max_connections). Combines with `status`. */
+                live?: "online" | "offline" | "full";
                 /** @description Lines of this owner. */
                 owner_id?: number;
                 /** @description With owner_id, also include lines of that owner sub-resellers. */

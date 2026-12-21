@@ -576,7 +576,20 @@
       "clientTelegram": "Client Telegram",
       "clientTelegramHint": "Optional. Like @maria_tv or t.me/maria_tv.",
       "newUsername": "New random username",
-      "activeCol": "Active conn."
+      "activeCol": "Active conn.",
+      "filterBy": {
+        "kind": {
+          "label": "Type",
+          "restreamer": "Restreamer",
+          "client": "End client"
+        },
+        "live": {
+          "label": "Connections",
+          "online": "Watching now",
+          "offline": "Not connected",
+          "full": "All screens in use"
+        }
+      }
     },
     "nodes": {
       "subtitle": "Your servers. Check their load and get tuning tips.",

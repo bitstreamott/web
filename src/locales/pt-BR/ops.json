@@ -576,7 +576,20 @@
       "clientTelegram": "Telegram do cliente",
       "clientTelegramHint": "Opcional. Por exemplo @maria_tv ou t.me/maria_tv.",
       "newUsername": "Novo usuário aleatório",
-      "activeCol": "Con. ativas"
+      "activeCol": "Con. ativas",
+      "filterBy": {
+        "kind": {
+          "label": "Tipo",
+          "restreamer": "Restreamer",
+          "client": "Cliente final"
+        },
+        "live": {
+          "label": "Conexões",
+          "online": "Assistindo agora",
+          "offline": "Sem conexão",
+          "full": "No limite de telas"
+        }
+      }
     },
     "nodes": {
       "subtitle": "Seus servidores. Veja a carga e receba dicas de ajuste.",

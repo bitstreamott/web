@@ -32,6 +32,7 @@ import EntityPicker from '@/components/common/EntityPicker.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import ViewersCount from '@/pages/content/shared/ViewersCount.vue'
 import { modText, moduleSlot } from '@/modules/sdk'
 import { Button } from '@/components/ui/button'
@@ -61,11 +62,13 @@ const admin = computed(() => auth.role === 'admin')
 const expiringPage = computed(() => route.name === 'expiring')
 const word = (key: string, n = 1) => t(`ops.lines.${isReseller.value ? 'clients' : 'lines'}.${key}`, { count: fmt.number(n) }, n)
 
-const list = useListState({ filters: ['status', 'owner_id', 'package_id', 'within'], sort: '' })
-const { status, owner_id: ownerId, package_id: packageId, within } = list.filters
+const list = useListState({ filters: ['status', 'owner_id', 'package_id', 'within', 'kind', 'live'], sort: '' })
+const { status, owner_id: ownerId, package_id: packageId, within, kind, live } = list.filters
 
 const CHIPS = ['', 'online', 'trial', 'expiring', 'expired', 'disabled', 'banned'] as const
 const WITHIN = ['1', '3', '7'] as const
+const kindOptions = computed(() => (['restreamer', 'client'] as const).map((v) => ({ value: v, label: t(`ops.lines.filterBy.kind.${v}`) })))
+const liveOptions = computed(() => (['online', 'offline', 'full'] as const).map((v) => ({ value: v, label: t(`ops.lines.filterBy.live.${v}`) })))
 
 const params = computed(() => {
   const p: Record<string, string | number> = { ...list.params.value }
@@ -227,7 +230,7 @@ async function runBulk(action: LineBulkAction) {
   bulk.mutate({ action, params: action === 'renew' ? { periods: 1 } : undefined })
 }
 
-const filtered = computed(() => Boolean(list.search.value || status.value || ownerId.value || packageId.value))
+const filtered = computed(() => Boolean(list.search.value || status.value || ownerId.value || packageId.value || kind.value || live.value))
 function clearFilters() {
   list.set({ q: undefined, status: undefined, owner_id: undefined, package_id: undefined, page: undefined })
 }
@@ -282,24 +285,28 @@ const chip = (on: boolean) =>
     :label="isReseller ? t('navReseller.lines') : t('nav.lines')"
     :search-placeholder="t('ops.lines.searchPlaceholder')"
   >
-    <template v-if="admin" #toolbar>
-      <!-- Searchable: the list of owners and plans can be long. -->
-      <EntityPicker
-        class="w-full sm:w-48"
-        :model-value="ownerId || 'all'"
-        :options="ownerOptions"
-        :aria-label="t('ops.lines.owner')"
-        :loading="owners.isPending.value"
-        @update:model-value="(v) => (ownerId = v === 'all' ? '' : v)"
-      />
-      <EntityPicker
-        class="w-full sm:w-48"
-        :model-value="packageId || 'all'"
-        :options="packageOptions"
-        :aria-label="t('ops.lines.package')"
-        :loading="packages.isPending.value"
-        @update:model-value="(v) => (packageId = v === 'all' ? '' : v)"
-      />
+    <template #toolbar>
+      <FilterSelect v-model="kind" :label="t('ops.lines.filterBy.kind.label')" :options="kindOptions" />
+      <FilterSelect v-model="live" :label="t('ops.lines.filterBy.live.label')" :options="liveOptions" />
+      <template v-if="admin">
+        <!-- Searchable: the list of owners and plans can be long. -->
+        <EntityPicker
+          class="w-full sm:w-48"
+          :model-value="ownerId || 'all'"
+          :options="ownerOptions"
+          :aria-label="t('ops.lines.owner')"
+          :loading="owners.isPending.value"
+          @update:model-value="(v) => (ownerId = v === 'all' ? '' : v)"
+        />
+        <EntityPicker
+          class="w-full sm:w-48"
+          :model-value="packageId || 'all'"
+          :options="packageOptions"
+          :aria-label="t('ops.lines.package')"
+          :loading="packages.isPending.value"
+          @update:model-value="(v) => (packageId = v === 'all' ? '' : v)"
+        />
+      </template>
     </template>
 
     <template #bulk>
