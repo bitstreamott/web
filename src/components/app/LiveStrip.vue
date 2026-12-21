@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, ArrowDown, ArrowUp, ListVideo, MonitorOff, MonitorPlay, UserCheck } from '@lucide/vue'
+import { Activity, ArrowDown, ArrowUp, ListVideo, MonitorOff, MonitorPlay, UserCheck, Users } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { usePreferredReducedMotion, useTransition } from '@vueuse/core'
 import { computed, defineComponent, type Component } from 'vue'
@@ -47,7 +47,11 @@ const rate = (mbps: number) => fmt.bitrate(mbps * 1e6)
 const items = computed<Item[]>(() => {
   const d = s.value
   if (!d) return []
-  const out: Item[] = [{ key: 'conns', icon: Activity, value: d.connections, label: t('live.connections', d.connections), to: '/connections', format: count }]
+  const out: Item[] = [
+    { key: 'conns', icon: Activity, value: d.connections, label: t('live.connections', d.connections), to: '/connections', format: count },
+    // Distinct lines watching now: one client on 3 screens counts once here.
+    { key: 'users', icon: Users, value: d.online_lines, label: t('live.uniqueUsers', d.online_lines), to: '/connections', format: count },
+  ]
   if (auth.role === 'reseller') {
     out.push({ key: 'lines', icon: UserCheck, value: d.lines_active ?? 0, label: t('live.linesActive', d.lines_active ?? 0), to: { path: '/lines', query: { status: 'active' } }, format: count })
     return out

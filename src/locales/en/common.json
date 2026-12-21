@@ -151,7 +151,8 @@
     "inByNode": "Input by node",
     "outByNode": "Output by node",
     "createdOnline": "24/7 on air",
-    "createdOffline": "24/7 off air"
+    "createdOffline": "24/7 off air",
+    "uniqueUsers": "unique user | unique users"
   },
   "tour": {
     "stepOf": "Step {step} of {total}",

@@ -151,7 +151,8 @@
     "inByNode": "Entrada por servidor",
     "outByNode": "Saída por servidor",
     "createdOnline": "24/7 no ar",
-    "createdOffline": "24/7 fora do ar"
+    "createdOffline": "24/7 fora do ar",
+    "uniqueUsers": "usuário único | usuários únicos"
   },
   "tour": {
     "stepOf": "Passo {step} de {total}",
