@@ -11846,7 +11846,7 @@ export interface components {
         ResellerLimits: {
             /**
              * Format: int32
-             * @description 0 means trials are not allowed.
+             * @description Trials a reseller may create per day. 0 means no limit. Whether a trial exists at all is set on each package (allow_trial).
              * @example 5
              */
             max_trials_per_day?: number;

@@ -341,7 +341,7 @@
         "limits": "Reseller limits",
         "limitsHint": "Rules for selling access.",
         "maxTrials": "Trials per day",
-        "maxTrialsHint": "How many free trials they can create each day. 0 means no trials.",
+        "maxTrialsHint": "How many free trials each reseller may create per day. 0 is no limit. Trials exist only on packages with trials on.",
         "canCreateSub": "Can create sub-resellers",
         "canCreateSubHint": "They can add resellers under them and share credits.",
         "subPrice": "Price of a sub-reseller",

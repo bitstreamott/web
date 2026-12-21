@@ -341,7 +341,7 @@
         "limits": "Límites del revendedor",
         "limitsHint": "Reglas para vender accesos.",
         "maxTrials": "Pruebas por día",
-        "maxTrialsHint": "Cuántas pruebas gratis pueden crear por día. 0 significa sin pruebas.",
+        "maxTrialsHint": "Cuántas pruebas gratis puede crear cada revendedor por día. 0 es sin límite. La prueba existe solo en los paquetes con prueba activada.",
         "canCreateSub": "Puede crear sub-revendedores",
         "canCreateSubHint": "Pueden agregar revendedores debajo y compartir créditos.",
         "subPrice": "Precio de un sub-revendedor",

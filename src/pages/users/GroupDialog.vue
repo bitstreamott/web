@@ -52,7 +52,7 @@ function initial(g: UserGroup | null): Values {
     require_2fa: g?.require_2fa ?? false,
     permissions: g?.permissions ?? ['lines:read', 'lines:write', 'packages:read', 'connections:read', 'tickets:read', 'tickets:write'],
     limits: {
-      max_trials_per_day: l.max_trials_per_day ?? 5,
+      max_trials_per_day: l.max_trials_per_day ?? 0,
       can_create_subresellers: l.can_create_subresellers ?? false,
       subreseller_price: l.subreseller_price ?? 0,
       allow_change_bouquets: l.allow_change_bouquets ?? false,
