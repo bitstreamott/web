@@ -1879,7 +1879,7 @@
         "flushed": "Caché limpia: {what}.",
         "targets": {
           "all": "Todo",
-          "catalog": "Listas de canales",
+          "catalog": "Canales, películas, series y paquetes",
           "playlists": "Listas M3U",
           "epg": "Guía (EPG)",
           "lines": "Accesos de clientes",

@@ -382,7 +382,8 @@
     "license_key_in_use": "This license key is already used by another panel. Get a new free one at bitstreamott.com/get-license.",
     "import_running": "Another import is still running. Wait for it to finish or cancel it.",
     "cloudflare_zone_refused": "Cloudflare did not accept this domain. Check the name and that it is not in another account.",
-    "sync_kind_taken": "Another active source already copies one of these kinds.",
+    "sync_bouquet_taken": "Another source already uses one of these bouquets.",
+    "sync_category_taken": "The category has items outside the bouquets of this source.",
     "source_unreachable": "The source could not be read.",
     "ai_request_rejected": "The AI provider refused the test. Check the model name and the API address."
   },

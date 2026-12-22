@@ -1879,7 +1879,7 @@
         "flushed": "Cache cleared: {what}.",
         "targets": {
           "all": "Everything",
-          "catalog": "Channel lists",
+          "catalog": "Channels, movies, series and bouquets",
           "playlists": "Playlists",
           "epg": "Guide (EPG)",
           "lines": "Client logins",
