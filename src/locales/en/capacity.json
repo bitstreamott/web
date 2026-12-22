@@ -36,7 +36,8 @@
     "port": {
       "label": "Port speed of your plan (Mb/s), optional",
       "hint": "Your provider shows it on the plan, for example 1000 for 1 Gb/s. When you type it, it counts instead of the speed test, which can read far below the real speed.",
-      "save": "Save port speed"
+      "save": "Save port speed",
+      "saved": "Saved: {n} Mb/s."
     }
   }
 }

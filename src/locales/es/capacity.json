@@ -36,7 +36,8 @@
     "port": {
       "label": "Velocidad del puerto de tu plan (Mb/s), opcional",
       "hint": "Su proveedor lo muestra en el plan, por ejemplo 1000 para 1 Gb/s. Cuando lo informa, este valor cuenta en lugar de la prueba de velocidad, que puede medir muy por debajo de lo real.",
-      "save": "Guardar velocidad del puerto"
+      "save": "Guardar velocidad del puerto",
+      "saved": "Guardado: {n} Mb/s."
     }
   }
 }

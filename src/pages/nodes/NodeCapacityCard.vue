@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Gauge, LoaderCircle } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { watchDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { errorMessage } from '@/api/errors'
@@ -29,6 +30,10 @@ const savePort = useMutation({
   onSuccess: () => qc.invalidateQueries({ queryKey: ['node', props.node.id] }),
   meta: { silent: true },
 })
+// Saves on its own once typing stops; the button stays for a quick save.
+watchDebounced(port, (n) => {
+  if (n && n !== cap.value?.port_mbps && !savePort.isPending.value) savePort.mutate(n)
+}, { debounce: 1200 })
 </script>
 
 <template>
@@ -49,6 +54,7 @@ const savePort = useMutation({
           {{ t('capacity.port.save') }}
         </Button>
       </div>
+      <p v-if="cap && savePort.isSuccess.value && port === cap.port_mbps" role="status" class="text-sm text-muted-foreground">{{ t('capacity.port.saved', { n: cap.port_mbps }) }}</p>
       <p v-if="savePort.isError.value" role="alert" class="text-sm text-destructive">{{ errorMessage(savePort.error.value) }}</p>
       <p v-if="run.isError.value" role="alert" class="text-sm text-destructive">{{ errorMessage(run.error.value) }}</p>
       <div>
