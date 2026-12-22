@@ -5,7 +5,7 @@
 import type {
   ChannelDiagnosis,
   ChannelOutage,
-  ChannelStability,
+  ChannelStability, ClientDiagnosis, ClientHealth, StuckClient,
   ClusterStats,
   Connection,
   HistorySession,
@@ -282,6 +282,65 @@ export function diagnosis(id: number): ChannelDiagnosis {
     provider: s.hosts.find((h) => h.key === c.host)!,
     played: c.viewers,
     failed: dead ? c.viewers : 2,
+  }
+}
+
+const LG = 'LG TV (Chrome 132)'
+const stuck = (line_id: number, username: string, reopens: number, watched_s: number, device: string, output: string, channel: string, isp: string, cause: StuckClient['cause'], try_output: StuckClient['try_output'] = ''): StuckClient => ({
+  line_id, username, reopens, sessions: reopens + 6, watched_s, longest_s: Math.min(watched_s, cause === 'format' ? 14 : 1900), device, output, stream_id: 118, channel, channels: 3, isp,
+  first_byte_ms: 340, last_at: iso(-6 * MIN), cause, try_output,
+})
+export const clientHealth = (hours = 6): ClientHealth => ({
+  generated_at: iso(0),
+  window_hours: hours,
+  min_reopens: hours === 6 ? 10 : hours === 24 ? 20 : 40,
+  min_per_hour: 4,
+  watching: 64,
+  counts: { clients: 4, resale: 1 },
+  clients: [
+    stuck(1001, 'maria82', 188, 435, LG, 'ts', 'Movies Prime', 'Example Fiber', 'format', 'hls'),
+    stuck(1002, 'joao.silva', 141, 9000, 'MaxPlayer 1.1.149', 'ts', 'Sports One', 'Example Mobile', 'app'),
+    stuck(1003, 'casa.lima', 31, 5200, 'TiviMate 5.1.0', 'ts', 'Kids Fun', 'Example Fiber', 'channel'),
+    stuck(1004, 'pedro_tv', 14, 7400, 'LG TV (Chrome 53)', 'hls', 'News 24', 'Example Rural', 'connection'),
+  ],
+  resale: [stuck(1005, 'resale-north', 410, 130000, 'Lavf 58.22.100', 'ts', 'Sports One', 'Example Hosting', 'app')],
+  devices: [
+    { device: LG, output: 'ts', clients: 8, held: 0, sessions: 378, stuck: 1 },
+    { device: 'MaxPlayer 1.1.149', output: 'ts', clients: 9, held: 7, sessions: 190, stuck: 1 },
+    { device: 'TiviMate 5.1.0', output: 'ts', clients: 22, held: 21, sessions: 240, stuck: 1 },
+    { device: 'LG TV (Chrome 53)', output: 'hls', clients: 4, held: 3, sessions: 32, stuck: 1 },
+    { device: LG, output: 'hls', clients: 7, held: 6, sessions: 80, stuck: 0 },
+  ],
+  isps: [
+    { key: 'Example Fiber', id: 0, clients: 30, stuck: 2 },
+    { key: 'Example Mobile', id: 0, clients: 12, stuck: 1 },
+    { key: 'Example Rural', id: 0, clients: 3, stuck: 1 },
+  ],
+  channels: [
+    { key: 'Kids Fun', id: 305, clients: 3, stuck: 2 },
+    { key: 'Movies Prime', id: 118, clients: 14, stuck: 1 },
+    { key: 'Sports One', id: 119, clients: 21, stuck: 1 },
+  ],
+  series: Array.from({ length: 24 }, (_, i) => ({ at: iso((i - 24) * hours * 2.5 * MIN), reopens: (i * 13) % 37 })),
+})
+export function clientDiagnosis(id: number): ClientDiagnosis {
+  const h = clientHealth()
+  const c = [...h.clients, ...h.resale].find((x) => x.line_id === id) ?? h.clients[0]!
+  const end = c.cause === 'connection' ? 'slow' : c.cause === 'channel' ? 'no_data' : 'closed'
+  return {
+    ...c,
+    window_hours: 6,
+    group: h.resale.some((x) => x.line_id === id) ? 'resale' : 'clients',
+    formats: [{ device: c.device, output: c.output, sessions: c.sessions, reopens: c.reopens, held: c.cause === 'format' ? 0 : 5, longest_s: c.longest_s }],
+    by_channel: [
+      { stream_id: 118, name: c.channel, sessions: c.sessions - 2, reopens: c.reopens, watched_s: c.watched_s - 40, failing: c.cause === 'channel' },
+      { stream_id: 120, name: 'Cartoons', sessions: 2, reopens: 0, watched_s: 40, failing: false },
+    ],
+    history: Array.from({ length: 20 }, (_, i) => ({
+      started_at: iso(-(6 + i * 0.3) * MIN), seconds: c.cause === 'format' ? 2.1 : 40 + ((i * 37) % 90), stream_id: 118, channel: c.channel, device: c.device, output: c.output, isp: c.isp,
+      bytes_out: 6_400_000, end_reason: i % 4 ? end : 'closed', first_byte_ms: 340, reopen: i < 19,
+    })),
+    ends: { [end]: c.sessions - 3, idle: 3 },
   }
 }
 

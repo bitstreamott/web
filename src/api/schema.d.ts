@@ -3117,6 +3117,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dashboard/client-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Clients that keep freezing
+         * @description Clients whose player keeps reopening a live channel. A reopen is the same line, channel and address opening again within 30 seconds of the end of the last session: a player that freezes does that. A client is listed with `min_reopens` or more (10 in 6 hours, 20 in 24 hours, 40 in 7 days) and at least `min_per_hour` for each hour watched.
+         *
+         *     Restreamer lines and lines with 10 connections or more are in `resale`, apart from `clients`: their players open and close channels all day. `devices` covers the last 7 days whatever the window. Only finished sessions count. Cached 60 seconds for 6 hours, 5 minutes for longer windows (`bs:cache:clienthealth:{hours}`).
+         *
+         *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
+         */
+        get: operations["getClientHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/client-health/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diagnosis of one client
+         * @description The live sessions of one line in the window: by app and format, by channel, and one by one, with the likely cause when the line is in the list. Works for any line.
+         *
+         *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
+         */
+        get: operations["getClientDiagnosis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard/stability": {
         parameters: {
             query?: never;
@@ -7007,9 +7053,9 @@ export interface components {
              * @example stream
              * @enum {string}
              */
-            subject_type: "stream" | "node" | "connection" | "log" | "channels" | "outage";
+            subject_type: "stream" | "node" | "connection" | "log" | "channels" | "outage" | "clients" | "client";
             /**
-             * @description Stream id, node id, connection session id, or stream id for logs. For channels: the window in hours (6, 24 or 168). For outage: the window, @ and the `at` of the outage, like 6@2026-12-22T12:00:00Z.
+             * @description Stream id, node id, connection session id, or stream id for logs. For channels: the window in hours (6, 24 or 168). For outage: the window, @ and the `at` of the outage, like 6@2026-12-22T12:00:00Z. For clients: the window. For client: the window, @ and the line id, like 6@42.
              * @example 101
              */
             subject_id: string;
@@ -11513,6 +11559,139 @@ export interface components {
             dead: components["schemas"]["UnstableChannel"][];
             unstable: components["schemas"]["UnstableChannel"][];
             outages: components["schemas"]["ChannelOutage"][];
+        };
+        StuckClient: {
+            /** Format: int64 */
+            line_id: number;
+            username: string;
+            reopens: number;
+            sessions: number;
+            watched_s: number;
+            /** @description Longest session. */
+            longest_s: number;
+            /** @description App or TV that reopened the most. It is what the player says of itself. Empty when it says nothing. */
+            device: string;
+            /** @description ts, hls or dash. */
+            output: string;
+            /**
+             * Format: int64
+             * @description Channel reopened the most.
+             */
+            stream_id: number;
+            channel: string;
+            /** @description Channels opened in the window. */
+            channels: number;
+            isp: string;
+            /** @description Typical time the server took to send the first data. */
+            first_byte_ms: number;
+            /** Format: date-time */
+            last_at: string;
+            /**
+             * @description Likely cause. Empty when the line is not in the list.
+             * @enum {string}
+             */
+            cause: "format" | "channel" | "connection" | "slow_start" | "isp" | "app" | "";
+            /**
+             * @description Format that plays on this app or TV for other clients, when the one in use does not. Empty without such evidence.
+             * @enum {string}
+             */
+            try_output: "ts" | "hls" | "";
+        };
+        DevicePlays: {
+            device: string;
+            output: string;
+            clients: number;
+            /** @description Clients with a session over two minutes. */
+            held: number;
+            sessions: number;
+            /** @description Listed clients that use it. */
+            stuck: number;
+        };
+        ClientGroup: {
+            key: string;
+            /**
+             * Format: int64
+             * @description Channel id, 0 for an ISP.
+             */
+            id: number;
+            clients: number;
+            stuck: number;
+        };
+        ReopenPoint: {
+            /** Format: date-time */
+            at: string;
+            reopens: number;
+        };
+        ClientHealth: {
+            /** Format: date-time */
+            generated_at: string;
+            window_hours: number;
+            min_reopens: number;
+            min_per_hour: number;
+            /** @description End clients that opened a live channel. */
+            watching: number;
+            counts: {
+                clients: number;
+                resale: number;
+            };
+            /** @description Up to 500, the most reopens for each hour watched first. */
+            clients: components["schemas"]["StuckClient"][];
+            resale: components["schemas"]["StuckClient"][];
+            /** @description Last 7 days, up to 60. */
+            devices: components["schemas"]["DevicePlays"][];
+            isps: components["schemas"]["ClientGroup"][];
+            channels: components["schemas"]["ClientGroup"][];
+            /** @description Reopens of the clients in `clients`, in 24 equal steps. */
+            series: components["schemas"]["ReopenPoint"][];
+        };
+        ClientFormat: {
+            device: string;
+            output: string;
+            sessions: number;
+            reopens: number;
+            /** @description Sessions over two minutes. */
+            held: number;
+            longest_s: number;
+        };
+        ClientChannel: {
+            /** Format: int64 */
+            stream_id: number;
+            name: string;
+            sessions: number;
+            reopens: number;
+            watched_s: number;
+            /** @description Dead or unstable in the window. */
+            failing: boolean;
+        };
+        ClientSession: {
+            /** Format: date-time */
+            started_at: string;
+            seconds: number;
+            /** Format: int64 */
+            stream_id: number;
+            channel: string;
+            device: string;
+            output: string;
+            isp: string;
+            /** Format: int64 */
+            bytes_out: number;
+            end_reason: string;
+            first_byte_ms: number | null;
+            reopen: boolean;
+        };
+        ClientDiagnosis: components["schemas"]["StuckClient"] & {
+            window_hours: number;
+            /** @enum {string} */
+            group: "clients" | "resale" | "";
+            formats: components["schemas"]["ClientFormat"][];
+            /** @description Most reopened first, up to 50. */
+            by_channel: components["schemas"]["ClientChannel"][];
+            /** @description Newest first, up to 100. */
+            history: components["schemas"]["ClientSession"][];
+            /** @description Sessions by end reason. */
+            ends: {
+                [key: string]: number;
+            };
         };
         MachineList: {
             /** Format: date-time */
@@ -20924,6 +21103,64 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getClientHealth: {
+        parameters: {
+            query?: {
+                /** @description Window in hours. */
+                hours?: 6 | 24 | 168;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientHealth"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getClientDiagnosis: {
+        parameters: {
+            query?: {
+                /** @description Window in hours. */
+                hours?: 6 | 24 | 168;
+            };
+            header?: never;
+            path: {
+                /** @description Line id. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDiagnosis"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };

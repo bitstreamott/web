@@ -44,6 +44,7 @@ const skeletons: Record<string, RouteMeta['skeleton']> = {
   dashboard: 'dashboard',
   bandwidth: 'dashboard',
   channelHealth: 'dashboard',
+  clientHealth: 'dashboard',
   movies: 'grid',
   newLine: 'form',
   channelOrder: 'form',

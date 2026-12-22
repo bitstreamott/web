@@ -9,6 +9,8 @@ import type {
   ChannelDiagnosis,
   ChannelOutage,
   ChannelStability,
+  ClientDiagnosis,
+  ClientHealth,
   ClusterStats,
   TailscaleStatus,
   MachineList,
@@ -129,6 +131,10 @@ export const dashboardApi = {
   outage: (at: string, hours: number) => api<ChannelOutage>('/dashboard/stability/outage', { query: { at, hours } }),
   /** Admin only: falls, sources, provider and clients of one channel. */
   diagnosis: (id: number, hours: number) => api<ChannelDiagnosis>(`/dashboard/stability/${id}`, { query: { hours } }),
+  /** Admin only: clients that keep reopening live channels (cached 60 s). */
+  clientHealth: (hours = 6) => api<ClientHealth>('/dashboard/client-health', { query: { hours } }),
+  /** Admin only: the live sessions of one line. */
+  clientDiagnosis: (id: number, hours: number) => api<ClientDiagnosis>(`/dashboard/client-health/${id}`, { query: { hours } }),
   /** Admin only: every machine with its last hour, one call (cached 5 s). */
   machines: () => api<MachineList>('/dashboard/machines'),
   /** Admin only: cluster CPU and memory. */

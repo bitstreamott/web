@@ -17,6 +17,7 @@ export const opsPages: Record<string, () => Promise<unknown>> = {
   connections: () => import('@/pages/connections/ConnectionsPage.vue'),
   connectionHistory: () => import('@/pages/connections/HistoryPage.vue'),
   channelHealth: () => import('@/pages/channel-health/ChannelHealthPage.vue'),
+  clientHealth: () => import('@/pages/client-health/ClientHealthPage.vue'),
   alerts: () => import('@/pages/alerts/AlertsPage.vue'),
   processes: () => import('@/pages/nodes/ProcessesPage.vue'),
   hostControl: () => import('@/pages/nodes/HostControlPage.vue'),

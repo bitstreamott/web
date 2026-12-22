@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "clientHealth": "Clientes travando"
+  },
+  "stuck": {
+    "title": "Clientes travando",
+    "subtitle": "Clientes que reabrem o mesmo canal o tempo todo, e o que eles têm em comum.",
+    "clients": "Clientes travando",
+    "resale": "Linhas de revenda",
+    "clientsHelp": "Reabriram o mesmo canal {n} vezes ou mais, e pelo menos {rate} vezes por hora assistida.",
+    "resaleHelp": "Linhas de revenda ou com 10 conexões ou mais. Nelas, reabrir canais pode ser normal.",
+    "watching": "Clientes que assistiram",
+    "none": "Nenhum cliente travando no período.",
+    "noMatch": "Nenhum cliente com esses filtros.",
+    "silent": "App não identificado",
+    "noIsp": "Provedor desconhecido",
+    "chart": {
+      "title": "Reaberturas ao longo do tempo",
+      "name": "Reaberturas",
+      "summary": "{count} reaberturas dos clientes da lista."
+    },
+    "devices": {
+      "title": "Aplicativos e TVs",
+      "help": "Últimos 7 dias. Mostra onde cada formato toca e onde não toca. Se um formato falha para todos, o problema é do aplicativo com aquele formato.",
+      "device": "Aplicativo ou TV",
+      "format": "Formato",
+      "held": "Clientes que assistiram mais de 2 minutos",
+      "stuck": "Travando",
+      "of": "{held} de {total}",
+      "showAll": "Mostrar todos",
+      "showLess": "Mostrar menos"
+    },
+    "isps": {
+      "title": "Por provedor de internet"
+    },
+    "channels": {
+      "title": "Por canal"
+    },
+    "group": "{stuck} de {total} clientes",
+    "list": {
+      "search": "Buscar cliente, canal, app ou provedor",
+      "reopens": "{count} reabertura | {count} reaberturas",
+      "watched": "em {time} assistidos",
+      "try": "Testar {format}"
+    },
+    "detail": {
+      "description": "Sessões ao vivo deste cliente no período.",
+      "notListed": "Este cliente não está travando no período.",
+      "stats": "No período",
+      "reopens": "Reaberturas",
+      "watched": "Tempo assistido",
+      "longest": "Maior sessão",
+      "firstByte": "Tempo para começar",
+      "formats": "Por aplicativo e formato",
+      "formatLine": "{count} sessão, {held} passou de 2 minutos | {count} sessões, {held} passaram de 2 minutos",
+      "channels": "Canais",
+      "channelLine": "{count} reabertura em {sessions} sessões | {count} reaberturas em {sessions} sessões",
+      "failing": "canal com falhas",
+      "ends": "Como as sessões terminaram",
+      "history": "Sessões, da mais nova para a mais antiga",
+      "none": "Nenhuma sessão ao vivo terminada no período.",
+      "reopened": "reabriu",
+      "openLine": "Abrir cliente",
+      "sameApp": "Neste mesmo aparelho, em {format}, {held} de {total} clientes assistem normalmente."
+    },
+    "ai": {
+      "clients": "Por que esses clientes travam?",
+      "client": "Por que este cliente trava?",
+      "description": "A IA lê os números desta página. Usuário, senha e IP do cliente não são enviados."
+    },
+    "cause": {
+      "format": {
+        "title": "O aparelho não toca este formato",
+        "fix": "O aplicativo abre o canal, fecha em segundos e tenta de novo. Nenhuma sessão passou de 2 minutos.",
+        "try": "Peça ao cliente para mudar o formato do ao vivo para {format} no aplicativo.",
+        "noTry": "Teste o outro formato (HLS ou TS) no aplicativo do cliente."
+      },
+      "channel": {
+        "title": "O canal está falhando",
+        "fix": "O canal parou de mandar vídeo ou trava também para outros clientes. Veja a saúde do canal antes de mexer no cliente."
+      },
+      "connection": {
+        "title": "A internet do cliente não acompanha",
+        "fix": "O servidor tinha vídeo para mandar, mas a conexão do cliente parou de receber. Teste com cabo, outro Wi-Fi ou um canal em qualidade menor."
+      },
+      "slow_start": {
+        "title": "O canal demora para começar",
+        "fix": "O servidor leva 3 segundos ou mais para mandar o primeiro dado. É comum em canal sob demanda ou com fonte lenta."
+      },
+      "isp": {
+        "title": "Vários clientes do mesmo provedor",
+        "fix": "Metade ou mais dos clientes deste provedor de internet está travando. O problema pode ser a rota entre o provedor e o servidor."
+      },
+      "app": {
+        "title": "O aplicativo fecha e reabre",
+        "fix": "O servidor mandava vídeo e o aplicativo encerrou a sessão. Não há sinal de falha no canal ou na conexão. Teste outro formato e outro aplicativo no mesmo aparelho."
+      }
+    }
+  }
+}

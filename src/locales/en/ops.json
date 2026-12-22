@@ -2247,6 +2247,7 @@
       "empty": "No finished sessions in this period.",
       "emptyBody": "Sessions show up here after a player stops.",
       "endReasons": {
+        "no_data": "The channel stopped sending video",
         "closed": "Client closed it",
         "ended": "Ended",
         "idle": "No activity",

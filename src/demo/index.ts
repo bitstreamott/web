@@ -67,6 +67,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/dashboard/health': () => o.health,
     '/dashboard/stability': () => o.stability(Number(q.hours ?? 6)),
     '/dashboard/stability/outage': o.outage,
+    '/dashboard/client-health': () => o.clientHealth(Number(q.hours ?? 6)),
     '/dashboard/machines': o.machineList,
     '/stats/cluster': () => o.clusterStats(String(q.range ?? '1h')),
     '/stats/summary': o.statsSummary,
@@ -138,6 +139,8 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (collections[path]) return page(collections[path], q)
   let m = /^\/dashboard\/stability\/(\d+)$/.exec(path)
   if (m) return o.diagnosis(Number(m[1]))
+  m = /^\/dashboard\/client-health\/(\d+)$/.exec(path)
+  if (m) return o.clientDiagnosis(Number(m[1]))
   m = /^\/nodes\/(\d+)\/streams$/.exec(path)
   if (m) return page(c.nodeStreams(Number(m[1])), q)
   m = /^\/series\/(\d+)\/seasons$/.exec(path)

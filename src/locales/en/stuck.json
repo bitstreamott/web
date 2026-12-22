@@ -1,0 +1,100 @@
+{
+  "nav": {
+    "clientHealth": "Freezing clients"
+  },
+  "stuck": {
+    "title": "Freezing clients",
+    "subtitle": "Clients that keep reopening the same channel, and what they have in common.",
+    "clients": "Freezing clients",
+    "resale": "Resale lines",
+    "clientsHelp": "Reopened the same channel {n} times or more, and at least {rate} times for each hour watched.",
+    "resaleHelp": "Resale lines, or lines with 10 connections or more. Reopening channels can be normal there.",
+    "watching": "Clients that watched",
+    "none": "No client is freezing in this period.",
+    "noMatch": "No client matches these filters.",
+    "silent": "Unknown app",
+    "noIsp": "Unknown internet provider",
+    "chart": {
+      "title": "Reopens over time",
+      "name": "Reopens",
+      "summary": "{count} reopens by the clients in the list."
+    },
+    "devices": {
+      "title": "Apps and TVs",
+      "help": "Last 7 days. Shows where each format plays and where it does not. If a format fails for everyone, the problem is the app with that format.",
+      "device": "App or TV",
+      "format": "Format",
+      "held": "Clients that watched over 2 minutes",
+      "stuck": "Freezing",
+      "of": "{held} of {total}",
+      "showAll": "Show all",
+      "showLess": "Show less"
+    },
+    "isps": {
+      "title": "By internet provider"
+    },
+    "channels": {
+      "title": "By channel"
+    },
+    "group": "{stuck} of {total} clients",
+    "list": {
+      "search": "Search client, channel, app or provider",
+      "reopens": "{count} reopen | {count} reopens",
+      "watched": "in {time} watched",
+      "try": "Try {format}"
+    },
+    "detail": {
+      "description": "Live sessions of this client in the period.",
+      "notListed": "This client is not freezing in this period.",
+      "stats": "In the period",
+      "reopens": "Reopens",
+      "watched": "Time watched",
+      "longest": "Longest session",
+      "firstByte": "Time to start",
+      "formats": "By app and format",
+      "formatLine": "{count} session, {held} over 2 minutes | {count} sessions, {held} over 2 minutes",
+      "channels": "Channels",
+      "channelLine": "{count} reopen in {sessions} sessions | {count} reopens in {sessions} sessions",
+      "failing": "channel with failures",
+      "ends": "How the sessions ended",
+      "history": "Sessions, newest first",
+      "none": "No live session ended in the period.",
+      "reopened": "reopened",
+      "openLine": "Open client",
+      "sameApp": "On this same device, in {format}, {held} of {total} clients watch normally."
+    },
+    "ai": {
+      "clients": "Why do these clients freeze?",
+      "client": "Why does this client freeze?",
+      "description": "The AI reads the numbers on this page. The client's username, password and IP are not sent."
+    },
+    "cause": {
+      "format": {
+        "title": "The device does not play this format",
+        "fix": "The app opens the channel, closes it within seconds and tries again. No session got past 2 minutes.",
+        "try": "Ask the client to change the live format to {format} in the app.",
+        "noTry": "Try the other format (HLS or TS) in the client's app."
+      },
+      "channel": {
+        "title": "The channel is failing",
+        "fix": "The channel stopped sending video, or it freezes for other clients too. Check the health of the channel before changing anything for the client."
+      },
+      "connection": {
+        "title": "The client's internet cannot keep up",
+        "fix": "The server had video to send, but the client's connection stopped receiving. Try a cable, another Wi-Fi or a channel in lower quality."
+      },
+      "slow_start": {
+        "title": "The channel takes long to start",
+        "fix": "The server needs 3 seconds or more to send the first data. This is common with on demand channels and slow sources."
+      },
+      "isp": {
+        "title": "Many clients of the same provider",
+        "fix": "Half or more of the clients of this internet provider are freezing. The problem may be the route between the provider and the server."
+      },
+      "app": {
+        "title": "The app closes and reopens",
+        "fix": "The server was sending video and the app ended the session. There is no sign of a failure in the channel or the connection. Try another format and another app on the same device."
+      }
+    }
+  }
+}
