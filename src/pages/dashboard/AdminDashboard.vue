@@ -180,45 +180,40 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
     <QueryError v-if="summary.isError.value && !d" :error="summary.error.value" class="col-span-12" @retry="refresh" />
 
     <!-- Row 1: what needs attention -->
-    <section v-if="d" data-tour="attention" :aria-label="t('dashboard.attention.title')" class="col-span-12">
-      <div
-        v-if="!attention.length"
-        class="flex items-center gap-2 rounded-xl border border-success/25 bg-success/8 px-4 py-3 text-sm font-medium text-success"
-      >
+    <section v-if="d" data-tour="attention" :aria-label="t('dashboard.attention.title')" class="col-span-12 rounded-xl border bg-card">
+      <div class="flex items-center justify-between gap-2 border-b px-4 py-2.5">
+        <h2 class="text-sm font-semibold">{{ t('dashboard.attention.title') }}</h2>
+        <span v-if="attention.length" class="text-xs text-muted-foreground">{{
+          t('dashboard.attention.count', { count: attention.length }, attention.length)
+        }}</span>
+      </div>
+      <p v-if="!attention.length" class="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium text-success">
         <CircleCheck class="size-4" aria-hidden="true" /> {{ t('dashboard.attention.allGood') }}
-      </div>
-      <div v-else class="rounded-xl border bg-card">
-        <div class="flex items-center justify-between gap-2 border-b px-4 py-2.5">
-          <h2 class="text-sm font-semibold">{{ t('dashboard.attention.title') }}</h2>
-          <span class="text-xs text-muted-foreground">{{
-            t('dashboard.attention.count', { count: attention.length }, attention.length)
-          }}</span>
-        </div>
-        <ul class="grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
-          <li v-for="a in attention" :key="a.key" class="sm:border-b">
+      </p>
+      <ul v-else class="grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+        <li v-for="a in attention" :key="a.key" class="sm:border-b">
+          <component
+            :is="a.to ? RouterLink : 'div'"
+            :to="a.to"
+            class="group flex h-full min-h-11 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
+          >
             <component
-              :is="a.to ? RouterLink : 'div'"
-              :to="a.to"
-              class="group flex h-full min-h-11 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
-            >
-              <component
-                :is="sev[a.severity].icon"
-                :class="['size-4 shrink-0', sev[a.severity].cls]"
-                aria-hidden="true"
-              />
-              <span class="min-w-0 flex-1 text-sm leading-snug">{{ a.text }}</span>
-              <ChevronRight
-                v-if="a.to"
-                class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </component>
-          </li>
-        </ul>
-      </div>
+              :is="sev[a.severity].icon"
+              :class="['size-4 shrink-0', sev[a.severity].cls]"
+              aria-hidden="true"
+            />
+            <span class="min-w-0 flex-1 text-sm leading-snug">{{ a.text }}</span>
+            <ChevronRight
+              v-if="a.to"
+              class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </component>
+        </li>
+      </ul>
+      <ChannelStability />
     </section>
-    <Skeleton v-else-if="summary.isPending.value" class="col-span-12 h-12 w-full rounded-xl" />
-    <ChannelStability />
+    <Skeleton v-else-if="summary.isPending.value" class="col-span-12 h-40 w-full rounded-xl" />
 
     <!-- Row 2: KPIs -->
     <section v-if="!summary.isError.value || d" :aria-label="t('dashboard.kpis')" :class="ROW">

@@ -3,6 +3,8 @@
  * resellers, packages, groups, tickets and settings. IPs are documentation ranges, hosts are example.com.
  */
 import type {
+  ChannelDiagnosis,
+  ChannelOutage,
   ChannelStability,
   ClusterStats,
   Connection,
@@ -19,6 +21,7 @@ import type {
   Settings,
   StatsSummary,
   Ticket,
+  UnstableChannel,
   UserBrief,
   UserGroup,
 } from '@/api/types'
@@ -227,16 +230,59 @@ export const health: ServiceHealth = {
   ],
 }
 
-export const stability: ChannelStability = {
+const HOST = 'provider.example.com'
+const shaky = (stream_id: number, name: string, falls: number, down_s: number, reason: string, host: string, since: number | null, last: number, sources: number, viewers: number, cause: UnstableChannel['cause']): UnstableChannel => ({
+  stream_id, name, falls, down_s, reason, host, since: since === null ? null : iso(-since * MIN), last_fall_at: iso(-last * MIN), sources, viewers, cause,
+})
+const outageAt = iso(-100 * MIN)
+export const stability = (hours = 6): ChannelStability => ({
   generated_at: iso(0),
-  window_hours: 6,
-  counts: { dead: 1, unstable: 2, outages: 1 },
-  dead: [{ stream_id: 412, name: 'Music Hits', falls: 1, down_s: 9000, reason: 'forbidden', host: 'provider.example.com', since: iso(-150 * MIN), last_fall_at: iso(-150 * MIN) }],
-  unstable: [
-    { stream_id: 118, name: 'Movies Prime', falls: 9, down_s: 1260, reason: 'no_data', host: 'provider.example.com', since: null, last_fall_at: iso(-12 * MIN) },
-    { stream_id: 305, name: 'Kids Fun', falls: 4, down_s: 190, reason: 'not_found', host: 'backup.example.net', since: null, last_fall_at: iso(-55 * MIN) },
+  window_hours: hours,
+  min_falls: hours === 6 ? 3 : hours === 24 ? 6 : 20,
+  channels: 214,
+  counts: { dead: 3, unstable: 2, outages: 1 },
+  dead: [
+    shaky(412, 'Music Hits', 1, 21600, 'forbidden', 'backup.example.net', null, 150, 1, 6, 'access'),
+    shaky(413, 'Regional News', 1, 9000, 'not_found', HOST, 150, 150, 1, 0, 'removed'),
+    shaky(414, 'Documentary HD', 1, 7200, 'unavailable', HOST, 120, 120, 2, 14, 'unreachable'),
   ],
-  outages: [{ at: iso(-100 * MIN), channels: 86, still_down: 0, host: 'provider.example.com', host_channels: 81 }],
+  unstable: [
+    shaky(118, 'Movies Prime', 9, 1260, 'no_data', HOST, null, 12, 2, 31, 'no_signal'),
+    shaky(305, 'Kids Fun', 4, 190, 'ended', 'backup.example.net', null, 55, 1, 9, 'closed'),
+  ],
+  outages: [{ at: outageAt, until: iso(-97 * MIN), channels: 4, still_down: 1, host: HOST, host_channels: 3 }],
+  hosts: [
+    { key: HOST, channels: 160, dead: 2, unstable: 1, reason: 'no_data' },
+    { key: 'backup.example.net', channels: 12, dead: 1, unstable: 1, reason: 'forbidden' },
+  ],
+  reasons: ['ended', 'forbidden', 'no_data', 'not_found', 'unavailable'].map((key, i) => ({ key, channels: 0, dead: i % 2 || i === 4 ? 1 : 0, unstable: i % 2 || i === 4 ? 0 : 1, reason: '' })),
+  series: Array.from({ length: 24 }, (_, i) => ({ at: iso((i - 24) * hours * 2.5 * MIN), own: (i * 7) % 4, together: i === 17 ? 4 : 0 })),
+})
+export const outage = (): ChannelOutage => ({
+  ...stability().outages[0]!,
+  rows: [[414, 'Documentary HD', true], [118, 'Movies Prime', false], [119, 'Sports One', false], [120, 'Cartoons', false]].map(([stream_id, name, off], i) => ({
+    stream_id: stream_id as number, name: name as string, host: i === 3 ? 'backup.example.net' : HOST, reason: 'unavailable', down_s: off ? 7200 : 140, off: off as boolean,
+  })),
+})
+export function diagnosis(id: number): ChannelDiagnosis {
+  const s = stability()
+  const c = [...s.dead, ...s.unstable].find((x) => x.stream_id === id) ?? s.unstable[0]!
+  const dead = s.dead.includes(c)
+  return {
+    ...c,
+    window_hours: 6,
+    group: dead ? 'dead' : 'unstable',
+    state: dead ? 'error' : 'running',
+    falls_total: c.falls + 1,
+    history: Array.from({ length: c.falls }, (_, i) => ({ start: iso(-(12 + i * 35 + (dead ? 138 : 0)) * MIN), end: iso(-(dead ? 0 : 9 + i * 35) * MIN), reason: c.reason, together: i === 2, ongoing: dead })),
+    source_states: Array.from({ length: c.sources }, (_, i) => ({
+      id: id * 10 + i, position: i + 1, host: i ? 'backup.example.net' : c.host, errors: i ? 0 : 84, code: i ? '' : c.reason,
+      message: i ? '' : 'ffmpeg exited (exit status 8): Error opening input files: Server returned 403 Forbidden (access denied)', last_error_at: i ? null : iso(-MIN),
+    })),
+    provider: s.hosts.find((h) => h.key === c.host)!,
+    played: c.viewers,
+    failed: dead ? c.viewers : 2,
+  }
 }
 
 // Panel users: one admin and a few resellers.

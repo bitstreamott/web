@@ -43,6 +43,7 @@ const pages: Record<string, () => Promise<unknown>> = {
 const skeletons: Record<string, RouteMeta['skeleton']> = {
   dashboard: 'dashboard',
   bandwidth: 'dashboard',
+  channelHealth: 'dashboard',
   movies: 'grid',
   newLine: 'form',
   channelOrder: 'form',

@@ -3126,17 +3126,61 @@ export interface paths {
         };
         /**
          * Channel stability
-         * @description Live channels with trouble in the last 6 hours, in three groups. Errors of a channel less than 5 minutes apart count as one fall.
+         * @description Live channels with trouble in the last 6 hours, 24 hours or 7 days, in three groups. Errors of a channel less than 5 minutes apart count as one fall.
          *
          *     - `dead`: not playing now and without a break for an hour or more.
-         *     - `unstable`: fell 3 times or more on its own and came back. Falls that are part of an outage do not count.
+         *     - `unstable`: fell many times on its own and came back: 3 in 6 hours, 6 in 24 hours, 20 in 7 days (`min_falls`). Falls that are part of an outage do not count.
          *     - `outages`: many channels that fell within 2 minutes of each other (a tenth of the live channels, at least 5, at most 20 are needed). `host` is the source host most of them share.
          *
-         *     `dead` and `unstable` carry up to 200 channels, the worst first. `counts` has the full numbers. Times off air come from the logged errors, so they are approximate. Cached 60 seconds (`bs:cache:stability:admin`).
+         *     `dead` and `unstable` carry up to 1000 channels, the worst first. `counts` has the full numbers. `hosts` and `reasons` count the same channels by source host and by error code. Times off air come from the logged errors, so they are approximate. Cached 60 seconds for 6 hours, 5 minutes for longer windows (`bs:cache:stability:{hours}`).
          *
          *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
          */
         get: operations["getChannelStability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/stability/outage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One outage, with its channels
+         * @description The outage that began at `at`, as listed by `GET /dashboard/stability` for the same `hours`. `rows` has every channel, the ones still off air first.
+         *
+         *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
+         */
+        get: operations["getChannelOutage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dashboard/stability/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diagnosis of one channel
+         * @description Falls, sources, provider and clients of one live channel in the window, with the likely cause.
+         *
+         *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
+         */
+        get: operations["getChannelDiagnosis"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6963,9 +7007,9 @@ export interface components {
              * @example stream
              * @enum {string}
              */
-            subject_type: "stream" | "node" | "connection" | "log";
+            subject_type: "stream" | "node" | "connection" | "log" | "channels" | "outage";
             /**
-             * @description Stream id, node id, connection session id, or stream id for logs.
+             * @description Stream id, node id, connection session id, or stream id for logs. For channels: the window in hours (6, 24 or 168). For outage: the window, @ and the `at` of the outage, like 6@2026-12-22T12:00:00Z.
              * @example 101
              */
             subject_id: string;
@@ -11347,10 +11391,100 @@ export interface components {
             since: string | null;
             /** Format: date-time */
             last_fall_at: string | null;
+            /** @description Enabled sources. */
+            sources: number;
+            /** @description Clients that opened the channel or tried to in the window. */
+            viewers: number;
+            /**
+             * @description Likely cause. `provider_down`: half or more of the channels of its provider are dead. `outage`: it mostly falls together with others. `removed`, `access`, `unreachable`, `no_signal`, `closed`, `provider_error` and `unknown` follow the error code. Empty when the channel did not fall.
+             * @enum {string}
+             */
+            cause: "" | "provider_down" | "outage" | "removed" | "access" | "unreachable" | "no_signal" | "closed" | "provider_error" | "unknown";
+        };
+        StabilityGroup: {
+            /** @description Source host, or error code. */
+            key: string;
+            /** @description Live channels whose first source is on this host. 0 for error codes. */
+            channels: number;
+            dead: number;
+            unstable: number;
+            /** @description Most common error code of the host. Empty for error codes. */
+            reason: string;
+        };
+        StabilityPoint: {
+            /** Format: date-time */
+            at: string;
+            /** @description Falls of channels on their own. */
+            own: number;
+            /** @description Falls that are part of an outage. */
+            together: number;
+        };
+        OutageChannel: {
+            /** Format: int64 */
+            stream_id: number;
+            name: string;
+            host: string;
+            reason: string;
+            /** Format: int64 */
+            down_s: number;
+            /** @description Not playing now. */
+            off: boolean;
+        };
+        ChannelFall: {
+            /** Format: date-time */
+            start: string;
+            /**
+             * Format: date-time
+             * @description Last error of the fall.
+             */
+            end: string;
+            reason: string;
+            /** @description Part of an outage. */
+            together: boolean;
+            ongoing: boolean;
+        };
+        SourceState: {
+            /** Format: int64 */
+            id: number;
+            /** @description 1 is the main source. */
+            position: number;
+            host: string;
+            /** @description Errors logged in the window. */
+            errors: number;
+            /** @description Code of the last error. */
+            code: string;
+            /** @description Text of the last error, addresses removed. */
+            message: string;
+            /** Format: date-time */
+            last_error_at: string | null;
+        };
+        ChannelDiagnosis: components["schemas"]["UnstableChannel"] & {
+            window_hours: number;
+            /** @enum {string} */
+            group: "" | "dead" | "unstable";
+            /** @description State of the channel now, as in StreamHealth. */
+            state: string;
+            /** @description Every fall in the window, outages included. */
+            falls_total: number;
+            /** @description Newest first, up to 100. */
+            history: components["schemas"]["ChannelFall"][];
+            source_states: components["schemas"]["SourceState"][];
+            provider: components["schemas"]["StabilityGroup"];
+            /** @description Clients that opened the channel. */
+            played: number;
+            /** @description Clients that tried and could not. */
+            failed: number;
         };
         ChannelOutage: {
             /** Format: date-time */
             at: string;
+            /**
+             * Format: date-time
+             * @description When the last of its channels fell.
+             */
+            until: string;
+            /** @description Only in `GET /dashboard/stability/outage`. */
+            rows?: components["schemas"]["OutageChannel"][];
             channels: number;
             /** @description Channels of this outage not playing now. */
             still_down: number;
@@ -11362,6 +11496,15 @@ export interface components {
             /** Format: date-time */
             generated_at: string;
             window_hours: number;
+            /** @description Falls that make a channel unstable in this window. */
+            min_falls: number;
+            /** @description Live channels checked. */
+            channels: number;
+            /** @description Source hosts with dead or unstable channels, the worst first. */
+            hosts: components["schemas"]["StabilityGroup"][];
+            reasons: components["schemas"]["StabilityGroup"][];
+            /** @description Falls over the window, in 24 equal steps. */
+            series: components["schemas"]["StabilityPoint"][];
             counts: {
                 dead: number;
                 unstable: number;
@@ -20786,7 +20929,10 @@ export interface operations {
     };
     getChannelStability: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Window in hours. */
+                hours?: 6 | 24 | 168;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -20805,6 +20951,67 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getChannelOutage: {
+        parameters: {
+            query: {
+                /** @description The `at` of the outage. */
+                at: string;
+                /** @description Window in hours. */
+                hours?: 6 | 24 | 168;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelOutage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getChannelDiagnosis: {
+        parameters: {
+            query?: {
+                /** @description Window in hours. */
+                hours?: 6 | 24 | 168;
+            };
+            header?: never;
+            path: {
+                /** @description Stream id. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelDiagnosis"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };

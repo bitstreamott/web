@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "channelHealth": "Salud de los canales"
+  },
+  "stability": {
+    "title": "Salud de los canales",
+    "subtitle": "Qué canales en vivo fallan, desde cuándo y qué tienen en común.",
+    "open": "Ver detalles",
+    "dead": "Canales muertos",
+    "unstable": "Canales inestables",
+    "outages": "Caídas colectivas",
+    "window": "Últimas {hours} horas",
+    "days": "Últimos {days} días",
+    "period": "Período",
+    "hoursShort": "{n} horas",
+    "daysShort": "{n} días",
+    "deadHelp": "Fuera del aire hace una hora o más, sin volver.",
+    "unstableHelp": "Cayeron {n} veces o más por su cuenta y volvieron. Las caídas colectivas no cuentan aquí.",
+    "outagesHelp": "Muchos canales que cayeron casi juntos. En general es el proveedor o la red, no el canal.",
+    "none": "Ninguno por ahora.",
+    "noMatch": "Ningún canal con esos filtros.",
+    "chart": {
+      "title": "Caídas a lo largo del tiempo",
+      "own": "Por su cuenta",
+      "together": "En caídas colectivas",
+      "summary": "{own} caídas de canales por su cuenta y {together} en caídas colectivas."
+    },
+    "where": {
+      "hosts": "Por proveedor",
+      "hostsHelp": "Fuente principal de los canales con problemas. Muchos canales en el mismo proveedor indican un solo problema.",
+      "reasons": "Por error",
+      "of": "{bad} de {total} canales",
+      "noHost": "Sin fuente",
+      "dead": "{count} muerto | {count} muertos",
+      "unstable": "{count} inestable | {count} inestables",
+      "mostly": "en su mayoría {reason}",
+      "clear": "Quitar filtros",
+      "filter": "Mostrar solo {name}"
+    },
+    "list": {
+      "search": "Buscar por nombre o proveedor",
+      "sort": "Ordenar por",
+      "worst": "Peores primero",
+      "viewers": "Más clientes afectados",
+      "name": "Nombre",
+      "falls": "{count} caída | {count} caídas",
+      "down": "cerca de {time} fuera del aire",
+      "since": "Fuera del aire desde {time}",
+      "sinceBefore": "Fuera del aire desde antes de este período",
+      "last": "última {time}",
+      "clients": "Ningún cliente lo intentó | {count} cliente | {count} clientes",
+      "noBackup": "Sin fuente de respaldo",
+      "sources": "Sin fuente | {count} fuente | {count} fuentes",
+      "more": "Mostrar más",
+      "count": "Ningún canal | {count} canal | {count} canales",
+      "capped": "Se muestran los {shown} peores de {total}."
+    },
+    "outage": {
+      "row": "{count} canal cayó | {count} canales cayeron",
+      "sameHost": "{count} canal usa {host} | {count} canales usan {host}",
+      "stillDown": "{count} sigue fuera del aire | {count} siguen fuera del aire",
+      "allBack": "Todos volvieron",
+      "title": "Caída colectiva",
+      "when": "Entre {from} y {to}",
+      "hosts": "Proveedores afectados",
+      "channels": "Canales afectados",
+      "back": "volvió",
+      "off": "fuera del aire"
+    },
+    "detail": {
+      "description": "Lo que el panel registró sobre este canal en el período.",
+      "cause": "Causa probable",
+      "todo": "Qué hacer",
+      "now": "Ahora",
+      "stats": "En el período",
+      "falls": "Caídas",
+      "offAir": "Fuera del aire",
+      "played": "Clientes que lo abrieron",
+      "failed": "Clientes que no pudieron",
+      "sources": "Fuentes",
+      "main": "Principal",
+      "backup": "Respaldo {n}",
+      "noErrors": "Sin errores en el período",
+      "errors": "{count} error | {count} errores",
+      "lastError": "último {time}: {reason}",
+      "test": "Probar",
+      "testing": "Probando",
+      "testOk": "Funciona",
+      "restart": "Reiniciar canal",
+      "restarted": "Reinicio enviado.",
+      "openChannel": "Abrir canal",
+      "history": "Caídas, de la más nueva a la más antigua",
+      "noFalls": "Ninguna caída en el período.",
+      "ongoing": "sigue fuera del aire",
+      "together": "caída colectiva",
+      "lasted": "por {time}",
+      "brief": "menos de un minuto",
+      "provider": "Mismo proveedor: {bad} de {total} canales con problemas.",
+      "approx": "Los tiempos son aproximados: vienen de los errores registrados.",
+      "restartAsk": "¿Reiniciar {name}?",
+      "restartText": "Quienes lo están viendo se desconectan por un momento.",
+      "noServers": "El canal no corre en ningún servidor."
+    },
+    "ai": {
+      "analyze": "Analizar con IA",
+      "general": "¿Qué pasa con los canales?",
+      "outage": "¿Qué pasó en la caída de {time}?",
+      "description": "La IA lee los números de esta página. El usuario, la contraseña y la dirección completa de las fuentes no se envían."
+    },
+    "cause": {
+      "provider_down": {
+        "title": "El proveedor está fallando",
+        "fix": "La mitad o más de los canales de este proveedor está muerta. Confirma con él si la cuenta está activa y si el servidor está en línea. Resolverlo allí los trae a todos de vuelta."
+      },
+      "outage": {
+        "title": "Cae junto con otros",
+        "fix": "Este canal cae sobre todo cuando caen muchos otros. Mira las caídas colectivas: el problema es el proveedor o la red, no el canal."
+      },
+      "removed": {
+        "title": "El canal salió del proveedor",
+        "fix": "La fuente responde 404: la dirección ya no existe. Pide la dirección nueva al proveedor o ejecuta la sincronización otra vez."
+      },
+      "access": {
+        "title": "El proveedor rechaza el acceso",
+        "fix": "La fuente responde 401 o 403. Revisa si la cuenta venció, si cambió el usuario o la contraseña, si se alcanzó el límite de conexiones o si la IP del servidor está bloqueada."
+      },
+      "unreachable": {
+        "title": "La fuente no responde",
+        "fix": "El servidor no pudo abrir la fuente. Pruébala ahora. Si falla en todos los canales de este proveedor, está caído o bloquea la IP del servidor."
+      },
+      "no_signal": {
+        "title": "La fuente abre, pero no envía video",
+        "fix": "La conexión funciona y el video se detiene. En general es la señal del proveedor. Pon otra fuente primero o agrega una fuente de respaldo."
+      },
+      "closed": {
+        "title": "El proveedor cierra la conexión",
+        "fix": "La fuente abre y se cierra poco después. Es común cuando la cuenta supera su límite de conexiones."
+      },
+      "provider_error": {
+        "title": "El proveedor responde con error",
+        "fix": "La fuente responde con un error del servidor. En general es temporal. Si continúa, avisa al proveedor."
+      },
+      "unknown": {
+        "title": "Causa no identificada",
+        "fix": "El error registrado no señala una causa. Prueba la fuente y abre el canal para ver los logs."
+      }
+    },
+    "addBackup": "Este canal no tiene fuente de respaldo. Con una, sigue al aire cuando falla la principal."
+  }
+}

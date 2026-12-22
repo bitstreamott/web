@@ -7,21 +7,25 @@ import { RouterLink } from 'vue-router'
 import { aiApi } from '@/api/content'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
+import type { AiExplainRequest } from '@/api/types'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { renderMarkdown } from './markdown'
 import TipButton from './TipButton.vue'
 
-/** "Explain with AI" for one stream. POST /ai/explain, answer rendered as safe markdown. */
-const props = defineProps<{ streamId: number; name: string }>()
+/**
+ * "Explain with AI" for one stream, or for the subject given. POST /ai/explain, answer rendered as safe markdown.
+ * label turns the icon into a button with text. Give it a :key when the subject can change.
+ */
+const props = defineProps<{ streamId?: number; name: string; subject?: AiExplainRequest; title?: string; description?: string; label?: string }>()
 const { t } = useI18n()
 const open = ref(false)
 const question = ref('')
 
 const ask = useMutation({
   mutationFn: () =>
-    aiApi.explain({ subject_type: 'stream', subject_id: String(props.streamId), question: question.value.trim() || null }),
+    aiApi.explain({ ...(props.subject ?? { subject_type: 'stream', subject_id: String(props.streamId) }), question: question.value.trim() || null }),
   meta: { silent: true },
 })
 const notConfigured = computed(() => ask.error.value instanceof ApiError && ask.error.value.code === 'ai_not_configured')
@@ -34,8 +38,9 @@ function start() {
 </script>
 
 <template>
-  <TipButton :label="t('content.ai.explain')" @click="start"><Sparkles /></TipButton>
-  <ResponsiveDialog v-model:open="open" :title="t('content.ai.title', { name })" :description="t('content.ai.description')" class="sm:max-w-2xl">
+  <Button v-if="label" variant="outline" class="h-10 md:h-8" @click="start"><Sparkles /> {{ label }}</Button>
+  <TipButton v-else :label="t('content.ai.explain')" @click="start"><Sparkles /></TipButton>
+  <ResponsiveDialog v-model:open="open" :title="title ?? t('content.ai.title', { name })" :description="description ?? t('content.ai.description')" class="sm:max-w-2xl">
     <div class="max-h-[60dvh] min-h-24 overflow-y-auto" aria-live="polite" :aria-busy="ask.isPending.value">
       <div v-if="ask.isPending.value" class="space-y-2 py-2">
         <p class="text-sm text-muted-foreground">{{ t('content.ai.thinking') }}</p>

@@ -6,6 +6,8 @@
 import { api, type ListParams } from './client'
 import type { paths } from './schema'
 import type {
+  ChannelDiagnosis,
+  ChannelOutage,
   ChannelStability,
   ClusterStats,
   TailscaleStatus,
@@ -122,7 +124,11 @@ export const dashboardApi = {
   /** Admin only: service status checks (cached 60 s server side). */
   health: () => api<ServiceHealth>('/dashboard/health'),
   /** Admin only: dead and unstable channels and outages of the last hours (cached 60 s). */
-  stability: () => api<ChannelStability>('/dashboard/stability'),
+  stability: (hours = 6) => api<ChannelStability>('/dashboard/stability', { query: { hours } }),
+  /** Admin only: one outage with its channels. at is the one in the list above. */
+  outage: (at: string, hours: number) => api<ChannelOutage>('/dashboard/stability/outage', { query: { at, hours } }),
+  /** Admin only: falls, sources, provider and clients of one channel. */
+  diagnosis: (id: number, hours: number) => api<ChannelDiagnosis>(`/dashboard/stability/${id}`, { query: { hours } }),
   /** Admin only: every machine with its last hour, one call (cached 5 s). */
   machines: () => api<MachineList>('/dashboard/machines'),
   /** Admin only: cluster CPU and memory. */

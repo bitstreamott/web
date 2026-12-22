@@ -15,6 +15,7 @@ import {
   Gauge,
   Globe,
   Hammer,
+  HeartPulse,
   Import,
   History,
   House,
@@ -85,6 +86,7 @@ export const adminNav: NavGroup[] = [
     items: [
       { name: 'dashboard', path: '/', icon: LayoutDashboard },
       { name: 'alerts', path: '/alerts', icon: BellRing, permission: 'stats:read' },
+      { name: 'channelHealth', path: '/channel-health', icon: HeartPulse, permission: 'stats:read' },
       { name: 'tickets', path: '/tickets', icon: LifeBuoy, permission: 'tickets:read' },
     ],
   },

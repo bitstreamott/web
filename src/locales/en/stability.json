@@ -1,0 +1,150 @@
+{
+  "nav": {
+    "channelHealth": "Channel health"
+  },
+  "stability": {
+    "title": "Channel health",
+    "subtitle": "Which live channels fail, since when, and what they have in common.",
+    "open": "See details",
+    "dead": "Dead channels",
+    "unstable": "Unstable channels",
+    "outages": "Mass outages",
+    "window": "Last {hours} hours",
+    "days": "Last {days} days",
+    "period": "Period",
+    "hoursShort": "{n} hours",
+    "daysShort": "{n} days",
+    "deadHelp": "Off air for an hour or more, without coming back.",
+    "unstableHelp": "Fell {n} times or more on their own and came back. Mass outages do not count.",
+    "outagesHelp": "Many channels that fell almost together. It is usually the provider or the network, not the channel.",
+    "none": "None right now.",
+    "noMatch": "No channel matches these filters.",
+    "chart": {
+      "title": "Falls over time",
+      "own": "On their own",
+      "together": "In mass outages",
+      "summary": "{own} falls of channels on their own and {together} in mass outages."
+    },
+    "where": {
+      "hosts": "By provider",
+      "hostsHelp": "Main source of the channels with trouble. Many channels in one provider point to one single problem.",
+      "reasons": "By error",
+      "of": "{bad} of {total} channels",
+      "noHost": "No source",
+      "dead": "{count} dead | {count} dead",
+      "unstable": "{count} unstable | {count} unstable",
+      "mostly": "mostly {reason}",
+      "clear": "Clear filters",
+      "filter": "Show only {name}"
+    },
+    "list": {
+      "search": "Search by name or provider",
+      "sort": "Sort by",
+      "worst": "Worst first",
+      "viewers": "Most clients affected",
+      "name": "Name",
+      "falls": "{count} fall | {count} falls",
+      "down": "about {time} off air",
+      "since": "Off air since {time}",
+      "sinceBefore": "Off air since before this period",
+      "last": "last {time}",
+      "clients": "No client tried | {count} client | {count} clients",
+      "noBackup": "No backup source",
+      "sources": "No source | {count} source | {count} sources",
+      "more": "Show more",
+      "count": "No channels | {count} channel | {count} channels",
+      "capped": "Showing the {shown} worst of {total}."
+    },
+    "outage": {
+      "row": "{count} channel fell | {count} channels fell",
+      "sameHost": "{count} channel uses {host} | {count} channels use {host}",
+      "stillDown": "{count} still off air | {count} still off air",
+      "allBack": "All came back",
+      "title": "Mass outage",
+      "when": "Between {from} and {to}",
+      "hosts": "Providers affected",
+      "channels": "Channels affected",
+      "back": "back",
+      "off": "off air"
+    },
+    "detail": {
+      "description": "What the panel recorded about this channel in the period.",
+      "cause": "Likely cause",
+      "todo": "What to do",
+      "now": "Now",
+      "stats": "In the period",
+      "falls": "Falls",
+      "offAir": "Off air",
+      "played": "Clients that opened it",
+      "failed": "Clients that could not",
+      "sources": "Sources",
+      "main": "Main",
+      "backup": "Backup {n}",
+      "noErrors": "No errors in the period",
+      "errors": "{count} error | {count} errors",
+      "lastError": "last {time}: {reason}",
+      "test": "Test",
+      "testing": "Testing",
+      "testOk": "Working",
+      "restart": "Restart channel",
+      "restarted": "Restart sent.",
+      "openChannel": "Open channel",
+      "history": "Falls, newest first",
+      "noFalls": "No falls in the period.",
+      "ongoing": "still off air",
+      "together": "mass outage",
+      "lasted": "for {time}",
+      "brief": "less than a minute",
+      "provider": "Same provider: {bad} of {total} channels with trouble.",
+      "approx": "Times are approximate: they come from the recorded errors.",
+      "restartAsk": "Restart {name}?",
+      "restartText": "Clients watching it are disconnected for a moment.",
+      "noServers": "The channel runs on no server."
+    },
+    "ai": {
+      "analyze": "Analyze with AI",
+      "general": "What is wrong with the channels?",
+      "outage": "What happened in the outage of {time}?",
+      "description": "The AI reads the numbers of this page. Source logins and full addresses are not sent."
+    },
+    "cause": {
+      "provider_down": {
+        "title": "The provider is failing",
+        "fix": "Half or more of the channels of this provider are dead. Check with the provider whether the account is active and the server is up. Fixing it there brings all of them back."
+      },
+      "outage": {
+        "title": "Falls together with others",
+        "fix": "This channel mostly falls when many others fall. Look at the mass outages: the problem is the provider or the network, not the channel."
+      },
+      "removed": {
+        "title": "The channel left the provider",
+        "fix": "The source answers 404: the address no longer exists. Get the new address from the provider, or run the sync again."
+      },
+      "access": {
+        "title": "The provider refuses access",
+        "fix": "The source answers 401 or 403. Check if the account expired, if the login changed, if the connection limit was reached or if the server IP is blocked."
+      },
+      "unreachable": {
+        "title": "The source does not answer",
+        "fix": "The server could not open the source. Test it now. If it fails in every channel of this provider, the provider is down or blocking the server IP."
+      },
+      "no_signal": {
+        "title": "The source opens but sends no video",
+        "fix": "The connection works and the video stops. It is usually the provider's signal. Put another source first or add a backup source."
+      },
+      "closed": {
+        "title": "The provider closes the connection",
+        "fix": "The source opens and is closed soon after. It is common when the account goes over its connection limit."
+      },
+      "provider_error": {
+        "title": "The provider answers with an error",
+        "fix": "The source answers with a server error. It is usually temporary. If it goes on, tell the provider."
+      },
+      "unknown": {
+        "title": "Cause not identified",
+        "fix": "The recorded error does not point to a cause. Test the source and open the channel to see its logs."
+      }
+    },
+    "addBackup": "This channel has no backup source. With one, it stays on air when the main source fails."
+  }
+}
