@@ -8,7 +8,7 @@ import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { syncApi } from '@/api/content'
 import { errorMessage } from '@/api/errors'
-import type { CategoryKind, StreamMode, SyncSource, SyncSourceInput } from '@/api/types'
+import type { CategoryKind, StreamMode, SyncCategoryMap, SyncSource, SyncSourceInput } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -48,7 +48,16 @@ const form = reactive({
 const originalUrl = ref('')
 const current = ref<SyncSource | null>(null)
 
-const sources = useQuery({ queryKey: ['sync', 'sources'], queryFn: syncApi.list, enabled: computed(() => id.value !== null) })
+// Where each provider category goes, by kind and name. A row equal to the default (its own name) is not saved.
+interface Dest {
+  name: string
+  category_id: number | null
+  adult: boolean
+}
+const dest = reactive<Record<string, Dest>>({})
+const rowKey = (kind: string, group: string) => `${kind}\0${group}`
+
+const sources = useQuery({ queryKey: ['sync', 'sources'], queryFn: syncApi.list })
 watch(
   () => sources.data.value,
   (list) => {
@@ -71,6 +80,7 @@ watch(
       balance_interval_min: s.balance_interval_min,
       accounts: s.accounts.map((a) => ({ username: a.username, password: a.password })),
     })
+    for (const m of s.category_map) dest[rowKey(m.kind, m.group)] = { name: m.name ?? '', category_id: m.category_id ?? null, adult: m.adult ?? false }
     originalUrl.value = s.url
     current.value = s
   },
@@ -97,17 +107,62 @@ function addTime() {
   newTime.value = ''
 }
 
+// A bouquet belongs to one source, paused ones included.
+const usedBy = computed(() => {
+  const m = new Map<number, string>()
+  for (const s of sources.data.value ?? []) if (s.id !== id.value) for (const b of s.bouquet_ids) m.set(b, s.name)
+  return m
+})
+
+// Categories this source may use: empty, or with items only in its bouquets.
+const usable = useQuery({
+  queryKey: computed(() => ['sync', 'categories', id.value, [...form.bouquet_ids].sort((a, b) => a - b).join(',')]),
+  queryFn: () => syncApi.categories(id.value, form.bouquet_ids),
+  enabled: computed(() => form.bouquet_ids.length > 0),
+})
+const byKind = (kind: string) => (usable.data.value ?? []).filter((c) => c.kind === kind)
+const match = (kind: string, name: string) => byKind(kind).find((c) => c.name.trim().toLowerCase() === name.trim().toLowerCase())
+/** Loose comparison for the first suggestion: "FILMES | AÇÃO" finds "Filmes Ação". */
+const loose = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').replace(/[:|()[\]]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+
 // Categories of the source, per kind.
 const offered = ref<Record<string, string[]> | null>(null)
+const looksAdult = ref<Record<string, string[]>>({})
 const groupFilter = ref('')
 const loadGroups = useMutation({
-  mutationFn: () => syncApi.groups(form.url.trim(), form.kinds),
+  mutationFn: async () => {
+    const [g] = await Promise.all([syncApi.groups(form.url.trim(), form.kinds), usable.refetch()])
+    return g
+  },
   onSuccess: (g) => {
-    offered.value = g
-    if (!form.allGroups) return
-    form.groups = []
+    looksAdult.value = g.adult
+    for (const [kind, names] of Object.entries(g.groups))
+      for (const name of names) {
+        const like = byKind(kind).find((c) => loose(c.name) === loose(name))
+        dest[rowKey(kind, name)] ??= { name: like?.name ?? name, category_id: like?.id ?? null, adult: like?.is_adult ?? (g.adult[kind] ?? []).includes(name) }
+      }
+    offered.value = g.groups
   },
 })
+function setName(kind: string, d: Dest, name: string) {
+  const c = match(kind, name)
+  d.name = name
+  d.category_id = c?.id ?? null
+  if (c) d.adult = c.is_adult
+}
+const exists = (kind: string, d: Dest) => d.category_id !== null || !!match(kind, d.name)
+function categoryMap(): SyncCategoryMap[] {
+  return Object.entries(dest).flatMap(([key, d]) => {
+    const [kind, group] = key.split('\0') as [CategoryKind, string]
+    const name = d.name.trim()
+    if (!name || !form.kinds.includes(kind)) return []
+    const category_id = d.category_id ?? match(kind, name)?.id ?? null
+    const suggested = (looksAdult.value[kind] ?? []).includes(group)
+    if (category_id === null && name === group && offered.value && d.adult === suggested) return []
+    return [{ kind, group, name, category_id, adult: d.adult }]
+  })
+}
+const mappedCount = computed(() => categoryMap().length)
 const shown = (kind: string) => (offered.value?.[kind] ?? []).filter((g) => g.toLowerCase().includes(groupFilter.value.toLowerCase()))
 
 const urlOk = computed(() => /^https?:\/\/\S+$/i.test(form.url.trim()))
@@ -141,6 +196,7 @@ const save = useMutation({
       direct_source: form.direct_source,
       node_ids: form.node_ids,
       bouquet_ids: form.bouquet_ids,
+      category_map: categoryMap(),
       account_id: form.account_id === 'none' ? null : Number(form.account_id),
       xtream_multi: form.xtream_multi,
       balance_interval_min: form.balance_interval_min,
@@ -155,8 +211,10 @@ const save = useMutation({
     void router.push('/sync')
   },
   onError: (e) => {
-    const name = e instanceof ApiError && e.code === 'sync_kind_taken' ? (e.details as { name?: string } | null)?.name : undefined
-    error.value = name ? t('content.sync.kindTaken', { name }) : errorMessage(e)
+    const d = (e instanceof ApiError ? e.details : null) as { name?: string; bouquets?: string[] } | null
+    if (e instanceof ApiError && e.code === 'sync_bouquet_taken') error.value = t('content.sync.bouquetTaken', { name: d?.name ?? '', bouquets: d?.bouquets?.join(', ') ?? '' })
+    else if (e instanceof ApiError && e.code === 'sync_category_taken') error.value = t('content.sync.categoryTaken', { name: d?.name ?? '' })
+    else error.value = errorMessage(e)
   },
 })
 function submit() {
@@ -164,6 +222,7 @@ function submit() {
   if (!form.name.trim()) error.value = t('content.sync.needName')
   else if (!urlOk.value) error.value = t('content.import.badUrl')
   else if (!form.kinds.length) error.value = t('content.import.pickKind')
+  else if (!form.bouquet_ids.length) error.value = t('content.sync.needBouquet')
   else if (!form.allGroups && !form.groups.length) error.value = t('content.sync.needGroups')
   else if (form.xtream_multi && !isXtream.value) error.value = t('content.sync.multi.needXtream')
   else if (form.xtream_multi && form.accounts.some((a) => !a.username.trim() || !a.password.trim())) error.value = t('content.sync.multi.needCreds')
@@ -196,7 +255,6 @@ function submit() {
             <Checkbox :model-value="form.kinds.includes(k)" @update:model-value="(v) => toggle(form.kinds, k, v === true)" /> {{ t(`content.kinds.${k}`) }}
           </label>
         </div>
-        <p class="text-[13px] text-muted-foreground">{{ t('content.sync.kindsHint') }}</p>
       </fieldset>
       <label class="flex items-start justify-between gap-4">
         <span><span class="block text-sm font-medium">{{ t('content.sync.enabled') }}</span><span class="block text-[13px] text-muted-foreground">{{ t('content.sync.enabledHint') }}</span></span>
@@ -251,6 +309,25 @@ function submit() {
       </template>
     </section>
 
+    <section class="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sync-bouquets">
+      <h2 id="sync-bouquets" class="text-base font-semibold">{{ t('content.sync.bouquets') }}</h2>
+      <p class="text-[13px] text-muted-foreground">{{ t('content.sync.bouquetsHint') }}</p>
+      <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <label v-for="b in bouquets.data.value ?? []" :key="b.id" class="flex min-h-10 items-center gap-2 text-sm">
+          <Checkbox
+            :model-value="form.bouquet_ids.includes(b.id)"
+            :disabled="usedBy.has(b.id) && !form.bouquet_ids.includes(b.id)"
+            @update:model-value="(v) => toggle(form.bouquet_ids, b.id, v === true)"
+          />
+          <span class="min-w-0">
+            <span class="block truncate">{{ b.name }}</span>
+            <span v-if="usedBy.has(b.id)" class="block truncate text-[13px] text-muted-foreground">{{ t('content.sync.bouquetUsedBy', { name: usedBy.get(b.id) }) }}</span>
+          </span>
+        </label>
+      </div>
+      <p v-if="bouquets.data.value && !bouquets.data.value.length" class="text-[13px] text-muted-foreground">{{ t('content.sync.noBouquets') }}</p>
+    </section>
+
     <section class="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sync-cats">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="sync-cats" class="text-base font-semibold">{{ t('content.sync.groups') }}</h2>
@@ -259,42 +336,70 @@ function submit() {
         </label>
       </div>
       <p class="text-[13px] text-muted-foreground">{{ form.allGroups ? t('content.sync.allGroupsHint') : t('content.sync.someGroupsHint') }}</p>
-      <template v-if="!form.allGroups">
-        <div class="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" :disabled="!urlOk || !form.kinds.length || loadGroups.isPending.value" @click="loadGroups.mutate()">
-            <LoaderCircle v-if="loadGroups.isPending.value" class="animate-spin" /> {{ offered ? t('content.sync.reloadGroups') : t('content.sync.loadGroups') }}
-          </Button>
-          <span class="text-[13px] text-muted-foreground">{{ t('content.sync.picked', { n: form.groups.length }) }}</span>
+      <p class="text-[13px] text-muted-foreground">{{ t('content.sync.mapHint') }}</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" :disabled="!urlOk || !form.kinds.length || !form.bouquet_ids.length || loadGroups.isPending.value" @click="loadGroups.mutate()">
+          <LoaderCircle v-if="loadGroups.isPending.value" class="animate-spin" /> {{ offered ? t('content.sync.reloadGroups') : t('content.sync.loadGroups') }}
+        </Button>
+        <span class="text-[13px] text-muted-foreground">
+          <template v-if="!form.bouquet_ids.length">{{ t('content.sync.bouquetsFirst') }}</template>
+          <template v-else><template v-if="!form.allGroups">{{ t('content.sync.picked', { n: form.groups.length }) }} · </template>{{ t('content.sync.mapped', { n: mappedCount }) }}</template>
+        </span>
+      </div>
+      <div v-if="offered" class="flex flex-col gap-4">
+        <div class="relative max-w-xs">
+          <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input v-model="groupFilter" :placeholder="t('table.search')" class="h-9 pl-8" />
         </div>
-        <div v-if="offered" class="flex flex-col gap-3">
-          <div class="relative max-w-xs">
-            <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input v-model="groupFilter" :placeholder="t('table.search')" class="h-9 pl-8" />
+        <div v-for="k in form.kinds" :key="k" class="flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-medium">{{ t(`content.kinds.${k}`) }} ({{ offered[k]?.length ?? 0 }})</span>
+            <span v-if="!form.allGroups" class="flex gap-2 text-[13px]">
+              <button type="button" class="text-primary hover:underline" @click="shown(k).forEach((g) => toggle(form.groups, g, true))">{{ t('content.sync.pickAll') }}</button>
+              <button type="button" class="text-muted-foreground hover:underline" @click="shown(k).forEach((g) => toggle(form.groups, g, false))">{{ t('content.sync.pickNone') }}</button>
+            </span>
           </div>
-          <div v-for="k in form.kinds" :key="k" class="flex flex-col gap-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-medium">{{ t(`content.kinds.${k}`) }} ({{ offered[k]?.length ?? 0 }})</span>
-              <span class="flex gap-2 text-[13px]">
-                <button type="button" class="text-primary hover:underline" @click="shown(k).forEach((g) => toggle(form.groups, g, true))">{{ t('content.sync.pickAll') }}</button>
-                <button type="button" class="text-muted-foreground hover:underline" @click="shown(k).forEach((g) => toggle(form.groups, g, false))">{{ t('content.sync.pickNone') }}</button>
-              </span>
-            </div>
-            <div class="grid max-h-64 grid-cols-1 gap-x-4 overflow-y-auto rounded-lg border p-2 sm:grid-cols-2">
-              <label v-for="g in shown(k)" :key="g" class="flex min-h-9 items-center gap-2 text-sm">
-                <Checkbox :model-value="form.groups.includes(g)" @update:model-value="(v) => toggle(form.groups, g, v === true)" />
-                <span class="truncate">{{ g }}</span>
+          <datalist :id="`sync-dest-${k}`"><option v-for="c in byKind(k)" :key="c.id" :value="c.name" /></datalist>
+          <ul class="max-h-96 divide-y overflow-y-auto rounded-lg border">
+            <li v-for="g in shown(k)" :key="g" class="grid grid-cols-1 items-center gap-2 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5.5rem]">
+              <label class="flex min-w-0 items-center gap-2 text-sm">
+                <Checkbox v-if="!form.allGroups" :model-value="form.groups.includes(g)" @update:model-value="(v) => toggle(form.groups, g, v === true)" />
+                <span class="truncate" :title="g">{{ g }}</span>
               </label>
-              <p v-if="!shown(k).length" class="p-2 text-[13px] text-muted-foreground">{{ t('content.sync.noGroups') }}</p>
-            </div>
-          </div>
+              <template v-if="dest[rowKey(k, g)] && (form.allGroups || form.groups.includes(g))">
+                <div class="min-w-0">
+                  <Input
+                    :model-value="dest[rowKey(k, g)]!.name"
+                    :list="`sync-dest-${k}`"
+                    :placeholder="g"
+                    maxlength="128"
+                    autocomplete="off"
+                    :aria-label="t('content.sync.destinationOf', { name: g })"
+                    class="h-9"
+                    @update:model-value="(v) => setName(k, dest[rowKey(k, g)]!, String(v))"
+                  />
+                  <span class="text-xs text-muted-foreground">{{ exists(k, dest[rowKey(k, g)]!) ? t('content.sync.destExists') : t('content.sync.destNew') }}</span>
+                </div>
+                <label class="flex items-center gap-2 text-sm">
+                  <Checkbox
+                    :model-value="dest[rowKey(k, g)]!.adult"
+                    :disabled="exists(k, dest[rowKey(k, g)]!)"
+                    @update:model-value="(v) => (dest[rowKey(k, g)]!.adult = v === true)"
+                  />
+                  {{ t('content.sync.adult') }}
+                </label>
+              </template>
+            </li>
+            <li v-if="!shown(k).length" class="p-2 text-[13px] text-muted-foreground">{{ t('content.sync.noGroups') }}</li>
+          </ul>
         </div>
-        <div v-else-if="form.groups.length" class="flex flex-wrap gap-1.5">
-          <span v-for="g in form.groups" :key="g" class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[13px]">
-            {{ g }}
-            <button type="button" :aria-label="t('content.sync.removeGroup', { name: g })" @click="toggle(form.groups, g, false)"><X class="size-3" /></button>
-          </span>
-        </div>
-      </template>
+      </div>
+      <div v-else-if="!form.allGroups && form.groups.length" class="flex flex-wrap gap-1.5">
+        <span v-for="g in form.groups" :key="g" class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[13px]">
+          {{ g }}
+          <button type="button" :aria-label="t('content.sync.removeGroup', { name: g })" @click="toggle(form.groups, g, false)"><X class="size-3" /></button>
+        </span>
+      </div>
     </section>
 
     <section class="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="sync-when">
@@ -329,12 +434,6 @@ function submit() {
           <legend class="mb-1.5 text-sm font-medium">{{ hasChannels ? t('content.import.nodes') : t('content.import.nodesVod') }}</legend>
           <label v-for="n in servers" :key="n.id" class="flex min-h-10 items-center gap-2 text-sm">
             <Checkbox :model-value="form.node_ids.includes(n.id)" @update:model-value="(v) => toggle(form.node_ids, n.id, v === true)" /> {{ n.name || n.hostname }}
-          </label>
-        </fieldset>
-        <fieldset v-if="bouquets.data.value?.length">
-          <legend class="mb-1.5 text-sm font-medium">{{ t('content.import.bouquets') }}</legend>
-          <label v-for="b in bouquets.data.value" :key="b.id" class="flex min-h-10 items-center gap-2 text-sm">
-            <Checkbox :model-value="form.bouquet_ids.includes(b.id)" @update:model-value="(v) => toggle(form.bouquet_ids, b.id, v === true)" /> {{ b.name }}
           </label>
         </fieldset>
       </div>

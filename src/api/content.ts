@@ -29,6 +29,7 @@ import type {
   SyncSource,
   SyncSourceInput,
   SyncAddedItem,
+  SyncCategory,
   LogEntry,
   M3uImportRequest,
   PanelImportRequest,
@@ -220,7 +221,10 @@ export const syncApi = {
   run: (id: number) => api<void>(`/sync/sources/${id}/run`, { method: 'POST' }),
   balance: (id: number) => api<void>(`/sync/sources/${id}/balance`, { method: 'POST' }),
   added: (id: number) => api<{ data: SyncAddedItem[]; total: number }>(`/sync/sources/${id}/added`),
-  groups: (url: string, kinds: string[]) => api<{ groups: Record<string, string[]> }>('/sync/groups', { body: { url, kinds } }).then((r) => r.groups),
+  groups: (url: string, kinds: string[]) => api<{ groups: Record<string, string[]>; adult: Record<string, string[]> }>('/sync/groups', { body: { url, kinds } }),
+  /** Categories a source may use as destinations. */
+  categories: (id: number | null, bouquets: number[]) =>
+    api<{ items: SyncCategory[] }>('/sync/categories', { query: { bouquet_ids: bouquets.join(','), source_id: id ?? undefined } }).then((r) => r.items),
 }
 
 export const nodesApi = {

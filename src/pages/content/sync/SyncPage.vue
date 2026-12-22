@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 
-/** Sincronizador: provider sources copied on a schedule (one per kind, one run at a time). */
+/** Sincronizador: provider sources copied on a schedule (each in its own bouquets, one run at a time). */
 const { t } = useI18n()
 const fmt = useFormat()
 const qc = useQueryClient()

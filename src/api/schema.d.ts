@@ -2154,7 +2154,7 @@ export interface paths {
         put?: never;
         /**
          * Create a sync source
-         * @description Same reading as the M3U import: an Xtream compatible URL is read through its `player_api`, a year in parentheses leaves the name. An item whose URL already exists in the panel is not created. Items a source created and the source no longer lists are deleted on the next run; a run that reads nothing, or reads a kind only in part, deletes nothing. Only one enabled source may copy each kind, and runs go one at a time.
+         * @description Same reading as the M3U import: an Xtream compatible URL is read through its `player_api`, a year in parentheses leaves the name. An item whose URL already exists in the bouquets of the source is not created; items elsewhere are ignored. Items a source created and the source no longer lists are deleted on the next run; a run that reads nothing, or reads a kind only in part, deletes nothing. Several sources may copy the same kind, each into its own bouquets. Runs go one at a time.
          *
          *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
          */
@@ -2259,6 +2259,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sync/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Categories a source may use
+         * @description Categories that can be a destination in `category_map`: empty, or with every item in the given bouquets or created by the source.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
+         */
+        get: operations["listSyncCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/groups": {
         parameters: {
             query?: never;
@@ -2270,7 +2292,7 @@ export interface paths {
         put?: never;
         /**
          * Read the categories of a source
-         * @description Lists the provider categories per kind, for picking which ones to copy.
+         * @description Lists the provider categories per kind, for picking which ones to copy and where they go.
          *
          *     Roles: `admin`. API key scopes: `streams:write`, `vod:write`.
          */
@@ -9317,6 +9339,31 @@ export interface components {
         };
         /** @enum {string} */
         SyncKind: "live" | "movie" | "series" | "radio";
+        SyncCategory: {
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SyncKind"];
+            name: string;
+            is_adult: boolean;
+        };
+        /** @description Where one provider category goes. */
+        SyncCategoryMap: {
+            kind: components["schemas"]["SyncKind"];
+            /** @description Provider category name. */
+            group: string;
+            /**
+             * Format: int64
+             * @description An existing category, from `GET /sync/categories`.
+             */
+            category_id?: number | null;
+            /** @description Without `category_id`, the items go to the category with this name, created when the source has none. The same name twice makes one category. */
+            name?: string;
+            /**
+             * @description Adult flag of the category when the sync creates it.
+             * @default false
+             */
+            adult: boolean;
+        };
         SyncSourceInput: {
             name: string;
             /**
@@ -9339,7 +9386,10 @@ export interface components {
             /** @description Movies and episodes are handed to the player instead of passing through a server. */
             direct_source?: boolean;
             node_ids?: number[];
-            bouquet_ids?: number[];
+            /** @description A bouquet belongs to one source. */
+            bouquet_ids: number[];
+            /** @description Destination of the provider categories. One not listed uses its own name. Leave out to keep the saved mapping. */
+            category_map?: components["schemas"]["SyncCategoryMap"][];
             /** Format: int64 */
             account_id?: number | null;
             /**
@@ -9391,6 +9441,8 @@ export interface components {
             direct_source: boolean;
             node_ids: number[];
             bouquet_ids: number[];
+            /** @description Destination of the provider categories. One not listed uses its own name. */
+            category_map: components["schemas"]["SyncCategoryMap"][];
             /** Format: int64 */
             account_id?: number | null;
             /**
@@ -19064,7 +19116,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            /** @description `sync_kind_taken`: another enabled source already copies one of these kinds. `details.name` names it. */
+            /** @description `sync_bouquet_taken`: another source, paused or not, already uses one of the bouquets. `details.name` names it and `details.bouquets` lists them. `sync_category_taken`: a mapped category has items outside the bouquets of this source. `details.name` names the category. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -19105,7 +19157,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description `sync_kind_taken`: another enabled source already copies one of these kinds. `details.name` names it. */
+            /** @description `sync_bouquet_taken`: another source, paused or not, already uses one of the bouquets. `details.name` names it and `details.bouquets` lists them. `sync_category_taken`: a mapped category has items outside the bouquets of this source. `details.name` names the category. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -19224,6 +19276,37 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listSyncCategories: {
+        parameters: {
+            query?: {
+                /** @description The source being edited. Leave out for a new one. */
+                source_id?: number;
+                /** @description Bouquet ids separated by commas. */
+                bouquet_ids?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["SyncCategory"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listSyncGroups: {
         parameters: {
             query?: never;
@@ -19250,6 +19333,10 @@ export interface operations {
                     "application/json": {
                         /** @description Category names per kind (live, movie, series, radio). */
                         groups: {
+                            [key: string]: string[];
+                        };
+                        /** @description The names that look like adult content, per kind. A suggestion. */
+                        adult: {
                             [key: string]: string[];
                         };
                     };
