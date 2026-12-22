@@ -65,6 +65,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/dashboard': demoDashboard,
     '/stats/geo': demoGeo,
     '/dashboard/health': () => o.health,
+    '/dashboard/stability': () => o.stability,
     '/dashboard/machines': o.machineList,
     '/stats/cluster': () => o.clusterStats(String(q.range ?? '1h')),
     '/stats/summary': o.statsSummary,

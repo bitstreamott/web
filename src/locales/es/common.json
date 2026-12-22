@@ -471,6 +471,27 @@
         "tickets": "{count} ticket abierto | {count} tickets abiertos"
       }
     },
+    "stability": {
+      "title": "Estabilidad de los canales",
+      "dead": "Canales muertos",
+      "unstable": "Canales inestables",
+      "outages": "Caídas colectivas",
+      "window": "Últimas {hours} horas",
+      "deadHelp": "Fuera del aire desde hace una hora o más, sin volver.",
+      "unstableHelp": "Cayeron 3 veces o más por sí solos y volvieron. Las caídas colectivas no cuentan aquí.",
+      "outagesHelp": "Muchos canales que cayeron casi juntos. En general es el proveedor o la red, no el canal.",
+      "none": "Ninguno por ahora.",
+      "since": "Fuera del aire desde {time}",
+      "sinceBefore": "Fuera del aire desde hace más de {hours} horas",
+      "falls": "{count} caída | {count} caídas",
+      "down": "cerca de {time} fuera del aire",
+      "last": "última {time}",
+      "more": "Se muestran los {shown} peores de {total}.",
+      "together": "{count} canal cayó el {time} | {count} canales cayeron el {time}",
+      "sameHost": "{count} canal usa {host} | {count} canales usan {host}",
+      "stillDown": "{count} sigue fuera del aire | {count} siguen fuera del aire",
+      "allBack": "Todos volvieron"
+    },
     "kpi": {
       "online": "Clientes en línea",
       "connections": "{count} conexión | {count} conexiones",

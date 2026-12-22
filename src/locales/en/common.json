@@ -471,6 +471,27 @@
         "tickets": "{count} open ticket | {count} open tickets"
       }
     },
+    "stability": {
+      "title": "Channel stability",
+      "dead": "Dead channels",
+      "unstable": "Unstable channels",
+      "outages": "Outages",
+      "window": "Last {hours} hours",
+      "deadHelp": "Off air for an hour or more without coming back.",
+      "unstableHelp": "Fell 3 times or more on their own and came back. Outages do not count here.",
+      "outagesHelp": "Many channels that fell almost together. This is usually the provider or the network, not the channel.",
+      "none": "None right now.",
+      "since": "Off air since {time}",
+      "sinceBefore": "Off air for more than {hours} hours",
+      "falls": "{count} fall | {count} falls",
+      "down": "about {time} off air",
+      "last": "last {time}",
+      "more": "Showing the worst {shown} of {total}.",
+      "together": "{count} channel fell at {time} | {count} channels fell at {time}",
+      "sameHost": "{count} channel uses {host} | {count} channels use {host}",
+      "stillDown": "{count} still off air | {count} still off air",
+      "allBack": "All back"
+    },
     "kpi": {
       "online": "Online clients",
       "connections": "{count} connection | {count} connections",

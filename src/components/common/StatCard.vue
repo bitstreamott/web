@@ -74,7 +74,7 @@ const good = computed(() => (props.delta ?? 0) >= 0 !== Boolean(props.invertDelt
           </span>
           <span v-if="hint" :class="highlight ? 'opacity-85' : 'text-muted-foreground'">{{ hint }}</span>
         </div>
-        <Sparkline v-if="spark" :data="spark" :tone="good ? 'primary' : 'destructive'" class="shrink-0" />
+        <Sparkline v-if="spark" :data="spark" :tone="good ? 'primary' : 'destructive'" class="shrink-0 max-sm:hidden" />
       </div>
     </template>
   </component>

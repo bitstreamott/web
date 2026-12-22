@@ -6,6 +6,7 @@
 import { api, type ListParams } from './client'
 import type { paths } from './schema'
 import type {
+  ChannelStability,
   ClusterStats,
   TailscaleStatus,
   MachineList,
@@ -120,6 +121,8 @@ export const dashboardApi = {
   geo: () => api<GeoData>('/stats/geo'),
   /** Admin only: service status checks (cached 60 s server side). */
   health: () => api<ServiceHealth>('/dashboard/health'),
+  /** Admin only: dead and unstable channels and outages of the last hours (cached 60 s). */
+  stability: () => api<ChannelStability>('/dashboard/stability'),
   /** Admin only: every machine with its last hour, one call (cached 5 s). */
   machines: () => api<MachineList>('/dashboard/machines'),
   /** Admin only: cluster CPU and memory. */

@@ -26,6 +26,7 @@ import { nodeStatus } from '@/pages/nodes/nodeStatus'
 import { sev, useAttention } from './attention'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
 import SkeletonMap from '@/components/common/skeletons/SkeletonMap.vue'
+import ChannelStability from './ChannelStability.vue'
 import ClusterChart from './ClusterChart.vue'
 import MachineTiles from './MachineTiles.vue'
 import ServiceStatus from './ServiceStatus.vue'
@@ -217,6 +218,7 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
       </div>
     </section>
     <Skeleton v-else-if="summary.isPending.value" class="col-span-12 h-12 w-full rounded-xl" />
+    <ChannelStability />
 
     <!-- Row 2: KPIs -->
     <section v-if="!summary.isError.value || d" :aria-label="t('dashboard.kpis')" :class="ROW">

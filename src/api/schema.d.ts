@@ -3117,6 +3117,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dashboard/stability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Channel stability
+         * @description Live channels with trouble in the last 6 hours, in three groups. Errors of a channel less than 5 minutes apart count as one fall.
+         *
+         *     - `dead`: not playing now and without a break for an hour or more.
+         *     - `unstable`: fell 3 times or more on its own and came back. Falls that are part of an outage do not count.
+         *     - `outages`: many channels that fell within 2 minutes of each other (a tenth of the live channels, at least 5, at most 20 are needed). `host` is the source host most of them share.
+         *
+         *     `dead` and `unstable` carry up to 200 channels, the worst first. `counts` has the full numbers. Times off air come from the logged errors, so they are approximate. Cached 60 seconds (`bs:cache:stability:admin`).
+         *
+         *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
+         */
+        get: operations["getChannelStability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard/machines": {
         parameters: {
             query?: never;
@@ -11296,6 +11324,52 @@ export interface components {
             points: components["schemas"]["MachinePoint"][];
             /** @description Set on a node tile that also stands for the control replica on the same machine (same machine id). Example ["control", "node"]. */
             roles?: ("control" | "node" | "proxy")[];
+        };
+        UnstableChannel: {
+            /** Format: int64 */
+            stream_id: number;
+            name: string;
+            /** @description Falls of the channel on its own, outages left out. */
+            falls: number;
+            /**
+             * Format: int64
+             * @description Seconds off air in the window, approximate.
+             */
+            down_s: number;
+            /** @description Most common error code of the falls (`no_data`, `not_found`, `forbidden`, ...). */
+            reason: string;
+            /** @description Host of the first source. Empty when there is none. */
+            host: string;
+            /**
+             * Format: date-time
+             * @description When a dead channel went off air. Null when it was before the window, and for unstable channels.
+             */
+            since: string | null;
+            /** Format: date-time */
+            last_fall_at: string | null;
+        };
+        ChannelOutage: {
+            /** Format: date-time */
+            at: string;
+            channels: number;
+            /** @description Channels of this outage not playing now. */
+            still_down: number;
+            host: string;
+            /** @description Channels of this outage whose first source is on `host`. */
+            host_channels: number;
+        };
+        ChannelStability: {
+            /** Format: date-time */
+            generated_at: string;
+            window_hours: number;
+            counts: {
+                dead: number;
+                unstable: number;
+                outages: number;
+            };
+            dead: components["schemas"]["UnstableChannel"][];
+            unstable: components["schemas"]["UnstableChannel"][];
+            outages: components["schemas"]["ChannelOutage"][];
         };
         MachineList: {
             /** Format: date-time */
@@ -20702,6 +20776,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceHealth"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getChannelStability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelStability"];
                 };
             };
             400: components["responses"]["BadRequest"];

@@ -3,6 +3,7 @@
  * resellers, packages, groups, tickets and settings. IPs are documentation ranges, hosts are example.com.
  */
 import type {
+  ChannelStability,
   ClusterStats,
   Connection,
   HistorySession,
@@ -224,6 +225,18 @@ export const health: ServiceHealth = {
     check('ffmpeg', 'infra', true, 'ffmpeg.ok'),
     check('nodes_offline', 'infra', false, 'nodes_offline.fail', 'warning', { names: 'node-south-01', count: '1' }),
   ],
+}
+
+export const stability: ChannelStability = {
+  generated_at: iso(0),
+  window_hours: 6,
+  counts: { dead: 1, unstable: 2, outages: 1 },
+  dead: [{ stream_id: 412, name: 'Music Hits', falls: 1, down_s: 9000, reason: 'forbidden', host: 'provider.example.com', since: iso(-150 * MIN), last_fall_at: iso(-150 * MIN) }],
+  unstable: [
+    { stream_id: 118, name: 'Movies Prime', falls: 9, down_s: 1260, reason: 'no_data', host: 'provider.example.com', since: null, last_fall_at: iso(-12 * MIN) },
+    { stream_id: 305, name: 'Kids Fun', falls: 4, down_s: 190, reason: 'not_found', host: 'backup.example.net', since: null, last_fall_at: iso(-55 * MIN) },
+  ],
+  outages: [{ at: iso(-100 * MIN), channels: 86, still_down: 0, host: 'provider.example.com', host_channels: 81 }],
 }
 
 // Panel users: one admin and a few resellers.
