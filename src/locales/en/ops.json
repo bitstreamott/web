@@ -186,7 +186,19 @@
       "allDomains": "All domains",
       "country": "Country",
       "allCountries": "All countries",
-      "allOutputs": "All formats"
+      "allOutputs": "All formats",
+      "lineKind": "Line type",
+      "allLineKinds": "All lines",
+      "lineKinds": {
+        "restreamer": "Restreamers",
+        "client": "End clients"
+      },
+      "stateFilter": "State",
+      "allStates": "All states",
+      "states": {
+        "active": "Watching",
+        "pending": "Opening"
+      }
     },
     "credits": {
       "title": "Credits",

@@ -34,7 +34,7 @@ const qc = useQueryClient()
 const isAdmin = computed(() => auth.role === 'admin')
 const canKill = computed(() => auth.can('connections:kill'))
 
-const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'content_id', 'output', 'line_id'], perPage: 50 })
+const list = useListState({ filters: ['node_id', 'proxy_id', 'country_code', 'content_kind', 'content_id', 'output', 'line_id', 'line_kind', 'state'], perPage: 50 })
 const params = refDebounced(list.params, 250)
 const paused = ref(false)
 const hideIps = useHideIps()
@@ -141,14 +141,14 @@ async function blockIp(c: Connection) {
   toast.success(t('ops.conns.blocked', { ip: c.ip }))
 }
 
-type Filter = 'node_id' | 'proxy_id' | 'country_code' | 'content_kind' | 'output'
+type Filter = 'node_id' | 'proxy_id' | 'country_code' | 'content_kind' | 'output' | 'line_kind' | 'state'
 const filterValue = (f: Filter) => list.filters[f].value || 'all'
 const setFilter = (f: Filter, v: unknown) => (list.filters[f].value = v === 'all' ? '' : String(v))
 // Set by the "watching" links of the content lists; the name comes from the rows.
 const contentName = computed(() => rows.value.find((r) => String(r.content_id) === list.filters.content_id.value)?.content_name || `#${list.filters.content_id.value}`)
 const clearContent = () => list.set({ content_id: undefined, content_kind: undefined, page: undefined })
 const hasFilters = computed(() =>
-  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value || list.filters.content_id.value || list.filters.output.value),
+  Boolean(list.search.value || list.filters.node_id.value || list.filters.proxy_id.value || list.filters.country_code.value || list.filters.content_kind.value || list.filters.content_id.value || list.filters.output.value || list.filters.line_kind.value || list.filters.state.value),
 )
 </script>
 
@@ -238,6 +238,20 @@ const hasFilters = computed(() =>
         <SelectContent>
           <SelectItem value="all">{{ t('ops.conns.allOutputs') }}</SelectItem>
           <SelectItem v-for="k in ['ts', 'hls', 'dash']" :key="k" :value="k">{{ k.toUpperCase() }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select :model-value="filterValue('line_kind')" @update:model-value="(v) => setFilter('line_kind', v)">
+        <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.lineKind')"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('ops.conns.allLineKinds') }}</SelectItem>
+          <SelectItem v-for="k in ['restreamer', 'client']" :key="k" :value="k">{{ t(`ops.conns.lineKinds.${k}`) }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select :model-value="filterValue('state')" @update:model-value="(v) => setFilter('state', v)">
+        <SelectTrigger class="h-10 w-full sm:w-40 md:h-8" :aria-label="t('ops.conns.stateFilter')"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('ops.conns.allStates') }}</SelectItem>
+          <SelectItem v-for="k in ['active', 'pending']" :key="k" :value="k">{{ t(`ops.conns.states.${k}`) }}</SelectItem>
         </SelectContent>
       </Select>
       <label v-if="isAdmin" class="flex min-h-10 items-center gap-2 text-sm text-muted-foreground sm:ml-auto md:min-h-8">

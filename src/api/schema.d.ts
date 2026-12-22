@@ -20265,6 +20265,10 @@ export interface operations {
                 node_id?: components["parameters"]["NodeIdQ"];
                 /** @description Only sessions that came through this proxy node. */
                 proxy_id?: number;
+                /** @description Only restreamer lines, or only end clients. */
+                line_kind?: "restreamer" | "client";
+                /** @description Only sessions still opening (`pending`) or already playing (`active`). */
+                state?: "pending" | "active";
                 /** @description Only viewers of an episode of this series. */
                 series_id?: number;
                 owner_id?: number;

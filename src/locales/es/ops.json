@@ -186,7 +186,19 @@
       "allDomains": "Todos los dominios",
       "country": "País",
       "allCountries": "Todos los países",
-      "allOutputs": "Todos los formatos"
+      "allOutputs": "Todos los formatos",
+      "lineKind": "Tipo de línea",
+      "allLineKinds": "Todas las líneas",
+      "lineKinds": {
+        "restreamer": "Restreamers",
+        "client": "Clientes finales"
+      },
+      "stateFilter": "Estado",
+      "allStates": "Todos los estados",
+      "states": {
+        "active": "Viendo",
+        "pending": "Abriendo"
+      }
     },
     "credits": {
       "title": "Créditos",
