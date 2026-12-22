@@ -4,10 +4,10 @@
   },
   "stuck": {
     "title": "Freezing clients",
-    "subtitle": "Clients that keep reopening the same channel, and what they have in common.",
+    "subtitle": "Clients that keep reopening the same channel, and what happened each time.",
     "clients": "Freezing clients",
     "resale": "Resale lines",
-    "clientsHelp": "Reopened the same channel {n} times or more, and at least {rate} times for each hour watched.",
+    "clientsHelp": "The same device reopened the same channel {n} times or more, and at least {rate} times for each hour watched. Changing channels does not count.",
     "resaleHelp": "Resale lines, or lines with 10 connections or more. Reopening channels can be normal there.",
     "watching": "Clients that watched",
     "none": "No client is freezing in this period.",
@@ -21,7 +21,7 @@
     },
     "devices": {
       "title": "Apps and TVs",
-      "help": "Last 7 days. Shows where each format plays and where it does not. If a format fails for everyone, the problem is the app with that format.",
+      "help": "Last 7 days. Shows where each format plays and where it does not. If a format fails for everyone on one device, the cause is in that device or in how the server serves it.",
       "device": "App or TV",
       "format": "Format",
       "held": "Clients that watched over 2 minutes",
@@ -40,8 +40,7 @@
     "list": {
       "search": "Search client, channel, app or provider",
       "reopens": "{count} reopen | {count} reopens",
-      "watched": "in {time} watched",
-      "try": "Try {format}"
+      "watched": "in {time} watched"
     },
     "detail": {
       "description": "Live sessions of this client in the period.",
@@ -57,11 +56,8 @@
       "channelLine": "{count} reopen in {sessions} sessions | {count} reopens in {sessions} sessions",
       "failing": "channel with failures",
       "ends": "How the sessions ended",
-      "history": "Sessions, newest first",
       "none": "No live session ended in the period.",
-      "reopened": "reopened",
-      "openLine": "Open client",
-      "sameApp": "On this same device, in {format}, {held} of {total} clients watch normally."
+      "openLine": "Open client"
     },
     "ai": {
       "clients": "Why do these clients freeze?",
@@ -69,32 +65,76 @@
       "description": "The AI reads the numbers on this page. The client's username, password and IP are not sent."
     },
     "cause": {
-      "format": {
-        "title": "The device does not play this format",
-        "fix": "The app opens the channel, closes it within seconds and tries again. No session got past 2 minutes.",
-        "try": "Ask the client to change the live format to {format} in the app.",
-        "noTry": "Try the other format (HLS or TS) in the client's app."
+      "taken": {
+        "title": "Ended by another connection or the panel",
+        "fix": "Another connection of the same line replaced the session, or the panel stopped it. Check for two devices on a line with 1 connection."
       },
-      "channel": {
-        "title": "The channel is failing",
-        "fix": "The channel stopped sending video, or it freezes for other clients too. Check the health of the channel before changing anything for the client."
+      "server_cut": {
+        "title": "Our server cut the TV",
+        "fix": "These LG TVs open the channel twice. The video server cut the connection that was playing. The fault is in the server and its update fixes it. It is not the TV or the client's internet."
       },
-      "connection": {
-        "title": "The client's internet cannot keep up",
-        "fix": "The server had video to send, but the client's connection stopped receiving. Try a cable, another Wi-Fi or a channel in lower quality."
+      "no_data": {
+        "title": "The channel stopped sending video",
+        "fix": "The channel sent nothing for 30 seconds and the server ended the session. Check the channel health."
       },
-      "slow_start": {
-        "title": "The channel takes long to start",
-        "fix": "The server needs 3 seconds or more to send the first data. This is common with on demand channels and slow sources."
+      "channel_error": {
+        "title": "The channel failed at that moment",
+        "fix": "A channel error was recorded within seconds of the drop. Check the channel health."
       },
-      "isp": {
-        "title": "Many clients of the same provider",
-        "fix": "Half or more of the clients of this internet provider are freezing. The problem may be the route between the provider and the server."
+      "source_pause": {
+        "title": "The source paused longer than the video held",
+        "fix": "The channel source sent no video for longer than the device had stored, and the picture stopped. A steadier source or more video at the start solves it."
       },
-      "app": {
-        "title": "The app closes and reopens",
-        "fix": "The server was sending video and the app ended the session. There is no sign of a failure in the channel or the connection. Try another format and another app on the same device."
+      "client_slow": {
+        "title": "The client's connection stopped receiving",
+        "fix": "The server had video to send and the connection took no data for seconds. It can be the internet, the Wi-Fi or the device itself."
+      },
+      "group": {
+        "title": "Several clients dropped together",
+        "fix": "Other clients left the same channel in the same seconds. The problem is in the channel or the server, not in this client."
+      },
+      "overlap": {
+        "title": "The picture stopped and the device reopened",
+        "fix": "The device opened the channel again before closing the old connection. It does that when the picture freezes. The reason for the freeze was not recorded."
+      },
+      "unknown": {
+        "title": "Cause not identified",
+        "fix": "The connection closed and the device opened the channel again. Nothing recorded explains why."
       }
+    },
+    "causeOf": "{count} of {total} drops",
+    "now": "Watching now",
+    "nowLine": "{channel}, for {time}, on {device}",
+    "fall": {
+      "title": "Each drop",
+      "help": "Click a drop to see what happened.",
+      "all": "Drops",
+      "sessions": "All sessions",
+      "line": "Played {time}, back in {back}",
+      "lineOverlap": "Played {time}, opened again {back} before closing",
+      "noReturn": "Played {time}",
+      "more": "Show more",
+      "started": "Started",
+      "ended": "Ended",
+      "played": "Played for",
+      "back": "Back in",
+      "early": "{back} before closing",
+      "channel": "Channel",
+      "app": "App or TV",
+      "isp": "Internet provider",
+      "data": "Data sent",
+      "rate": "{size}, {rate} Mbps on average",
+      "first": "Time to start",
+      "end": "How it ended",
+      "error": "Channel error at that moment",
+      "noError": "None",
+      "others": "Other clients that left the channel together",
+      "start": "Video held at the start",
+      "wait": "Longest pause of the source",
+      "stall": "Longest time the client took no data",
+      "skips": "Jumps to live",
+      "notMeasured": "The server did not measure this session. It measures only TS, on updated servers.",
+      "unknown": "Not measured"
     }
   }
 }

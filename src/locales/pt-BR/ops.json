@@ -2248,7 +2248,7 @@
       "emptyBody": "As sessões aparecem aqui quando o player para.",
       "endReasons": {
         "no_data": "O canal parou de mandar vídeo",
-        "closed": "O cliente fechou",
+        "closed": "A conexão fechou",
         "ended": "Encerrada",
         "idle": "Sem atividade",
         "killed": "Parada pelo painel",

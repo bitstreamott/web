@@ -286,9 +286,9 @@ export function diagnosis(id: number): ChannelDiagnosis {
 }
 
 const LG = 'LG TV (Chrome 132)'
-const stuck = (line_id: number, username: string, reopens: number, watched_s: number, device: string, output: string, channel: string, isp: string, cause: StuckClient['cause'], try_output: StuckClient['try_output'] = ''): StuckClient => ({
-  line_id, username, reopens, sessions: reopens + 6, watched_s, longest_s: Math.min(watched_s, cause === 'format' ? 14 : 1900), device, output, stream_id: 118, channel, channels: 3, isp,
-  first_byte_ms: 340, last_at: iso(-6 * MIN), cause, try_output,
+const stuck = (line_id: number, username: string, reopens: number, watched_s: number, device: string, output: string, channel: string, isp: string, cause: StuckClient['cause']): StuckClient => ({
+  line_id, username, reopens, sessions: reopens + 6, watched_s, longest_s: Math.min(watched_s, cause === 'server_cut' ? 14 : 1900), device, output, stream_id: 118, channel, channels: 3, isp,
+  first_byte_ms: 340, last_at: iso(-6 * MIN), cause, cause_reopens: Math.round(reopens * 0.8),
 })
 export const clientHealth = (hours = 6): ClientHealth => ({
   generated_at: iso(0),
@@ -298,12 +298,12 @@ export const clientHealth = (hours = 6): ClientHealth => ({
   watching: 64,
   counts: { clients: 4, resale: 1 },
   clients: [
-    stuck(1001, 'maria82', 188, 435, LG, 'ts', 'Movies Prime', 'Example Fiber', 'format', 'hls'),
-    stuck(1002, 'joao.silva', 141, 9000, 'MaxPlayer 1.1.149', 'ts', 'Sports One', 'Example Mobile', 'app'),
-    stuck(1003, 'casa.lima', 31, 5200, 'TiviMate 5.1.0', 'ts', 'Kids Fun', 'Example Fiber', 'channel'),
-    stuck(1004, 'pedro_tv', 14, 7400, 'LG TV (Chrome 53)', 'hls', 'News 24', 'Example Rural', 'connection'),
+    stuck(1001, 'maria82', 188, 435, LG, 'ts', 'Movies Prime', 'Example Fiber', 'server_cut'),
+    stuck(1002, 'joao.silva', 141, 9000, 'MaxPlayer 1.1.149', 'ts', 'Sports One', 'Example Mobile', 'overlap'),
+    stuck(1003, 'casa.lima', 31, 5200, 'TiviMate 5.1.0', 'ts', 'Kids Fun', 'Example Fiber', 'source_pause'),
+    stuck(1004, 'pedro_tv', 14, 7400, 'LG TV (Chrome 53)', 'hls', 'News 24', 'Example Rural', 'unknown'),
   ],
-  resale: [stuck(1005, 'resale-north', 410, 130000, 'Lavf 58.22.100', 'ts', 'Sports One', 'Example Hosting', 'app')],
+  resale: [stuck(1005, 'resale-north', 410, 130000, 'Lavf 58.22.100', 'ts', 'Sports One', 'Example Hosting', 'unknown')],
   devices: [
     { device: LG, output: 'ts', clients: 8, held: 0, sessions: 378, stuck: 1 },
     { device: 'MaxPlayer 1.1.149', output: 'ts', clients: 9, held: 7, sessions: 190, stuck: 1 },
@@ -326,21 +326,29 @@ export const clientHealth = (hours = 6): ClientHealth => ({
 export function clientDiagnosis(id: number): ClientDiagnosis {
   const h = clientHealth()
   const c = [...h.clients, ...h.resale].find((x) => x.line_id === id) ?? h.clients[0]!
-  const end = c.cause === 'connection' ? 'slow' : c.cause === 'channel' ? 'no_data' : 'closed'
+  const cut = c.cause === 'server_cut'
   return {
     ...c,
     window_hours: 6,
     group: h.resale.some((x) => x.line_id === id) ? 'resale' : 'clients',
-    formats: [{ device: c.device, output: c.output, sessions: c.sessions, reopens: c.reopens, held: c.cause === 'format' ? 0 : 5, longest_s: c.longest_s }],
+    formats: [{ device: c.device, output: c.output, sessions: c.sessions, reopens: c.reopens, held: cut ? 0 : 5, longest_s: c.longest_s }],
     by_channel: [
-      { stream_id: 118, name: c.channel, sessions: c.sessions - 2, reopens: c.reopens, watched_s: c.watched_s - 40, failing: c.cause === 'channel' },
+      { stream_id: 118, name: c.channel, sessions: c.sessions - 2, reopens: c.reopens, watched_s: c.watched_s - 40, failing: c.cause === 'source_pause' },
       { stream_id: 120, name: 'Cartoons', sessions: 2, reopens: 0, watched_s: 40, failing: false },
     ],
-    history: Array.from({ length: 20 }, (_, i) => ({
-      started_at: iso(-(6 + i * 0.3) * MIN), seconds: c.cause === 'format' ? 2.1 : 40 + ((i * 37) % 90), stream_id: 118, channel: c.channel, device: c.device, output: c.output, isp: c.isp,
-      bytes_out: 6_400_000, end_reason: i % 4 ? end : 'closed', first_byte_ms: 340, reopen: i < 19,
-    })),
-    ends: { [end]: c.sessions - 3, idle: 3 },
+    now: cut ? [] : [{ started_at: iso(-33 * MIN), seconds: 1980, stream_id: 118, channel: c.channel, device: c.device, output: c.output }],
+    whys: { [c.cause]: c.cause_reopens, channel_error: c.reopens - c.cause_reopens },
+    history: Array.from({ length: 40 }, (_, i) => {
+      const why = i % 5 === 4 ? 'channel_error' : (c.cause as 'overlap')
+      const at = -(40 + i * 3) * MIN
+      const seconds = cut ? 2.1 : 40 + ((i * 37) % 90)
+      return {
+        started_at: iso(at), ended_at: iso(at + seconds * 1000), seconds, back_s: why === 'overlap' ? -2.3 : 6.1, why, stream_id: 118, channel: c.channel, device: c.device, output: c.output, isp: c.isp,
+        bytes_out: Math.round(seconds * 340_000), end_reason: 'closed', first_byte_ms: 340, others: 0, error_code: why === 'channel_error' ? 'http_404' : null,
+        play: cut || c.output === 'hls' ? null : { start_ms: 9800, wait_ms: why === ('source_pause' as string) ? 11_400 : 3100, stall_ms: 120, skips: 0 },
+      }
+    }),
+    ends: { closed: c.sessions - 3, idle: 3 },
   }
 }
 

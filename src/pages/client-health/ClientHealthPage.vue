@@ -167,8 +167,8 @@ const watched = (n: number) => (n < 60 ? `${n} s` : fmt.duration(n))
               <span class="block truncate text-xs text-muted-foreground">{{ c.channel || `#${c.stream_id}` }}</span>
             </span>
             <span class="min-w-0 max-md:order-4 max-md:col-span-2">
-              <span class="block truncate">{{ t(`stuck.cause.${c.cause || 'app'}.title`) }}</span>
-              <span v-if="c.try_output" class="block truncate text-xs font-medium text-primary">{{ t('stuck.list.try', { format: c.try_output.toUpperCase() }) }}</span>
+              <span class="block truncate">{{ t(`stuck.cause.${c.cause || 'unknown'}.title`) }}</span>
+              <span class="block truncate text-xs text-muted-foreground tabular">{{ t('stuck.causeOf', { count: fmt.number(c.cause_reopens), total: fmt.number(c.reopens) }) }}</span>
             </span>
             <span class="text-right text-[13px] tabular">
               <span class="block font-semibold">{{ t('stuck.list.reopens', { count: fmt.number(c.reopens) }, c.reopens) }}</span>
@@ -256,5 +256,5 @@ const watched = (n: number) => (n < 60 ? `${n} s` : fmt.duration(n))
     </Card>
   </div>
 
-  <ClientDrawer :id="clientId" :hours="hours" :devices="s?.devices ?? []" @close="set({ client: undefined })" />
+  <ClientDrawer :id="clientId" :hours="hours" @close="set({ client: undefined })" />
 </template>

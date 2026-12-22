@@ -5,16 +5,16 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { dashboardApi } from '@/api/ops'
-import type { DevicePlays } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
+import ClientFalls from './ClientFalls.vue'
 import AiExplain from '@/pages/content/shared/AiExplain.vue'
 
 /** One client: likely cause, what to do, and its live sessions (GET /dashboard/client-health/{id}). */
-const props = defineProps<{ id: number | null; hours: number; devices: DevicePlays[] }>()
+const props = defineProps<{ id: number | null; hours: number}>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const fmt = useFormat()
@@ -27,7 +27,6 @@ const q = useQuery({
   meta: { silent: true },
 })
 const d = computed(() => (props.id ? q.data.value : undefined))
-const works = computed(() => props.devices.find((x) => x.device === d.value?.device && x.output === d.value?.try_output))
 const ends = computed(() => Object.entries(d.value?.ends ?? {}).sort((a, b) => b[1] - a[1]))
 const lasted = (s: number) => (s < 60 ? `${fmt.number(Math.round(s))} s` : fmt.duration(s))
 const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
@@ -35,7 +34,7 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
 
 <template>
   <Sheet :open="!!id" @update:open="(v) => !v && emit('close')">
-    <SheetContent class="w-full overflow-y-auto sm:max-w-xl">
+    <SheetContent class="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
       <SheetHeader>
         <SheetTitle class="pr-8">{{ d?.username ?? t('stuck.title') }}</SheetTitle>
         <SheetDescription>{{ t('stuck.detail.description') }}</SheetDescription>
@@ -47,15 +46,15 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
           <section v-if="d.cause" class="rounded-lg border bg-muted/40 p-4">
             <h3 class="text-xs text-muted-foreground">{{ t('stability.detail.cause') }}</h3>
             <p class="mt-0.5 font-semibold">{{ t(`stuck.cause.${d.cause}.title`) }}</p>
+            <p class="text-xs text-muted-foreground tabular">{{ t('stuck.causeOf', { count: fmt.number(d.cause_reopens), total: fmt.number(d.reopens) }) }}</p>
             <p class="mt-2 text-sm">{{ t(`stuck.cause.${d.cause}.fix`) }}</p>
-            <p v-if="d.cause === 'format'" class="mt-2 text-sm font-medium">
-              {{ d.try_output ? t('stuck.cause.format.try', { format: d.try_output.toUpperCase() }) : t('stuck.cause.format.noTry') }}
-            </p>
-            <p v-if="works" class="mt-2 text-xs text-muted-foreground">
-              {{ t('stuck.detail.sameApp', { format: works.output.toUpperCase(), held: fmt.number(works.held), total: fmt.number(works.clients) }) }}
-            </p>
           </section>
           <p v-else class="text-sm text-muted-foreground">{{ t('stuck.detail.notListed') }}</p>
+
+          <section v-if="d.now.length" class="rounded-lg border border-success/40 bg-success/5 p-4 text-sm">
+            <h3 class="font-medium">{{ t('stuck.now') }}</h3>
+            <p v-for="(o, i) in d.now" :key="i" class="mt-1">{{ t('stuck.nowLine', { channel: o.channel || `#${o.stream_id}`, time: lasted(o.seconds), device: o.device || t('stuck.silent') }) }}</p>
+          </section>
 
           <div class="flex flex-wrap gap-2">
             <AiExplain
@@ -66,7 +65,7 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
               :description="t('stuck.ai.description')"
               :label="t('stability.ai.analyze')"
             />
-            <Button v-if="d.cause === 'channel'" variant="outline" class="h-10 md:h-8" as-child>
+            <Button v-if="['no_data', 'channel_error', 'source_pause', 'group'].includes(d.cause)" variant="outline" class="h-10 md:h-8" as-child>
               <RouterLink :to="{ path: '/channel-health', query: { channel: d.stream_id } }"><HeartPulse /> {{ t('nav.channelHealth') }}</RouterLink>
             </Button>
             <Button variant="outline" class="h-10 md:h-8" as-child>
@@ -74,7 +73,7 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
             </Button>
           </div>
 
-          <p v-if="!d.history.length" class="text-sm text-muted-foreground">{{ t('stuck.detail.none') }}</p>
+          <p v-if="!d.history.length && !d.now.length" class="text-sm text-muted-foreground">{{ t('stuck.detail.none') }}</p>
           <template v-else>
             <section>
               <h3 class="mb-2 text-sm font-medium">{{ t('stuck.detail.stats') }}</h3>
@@ -85,6 +84,8 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
                 <div><dt class="text-xs text-muted-foreground">{{ t('stuck.detail.firstByte') }}</dt><dd class="text-lg font-semibold tabular">{{ fmt.number(d.first_byte_ms) }} ms</dd></div>
               </dl>
             </section>
+
+            <ClientFalls v-if="d.history.length" :key="d.line_id" :sessions="d.history" :whys="d.whys" />
 
             <section>
               <h3 class="mb-2 text-sm font-medium">{{ t('stuck.detail.formats') }}</h3>
@@ -120,18 +121,6 @@ const endText = (r: string) => (r ? t(`ops.history.endReasons.${r}`, r) : '-')
               </dl>
             </section>
 
-            <section>
-              <h3 class="mb-2 text-sm font-medium">{{ t('stuck.detail.history') }}</h3>
-              <ul class="divide-y rounded-lg border text-sm">
-                <li v-for="(s, i) in d.history" :key="i" class="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2">
-                  <span class="tabular">{{ fmt.dateTime(s.started_at) }}</span>
-                  <span class="text-[13px] tabular">{{ lasted(s.seconds) }}, {{ fmt.bytes(s.bytes_out) }}</span>
-                  <span class="w-full text-xs text-muted-foreground">
-                    {{ s.channel || `#${s.stream_id}` }}, {{ s.output.toUpperCase() }}, {{ endText(s.end_reason) }}<template v-if="s.reopen">, {{ t('stuck.detail.reopened') }}</template>
-                  </span>
-                </li>
-              </ul>
-            </section>
           </template>
         </template>
       </div>

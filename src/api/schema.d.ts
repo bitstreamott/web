@@ -3126,9 +3126,9 @@ export interface paths {
         };
         /**
          * Clients that keep freezing
-         * @description Clients whose player keeps reopening a live channel. A reopen is the same line, channel and address opening again within 30 seconds of the end of the last session: a player that freezes does that. A client is listed with `min_reopens` or more (10 in 6 hours, 20 in 24 hours, 40 in 7 days) and at least `min_per_hour` for each hour watched.
+         * @description Clients whose player keeps reopening a live channel. A reopen is the same player (line, address and user agent) opening the same channel again within 30 seconds of the end of its session, with no other channel in between: a player that freezes does that. A client is listed with `min_reopens` or more (10 in 6 hours, 20 in 24 hours, 40 in 7 days) and at least `min_per_hour` for each hour watched.
          *
-         *     Restreamer lines and lines with 10 connections or more are in `resale`, apart from `clients`: their players open and close channels all day. `devices` covers the last 7 days whatever the window. Only finished sessions count. Cached 60 seconds for 6 hours, 5 minutes for longer windows (`bs:cache:clienthealth:{hours}`).
+         *     Restreamer lines and lines with 10 connections or more are in `resale`, apart from `clients`: their players open and close channels all day. `devices` covers the last 7 days whatever the window. Sessions still going count as time watched. Cached 60 seconds for 6 hours, 5 minutes for longer windows (`bs:cache:clienthealth:{hours}`).
          *
          *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
          */
@@ -3150,7 +3150,7 @@ export interface paths {
         };
         /**
          * Diagnosis of one client
-         * @description The live sessions of one line in the window: by app and format, by channel, and one by one, with the likely cause when the line is in the list. Works for any line.
+         * @description The live sessions of one line in the window: the ones going now, by app and format, by channel, and one by one. Each session that was opened again right after has `back_s` and `why`, with what was recorded at that moment. Works for any line.
          *
          *     Roles: `admin`. API key scopes: `stats:read`. Resellers get 403.
          */
@@ -11587,15 +11587,12 @@ export interface components {
             /** Format: date-time */
             last_at: string;
             /**
-             * @description Likely cause. Empty when the line is not in the list.
+             * @description What half or more of the reopens have in common, see `why` of ClientSession. `unknown` when nothing recorded explains half of them. Empty when the line is not in the list.
              * @enum {string}
              */
-            cause: "format" | "channel" | "connection" | "slow_start" | "isp" | "app" | "";
-            /**
-             * @description Format that plays on this app or TV for other clients, when the one in use does not. Empty without such evidence.
-             * @enum {string}
-             */
-            try_output: "ts" | "hls" | "";
+            cause: "taken" | "server_cut" | "no_data" | "channel_error" | "source_pause" | "client_slow" | "group" | "overlap" | "unknown" | "";
+            /** @description Reopens with that cause. */
+            cause_reopens: number;
         };
         DevicePlays: {
             device: string;
@@ -11666,7 +11663,26 @@ export interface components {
         ClientSession: {
             /** Format: date-time */
             started_at: string;
+            /** Format: date-time */
+            ended_at: string;
             seconds: number;
+            /** @description Seconds until the same player opened the same channel again. Under zero when it did before this session closed. Null when it did not. */
+            back_s: number | null;
+            /**
+             * @description Why it was opened again, from what was recorded at that moment. Empty when `back_s` is null.
+             *
+             *     - `taken`: the panel ended it, or another device took the connection.
+             *     - `server_cut`: the server cut the player by mistake (LG TVs with Chrome 132, older nodes).
+             *     - `no_data`: the channel sent nothing for 30 seconds.
+             *     - `channel_error`: the channel failed at that moment (`error_code`).
+             *     - `source_pause`: the source paused for longer than the media the player had (`play`).
+             *     - `client_slow`: the connection of the client took no data.
+             *     - `group`: 3 or more other clients left the same channel within 3 seconds.
+             *     - `overlap`: the player opened again before it closed, so its picture had stopped. The reason was not recorded.
+             *     - `unknown`: nothing recorded explains it.
+             * @enum {string}
+             */
+            why: "taken" | "server_cut" | "no_data" | "channel_error" | "source_pause" | "client_slow" | "group" | "overlap" | "unknown" | "";
             /** Format: int64 */
             stream_id: number;
             channel: string;
@@ -11677,16 +11693,46 @@ export interface components {
             bytes_out: number;
             end_reason: string;
             first_byte_ms: number | null;
-            reopen: boolean;
+            /** @description Other end clients that left the channel within 3 seconds. */
+            others: number;
+            error_code: string | null;
+            /** @description How it went, measured by the node. Null for HLS and for sessions of older nodes. */
+            play: components["schemas"]["Playback"] | null;
+        };
+        Playback: {
+            /** @description Media given to the player at once at the start. 0 when it could not be measured. */
+            start_ms: number;
+            /** @description Longest time the channel had nothing new to send. */
+            wait_ms: number;
+            /** @description Longest time the connection took no data. */
+            stall_ms: number;
+            /** @description Jumps to the newest keyframe because the viewer was too far behind. */
+            skips: number;
+        };
+        OpenSession: {
+            /** Format: date-time */
+            started_at: string;
+            seconds: number;
+            /** Format: int64 */
+            stream_id: number;
+            channel: string;
+            device: string;
+            output: string;
         };
         ClientDiagnosis: components["schemas"]["StuckClient"] & {
             window_hours: number;
             /** @enum {string} */
             group: "clients" | "resale" | "";
+            /** @description Live sessions still going. */
+            now: components["schemas"]["OpenSession"][];
+            /** @description Reopens by `why`. */
+            whys: {
+                [key: string]: number;
+            };
             formats: components["schemas"]["ClientFormat"][];
             /** @description Most reopened first, up to 50. */
             by_channel: components["schemas"]["ClientChannel"][];
-            /** @description Newest first, up to 100. */
+            /** @description Newest first, up to 500. */
             history: components["schemas"]["ClientSession"][];
             /** @description Sessions by end reason. */
             ends: {

@@ -4,10 +4,10 @@
   },
   "stuck": {
     "title": "Clientes travando",
-    "subtitle": "Clientes que reabrem o mesmo canal o tempo todo, e o que eles têm em comum.",
+    "subtitle": "Clientes que reabrem o mesmo canal o tempo todo, e o que aconteceu em cada queda.",
     "clients": "Clientes travando",
     "resale": "Linhas de revenda",
-    "clientsHelp": "Reabriram o mesmo canal {n} vezes ou mais, e pelo menos {rate} vezes por hora assistida.",
+    "clientsHelp": "O mesmo aparelho reabriu o mesmo canal {n} vezes ou mais, e pelo menos {rate} vezes por hora assistida. Trocar de canal não conta.",
     "resaleHelp": "Linhas de revenda ou com 10 conexões ou mais. Nelas, reabrir canais pode ser normal.",
     "watching": "Clientes que assistiram",
     "none": "Nenhum cliente travando no período.",
@@ -21,7 +21,7 @@
     },
     "devices": {
       "title": "Aplicativos e TVs",
-      "help": "Últimos 7 dias. Mostra onde cada formato toca e onde não toca. Se um formato falha para todos, o problema é do aplicativo com aquele formato.",
+      "help": "Últimos 7 dias. Mostra onde cada formato toca e onde não toca. Se um formato falha para todos em um aparelho, a causa está no aparelho ou em como o servidor o atende.",
       "device": "Aplicativo ou TV",
       "format": "Formato",
       "held": "Clientes que assistiram mais de 2 minutos",
@@ -40,8 +40,7 @@
     "list": {
       "search": "Buscar cliente, canal, app ou provedor",
       "reopens": "{count} reabertura | {count} reaberturas",
-      "watched": "em {time} assistidos",
-      "try": "Testar {format}"
+      "watched": "em {time} assistidos"
     },
     "detail": {
       "description": "Sessões ao vivo deste cliente no período.",
@@ -57,11 +56,8 @@
       "channelLine": "{count} reabertura em {sessions} sessões | {count} reaberturas em {sessions} sessões",
       "failing": "canal com falhas",
       "ends": "Como as sessões terminaram",
-      "history": "Sessões, da mais nova para a mais antiga",
       "none": "Nenhuma sessão ao vivo terminada no período.",
-      "reopened": "reabriu",
-      "openLine": "Abrir cliente",
-      "sameApp": "Neste mesmo aparelho, em {format}, {held} de {total} clientes assistem normalmente."
+      "openLine": "Abrir cliente"
     },
     "ai": {
       "clients": "Por que esses clientes travam?",
@@ -69,32 +65,76 @@
       "description": "A IA lê os números desta página. Usuário, senha e IP do cliente não são enviados."
     },
     "cause": {
-      "format": {
-        "title": "O aparelho não toca este formato",
-        "fix": "O aplicativo abre o canal, fecha em segundos e tenta de novo. Nenhuma sessão passou de 2 minutos.",
-        "try": "Peça ao cliente para mudar o formato do ao vivo para {format} no aplicativo.",
-        "noTry": "Teste o outro formato (HLS ou TS) no aplicativo do cliente."
+      "taken": {
+        "title": "Outra conexão ou o painel encerrou",
+        "fix": "A sessão foi trocada por outra conexão da mesma linha, ou parada pelo painel. Veja se há dois aparelhos em uma linha de 1 tela."
       },
-      "channel": {
-        "title": "O canal está falhando",
-        "fix": "O canal parou de mandar vídeo ou trava também para outros clientes. Veja a saúde do canal antes de mexer no cliente."
+      "server_cut": {
+        "title": "Nosso servidor cortou a TV",
+        "fix": "Estas TVs LG abrem o canal duas vezes. O servidor de vídeo cortava a conexão que estava tocando. O defeito é do servidor e se resolve com a atualização dele. Não é a TV nem a internet do cliente."
       },
-      "connection": {
-        "title": "A internet do cliente não acompanha",
-        "fix": "O servidor tinha vídeo para mandar, mas a conexão do cliente parou de receber. Teste com cabo, outro Wi-Fi ou um canal em qualidade menor."
+      "no_data": {
+        "title": "O canal parou de mandar vídeo",
+        "fix": "O canal ficou 30 segundos sem mandar nada e o servidor encerrou a sessão. Veja a saúde do canal."
       },
-      "slow_start": {
-        "title": "O canal demora para começar",
-        "fix": "O servidor leva 3 segundos ou mais para mandar o primeiro dado. É comum em canal sob demanda ou com fonte lenta."
+      "channel_error": {
+        "title": "O canal falhou na hora",
+        "fix": "Há um erro do canal registrado nos segundos da queda. Veja a saúde do canal."
       },
-      "isp": {
-        "title": "Vários clientes do mesmo provedor",
-        "fix": "Metade ou mais dos clientes deste provedor de internet está travando. O problema pode ser a rota entre o provedor e o servidor."
+      "source_pause": {
+        "title": "A fonte pausou mais que o vídeo guardado",
+        "fix": "A fonte do canal ficou sem mandar vídeo por mais tempo do que o aparelho tinha guardado, e a imagem parou. Uma fonte mais estável ou mais vídeo guardado no começo resolve."
       },
-      "app": {
-        "title": "O aplicativo fecha e reabre",
-        "fix": "O servidor mandava vídeo e o aplicativo encerrou a sessão. Não há sinal de falha no canal ou na conexão. Teste outro formato e outro aplicativo no mesmo aparelho."
+      "client_slow": {
+        "title": "A conexão do cliente parou de receber",
+        "fix": "O servidor tinha vídeo para mandar e a conexão ficou segundos sem aceitar dados. Pode ser a internet, o Wi-Fi ou o próprio aparelho."
+      },
+      "group": {
+        "title": "Vários clientes caíram juntos",
+        "fix": "Outros clientes saíram do mesmo canal nos mesmos segundos. O problema está no canal ou no servidor, não neste cliente."
+      },
+      "overlap": {
+        "title": "A imagem parou e o aparelho reabriu",
+        "fix": "O aparelho abriu o canal de novo antes de fechar a conexão antiga. É o que ele faz quando a imagem congela. O motivo do congelamento não foi registrado."
+      },
+      "unknown": {
+        "title": "Causa não identificada",
+        "fix": "A conexão fechou e o aparelho reabriu o canal. Nada do que foi registrado explica o motivo."
       }
+    },
+    "causeOf": "{count} de {total} quedas",
+    "now": "Assistindo agora",
+    "nowLine": "{channel}, há {time}, em {device}",
+    "fall": {
+      "title": "Cada queda",
+      "help": "Clique em uma queda para ver o que aconteceu.",
+      "all": "Quedas",
+      "sessions": "Todas as sessões",
+      "line": "Tocou {time} e voltou em {back}",
+      "lineOverlap": "Tocou {time} e reabriu {back} antes de fechar",
+      "noReturn": "Tocou {time}",
+      "more": "Mostrar mais",
+      "started": "Começou",
+      "ended": "Terminou",
+      "played": "Tocou por",
+      "back": "Voltou em",
+      "early": "{back} antes de fechar",
+      "channel": "Canal",
+      "app": "Aplicativo ou TV",
+      "isp": "Provedor",
+      "data": "Dados enviados",
+      "rate": "{size}, média de {rate} Mbps",
+      "first": "Tempo para começar",
+      "end": "Como terminou",
+      "error": "Erro do canal na hora",
+      "noError": "Nenhum",
+      "others": "Outros clientes que saíram do canal junto",
+      "start": "Vídeo guardado no começo",
+      "wait": "Maior pausa da fonte",
+      "stall": "Maior tempo sem o cliente receber",
+      "skips": "Saltos para o ao vivo",
+      "notMeasured": "O servidor não mediu esta sessão. A medição existe só em TS e em servidores atualizados.",
+      "unknown": "Não medido"
     }
   }
 }
