@@ -473,6 +473,7 @@
     },
     "kpi": {
       "online": "Online clients",
+      "connections": "{count} connection | {count} connections",
       "streams": "Active channels",
       "streamsValue": "{active} / {total}",
       "bandwidth": "Bandwidth out",

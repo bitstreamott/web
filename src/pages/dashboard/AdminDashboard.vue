@@ -131,7 +131,7 @@ function delta(p?: TimePoint[]) {
 const countries = computed(() => {
   const src = geo.data.value?.countries.length ? geo.data.value.countries : (d.value?.countries ?? [])
   // Viewers without a known country come as "" and are listed as such, so the
-  // total matches "Clients online" (persona-owner bug 11).
+  // total matches the connections of the "Clients online" card (persona-owner bug 11).
   return src.map((c) => ({ code: c.country_code ?? '', value: c.connections ?? 0 })).sort((a, b) => b.value - a.value)
 })
 const totalViewers = computed(() => countries.value.reduce((a, c) => a + c.value, 0))
@@ -223,10 +223,9 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
       <StatCard
         :class="KPI"
         :label="t('dashboard.kpi.online')"
-        :value="fmt.number(totals.connections ?? 0)"
+        :value="fmt.number(totals.online_lines ?? 0)"
         :loading="summary.isPending.value"
-        :delta="delta(d?.connections_24h)"
-        :hint="t('ops.dash.vs24h')"
+        :hint="t('dashboard.kpi.connections', { count: fmt.number(totals.connections ?? 0) }, totals.connections ?? 0)"
         :icon="Activity"
         :spark="spark(d?.connections_24h)"
         to="/connections"

@@ -473,6 +473,7 @@
     },
     "kpi": {
       "online": "Clientes online",
+      "connections": "{count} conexão | {count} conexões",
       "streams": "Canais no ar",
       "streamsValue": "{active} / {total}",
       "bandwidth": "Banda de saída",
