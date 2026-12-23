@@ -1,3 +1,4 @@
+import { useLastSort } from '@/composables/useListState'
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useEventListener } from '@vueuse/core'
 import { computed, ref, type Ref, type WritableComputedRef } from 'vue'
@@ -42,7 +43,15 @@ export function useListState<F extends string>(filters: readonly F[] = [], defau
   const perStr = param('per_page', String(defaults.perPage ?? 50))
   const page = computed({ get: () => Number(pageStr.value) || 1, set: (v: number) => (pageStr.value = String(v)) })
   const perPage = computed({ get: () => Number(perStr.value) || 50, set: (v: number) => (perStr.value = String(v)) })
-  const sort = param('sort', defaults.sort ?? '')
+  const last = useLastSort(filters)
+  const urlSort = param('sort')
+  const sort = computed({
+    get: () => urlSort.value || (last.value ?? defaults.sort ?? ''),
+    set: (v) => {
+      last.value = v
+      urlSort.value = v
+    },
+  })
   const search = param('q')
   const filter = Object.fromEntries(filters.map((f) => [f, param(f)])) as Record<F, WritableComputedRef<string>>
   const params = computed(() => {

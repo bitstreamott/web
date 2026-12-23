@@ -75,6 +75,17 @@ const online = (iso: string) => {
   return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ${s % 60}s`
 }
 
+// How long one person has been watching: orange from 3 h, purple from 10 h. Lines that feed other panels stay green.
+const OPEN = {
+  short: 'border-success/25 bg-success/12 text-success',
+  long: 'border-orange-500/35 bg-orange-500/12 text-orange-700 dark:text-orange-300',
+  veryLong: 'border-purple-500/35 bg-purple-500/12 text-purple-700 dark:text-purple-300',
+}
+const openClass = (c: Connection) => {
+  const h = c.line.resale ? 0 : (now.value - new Date(c.started_at).getTime()) / 3600_000
+  return h >= 10 ? OPEN.veryLong : h >= 3 ? OPEN.long : OPEN.short
+}
+
 const byOutput = computed(() => {
   const m = { ts: 0, hls: 0, dash: 0 }
   for (const r of rows.value) m[r.output]++
@@ -296,7 +307,8 @@ const hasFilters = computed(() =>
       <time
         :datetime="row.started_at"
         :title="fmt.dateTime(row.started_at)"
-        class="inline-block w-[5.75rem] rounded-md border border-success/25 bg-success/12 px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap text-success tabular-nums"
+        class="inline-block w-[5.75rem] rounded-md border px-1 py-0.5 text-center font-mono text-[11px] font-medium whitespace-nowrap tabular-nums"
+        :class="openClass(row)"
       >{{ online(row.started_at) }}</time>
       <span v-if="row.bitrate_kbps" class="tabular mt-0.5 block text-xs text-muted-foreground" :title="t('ops.conns.bitrate')">{{ fmt.bitrate(row.bitrate_kbps * 1000) }}</span>
     </template>
