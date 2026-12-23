@@ -78,7 +78,6 @@
       },
       "panel_edges": {
         "ok": "Os proxies do painel estão online e escondem o endereço do painel.",
-        "none": "Nenhum proxy do painel. O painel pode ser acessado direto pelo IP da máquina. O ideal é proteger, para que ninguém chegue ao seu IP final.",
         "offline": "Todos os proxies do painel estão offline.",
         "exposed": "O endereço do painel aponta para o IP do controle."
       },

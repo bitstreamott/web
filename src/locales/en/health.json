@@ -78,7 +78,6 @@
       },
       "panel_edges": {
         "ok": "Panel proxies are online and hide the panel address.",
-        "none": "No panel proxy. Viewers and attackers can reach the panel machine directly. Protect it so its real IP stays hidden.",
         "offline": "Every panel proxy is offline.",
         "exposed": "The panel address points to the control IP."
       },

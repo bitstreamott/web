@@ -121,6 +121,7 @@
       "system_read": "Ver informações do sistema",
       "modules_read": "Ver plugins",
       "modules_write": "Gerenciar plugins",
+      "catalog_sync": "Criar, mover e remover os canais, filmes e séries que ele mesmo criou",
       "client_routes": "Criar endereços públicos que apps e espectadores abrem sem login",
       "license_write": "Ativar a licença de novo"
     },

@@ -84,7 +84,6 @@
     "license": "License",
     "profile": "My account",
     "security": "Security",
-    "sync": "Sync",
     "tailscale": "Tailscale"
   },
   "navReseller": {

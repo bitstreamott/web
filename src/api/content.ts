@@ -27,10 +27,6 @@ import type {
   EpisodeCreate,
   FfmpegInfo,
   Job,
-  SyncSource,
-  SyncSourceInput,
-  SyncAddedItem,
-  SyncCategory,
   LogEntry,
   M3uImportRequest,
   PanelImportRequest,
@@ -217,20 +213,6 @@ export const importsApi = {
   get: (id: number) => api<Job>(`/imports/${id}`),
   list: list<Job>('/imports'),
   cancel: (id: number) => api<Job>(`/imports/${id}/cancel`, { method: 'POST' }),
-}
-
-export const syncApi = {
-  list: () => api<{ items: SyncSource[] }>('/sync/sources').then((r) => r.items),
-  create: (body: SyncSourceInput) => api<SyncSource>('/sync/sources', { body }),
-  update: (id: number, body: SyncSourceInput) => api<SyncSource>(`/sync/sources/${id}`, { method: 'PUT', body }),
-  remove: (id: number) => api<void>(`/sync/sources/${id}`, { method: 'DELETE' }),
-  run: (id: number) => api<void>(`/sync/sources/${id}/run`, { method: 'POST' }),
-  balance: (id: number) => api<void>(`/sync/sources/${id}/balance`, { method: 'POST' }),
-  added: (id: number) => api<{ data: SyncAddedItem[]; total: number }>(`/sync/sources/${id}/added`),
-  groups: (url: string, kinds: string[]) => api<{ groups: Record<string, string[]>; adult: Record<string, string[]> }>('/sync/groups', { body: { url, kinds } }),
-  /** Categories a source may use as destinations. */
-  categories: (id: number | null, bouquets: number[]) =>
-    api<{ items: SyncCategory[] }>('/sync/categories', { query: { bouquet_ids: bouquets.join(','), source_id: id ?? undefined } }).then((r) => r.items),
 }
 
 export const nodesApi = {

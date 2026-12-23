@@ -15,7 +15,6 @@ export const contentPages: Record<string, () => Promise<unknown>> = {
   series: () => import('@/pages/content/vod/SeriesPage.vue'),
   categories: () => import('@/pages/content/catalog/CategoriesPage.vue'),
   bouquets: () => import('@/pages/content/catalog/BouquetsPage.vue'),
-  sync: () => import('@/pages/content/sync/SyncPage.vue'),
   // EPG lives in Settings now; /epg opens that section.
   epg: () => import('@/pages/settings/SettingsPage.vue'),
 }
@@ -37,6 +36,5 @@ export const contentRoutes: RouteRecordRaw[] = [
   detail('movies/:id(\\d+|new)', 'movies', () => import('@/pages/content/vod/MovieEditorPage.vue'), 'movieEdit'),
   detail('series/:id(\\d+|new)', 'series', () => import('@/pages/content/vod/SeriesEditorPage.vue'), 'seriesEdit'),
   detail('bouquets/:id(\\d+)', 'bouquets', () => import('@/pages/content/catalog/BouquetEditorPage.vue'), 'bouquetEdit'),
-  detail('sync/:id(\\d+|new)', 'sync', () => import('@/pages/content/sync/SyncEditorPage.vue'), 'syncEdit'),
   detail('import', 'streams', () => import('@/pages/content/import/M3uImportPage.vue'), 'import'),
 ]

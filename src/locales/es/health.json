@@ -78,7 +78,6 @@
       },
       "panel_edges": {
         "ok": "Los proxies del panel están en línea y ocultan su dirección.",
-        "none": "No hay proxy del panel. Se puede llegar al panel directo por la IP de la máquina. Lo ideal es protegerlo, para que nadie llegue a su IP final.",
         "offline": "Todos los proxies del panel están fuera de línea.",
         "exposed": "La dirección del panel apunta a la IP del control."
       },

@@ -28,13 +28,45 @@ import { toast } from 'vue-sonner'
 import { api, type RequestOptions } from '@/api/client'
 import { modulesApi } from '@/api/modules'
 import type { ModuleUI } from '@/api/types'
+import EmptyState from '@/components/common/EmptyState.vue'
+import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
+import { confirm, type ConfirmOptions } from '@/composables/useConfirm'
+import { useFormat } from '@/composables/useFormat'
 import { i18n, LOCALES } from '@/i18n'
 import ModuleView from './ModuleView.vue'
 
 export type Query = RequestOptions['query']
+
+const UI = {
+  Badge,
+  Button,
+  Checkbox,
+  EmptyState,
+  Input,
+  PageHeader,
+  Progress,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  Skeleton,
+  Switch,
+}
 
 /** A page with its own menu item. Route: /ext/<module> for id "index", else /ext/<module>-<id>. */
 export interface PageDef {
@@ -94,8 +126,14 @@ export interface ModuleSDK {
   /** Module string mod.<id>.<key> in the panel language. */
   t(key: string, params?: Record<string, unknown>): string
   api: ModuleApi
-  /** A few panel components, so module screens look like the rest of the panel. */
-  ui: { Button: Component; Input: Component; Badge: Component }
+  /** Panel components, so module screens look like the rest of the panel. */
+  ui: Record<keyof typeof UI, Component>
+  /** The panel's own confirm dialog. Resolves true when the admin agrees. */
+  confirm(options: ConfirmOptions): Promise<boolean>
+  /** A short message in the corner of the screen. */
+  toast: { success(text: string): void; error(text: string): void }
+  /** Numbers and dates in the panel language. Call it in setup(). */
+  useFormat: typeof useFormat
   page(def: PageDef): void
   dashboardWidget(def: WidgetDef): void
   detailSection(entity: 'stream', def: SectionDef): void
@@ -181,6 +219,7 @@ function unloadAll() {
 const AREAS: Record<string, string> = {
   radios: 'streams',
   'created-channels': 'streams',
+  'source-accounts': 'streams',
   movies: 'vod',
   series: 'vod',
   seasons: 'vod',
@@ -222,7 +261,10 @@ function makeSdk(m: ModuleUI): ModuleSDK {
         },
       },
     },
-    ui: { Button, Input, Badge },
+    ui: UI,
+    confirm,
+    toast: { success: (text) => void toast.success(text), error: (text) => void toast.error(text) },
+    useFormat,
     page(def) {
       if (!router) throw new Error('Bitstream modules: router not ready')
       const path = def.id === 'index' ? `/ext/${id}` : `/ext/${id}-${def.id}`
