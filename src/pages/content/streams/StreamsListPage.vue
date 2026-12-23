@@ -196,6 +196,7 @@ const columns = computed<Column[]>(() => [
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
   { key: 'uptime', label: t('content.fields.status'), sortable: kind.value === 'live', mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
   { key: 'clients', label: t('content.fields.viewers'), icon: Eye, sortable: true, align: 'right', mobile: 'meta' },
+  { key: 'play', label: t('player.watch'), icon: MonitorPlay, mobile: 'meta', class: 'w-px' },
   { key: 'nodes', label: t('content.streams.serversSource'), mobile: 'meta' },
   { key: 'signal', label: t('content.streams.signal'), mobile: 'meta', afterActions: true, class: 'whitespace-nowrap' },
 ])
@@ -409,18 +410,6 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
             <span v-if="categoryName(row.category_id)" class="block truncate text-xs text-muted-foreground">{{ categoryName(row.category_id) }}</span>
           </span>
         </RouterLink>
-        <Button
-          v-if="row.mode !== 'direct'"
-          variant="ghost"
-          size="icon-sm"
-          class="shrink-0 text-muted-foreground max-md:size-10"
-          :disabled="row.enabled === false"
-          :title="t('player.watch')"
-          :aria-label="t('player.watchName', { name: row.name })"
-          @click="watchChannel({ id: row.id, name: row.name })"
-        >
-          <MonitorPlay />
-        </Button>
       </div>
     </template>
     <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
@@ -440,6 +429,20 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
     </template>
     <template #cell-clients="{ row }">
       <ViewersCount :n="row.health.clients ?? 0" :target="{ kind, id: row.id, name: row.name }" />
+    </template>
+    <template #cell-play="{ row }">
+      <Button
+        v-if="row.mode !== 'direct'"
+        variant="ghost"
+        size="icon-sm"
+        class="-ml-1.5 text-muted-foreground max-md:size-10"
+        :disabled="row.enabled === false"
+        :title="t('player.watch')"
+        :aria-label="t('player.watchName', { name: row.name })"
+        @click="watchChannel({ id: row.id, name: row.name })"
+      >
+        <MonitorPlay />
+      </Button>
     </template>
     <template #cell-nodes="{ row }">
       <ul v-if="servers(row).length" class="flex flex-col gap-1">

@@ -6,6 +6,6 @@ defineProps<{ column: Column }>()
 </script>
 
 <template>
-  <span v-if="column.icon" class="inline-flex" :title="column.label"><component :is="column.icon" class="size-4" aria-hidden="true" /><span class="sr-only">{{ column.label }}</span></span>
+  <span v-if="column.icon" class="inline-flex align-middle" :title="column.label"><component :is="column.icon" class="size-4" aria-hidden="true" /><span class="sr-only">{{ column.label }}</span></span>
   <template v-else>{{ column.label }}</template>
 </template>
