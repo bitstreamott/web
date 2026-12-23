@@ -4,11 +4,9 @@
     "readyHint": "La nueva versión ya corre en este servidor y espera. Al empezar, los nuevos clientes van a ella. Quien está viendo sigue en la versión actual, sin cortes.",
     "versions": "De {from} a {to}",
     "offline": "La nueva versión todavía no se conectó al panel.",
-    "end": "Cuándo mover a los últimos clientes",
-    "wait": "Cuando salgan",
-    "waitHint": "La versión actual sigue encendida hasta que el último cliente cambie de canal o pare. Un televisor que nunca se apaga puede retenerla días.",
-    "at": "A una hora",
-    "atHint": "Quien siga en la versión antigua a esa hora se mueve. La aplicación se reconecta.",
+    "end": "Últimos clientes",
+    "at": "Fijar una hora final",
+    "atHint": "Quien siga en la versión antigua a esa hora se mueve, y la actualización termina. La aplicación se reconecta.",
     "clock": "Zona horaria del panel: {tz}. Allí son las {time}.",
     "time": "Hora",
     "start": "Empezar actualización",
@@ -31,7 +29,9 @@
     "revertBody": "Los nuevos clientes vuelven a ir a {from}. La nueva versión se vacía de la misma forma, sin cortar a nadie.",
     "failed": "No se pudo apagar la versión antigua. El panel lo intenta de nuevo cada pocos segundos.",
     "badge": "Actualizando",
-    "badgeReady": "Nueva versión lista"
+    "badgeReady": "Nueva versión lista",
+    "autoHint": "Se mueven solos cuando cambian de canal o dejan de ver.",
+    "noEnd": "Sin hora final, un televisor que nunca se apaga puede retener la versión antigua durante días."
   },
   "errors": {
     "no_update": "Este servidor no tiene una actualización en ese estado. Recarga la página.",

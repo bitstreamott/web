@@ -4,11 +4,9 @@
     "readyHint": "The new version already runs on this server and waits. New viewers go to it when you start. Whoever is watching stays on the current version, without a cut.",
     "versions": "From {from} to {to}",
     "offline": "The new version is not connected to the panel yet.",
-    "end": "When to move the last viewers",
-    "wait": "When they leave",
-    "waitHint": "The current version stays on until the last viewer changes channel or stops. A TV that is never turned off can hold it for days.",
-    "at": "At a set time",
-    "atHint": "Whoever is still on the old version at this time is moved. Their player reconnects.",
+    "end": "Last viewers",
+    "at": "Set a final time",
+    "atHint": "Whoever is still on the old version at this time is moved, so the update always ends. Their player reconnects.",
     "clock": "Panel time zone: {tz}. It is {time} there now.",
     "time": "Time",
     "start": "Start update",
@@ -31,7 +29,9 @@
     "revertBody": "New viewers go to {from} again. The new version empties in the same way, without cutting anyone.",
     "failed": "The old version could not be stopped. The panel tries again every few seconds.",
     "badge": "Updating",
-    "badgeReady": "New version ready"
+    "badgeReady": "New version ready",
+    "autoHint": "They move on their own as they change channel or stop.",
+    "noEnd": "Without a final time, a TV that is never turned off can hold the old version for days."
   },
   "errors": {
     "no_update": "This server has no update in that state. Reload the page.",

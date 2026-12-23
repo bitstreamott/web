@@ -4,11 +4,9 @@
     "readyHint": "A nova versão já roda neste servidor e está esperando. Ao começar, os novos clientes vão para ela. Quem está assistindo continua na versão atual, sem queda.",
     "versions": "De {from} para {to}",
     "offline": "A nova versão ainda não se conectou ao painel.",
-    "end": "Quando mudar os últimos clientes",
-    "wait": "Quando eles saírem",
-    "waitHint": "A versão atual fica ligada até o último cliente trocar de canal ou parar. Uma TV que nunca é desligada pode segurar por dias.",
-    "at": "Em um horário",
-    "atHint": "Quem ainda estiver na versão antiga nesse horário é mudado. O aplicativo reconecta.",
+    "end": "Últimos clientes",
+    "at": "Definir um horário final",
+    "atHint": "Quem ainda estiver na versão antiga nesse horário é mudado, e a atualização termina. O aplicativo reconecta.",
     "clock": "Fuso do painel: {tz}. Lá são {time} agora.",
     "time": "Horário",
     "start": "Começar atualização",
@@ -31,7 +29,9 @@
     "revertBody": "Os novos clientes voltam a ir para {from}. A nova versão esvazia do mesmo jeito, sem derrubar ninguém.",
     "failed": "Não foi possível desligar a versão antiga. O painel tenta de novo a cada poucos segundos.",
     "badge": "Atualizando",
-    "badgeReady": "Nova versão pronta"
+    "badgeReady": "Nova versão pronta",
+    "autoHint": "Eles mudam sozinhos quando trocam de canal ou param de assistir.",
+    "noEnd": "Sem horário final, uma TV que nunca é desligada pode segurar a versão antiga por dias."
   },
   "errors": {
     "no_update": "Este servidor não tem atualização nesse estado. Recarregue a página.",

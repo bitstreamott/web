@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 
@@ -37,11 +37,11 @@ const finishText = computed(() =>
     : t('rollout.finishNone'),
 )
 
-const when = ref<'wait' | 'at'>('wait')
+const hasEnd = ref(false)
 const time = ref('04:00')
 const editing = ref(false)
-const finishTime = computed(() => (when.value === 'at' ? time.value : null))
-const timeOk = computed(() => when.value === 'wait' || /^\d\d:\d\d$/.test(time.value))
+const finishTime = computed(() => (hasEnd.value ? time.value : null))
+const timeOk = computed(() => !hasEnd.value || /^\d\d:\d\d$/.test(time.value))
 
 const run = useMutation({
   mutationFn: (call: () => Promise<Node>) => call(),
@@ -56,7 +56,7 @@ const id = () => props.node.id
 const start = () => run.mutate(() => opsNodesApi.rolloutStart(id(), finishTime.value))
 const save = () => run.mutate(() => opsNodesApi.rolloutSchedule(id(), finishTime.value))
 function edit() {
-  when.value = props.update.finish_at ? 'at' : 'wait'
+  hasEnd.value = !!props.update.finish_at
   if (props.update.finish_at) time.value = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: props.update.timezone }).format(new Date(props.update.finish_at))
   editing.value = true
 }
@@ -92,16 +92,15 @@ async function revert() {
 
       <fieldset v-if="ready || editing" class="flex flex-col gap-3">
         <legend class="mb-2 text-sm font-medium">{{ t('rollout.end') }}</legend>
-        <RadioGroup v-model="when" class="gap-3">
-          <label v-for="k in (['wait', 'at'] as const)" :key="k" class="flex items-start gap-3 text-sm">
-            <RadioGroupItem :value="k" class="mt-0.5" />
-            <span>
-              <span class="font-medium">{{ t(`rollout.${k}`) }}</span>
-              <span class="block text-muted-foreground">{{ t(`rollout.${k}Hint`) }}</span>
-            </span>
-          </label>
-        </RadioGroup>
-        <div v-if="when === 'at'" class="flex flex-col gap-1 pl-7">
+        <p class="text-sm text-muted-foreground">{{ t('rollout.autoHint') }}</p>
+        <label class="flex items-start gap-3 text-sm">
+          <Switch v-model="hasEnd" class="mt-0.5" />
+          <span>
+            <span class="font-medium">{{ t('rollout.at') }}</span>
+            <span class="block text-muted-foreground">{{ t(hasEnd ? 'rollout.atHint' : 'rollout.noEnd') }}</span>
+          </span>
+        </label>
+        <div v-if="hasEnd" class="flex flex-col gap-1 pl-11">
           <Input v-model="time" type="time" class="h-10 w-32 md:h-9" :aria-label="t('rollout.time')" />
           <p class="text-xs text-muted-foreground">{{ clock }}</p>
         </div>
