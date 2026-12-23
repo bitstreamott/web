@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
 import { nextSort, sortDirection, type Column } from './data-table'
+import HeadLabel from './HeadLabel.vue'
 
 /**
  * Server-side table. The parent owns the query: it binds page, perPage, sort and search
@@ -275,12 +276,12 @@ function onSearch(v: string) {
                 class="-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-muted hover:text-foreground"
                 @click="sort = nextSort(sort, c.key)"
               >
-                {{ c.label }}
+                <HeadLabel :column="c" />
                 <ArrowUp v-if="sortDirection(sort, c.key) === 'ascending'" class="size-3.5" aria-hidden="true" />
                 <ArrowDown v-else-if="sortDirection(sort, c.key) === 'descending'" class="size-3.5" aria-hidden="true" />
                 <ChevronsUpDown v-else class="size-3.5 opacity-50" aria-hidden="true" />
               </button>
-              <template v-else>{{ c.label }}</template>
+              <HeadLabel v-else :column="c" />
             </th>
             </template>
           </tr>

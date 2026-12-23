@@ -1,0 +1,33 @@
+{
+  "player": {
+    "title": "Player: {name}",
+    "watch": "Assistir",
+    "watchName": "Assistir {name}",
+    "loading": "Carregando o canal",
+    "reload": "Recarregar",
+    "retry": "Tentar de novo",
+    "close": "Fechar player",
+    "errors": {
+      "watch_ended": "Outro canal foi aberto com o seu usuário, nesta ou em outra aba.",
+      "stream_disabled": "Este canal está desativado.",
+      "stream_direct": "Os clientes recebem este canal direto da fonte. O servidor não tem imagem para mostrar.",
+      "stream_not_running": "Nenhum servidor online está transmitindo este canal. Inicie o canal e tente de novo.",
+      "stream_unavailable": "O canal está sem imagem agora.",
+      "codec": "Este navegador não toca o formato de vídeo deste canal.",
+      "unsupported": "Este navegador não toca vídeo ao vivo.",
+      "network_error": "Sem conexão com o painel.",
+      "other": "Não foi possível abrir o canal."
+    },
+    "epg": {
+      "action": "Visualizar EPG",
+      "title": "EPG: {name}",
+      "zone": "Horários no fuso do painel: {tz}.",
+      "today": "Hoje, {day}",
+      "time": "{start} às {end}",
+      "now": "Agora",
+      "empty": "O guia não tem programas daqui para frente.",
+      "none": "Este canal não tem um canal de EPG escolhido.",
+      "choose": "Abrir EPG"
+    }
+  }
+}

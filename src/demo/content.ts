@@ -85,6 +85,7 @@ export const streams: Stream[] = LIVE.map(([name, category_id], i) => {
     kind: 'live',
     name,
     category_id,
+    epg_channel_id: i % 5 === 4 ? null : 500 + i,
     logo_url: i % 9 === 8 ? '' : logo(name, i),
     mode: i % 11 === 5 ? 'direct' : i % 7 === 3 ? 'llod' : 'ffmpeg',
     on_demand: state === 'idle',
@@ -309,4 +310,19 @@ for (const c of categories) {
   const pool: { category_id?: number | null }[] =
     c.kind === 'live' ? [...streams, ...createdChannels] : c.kind === 'movie' ? movies : c.kind === 'series' ? series : radios
   Object.assign(c, { item_count: pool.filter((x) => x.category_id === c.id).length })
+}
+
+/** Three days of guide, one programme an hour, starting with the one on air. */
+export function programmes() {
+  const names = ['Morning News', 'Cooking at Home', 'Sports Today', 'Nature Documentary', 'City Report', 'Classic Movie', 'Late Talk']
+  const first = Math.floor(Date.now() / HOUR) * HOUR
+  return {
+    timezone: 'America/Sao_Paulo',
+    data: Array.from({ length: 72 }, (_, i) => ({
+      start: new Date(first + i * HOUR).toISOString(),
+      end: new Date(first + (i + 1) * HOUR).toISOString(),
+      title: names[i % names.length] as string,
+      description: i % 2 ? '' : 'Demo programme with a short description.',
+    })),
+  }
 }

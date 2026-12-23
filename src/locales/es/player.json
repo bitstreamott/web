@@ -1,0 +1,33 @@
+{
+  "player": {
+    "title": "Reproductor: {name}",
+    "watch": "Ver canal",
+    "watchName": "Ver {name}",
+    "loading": "Cargando el canal",
+    "reload": "Recargar",
+    "retry": "Intentar de nuevo",
+    "close": "Cerrar reproductor",
+    "errors": {
+      "watch_ended": "Se abrió otro canal con su usuario, en esta u otra pestaña.",
+      "stream_disabled": "Este canal está desactivado.",
+      "stream_direct": "Los clientes reciben este canal directo de la fuente. El servidor no tiene imagen para mostrar.",
+      "stream_not_running": "Ningún servidor en línea está transmitiendo este canal. Inicie el canal e intente de nuevo.",
+      "stream_unavailable": "El canal no tiene imagen en este momento.",
+      "codec": "Este navegador no reproduce el formato de video de este canal.",
+      "unsupported": "Este navegador no reproduce video en vivo.",
+      "network_error": "Sin conexión con el panel.",
+      "other": "No se pudo abrir el canal."
+    },
+    "epg": {
+      "action": "Ver EPG",
+      "title": "EPG: {name}",
+      "zone": "Horarios en la zona horaria del panel: {tz}.",
+      "today": "Hoy, {day}",
+      "time": "{start} a {end}",
+      "now": "Ahora",
+      "empty": "La guía no tiene programas de ahora en adelante.",
+      "none": "Este canal no tiene un canal de EPG elegido.",
+      "choose": "Abrir EPG"
+    }
+  }
+}

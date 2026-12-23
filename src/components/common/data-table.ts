@@ -1,7 +1,11 @@
+import type { Component } from 'vue'
+
 export interface Column {
   /** Field name on the row and the sort key sent to the API. */
   key: string
   label: string
+  /** Shown in the header instead of the label, which stays as its name and tooltip. */
+  icon?: Component
   sortable?: boolean
   align?: 'left' | 'right'
   /** Extra classes for th and td (widths, sticky first column). */

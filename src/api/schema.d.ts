@@ -1679,6 +1679,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/{id}/watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open the panel player for a channel
+         * @description Lets the signed in user play the channel through `GET /streams/{id}/watch/index.m3u8`. One channel at a time per user:
+         *     opening another one ends the first. No line and no connection slot are used, and it ends a minute after the player stops asking.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`. Errors: `409 stream_disabled`, `409 stream_direct`,
+         *     `409 stream_not_running`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:read`.
+         */
+        post: operations["watchStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/streams/{id}/watch/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Playlist or segment for the panel player
+         * @description The HLS of the channel, through the panel. `index.m3u8` lists the segments with relative names. Every request needs the login
+         *     of the user who opened it, and the address of the server is never shown.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`. Errors: `409 watch_ended`, `503 stream_unavailable`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["watchStreamFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/source-accounts": {
         parameters: {
             query?: never;
@@ -18725,6 +18776,64 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    watchStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The player may start. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    watchStreamFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.apple.mpegurl": string;
+                    "video/mp2t": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     listSourceAccounts: {
         parameters: {
             query?: {
@@ -20197,6 +20306,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["EpgProgramme"][];
+                        /** @description Time zone of the panel, to show the times in. */
+                        timezone: string;
                     };
                 };
             };

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PoweredBy from '@/components/brand/PoweredBy.vue'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationNormalized } from 'vue-router'
 import AppSidebar from '@/components/app/AppSidebar.vue'
@@ -11,12 +11,15 @@ import LiveStrip from '@/components/app/LiveStrip.vue'
 import MobileBottomNav from '@/components/app/MobileBottomNav.vue'
 import OnboardingTour from '@/components/app/OnboardingTour.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import { playerChannel } from '@/composables/usePlayer'
 import WatchersDialog from '@/components/ops/WatchersDialog.vue'
 import PageSkeleton from '@/components/common/skeletons/PageSkeleton.vue'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { liveStripOpen } from '@/composables/useLiveStrip'
 import { maybeStartTour } from '@/composables/useTour'
 import { useAuthStore } from '@/stores/auth'
+
+const ChannelPlayer = defineAsyncComponent(() => import('@/components/ops/ChannelPlayer.vue'))
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -82,4 +85,5 @@ onUnmounted(() => {
   </SidebarProvider>
   <ConfirmDialog />
   <WatchersDialog />
+  <ChannelPlayer v-if="playerChannel" :channel="playerChannel" />
 </template>

@@ -2,14 +2,17 @@
 import FingerprintDialog from '@/components/ops/FingerprintDialog.vue'
 import {
   ArrowLeftRight,
+  CalendarDays,
   CirclePlay,
   CircleStop,
   Clock,
   Copy,
   Cpu,
   EllipsisVertical,
+  Eye,
   FolderInput,
   Infinity as Always,
+  MonitorPlay,
   MoveUpRight,
   Pencil,
   Plus,
@@ -47,8 +50,11 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
+import { watchChannel } from '@/composables/usePlayer'
+import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
+import EpgDialog from './EpgDialog.vue'
 import { QK, bulkToast, duplicateMany, healthReason, healthStatus, useCategories, useListState, useNodes } from '../shared/lib'
 import PickDialog from '../shared/PickDialog.vue'
 import { useNodeStats } from '../shared/uptime'
@@ -92,10 +98,10 @@ const { statsOf, onAir } = ns
 /** The node whose numbers the row shows: the first one on air, else any. */
 const primary = (s: Stream) => statsOf(s.id).find(onAir) ?? statsOf(s.id)[0]
 
-/** Host only: never the path or user info, which can hold provider credentials. */
+/** Domain only: no port, and never the path or user info, which can hold provider credentials. */
 function safeHost(url?: string) {
   try {
-    return url ? new URL(url).host : ''
+    return url ? new URL(url).hostname : ''
   } catch {
     return ''
   }
@@ -189,7 +195,7 @@ const columns = computed<Column[]>(() => [
   { key: 'id', label: 'ID', sortable: true, mobile: false, class: 'w-16' },
   { key: 'name', label: t('content.fields.name'), sortable: true, mobile: 'title', hideable: false },
   { key: 'uptime', label: t('content.fields.status'), sortable: kind.value === 'live', mobile: 'badge', hideable: false, class: 'w-32 min-w-32 whitespace-nowrap' },
-  { key: 'clients', label: t('content.fields.viewers'), sortable: true, align: 'right', mobile: 'meta' },
+  { key: 'clients', label: t('content.fields.viewers'), icon: Eye, sortable: true, align: 'right', mobile: 'meta' },
   { key: 'nodes', label: t('content.streams.serversSource'), mobile: 'meta' },
   { key: 'signal', label: t('content.streams.signal'), mobile: 'meta', afterActions: true, class: 'whitespace-nowrap' },
 ])
@@ -290,6 +296,10 @@ async function stopOne(s: Stream) {
     return
   action.mutate({ s, op: 'stop' })
 }
+
+const auth = useAuthStore()
+const epgOf = ref<Stream | null>(null)
+const epgOpen = ref(false)
 
 const dupItem = ref<Stream | null>(null)
 const dupOpen = ref(false)
@@ -399,6 +409,18 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
             <span v-if="categoryName(row.category_id)" class="block truncate text-xs text-muted-foreground">{{ categoryName(row.category_id) }}</span>
           </span>
         </RouterLink>
+        <Button
+          v-if="row.mode !== 'direct'"
+          variant="ghost"
+          size="icon-sm"
+          class="shrink-0 text-muted-foreground max-md:size-10"
+          :disabled="row.enabled === false"
+          :title="t('player.watch')"
+          :aria-label="t('player.watchName', { name: row.name })"
+          @click="watchChannel({ id: row.id, name: row.name })"
+        >
+          <MonitorPlay />
+        </Button>
       </div>
     </template>
     <template #cell-id="{ row }"><span class="text-muted-foreground tabular">{{ row.id }}</span></template>
@@ -490,6 +512,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         <DropdownMenuContent align="end">
           <DropdownMenuItem as-child><RouterLink :to="`${base}/${row.id}`"><Pencil /> {{ t('content.actions.edit') }}</RouterLink></DropdownMenuItem>
           <DropdownMenuItem v-if="standbyOf(row).length" @select="askSwitch(row)"><ArrowLeftRight /> {{ t('content.hotStandby.switch') }}</DropdownMenuItem>
+          <DropdownMenuItem v-if="kind === 'live' && auth.can('epg:read')" class="whitespace-nowrap" @select="epgOf = row; epgOpen = true"><CalendarDays /> {{ t('player.epg.action') }}</DropdownMenuItem>
           <DropdownMenuItem @select="openDup(row)"><Copy /> {{ t('content.actions.duplicate') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="kind === 'live'" @select="fp = { contentId: row.id, name: row.name }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="row.enabled !== false" @select="bulk.mutate({ ids: [row.id], action: 'disable' })"><PowerOff /> {{ t('content.actions.disable') }}</DropdownMenuItem>
@@ -501,6 +524,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
     </template>
   </DataTable>
   <span class="sr-only" aria-live="polite">{{ announce }}</span>
+  <EpgDialog v-model:open="epgOpen" :stream="epgOf" />
   <DuplicateDialog v-model:open="dupOpen" kind="stream" :item="dupItem" />
 
   <PickDialog

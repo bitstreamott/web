@@ -187,7 +187,7 @@
       "signal": "Signal",
       "noStats": "No data from the servers yet",
       "sourceInUse": "Source in use",
-      "sourceOf": "{n} of {total}",
+      "sourceOf": "{n}/{total}",
       "sourceCount": "{count} source | {count} sources",
       "fallback": "Fallback",
       "always": "Always on",

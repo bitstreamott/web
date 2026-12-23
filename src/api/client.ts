@@ -239,6 +239,12 @@ export function refreshSession(): Promise<TokenResponse | null> {
   return refreshing
 }
 
+/** Headers for a request made outside api() (the video player), with a token that is still good. */
+export async function authHeaders(): Promise<Record<string, string>> {
+  if (import.meta.env.VITE_DEMO !== 'true' && !liveToken(30)) await refreshSession()
+  return { 'X-Requested-With': 'XMLHttpRequest', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) }
+}
+
 export async function api<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
   // Demo build only: fake data, no network. The condition is static, so other builds drop it.
   if (import.meta.env.VITE_DEMO === 'true') return (await import('@/demo')).demoApi<T>(path, opts)

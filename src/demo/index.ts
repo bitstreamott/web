@@ -141,6 +141,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (m) return o.diagnosis(Number(m[1]))
   m = /^\/dashboard\/client-health\/(\d+)$/.exec(path)
   if (m) return o.clientDiagnosis(Number(m[1]))
+  if (/^\/epg\/channels\/\d+\/programmes$/.test(path)) return c.programmes()
   m = /^\/nodes\/(\d+)\/streams$/.exec(path)
   if (m) return page(c.nodeStreams(Number(m[1])), q)
   m = /^\/series\/(\d+)\/seasons$/.exec(path)

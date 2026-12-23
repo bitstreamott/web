@@ -1,0 +1,33 @@
+{
+  "player": {
+    "title": "Player: {name}",
+    "watch": "Watch",
+    "watchName": "Watch {name}",
+    "loading": "Loading the channel",
+    "reload": "Reload",
+    "retry": "Try again",
+    "close": "Close player",
+    "errors": {
+      "watch_ended": "Another channel was opened with your user, in this or another tab.",
+      "stream_disabled": "This channel is disabled.",
+      "stream_direct": "Clients get this channel straight from its source. The server has no picture to show.",
+      "stream_not_running": "No online server is running this channel. Start the channel and try again.",
+      "stream_unavailable": "The channel has no picture right now.",
+      "codec": "This browser cannot play the video format of this channel.",
+      "unsupported": "This browser cannot play live video.",
+      "network_error": "No connection to the panel.",
+      "other": "The channel could not be opened."
+    },
+    "epg": {
+      "action": "View EPG",
+      "title": "EPG: {name}",
+      "zone": "Times in the panel time zone: {tz}.",
+      "today": "Today, {day}",
+      "time": "{start} to {end}",
+      "now": "Now",
+      "empty": "The guide has no programmes from now on.",
+      "none": "This channel has no EPG channel chosen.",
+      "choose": "Open EPG"
+    }
+  }
+}

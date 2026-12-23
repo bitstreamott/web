@@ -20,6 +20,7 @@ import type {
   EpgChannel,
   EpgMapping,
   EpgMappingRow,
+  EpgProgramme,
   EpgSource,
   EpgSourceCreate,
   Episode,
@@ -104,6 +105,8 @@ export const bouquetsApi = {
 export const streamsApi = {
   ...crud<Stream, StreamCreate, StreamUpdate>('/streams'),
   radios: list<Stream>('/radios'),
+  /** Lets this user play the channel in the panel player; ends the one opened before. */
+  watch: (id: number) => api<void>(`/streams/${id}/watch`, { method: 'POST' }),
   createRadio: (body: StreamCreate) => api<Stream>('/radios', { body }),
   bulk: (ids: number[], action: StreamBulkAction, params?: Record<string, unknown>) =>
     api<BulkResult>('/streams/bulk', { body: { ids, action, params } }),
@@ -199,6 +202,9 @@ export const epgApi = {
   refresh: (id: number) => api<Job>(`/epg/sources/${id}/refresh`, { method: 'POST' }),
   channels: list<EpgChannel>('/epg/channels'),
   mapping: list<EpgMappingRow>('/epg/mapping'),
+  /** From now on, as far as the guide goes (14 days at most). */
+  programmes: (id: number) =>
+    api<{ data: EpgProgramme[]; timezone: string }>(`/epg/channels/${id}/programmes`, { query: { to: new Date(Date.now() + 13 * 86_400_000).toISOString() } }),
   setMapping: (mappings: EpgMapping[]) => api<BulkResult>('/epg/mapping', { method: 'PUT', body: { mappings } }),
   auto: (body: { stream_ids?: number[]; min_score?: number; apply?: boolean; source_id?: number }) =>
     api<{ data: EpgMappingRow[]; applied: number }>('/epg/mapping/auto', { body }),

@@ -187,7 +187,7 @@
       "signal": "Sinal",
       "noStats": "Os servidores ainda não mandaram dados",
       "sourceInUse": "Fonte em uso",
-      "sourceOf": "{n} de {total}",
+      "sourceOf": "{n}/{total}",
       "sourceCount": "{count} fonte | {count} fontes",
       "fallback": "Reserva",
       "always": "Sempre no ar",
