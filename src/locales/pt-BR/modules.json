@@ -10,7 +10,7 @@
     "subtitle": "Adicione recursos ao painel. Um plugin pode mudar playlists, bloquear reproduções e criar páginas.",
     "install": "Instalar plugin",
     "empty": "Nenhum plugin ainda",
-    "emptyBody": "Instale um plugin a partir de um arquivo .zip em que você confia.",
+    "emptyBody": "Escolha um na loja.",
     "loadFailed": "O plugin {id} não carregou. O resto do painel funciona.",
     "viewFailed": "Esta parte de um plugin parou de funcionar.",
     "fieldsTitle": "Dos plugins",
@@ -18,8 +18,6 @@
     "widgetsLabel": "Cartões de plugins",
     "by": "por {author}",
     "version": "Versão {version}",
-    "signedBy": "Assinado por {name}",
-    "unsigned": "Sem assinatura",
     "enabled": "Ligado",
     "enable": "Ligar {name}",
     "settings": "Configurações",
@@ -46,29 +44,18 @@
     "reason": {
       "crashed": "Foi desligado porque travava sem parar.",
       "timeouts": "Foi desligado porque respondia devagar demais.",
-      "errors": "Foi desligado porque falhava sem parar."
+      "errors": "Foi desligado porque falhava sem parar.",
+      "file_install_off": "Agora os plugins vêm só da loja. Instale de novo por lá.",
+      "no_grant": "A sua licença não tem este plugin.",
+      "grant_ended": "O prazo deste plugin acabou.",
+      "store_stale": "A loja não responde há 30 dias. O plugin volta quando ela responder.",
+      "license_revoked": "A licença deste painel foi cancelada."
     },
     "safeBanner": "O modo seguro está ligado. Nenhum plugin roda e nada do que eles adicionaram aparece.",
     "system": {
-      "title": "Sistema de plugins",
-      "hint": "Modo seguro, modo desenvolvedor e quem pode publicar plugins.",
       "safe": "Modo seguro",
       "safeHint": "Para todos os plugins de uma vez. Use se um plugin quebrar o painel.",
-      "safeEnv": "O modo seguro está forçado pela configuração BS_MODULES_SAFE_MODE do servidor. Remova lá para desligar.",
-      "dev": "Modo desenvolvedor",
-      "devHint": "Permite plugins sem assinatura.",
-      "devWarning": "Plugins sem assinatura podem vir de qualquer pessoa. Um plugin roda no seu servidor e dentro deste painel com o seu acesso. Ligue só para testar o seu próprio plugin.",
-      "keys": "Publicadores confiáveis",
-      "keysHint": "Plugins assinados com uma destas chaves podem ser instalados.",
-      "keyName": "Nome",
-      "keyValue": "Chave pública (base64)",
-      "addKey": "Adicionar publicador",
-      "removeKey": "Remover {name}",
-      "saveKeys": "Salvar publicadores",
-      "noKeys": "Nenhum publicador confiável ainda.",
-      "confirmTitle": "Confirme que é você",
-      "confirmBody": "Isto muda quais plugins podem ser instalados. Digite sua senha de novo.",
-      "confirm": "Confirmar"
+      "safeEnv": "O modo seguro está forçado pela configuração BS_MODULES_SAFE_MODE do servidor. Remova lá para desligar."
     },
     "reauth": {
       "password": "Sua senha",
@@ -80,7 +67,6 @@
       "upgradeFrom": "Você tem a versão {version}. As configurações e os dados ficam.",
       "intro": "Leia o que este plugin pede. Ele roda no seu servidor e dentro deste painel.",
       "signed": "Assinado por {name}. Os arquivos batem com a assinatura.",
-      "unsigned": "Este plugin não tem assinatura. Ninguém sabe quem fez ou se foi alterado. Instale só se foi você que fez.",
       "can": "O que ele pode fazer",
       "readWrite": "Lê e altera dados",
       "noPerms": "Ele não usa os seus dados.",
@@ -149,22 +135,19 @@
       "stream_failover": "Um canal passa para uma fonte reserva"
     },
     "problem": {
-      "unsigned": "Não tem assinatura. Ligue o modo desenvolvedor para instalar mesmo assim.",
-      "untrusted_key": "Foi assinado por um publicador em que você ainda não confia. Adicione a chave dele em Publicadores confiáveis.",
-      "bad_signature": "A assinatura não bate. O arquivo pode ter sido alterado.",
       "incompatible": "Não funciona com esta versão do Bitstream.",
       "downgrade": "Uma versão mais nova já está instalada.",
       "already_installed": "Esta versão já está instalada.",
       "no_backend_for_platform": "Não tem programa para o sistema deste servidor."
     },
     "warning": {
-      "unsigned_developer_mode": "Só pode ser instalado porque o modo desenvolvedor está ligado.",
       "client_routes": "Cria endereços públicos que qualquer um pode abrir.",
       "fail_closed": "Se parar de funcionar, alguns pedidos serão recusados."
     },
     "error": {
-      "invalid_package": "Este arquivo não é um pacote de plugin válido.",
-      "package_refused": "Este plugin não pode ser instalado. Veja os motivos acima."
+      "package_refused": "Este plugin não pode ser instalado. Nada foi alterado.",
+      "plugin_not_granted": "A sua licença não tem este plugin.",
+      "store_unreachable": "A loja não respondeu. Tente de novo daqui a pouco."
     },
     "form": {
       "title": "Configurações de {name}",
@@ -197,6 +180,38 @@
       "body": "Ele para agora e os arquivos e configurações são removidos.",
       "keep": "Manter os dados para uma nova instalação usar de novo",
       "confirm": "Desinstalar"
+    },
+    "openStore": "Abrir a loja",
+    "tab": {
+      "store": "Loja",
+      "installed": "Instalados"
+    },
+    "store": {
+      "free": "Grátis",
+      "perMonth": "{price} por mês",
+      "update": "Atualização disponível",
+      "installed": "Instalado",
+      "refresh": "Conferir meus plugins de novo",
+      "empty": "A loja está vazia",
+      "emptyBody": "Não há plugins por enquanto.",
+      "noLicense": "A loja precisa de uma chave de licença",
+      "noLicenseBody": "Digite a sua chave na página Licença. A chave grátis também serve.",
+      "openLicense": "Abrir Licença",
+      "unreachable": "A loja não respondeu",
+      "unreachableBody": "Os plugins instalados continuam funcionando. Confira a internet deste servidor e tente de novo.",
+      "photos": "Fotos",
+      "photo": "Foto {n} de {name}",
+      "youHave": "Você tem a versão {version}",
+      "endsAt": "Seu até {date}",
+      "incompatible": "Este plugin precisa de outra versão do painel.",
+      "changes": "O que mudou",
+      "pending": "Você pediu este plugin. A resposta aparece aqui.",
+      "refused": "O seu último pedido foi recusado. Você pode pedir de novo.",
+      "note": "Mensagem (opcional)",
+      "request": "Pedir este plugin",
+      "requested": "Pedido enviado.",
+      "ending": "{name} termina em {date}.",
+      "ended": "{name} terminou em {date}. Ele continua funcionando por 7 dias depois disso."
     }
   }
 }

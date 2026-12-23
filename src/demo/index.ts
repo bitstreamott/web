@@ -73,6 +73,9 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/stats/summary': o.statsSummary,
     '/processes': () => ({ generated_at: new Date().toISOString(), machines: o.processMachines() }),
     '/settings': () => o.settings,
+    '/store': o.store,
+    '/modules': () => ({ data: [], safe_mode: false }),
+    '/modules/config': () => ({ safe_mode: false, safe_mode_env: false }),
     '/sync/sources': () => {
       const ago = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
       const job = (id: number, created: number, removed: number) => ({ id, kind: 'sync', status: 'done', dry_run: false, params: {}, progress: {},

@@ -7,6 +7,7 @@ import type {
   ChannelOutage,
   ChannelStability, ClientDiagnosis, ClientHealth, StuckClient,
   ClusterStats,
+  Store,
   Connection,
   HistorySession,
   HostProcess,
@@ -678,4 +679,22 @@ export const settings: Settings = {
   history: { retention_months: 6, aggregate_retention_months: 24 },
   backups: { schedule: 'daily', keep: 7, include_history: false },
   monitoring: { metrics_enabled: false, metrics_allowed_ips: [], metrics_token_set: false },
+}
+
+/** Plugin store: one free plugin and one paid, near its end date. */
+export const store = (): Store => {
+  const at = new Date(Date.now() - 20 * 86_400_000).toISOString()
+  const base = { icon: null, photos: [], bitstream: '*', request: null, compatible: true }
+  return {
+    state: 'ok',
+    currency: 'USD',
+    plugins: [
+      { ...base, id: 'hello', category: 'tools', version: '1.0.0', price_type: 'free', price_cents: 0, permissions: ['streams:read'], installed_version: null, update: false,
+        texts: { en: { name: 'Hello', short: 'Example plugin with every feature a plugin can use.', description: 'Adds a prefix to channel names and a message at sign in.' } },
+        versions: [{ version: '1.0.0', notes: { en: 'First version.' }, at, bytes: 3_100_000 }], grant: { ok: false, reason: 'no_grant', paid: false, ends_at: null } },
+      { ...base, id: 'sync', category: 'content', version: '1.2.0', price_type: 'monthly', price_cents: 2500, permissions: ['streams:write', 'vod:write'], installed_version: '1.1.0', update: true,
+        texts: { en: { name: 'Synchronizer', short: 'Keeps channels, movies and series equal to a source panel.', description: 'Reads another panel you own and copies what changed.\nRuns on a schedule.' } },
+        versions: [{ version: '1.2.0', notes: { en: 'Faster first run.' }, at, bytes: 5_200_000 }], grant: { ok: true, reason: '', paid: true, ends_at: new Date(Date.now() + 5 * 86_400_000).toISOString() } },
+    ],
+  }
 }

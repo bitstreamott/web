@@ -5333,24 +5333,36 @@ export interface paths {
          */
         get: operations["listModules"];
         put?: never;
-        /**
-         * Install or upgrade a module
-         * @description Installs a module package (zip). A higher version of an installed module upgrades it and keeps its settings and data. The same or a lower version is `409 already_installed` / `409 downgrade`.
-         *
-         *     The package must be signed by a trusted publisher key, unless developer mode is on. Needs the password again, plus a 2FA code when 2FA is on.
-         *
-         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
-         *
-         *     Roles: `admin`. API key scopes: `modules:write`.
-         */
-        post: operations["installModule"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/modules/inspect": {
+    "/store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the plugin store
+         * @description Plugins of the Bitstream store with their price, what this panel has installed and what its license may use. This server asks the store; the browser never does. Without a license key, or when the store does not answer, `state` says so and the list is empty.
+         *
+         *     Roles: `admin`. API key scopes: `modules:read`.
+         */
+        get: operations["listStore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/refresh": {
         parameters: {
             query?: never;
             header?: never;
@@ -5360,12 +5372,102 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Check a module package before installing
-         * @description Validates the package (manifest, file hashes, signature, Bitstream version) and returns what it asks for, without installing anything. Problems that block the install are in `problems`.
+         * Check the license's plugins again
+         * @description Asks the store which plugins this license may use now, then stops or starts installed plugins to match.
          *
          *     Roles: `admin`. API key scopes: `modules:write`.
          */
-        post: operations["inspectModule"];
+        post: operations["refreshStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a store photo
+         * @description Photo or icon of a plugin (PNG, JPEG or WebP), fetched by this server.
+         *
+         *     Roles: `admin`. API key scopes: `modules:read`.
+         */
+        get: operations["getStorePhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/plugins/{id}/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a plugin before installing
+         * @description Downloads the current version, checks its signature and returns what it asks for, without installing it. Problems that block the install are in `problems`. `403 plugin_not_granted` when the license does not have it.
+         *
+         *     Roles: `admin`. API key scopes: `modules:write`.
+         */
+        post: operations["inspectStorePlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/plugins/{id}/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install or update a plugin
+         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). Needs the password again, plus a 2FA code when 2FA is on.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `modules:write`.
+         */
+        post: operations["installStorePlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/store/plugins/{id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a plugin
+         * @description Sends a request for a plugin this license does not have. The store team answers it. `409 plugin_already_granted` when the license has it.
+         *
+         *     Roles: `admin`. API key scopes: `modules:write`.
+         */
+        post: operations["requestStorePlugin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5386,7 +5488,7 @@ export interface paths {
         get: operations["getModulesConfig"];
         /**
          * Change module system settings
-         * @description Turning developer mode on or changing trusted keys needs the password again (and a 2FA code when 2FA is on). Turning safe mode on stops every module at once.
+         * @description Turning safe mode on stops every module at once.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -15270,7 +15372,7 @@ export interface components {
              * @enum {string}
              */
             state: "running" | "starting" | "stopped" | "crashed" | "disabled" | "safe_mode";
-            /** @description Empty, or why it was turned off automatically (`crashed`, `timeouts`, `errors`). */
+            /** @description Empty, or why it was turned off automatically (`crashed`, `timeouts`, `errors`), or because it may not run: `file_install_off` (it was installed from a file, install it from the store), `no_grant`, `grant_ended`, `store_stale`, `license_revoked`. */
             disabled_reason: string;
             last_error: string;
             settings: {
@@ -15284,24 +15386,73 @@ export interface components {
         ModuleReview: components["schemas"]["ModuleManifestInfo"] & {
             /** @description Set when this would upgrade an installed module. */
             installed_version: string | null;
-            /** @description Codes that block the install (unsigned, untrusted_key, bad_signature, incompatible, downgrade, already_installed, no_backend_for_platform). */
+            /** @description Codes that block the install (incompatible, downgrade, already_installed, no_backend_for_platform). */
             problems: string[];
-            /** @description Codes worth a look (unsigned_developer_mode, client_routes, fail_closed). */
+            /** @description Codes worth a look (client_routes, fail_closed). */
             warnings: string[];
         };
-        ModuleTrustedKey: {
-            name: string;
-            /** @description Base64 ed25519 public key (32 bytes). */
-            key: string;
+        /** @description Whether this panel's license may use the plugin now. */
+        StoreVerdict: {
+            ok: boolean;
+            /**
+             * @description Empty when ok. grant_ended is 7 days after `ends_at`. store_stale is 30 days without an answer from the store (paid plugins only).
+             * @enum {string}
+             */
+            reason: "" | "no_grant" | "grant_ended" | "store_stale" | "license_revoked";
+            paid: boolean;
+            /** Format: date-time */
+            ends_at: string | null;
+        };
+        StorePlugin: {
+            id: string;
+            category: string;
+            /** @description Texts by language (en, pt-BR, es). `en` is always there. */
+            texts: {
+                [key: string]: {
+                    name: string;
+                    short: string;
+                    description: string;
+                };
+            };
+            /** @enum {string} */
+            price_type: "free" | "once" | "monthly";
+            price_cents: number;
+            /** @description Photo id for `/store/photos/{id}`. */
+            icon: number | null;
+            photos: number[];
+            version: string;
+            /** @description Panel versions this plugin works with. */
+            bitstream: string;
+            permissions: string[];
+            versions: {
+                version: string;
+                notes: {
+                    [key: string]: string;
+                };
+                /** Format: date-time */
+                at: string;
+                bytes: number;
+            }[];
+            /** @description State of this license's last request (pending, granted, refused). */
+            request: string | null;
+            installed_version: string | null;
+            /** @description The store has a higher version than the installed one. */
+            update: boolean;
+            /** @description Works with this panel's version. */
+            compatible: boolean;
+            grant: components["schemas"]["StoreVerdict"];
+        };
+        Store: {
+            /** @enum {string} */
+            state: "ok" | "no_license" | "unreachable";
+            currency: string;
+            plugins: components["schemas"]["StorePlugin"][];
         };
         ModulesConfig: {
             /** @description Panel switch. */
             safe_mode: boolean;
             /** @description BS_MODULES_SAFE_MODE=1 is set; the panel switch cannot turn it off. */
             safe_mode_env: boolean;
-            /** @description Allows unsigned packages. */
-            developer_mode: boolean;
-            trusted_keys: components["schemas"]["ModuleTrustedKey"][];
         };
         ModuleUI: {
             id: string;
@@ -24958,18 +25109,151 @@ export interface operations {
             403: components["responses"]["Forbidden"];
         };
     };
-    installModule: {
+    listStore: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        requestBody?: never;
+        responses: {
+            /** @description Store. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    refreshStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            /** @description The store could not be reached (`store_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStorePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            /** @description The store could not be reached (`store_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    inspectStorePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleReview"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            /** @description The store sent a package that cannot be used (`package_refused`). Nothing was installed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The store could not be reached (`store_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    installStorePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
         requestBody: {
             content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
+                "application/json": {
+                    /** @description The version the person reviewed. */
+                    version: string;
                     password: string;
                     /** @description TOTP or recovery code, when 2FA is on. */
                     code?: string;
@@ -24991,38 +25275,67 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
-        };
-    };
-    inspectModule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Review. */
-            200: {
+            /** @description The store sent a package that cannot be used (`package_refused`). Nothing was installed. */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModuleReview"];
+                    "application/json": components["schemas"]["Error"];
                 };
+            };
+            /** @description The store could not be reached (`store_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    requestStorePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            /** @description The store could not be reached (`store_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     getModulesConfig: {
@@ -25058,10 +25371,6 @@ export interface operations {
             content: {
                 "application/json": {
                     safe_mode?: boolean;
-                    developer_mode?: boolean;
-                    trusted_keys?: components["schemas"]["ModuleTrustedKey"][];
-                    password?: string;
-                    code?: string;
                 };
             };
         };
@@ -25078,7 +25387,6 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            429: components["responses"]["TooManyRequests"];
         };
     };
     listModuleUI: {

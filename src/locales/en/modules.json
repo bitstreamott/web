@@ -10,7 +10,7 @@
     "subtitle": "Add features to the panel. A plugin can change playlists, block plays and add pages.",
     "install": "Install plugin",
     "empty": "No plugins yet",
-    "emptyBody": "Install a plugin from a .zip file you trust.",
+    "emptyBody": "Pick one in the store.",
     "loadFailed": "The plugin {id} could not load. The rest of the panel works.",
     "viewFailed": "This part of a plugin stopped working.",
     "fieldsTitle": "From plugins",
@@ -18,8 +18,6 @@
     "widgetsLabel": "Plugin cards",
     "by": "by {author}",
     "version": "Version {version}",
-    "signedBy": "Signed by {name}",
-    "unsigned": "Not signed",
     "enabled": "On",
     "enable": "Turn on {name}",
     "settings": "Settings",
@@ -46,29 +44,18 @@
     "reason": {
       "crashed": "It was turned off because it kept crashing.",
       "timeouts": "It was turned off because it kept answering too slowly.",
-      "errors": "It was turned off because it kept failing."
+      "errors": "It was turned off because it kept failing.",
+      "file_install_off": "Plugins come only from the store now. Install it again from there.",
+      "no_grant": "Your license does not have this plugin.",
+      "grant_ended": "The time you had for this plugin ended.",
+      "store_stale": "The store has not answered for 30 days. The plugin comes back when it answers.",
+      "license_revoked": "This panel's license was revoked."
     },
     "safeBanner": "Safe mode is on. No plugin runs and nothing they added is shown.",
     "system": {
-      "title": "Plugin system",
-      "hint": "Safe mode, developer mode and who can publish plugins.",
       "safe": "Safe mode",
       "safeHint": "Stops every plugin at once. Use it if a plugin breaks the panel.",
-      "safeEnv": "Safe mode is forced on by the server setting BS_MODULES_SAFE_MODE. Remove it there to turn it off.",
-      "dev": "Developer mode",
-      "devHint": "Allows plugins that are not signed.",
-      "devWarning": "Unsigned plugins can come from anyone. A plugin runs on your server and inside this panel with your access. Only turn this on to test your own plugin.",
-      "keys": "Trusted publishers",
-      "keysHint": "Plugins signed with one of these keys can be installed.",
-      "keyName": "Name",
-      "keyValue": "Public key (base64)",
-      "addKey": "Add publisher",
-      "removeKey": "Remove {name}",
-      "saveKeys": "Save publishers",
-      "noKeys": "No trusted publishers yet.",
-      "confirmTitle": "Confirm it is you",
-      "confirmBody": "This changes which plugins can be installed. Enter your password again.",
-      "confirm": "Confirm"
+      "safeEnv": "Safe mode is forced on by the server setting BS_MODULES_SAFE_MODE. Remove it there to turn it off."
     },
     "reauth": {
       "password": "Your password",
@@ -80,7 +67,6 @@
       "upgradeFrom": "You have version {version}. Its settings and data stay.",
       "intro": "Read what this plugin asks for. It runs on your server and inside this panel.",
       "signed": "Signed by {name}. The files match the signature.",
-      "unsigned": "This plugin is not signed. Nobody can tell who made it or if it was changed. Install it only if you made it yourself.",
       "can": "What it can do",
       "readWrite": "Reads and changes data",
       "noPerms": "It does not use your data.",
@@ -149,22 +135,19 @@
       "stream_failover": "A channel switches to a backup source"
     },
     "problem": {
-      "unsigned": "It is not signed. Turn on developer mode to install it anyway.",
-      "untrusted_key": "It is signed by a publisher you do not trust yet. Add its key under Trusted publishers.",
-      "bad_signature": "The signature does not match. The file may have been changed.",
       "incompatible": "It does not support this Bitstream version.",
       "downgrade": "A newer version is already installed.",
       "already_installed": "This version is already installed.",
       "no_backend_for_platform": "It has no program for this server's system."
     },
     "warning": {
-      "unsigned_developer_mode": "Installed only because developer mode is on.",
       "client_routes": "It adds public addresses anyone can open.",
       "fail_closed": "If it stops working, some requests will be refused."
     },
     "error": {
-      "invalid_package": "This file is not a valid plugin package.",
-      "package_refused": "This plugin cannot be installed. See the reasons above."
+      "package_refused": "This plugin cannot be installed. Nothing was changed.",
+      "plugin_not_granted": "Your license does not have this plugin.",
+      "store_unreachable": "The store did not answer. Try again in a moment."
     },
     "form": {
       "title": "{name} settings",
@@ -197,6 +180,38 @@
       "body": "It stops now and its files and settings are removed.",
       "keep": "Keep its data so a new install can use it again",
       "confirm": "Uninstall"
+    },
+    "openStore": "Open the store",
+    "tab": {
+      "store": "Store",
+      "installed": "Installed"
+    },
+    "store": {
+      "free": "Free",
+      "perMonth": "{price} per month",
+      "update": "Update available",
+      "installed": "Installed",
+      "refresh": "Check my plugins again",
+      "empty": "The store is empty",
+      "emptyBody": "There is no plugin for now.",
+      "noLicense": "The store needs a license key",
+      "noLicenseBody": "Enter your key in the License page. The free key works too.",
+      "openLicense": "Open License",
+      "unreachable": "The store did not answer",
+      "unreachableBody": "Installed plugins keep working. Check the internet connection of this server and try again.",
+      "photos": "Photos",
+      "photo": "Photo {n} of {name}",
+      "youHave": "You have version {version}",
+      "endsAt": "Yours until {date}",
+      "incompatible": "This plugin needs another version of the panel.",
+      "changes": "What changed",
+      "pending": "You asked for this plugin. The answer shows up here.",
+      "refused": "Your last request was refused. You can ask again.",
+      "note": "Message (optional)",
+      "request": "Ask for this plugin",
+      "requested": "Request sent.",
+      "ending": "{name} ends on {date}.",
+      "ended": "{name} ended on {date}. It keeps working for 7 days after that."
     }
   }
 }
