@@ -5,6 +5,7 @@
   "stability": {
     "title": "Saúde dos canais",
     "subtitle": "Quais canais ao vivo falham, desde quando e o que têm em comum.",
+    "tabs": { "channels": "Canais", "clients": "Clientes travando" },
     "open": "Ver detalhes",
     "dead": "Canais mortos",
     "unstable": "Canais instáveis",

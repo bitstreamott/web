@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
 import AiExplain from '@/pages/content/shared/AiExplain.vue'
 import ChannelDrawer from './ChannelDrawer.vue'
+import HealthTabs from './HealthTabs.vue'
 import OutageDrawer from './OutageDrawer.vue'
 import { DOT, GROUPS, type Group, useReason } from './shared'
 
@@ -130,6 +131,7 @@ const select = 'h-10 rounded-lg border border-input bg-card px-2 text-sm text-fo
       </Button>
     </template>
   </PageHeader>
+  <HealthTabs />
 
   <QueryError v-if="q.isError.value && !s" :error="q.error.value" @retry="q.refetch()" />
   <div v-else class="grid grid-cols-12 gap-4">

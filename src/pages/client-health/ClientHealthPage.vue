@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
 import AiExplain from '@/pages/content/shared/AiExplain.vue'
+import HealthTabs from '@/pages/channel-health/HealthTabs.vue'
 import ClientDrawer from './ClientDrawer.vue'
 
 /** Clients that keep reopening live channels: who, on what app, and what they share. State is in the URL. */
@@ -79,7 +80,7 @@ const watched = (n: number) => (n < 60 ? `${n} s` : fmt.duration(n))
 </script>
 
 <template>
-  <PageHeader :title="t('stuck.title')" :description="t('stuck.subtitle')">
+  <PageHeader :title="t('stability.title')" :description="t('stuck.subtitle')">
     <template #actions>
       <div class="inline-flex rounded-lg border bg-card p-0.5" role="group" :aria-label="t('stability.period')">
         <button
@@ -109,6 +110,7 @@ const watched = (n: number) => (n < 60 ? `${n} s` : fmt.duration(n))
       </Button>
     </template>
   </PageHeader>
+  <HealthTabs />
 
   <QueryError v-if="q.isError.value && !s" :error="q.error.value" @retry="q.refetch()" />
   <div v-else class="grid grid-cols-12 gap-4">

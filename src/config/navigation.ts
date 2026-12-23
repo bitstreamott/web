@@ -88,7 +88,7 @@ export const adminNav: NavGroup[] = [
       { name: 'dashboard', path: '/', icon: LayoutDashboard },
       { name: 'alerts', path: '/alerts', icon: BellRing, permission: 'stats:read' },
       { name: 'channelHealth', path: '/channel-health', icon: HeartPulse, permission: 'stats:read' },
-      { name: 'clientHealth', path: '/client-health', icon: MonitorX, permission: 'stats:read' },
+      { name: 'clientHealth', path: '/client-health', icon: MonitorX, permission: 'stats:read', menuHidden: true, menuParent: '/channel-health' },
       { name: 'tickets', path: '/tickets', icon: LifeBuoy, permission: 'tickets:read' },
     ],
   },

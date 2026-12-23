@@ -5,6 +5,7 @@
   "stability": {
     "title": "Channel health",
     "subtitle": "Which live channels fail, since when, and what they have in common.",
+    "tabs": { "channels": "Channels", "clients": "Freezing clients" },
     "open": "See details",
     "dead": "Dead channels",
     "unstable": "Unstable channels",
