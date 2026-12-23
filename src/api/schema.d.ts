@@ -11822,6 +11822,8 @@ export interface components {
             stall_ms: number;
             /** @description Jumps to the newest keyframe because the viewer was too far behind. */
             skips: number;
+            /** @description Empty packets sent to keep the connection alive. Absent when the session did not have it on (setting keepalive). */
+            keep?: number;
         };
         OpenSession: {
             /** Format: date-time */
@@ -13347,6 +13349,11 @@ export interface components {
              * @default false
              */
             restreamer_bypass_proxy: boolean;
+            /**
+             * @description When an app keeps reopening a live channel in TS, send it an empty packet after each 3 seconds the channel is silent, so the app does not close the connection. It is taken away from an app that stops playing or does not improve. Restreamer lines and lines with 10 connections or more are left out. Default false.
+             * @default false
+             */
+            keepalive: boolean;
             /**
              * @description Lines with live_format default: when an app keeps reopening a live channel in TS, try HLS once and keep it if it plays. Restreamer lines and lines with 10 connections or more are left out. Default false.
              * @default false

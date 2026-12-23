@@ -141,6 +141,7 @@ const streaming = computed<SettingsField[]>(() => [
   { key: 'vod_max_mbps', kind: 'number' },
   { key: 'vod_burst_mb', kind: 'number' },
   { key: 'restreamer_bypass_proxy', kind: 'switch' },
+  { key: 'keepalive', kind: 'switch' },
   { key: 'auto_hls', kind: 'switch' },
 ])
 const clientApi = computed<SettingsField[]>(() => [

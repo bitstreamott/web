@@ -1485,6 +1485,8 @@
           "vod_speed_limitHint": "After the start, each movie or episode is sent at most at the speed below, so downloads do not take all the bandwidth. Restreamer clients and direct source items have no limit.",
           "restreamer_bypass_proxy": "Restreamers skip the proxy",
           "restreamer_bypass_proxyHint": "Off by default: restreamers go through the proxy like everyone else. Turn it on to let restreamer clients play straight from servers that only take viewers through a proxy. Those servers are then no longer hidden from your restreamers.",
+          "keepalive": "Keep the connection during channel pauses",
+          "keepaliveHint": "Off by default. For apps that reopen the channel many times in TS. When the channel sends no video for 3 seconds, the server sends an empty packet, which apps ignore, so the connection does not close. If the app stops opening or does not improve, this is turned off for that app only. Resellers' restream lines and clients with 10 screens or more are left out.",
           "auto_hls": "Try HLS on clients that freeze",
           "auto_hlsHint": "Off by default. When an app reopens the channel many times in TS, the next time it gets HLS. If it plays, it stays on HLS. If not, it goes back to TS. For clients whose format follows the panel. Resale lines are left out.",
           "default_headers": "Headers for sources",

@@ -1485,6 +1485,8 @@
           "vod_speed_limitHint": "Depois do começo, cada filme ou episódio é enviado no máximo na velocidade abaixo, para downloads não tomarem toda a banda. Clientes restreamer e itens com fonte direta não têm limite.",
           "restreamer_bypass_proxy": "Restreamers pulam o proxy",
           "restreamer_bypass_proxyHint": "Desligado por padrão: restreamers passam pelo proxy como todo mundo. Ligue para deixar as linhas de restreamer assistirem direto dos servidores que só aceitam clientes por proxy. Esses servidores deixam de ficar escondidos dos seus restreamers.",
+          "keepalive": "Manter a conexão nas pausas do canal",
+          "keepaliveHint": "Desligado por padrão. Para aplicativos que reabrem o canal muitas vezes em TS. Quando o canal fica 3 segundos sem enviar vídeo, o servidor manda um pacote vazio, que os aplicativos ignoram, para a conexão não fechar. Se o aplicativo parar de abrir ou não melhorar, isso é desligado só para ele. Revendas e clientes com 10 telas ou mais ficam de fora.",
           "auto_hls": "Testar HLS em quem trava",
           "auto_hlsHint": "Desligado por padrão. Quando um aplicativo reabre o canal muitas vezes em TS, a próxima abertura vai em HLS. Se tocar, continua em HLS. Se não tocar, volta para TS. Vale para clientes com o formato no padrão do painel. Revendas ficam de fora.",
           "default_headers": "Headers das fontes",

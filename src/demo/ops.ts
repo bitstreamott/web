@@ -650,6 +650,7 @@ export const settings: Settings = {
     vod_burst_mb: 30,
     restreamer_bypass_proxy: false,
     auto_hls: false,
+    keepalive: false,
   },
   client_api: {
     ip_check: 'prefix',
