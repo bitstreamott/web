@@ -199,7 +199,7 @@ export function navFor(role: Role | null, can: (p: string) => boolean): NavGroup
   const modulePages: NavGroup[] = role === 'admin' && can('modules:read') && moduleSlot('page').length
     ? [{ id: 'modules', items: moduleSlot('page').map((e) => ({ name: e.key, path: e.path!, icon: e.def.icon ?? Puzzle })) }]
     : []
-  const groups = role === 'reseller' ? resellerNav : [...adminNav, ...modulePages]
+  const groups = role === 'reseller' ? resellerNav : adminNav.flatMap((g) => (g.id === 'servers' ? [...modulePages, g] : [g]))
   return groups
     .map((g) => ({ ...g, items: g.items.filter((i) => !i.permission || can(i.permission)) }))
     .filter((g) => g.items.length > 0)
