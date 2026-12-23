@@ -29,6 +29,8 @@ const review = useQuery({
   queryFn: () => storeApi.inspect(props.plugin!),
   enabled: computed(() => props.plugin !== null),
   gcTime: 0,
+  staleTime: Infinity, // each check downloads the package
+  refetchOnWindowFocus: false,
   retry: false,
   meta: { silent: true },
 })
@@ -57,7 +59,7 @@ const install = useMutation({
       version: r.value!.version,
       password: password.value,
       code: needsCode.value ? code.value.trim() : '',
-      enable: enableNow.value,
+      enable: enableNow.value && !r.value!.installed_version, // an update keeps the plugin on or off
     }),
   meta: { silent: true },
   onMutate: () => (errors.password = errors.code = errors.form = ''),
