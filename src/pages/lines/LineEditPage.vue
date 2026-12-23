@@ -115,6 +115,13 @@ const setState = useMutation({
     toast.success(t(`ops.lines.toast.${action}`, { name: l.username ?? '' }), back ? { action: { label: t('ops.lines.undo'), onClick: () => setState.mutate(back) } } : undefined)
   },
 })
+const retryLive = useMutation({
+  mutationFn: () => linesApi.update(id.value, { live_format: line.data.value?.live_format }),
+  onSuccess: (l) => {
+    refresh(l)
+    toast.success(t('ops.lines.live.retried'))
+  },
+})
 const killAll = useMutation({
   mutationFn: () => linesApi.kill(id.value),
   onSuccess: (r) => {
@@ -244,6 +251,22 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
       </template>
 
       <template #aside>
+        <Card v-if="line.data.value?.live_players?.length">
+          <CardHeader>
+            <CardTitle>{{ t('ops.lines.live.players') }}</CardTitle>
+            <CardDescription>{{ t('ops.lines.live.playersHint') }}</CardDescription>
+          </CardHeader>
+          <CardContent class="flex flex-col gap-3">
+            <ul class="flex flex-col divide-y">
+              <li v-for="p in line.data.value.live_players" :key="p.user_agent" class="py-2.5 text-sm">
+                <p class="font-medium">{{ t(p.state === 'hls' ? 'ops.lines.live.onHls' : p.state === 'ts' ? 'ops.lines.live.onTs' : 'ops.lines.live.trying') }}</p>
+                <p class="break-words text-xs text-muted-foreground">{{ p.user_agent }}</p>
+                <p class="text-xs text-muted-foreground">{{ t('ops.lines.live.since', { when: fmt.dateTime(p.since) }) }}</p>
+              </li>
+            </ul>
+            <Button type="button" variant="outline" size="sm" class="self-start" :disabled="retryLive.isPending.value" @click="retryLive.mutate()">{{ t('ops.lines.live.retry') }}</Button>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>{{ t('ops.lines.watchingNow') }}</CardTitle>

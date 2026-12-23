@@ -45,6 +45,7 @@ const line = (id: number, username: string, expMs: number, trial = false, online
   exp_date: iso(expMs),
   is_restreamer: false,
   enabled: true,
+  live_format: 'default' as const,
 })
 
 export function demoDashboard(): Dashboard {

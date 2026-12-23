@@ -2,6 +2,7 @@
 // 1. pt-BR and es have exactly the keys en has.
 // 2. Every static key used in src (t('a.b'), $t('a.b')) exists in en.
 // 3. No em dashes in user-facing text (copy rule).
+// 4. A bare @ starts a linked message in vue-i18n and breaks the page.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -15,6 +16,7 @@ const load = (l) => {
     for (const [k, v] of flatten(JSON.parse(readFileSync(join(dir, f), 'utf8')))) {
       if (merged.has(k)) errors.push(`${l}/${f}: duplicate key ${k}`)
       merged.set(k, v)
+      if (v.replaceAll("{'@'}", '').includes('@')) errors.push(`${l}/${f}: write @ as {'@'} in ${k}`)
     }
   }
   return merged

@@ -54,6 +54,12 @@ function toggle<T>(list: T[] | undefined, item: T, on: boolean): T[] {
         { value: 'reject', label: t('ops.lines.policyReject') },
       ]"
     />
+    <FormSelect
+      name="live_format"
+      :label="t('ops.lines.live.format')"
+      :description="t('ops.lines.live.hint')"
+      :options="(['default', 'auto', 'hls', 'app'] as const).map((v) => ({ value: v, label: t(`ops.lines.live.${v}`) }))"
+    />
 
     <fieldset class="sm:col-span-2">
       <legend class="mb-2 text-sm font-medium">{{ t('ops.lines.outputs') }}</legend>

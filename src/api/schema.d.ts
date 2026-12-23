@@ -10090,6 +10090,23 @@ export interface components {
             is_restreamer: boolean;
             /** @description Leave adult categories (is_adult) out of this line's lists, playlists and EPG, and refuse to play them. */
             hide_adult?: boolean;
+            /**
+             * @description How the line gets live channels when the app asks for TS. default: the streaming setting auto_hls decides. auto: an app that keeps reopening a channel in TS is tried in HLS, and stays there when it plays. hls: always HLS. app: what the app asks for. Lines without the m3u8 output always get what they ask for. Sending it, also with the same value, forgets what was found out about the apps (live_players).
+             * @default default
+             * @enum {string}
+             */
+            live_format: "default" | "auto" | "hls" | "app";
+            /** @description What the automatic live format found out about each app or TV. Only in answers with one line, not in lists. */
+            readonly live_players?: {
+                user_agent: string;
+                /**
+                 * @description trying: HLS is being tried. hls: it plays, the app gets HLS. ts: HLS did not work, the app gets TS.
+                 * @enum {string}
+                 */
+                state: "trying" | "hls" | "ts";
+                /** Format: date-time */
+                since: string;
+            }[];
             /** @default true */
             enabled: boolean;
             /**
@@ -10193,6 +10210,12 @@ export interface components {
             is_restreamer: boolean;
             /** @description Leave adult categories (is_adult) out of this line's lists, playlists and EPG, and refuse to play them. */
             hide_adult?: boolean;
+            /**
+             * @description How the line gets live channels when the app asks for TS. default: the streaming setting auto_hls decides. auto: an app that keeps reopening a channel in TS is tried in HLS, and stays there when it plays. hls: always HLS. app: what the app asks for. Lines without the m3u8 output always get what they ask for. Sending it, also with the same value, forgets what was found out about the apps (live_players).
+             * @default default
+             * @enum {string}
+             */
+            live_format: "default" | "auto" | "hls" | "app";
             /** @default true */
             enabled: boolean;
             /**
@@ -10314,6 +10337,12 @@ export interface components {
             is_restreamer: boolean;
             /** @description Leave adult categories (is_adult) out of this line's lists, playlists and EPG, and refuse to play them. */
             hide_adult?: boolean;
+            /**
+             * @description How the line gets live channels when the app asks for TS. default: the streaming setting auto_hls decides. auto: an app that keeps reopening a channel in TS is tried in HLS, and stays there when it plays. hls: always HLS. app: what the app asks for. Lines without the m3u8 output always get what they ask for. Sending it, also with the same value, forgets what was found out about the apps (live_players).
+             * @default default
+             * @enum {string}
+             */
+            live_format: "default" | "auto" | "hls" | "app";
             /** @default true */
             enabled: boolean;
             /**
@@ -13318,6 +13347,11 @@ export interface components {
              * @default false
              */
             restreamer_bypass_proxy: boolean;
+            /**
+             * @description Lines with live_format default: when an app keeps reopening a live channel in TS, try HLS once and keep it if it plays. Restreamer lines and lines with 10 connections or more are left out. Default false.
+             * @default false
+             */
+            auto_hls: boolean;
         };
         SetupRequest: {
             admin: {

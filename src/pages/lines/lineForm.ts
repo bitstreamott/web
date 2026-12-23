@@ -26,6 +26,7 @@ export const lineSchema = z.object({
   package_id: z.string().optional(),
   is_restreamer: z.boolean().optional(),
   hide_adult: z.boolean().optional(),
+  live_format: z.enum(['default', 'auto', 'hls', 'app']).optional(),
   enabled: z.boolean().optional(),
 })
 export type LineFormValues = z.input<typeof lineSchema>
@@ -57,6 +58,7 @@ export function toFormValues(l: Line): LineFormValues {
     package_id: l.package_id ? String(l.package_id) : 'none',
     is_restreamer: l.is_restreamer,
     hide_adult: l.hide_adult ?? false,
+    live_format: l.live_format ?? 'default',
     enabled: l.enabled,
   }
 }
@@ -75,6 +77,7 @@ export function advancedPayload(v: LineFormValues, dirty: (name: keyof LineFormV
   if (dirty('client_name')) out.client_name = v.client_name ?? ''
   if (dirty('client_phone')) out.client_phone = v.client_phone ?? ''
   if (dirty('client_telegram')) out.client_telegram = v.client_telegram ?? ''
+  if (dirty('live_format')) out.live_format = v.live_format
   if (dirty('hide_adult')) out.hide_adult = Boolean(v.hide_adult)
   if (admin) {
     if (dirty('notes')) out.notes = v.notes ?? ''

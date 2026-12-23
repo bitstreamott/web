@@ -459,6 +459,13 @@ export const lines: Line[] = Array.from({ length: 60 }, (_, i) => {
     max_connections: pkg.max_connections ?? 1,
     connection_policy: 'kick_oldest',
     is_restreamer: i === 17,
+    live_format: i === 1 ? 'auto' : 'default',
+    ...(i === 1 && {
+      live_players: [
+        { user_agent: 'com.example.player/115 (Linux; Android 12; Smart TV Pro)', state: 'hls', since: iso(-2 * HOUR) },
+        { user_agent: 'ExamplePlayer/1.1 (Linux; Android 9; TV Box)', state: 'ts', since: iso(-1 * DAY) },
+      ],
+    }),
     exp_date: iso(expMs),
     active_connections: 0,
     last_ip: kind === 'active' ? `203.0.113.${20 + (i % 200)}` : null,
@@ -642,6 +649,7 @@ export const settings: Settings = {
     vod_max_mbps: 10,
     vod_burst_mb: 30,
     restreamer_bypass_proxy: false,
+    auto_hls: false,
   },
   client_api: {
     ip_check: 'prefix',
