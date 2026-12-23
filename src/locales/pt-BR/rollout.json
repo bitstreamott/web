@@ -1,0 +1,42 @@
+{
+  "rollout": {
+    "readyTitle": "Nova versão pronta",
+    "readyHint": "A nova versão já roda neste servidor e está esperando. Ao começar, os novos clientes vão para ela. Quem está assistindo continua na versão atual, sem queda.",
+    "versions": "De {from} para {to}",
+    "offline": "A nova versão ainda não se conectou ao painel.",
+    "end": "Quando mudar os últimos clientes",
+    "wait": "Quando eles saírem",
+    "waitHint": "A versão atual fica ligada até o último cliente trocar de canal ou parar. Uma TV que nunca é desligada pode segurar por dias.",
+    "at": "Em um horário",
+    "atHint": "Quem ainda estiver na versão antiga nesse horário é mudado. O aplicativo reconecta.",
+    "clock": "Fuso do painel: {tz}. Lá são {time} agora.",
+    "time": "Horário",
+    "start": "Começar atualização",
+    "starting": "Conferindo e começando",
+    "discard": "Descartar",
+    "discardTitle": "Descartar a nova versão?",
+    "discardBody": "A nova versão é desligada. Ninguém está assistindo nela.",
+    "title": "Atualizando sem derrubar clientes",
+    "progress": "{n} de {total} clientes na nova versão",
+    "old": "Ainda na versão antiga: {viewers}. Canais que ela ainda roda: {channels}.",
+    "finishAt": "Quem restar muda em {when} ({tz}).",
+    "finishNone": "A atualização termina quando o último cliente sair da versão antiga.",
+    "change": "Mudar horário",
+    "save": "Salvar",
+    "now": "Mudar todos agora",
+    "nowTitle": "Mudar todos agora?",
+    "nowBody": "{n} clientes ainda estão na versão antiga. A imagem para por alguns segundos e o aplicativo reconecta.",
+    "revert": "Voltar para a versão anterior",
+    "revertTitle": "Voltar para a versão anterior?",
+    "revertBody": "Os novos clientes voltam a ir para {from}. A nova versão esvazia do mesmo jeito, sem derrubar ninguém.",
+    "failed": "Não foi possível desligar a versão antiga. O painel tenta de novo a cada poucos segundos.",
+    "badge": "Atualizando",
+    "badgeReady": "Nova versão pronta"
+  },
+  "errors": {
+    "no_update": "Este servidor não tem atualização nesse estado. Recarregue a página.",
+    "update_offline": "Essa versão não está rodando no servidor.",
+    "update_port_closed": "Os clientes não alcançam a porta da nova versão. Libere a porta no firewall e tente de novo.",
+    "update_in_progress": "Este servidor já está sendo atualizado."
+  }
+}

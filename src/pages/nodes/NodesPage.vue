@@ -187,6 +187,9 @@ const setBalance = useMutation({
     </template>
     <template #cell-agent_version="{ row }">
       <span class="font-mono text-xs text-muted-foreground">{{ row.agent_version || '-' }}</span>
+      <RouterLink v-if="row.update" :to="`/nodes/${row.id}`" class="ml-2 text-xs font-medium text-primary underline-offset-4 hover:underline">
+        {{ t(row.update.state === 'ready' ? 'rollout.badgeReady' : 'rollout.badge') }}
+      </RouterLink>
     </template>
     <template #cell-last_seen_at="{ row }">
       <time v-if="row.last_seen_at" :datetime="row.last_seen_at" :title="fmt.dateTime(row.last_seen_at)" class="text-muted-foreground">{{ fmt.relative(row.last_seen_at) }}</time>

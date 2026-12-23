@@ -1,0 +1,42 @@
+{
+  "rollout": {
+    "readyTitle": "Nueva versión lista",
+    "readyHint": "La nueva versión ya corre en este servidor y espera. Al empezar, los nuevos clientes van a ella. Quien está viendo sigue en la versión actual, sin cortes.",
+    "versions": "De {from} a {to}",
+    "offline": "La nueva versión todavía no se conectó al panel.",
+    "end": "Cuándo mover a los últimos clientes",
+    "wait": "Cuando salgan",
+    "waitHint": "La versión actual sigue encendida hasta que el último cliente cambie de canal o pare. Un televisor que nunca se apaga puede retenerla días.",
+    "at": "A una hora",
+    "atHint": "Quien siga en la versión antigua a esa hora se mueve. La aplicación se reconecta.",
+    "clock": "Zona horaria del panel: {tz}. Allí son las {time}.",
+    "time": "Hora",
+    "start": "Empezar actualización",
+    "starting": "Comprobando y empezando",
+    "discard": "Descartar",
+    "discardTitle": "¿Descartar la nueva versión?",
+    "discardBody": "La nueva versión se apaga. Nadie está viendo en ella.",
+    "title": "Actualizando sin cortar clientes",
+    "progress": "{n} de {total} clientes en la nueva versión",
+    "old": "Aún en la versión antigua: {viewers}. Canales que todavía corre: {channels}.",
+    "finishAt": "Quien quede se mueve el {when} ({tz}).",
+    "finishNone": "La actualización termina cuando el último cliente salga de la versión antigua.",
+    "change": "Cambiar hora",
+    "save": "Guardar",
+    "now": "Mover a todos ahora",
+    "nowTitle": "¿Mover a todos ahora?",
+    "nowBody": "{n} clientes siguen en la versión antigua. La imagen se detiene unos segundos y la aplicación se reconecta.",
+    "revert": "Volver a la versión anterior",
+    "revertTitle": "¿Volver a la versión anterior?",
+    "revertBody": "Los nuevos clientes vuelven a ir a {from}. La nueva versión se vacía de la misma forma, sin cortar a nadie.",
+    "failed": "No se pudo apagar la versión antigua. El panel lo intenta de nuevo cada pocos segundos.",
+    "badge": "Actualizando",
+    "badgeReady": "Nueva versión lista"
+  },
+  "errors": {
+    "no_update": "Este servidor no tiene una actualización en ese estado. Recarga la página.",
+    "update_offline": "Esa versión no está corriendo en el servidor.",
+    "update_port_closed": "Los clientes no llegan al puerto de la nueva versión. Ábrelo en el firewall e inténtalo de nuevo.",
+    "update_in_progress": "Este servidor ya se está actualizando."
+  }
+}

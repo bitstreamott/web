@@ -249,6 +249,12 @@ export const opsNodesApi = {
   /** Runs the capacity test on the node again (about 20 s). */
   capacityTest: (id: number) => api<NodeCapacity>(`/nodes/${id}/capacity-test`, { method: 'POST' }),
   setPortSpeed: (id: number, port_mbps: number) => api<NodeCapacity>(`/nodes/${id}/port-speed`, { method: 'PUT', body: { port_mbps } }),
+  /** Gradual update of the server: two versions run while viewers move. */
+  rolloutStart: (id: number, finish_time: string | null) => api<Node>(`/nodes/${id}/update`, { method: 'POST', body: { finish_time } }),
+  rolloutSchedule: (id: number, finish_time: string | null) => api<Node>(`/nodes/${id}/update`, { method: 'PATCH', body: { finish_time } }),
+  rolloutDiscard: (id: number) => api<Node>(`/nodes/${id}/update`, { method: 'DELETE' }),
+  rolloutFinish: (id: number) => api<Node>(`/nodes/${id}/update/finish`, { method: 'POST' }),
+  rolloutRevert: (id: number) => api<Node>(`/nodes/${id}/update/revert`, { method: 'POST' }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),

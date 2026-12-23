@@ -28,6 +28,7 @@ import NodeAiExplain from './NodeAiExplain.vue'
 import NodeDomainsCard from './NodeDomainsCard.vue'
 import NodeCapacityCard from './NodeCapacityCard.vue'
 import NodeMachineCard from './NodeMachineCard.vue'
+import NodeUpdateCard from './NodeUpdateCard.vue'
 import { nodeStatus } from './nodeStatus'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
 
@@ -188,6 +189,8 @@ const linkSpeed = computed(() => (live.value.interfaces ?? []).reduce((a, i) => 
         <Button variant="destructive" class="h-10 md:h-8" @click="remove"><Trash2 /> {{ t('ops.nodes.remove') }}</Button>
       </template>
     </PageHeader>
+
+    <NodeUpdateCard v-if="n?.update" :node="n" :update="n.update" />
 
     <!-- Live tiles -->
     <section :aria-label="t('ops.nodes.live')" class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">

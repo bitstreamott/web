@@ -1,0 +1,42 @@
+{
+  "rollout": {
+    "readyTitle": "New version ready",
+    "readyHint": "The new version already runs on this server and waits. New viewers go to it when you start. Whoever is watching stays on the current version, without a cut.",
+    "versions": "From {from} to {to}",
+    "offline": "The new version is not connected to the panel yet.",
+    "end": "When to move the last viewers",
+    "wait": "When they leave",
+    "waitHint": "The current version stays on until the last viewer changes channel or stops. A TV that is never turned off can hold it for days.",
+    "at": "At a set time",
+    "atHint": "Whoever is still on the old version at this time is moved. Their player reconnects.",
+    "clock": "Panel time zone: {tz}. It is {time} there now.",
+    "time": "Time",
+    "start": "Start update",
+    "starting": "Checking and starting",
+    "discard": "Discard",
+    "discardTitle": "Discard the new version?",
+    "discardBody": "The new version stops. Nobody is watching on it.",
+    "title": "Updating without cutting viewers",
+    "progress": "{n} of {total} viewers on the new version",
+    "old": "Still on the old version: {viewers}. Channels it still runs: {channels}.",
+    "finishAt": "Whoever is left moves on {when} ({tz}).",
+    "finishNone": "The update ends when the last viewer leaves the old version.",
+    "change": "Change time",
+    "save": "Save",
+    "now": "Move everyone now",
+    "nowTitle": "Move everyone now?",
+    "nowBody": "{n} viewers are still on the old version. Their picture stops for a few seconds and the player reconnects.",
+    "revert": "Go back to the previous version",
+    "revertTitle": "Go back to the previous version?",
+    "revertBody": "New viewers go to {from} again. The new version empties in the same way, without cutting anyone.",
+    "failed": "The old version could not be stopped. The panel tries again every few seconds.",
+    "badge": "Updating",
+    "badgeReady": "New version ready"
+  },
+  "errors": {
+    "no_update": "This server has no update in that state. Reload the page.",
+    "update_offline": "That version is not running on the server.",
+    "update_port_closed": "Viewers cannot reach the port of the new version. Open it in the firewall and try again.",
+    "update_in_progress": "This server is already being updated."
+  }
+}

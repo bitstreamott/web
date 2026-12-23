@@ -85,6 +85,23 @@ export const nodes: Node[] = NODE_DEFS.map(([id, name, status, role, ip, cores])
           updated_at: iso(-5_000),
         }
       : null,
+    // One server in the middle of a gradual update, one with a new version waiting.
+    update: online && role === 'node' && id <= 2
+      ? {
+          state: id === 1 ? 'draining' : 'ready',
+          online: true,
+          from_version: '1.4.2',
+          to_version: '1.5.0',
+          viewers: clients,
+          viewers_new: id === 1 ? Math.round(clients * 0.7) : 0,
+          viewers_old: id === 1 ? clients - Math.round(clients * 0.7) : clients,
+          channels_old: id === 1 ? 6 : 0,
+          started_at: id === 1 ? iso(-2 * HOUR) : null,
+          finish_at: id === 1 ? iso(6 * HOUR) : null,
+          timezone: 'America/Sao_Paulo',
+          error: '',
+        }
+      : null,
     created_at: iso(-120 * DAY),
     updated_at: iso(-DAY),
   }

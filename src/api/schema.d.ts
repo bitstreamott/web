@@ -2814,6 +2814,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the gradual update of a server
+         * @description A new version of bs-node waits next to the running one (`update.state` is `ready`). From this call on, new viewers
+         *     go to the new version and whoever is watching stays on the old one, without a cut. A channel moves when nobody
+         *     watches it on the old version any more, and the provider never gets a second connection for it. With
+         *     `finish_time`, whoever is still on the old version at that time is moved then (their player reconnects).
+         *     `409 no_update`, `409 update_offline` or `409 update_port_closed` (viewers cannot reach the port of the new version).
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["startNodeUpdate"];
+        /**
+         * Discard a new version that is waiting
+         * @description Stops the waiting version. Only before the update starts (`update.state` is `ready`). `409 no_update`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        delete: operations["discardNodeUpdate"];
+        options?: never;
+        head?: never;
+        /**
+         * Change when a gradual update ends
+         * @description Sets or clears the time at which the last viewers are moved. `409 no_update`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        patch: operations["scheduleNodeUpdate"];
+        trace?: never;
+    };
+    "/nodes/{id}/update/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a gradual update now
+         * @description Moves whoever is still on the old version within seconds: their player reconnects. `409 no_update`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["finishNodeUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nodes/{id}/update/revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go back to the previous version
+         * @description New viewers go to the previous version again and the new one empties in the same gradual way. Nobody is cut.
+         *     `409 no_update` or `409 update_offline`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["revertNodeUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{id}/port-speed": {
         parameters: {
             query?: never;
@@ -11197,6 +11280,8 @@ export interface components {
             require_proxy: boolean;
             /** @description Proxy nodes that front this node. */
             readonly proxies?: number[];
+            /** @description The gradual update of this server. Null when no new version waits or runs next to the current one. */
+            readonly update?: components["schemas"]["NodeRollout"] | null;
             /** @example Rack 4, provider ticket 1234 */
             notes?: string;
             /** @description Machine inventory the node last reported (about once a minute). Null for nodes older than this field. */
@@ -13308,6 +13393,55 @@ export interface components {
              */
             ipv4?: string | null;
             ipv6?: string | null;
+        };
+        NodeRolloutSchedule: {
+            /**
+             * @description The next time the panel clock (`general.timezone`) shows this hour, the last viewers are moved. Null waits until everybody has left.
+             * @example 04:00
+             */
+            finish_time?: string | null;
+        };
+        /** @description Two versions of bs-node run on the server while viewers move from the old one to the new one. */
+        NodeRollout: {
+            /**
+             * @description `ready`: the new version waits for the start. `draining`: new viewers go to it and the old one empties.
+             * @enum {string}
+             */
+            state: "ready" | "draining";
+            /** @description The new version is connected to the panel. */
+            online: boolean;
+            /** @example v0.4.0 */
+            from_version: string;
+            /** @example v0.5.0 */
+            to_version: string;
+            /** @description Viewers when the update started. */
+            viewers: number;
+            /**
+             * Format: int64
+             * @description Viewers on the new version now.
+             */
+            viewers_new: number;
+            /**
+             * Format: int64
+             * @description Viewers still on the old version.
+             */
+            viewers_old: number;
+            /** @description Channels the old version still runs. */
+            channels_old: number;
+            /** Format: date-time */
+            started_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the last viewers are moved. Null waits until everybody has left.
+             */
+            finish_at: string | null;
+            /**
+             * @description The panel time zone, the clock `finish_time` follows.
+             * @example America/Sao_Paulo
+             */
+            timezone: string;
+            /** @description Why the old version could not be stopped. Empty when all is well. */
+            error: string;
         };
         /**
          * @description What one machine can serve, from a test run on it: CPU, memory, free disk, network card and a speed test
@@ -20681,6 +20815,151 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeCapacity"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    startNodeUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NodeRolloutSchedule"];
+            };
+        };
+        responses: {
+            /** @description The server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Node"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    discardNodeUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Node"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    scheduleNodeUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NodeRolloutSchedule"];
+            };
+        };
+        responses: {
+            /** @description The server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Node"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    finishNodeUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Node"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    revertNodeUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Node"];
                 };
             };
             401: components["responses"]["Unauthorized"];
