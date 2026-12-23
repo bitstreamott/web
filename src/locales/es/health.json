@@ -31,7 +31,6 @@
       "backups": "Copias de seguridad",
       "db_tls": "Cifrado de la base de datos",
       "redis_auth": "Contraseña de Redis",
-      "nodes_on_control": "Nodos fuera del panel",
       "shared_host": "Una máquina por node",
       "panel_edges": "Proxies del panel",
       "clock_sync": "Reloj de los nodos",
@@ -72,10 +71,6 @@
       "redis_auth": {
         "ok": "Redis es local o tiene contraseña.",
         "fail": "Redis está en la red sin contraseña."
-      },
-      "nodes_on_control": {
-        "ok": "Ningún nodo corre en la máquina del panel.",
-        "fail": "Corriendo en la máquina del panel: {names}. Los espectadores pueden descubrir su dirección. Lo ideal es correr los canales fuera del panel."
       },
       "shared_host": {
         "ok": "Cada node y proxy del panel tiene su máquina.",

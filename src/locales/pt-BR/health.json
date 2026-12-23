@@ -31,7 +31,6 @@
       "backups": "Backups",
       "db_tls": "Criptografia do banco",
       "redis_auth": "Senha do Redis",
-      "nodes_on_control": "Canais fora da máquina do painel",
       "shared_host": "Uma máquina por node",
       "panel_edges": "Proxies do painel",
       "clock_sync": "Relógio dos nodes",
@@ -72,10 +71,6 @@
       "redis_auth": {
         "ok": "O Redis é local ou tem senha.",
         "fail": "O Redis está na rede sem senha."
-      },
-      "nodes_on_control": {
-        "ok": "Nenhum node roda na máquina do painel.",
-        "fail": "Rodando na máquina do painel: {names}. Quem assiste consegue descobrir o endereço dela. O ideal é rodar os canais fora do painel."
       },
       "shared_host": {
         "ok": "Cada node e proxy do painel tem a sua máquina.",

@@ -31,7 +31,6 @@
       "backups": "Backups",
       "db_tls": "Database encryption",
       "redis_auth": "Redis password",
-      "nodes_on_control": "Nodes apart from the panel",
       "shared_host": "One machine per node",
       "panel_edges": "Panel proxies",
       "clock_sync": "Node clocks",
@@ -72,10 +71,6 @@
       "redis_auth": {
         "ok": "Redis is local or has a password.",
         "fail": "Redis is on the network without a password."
-      },
-      "nodes_on_control": {
-        "ok": "No node runs on the panel machine.",
-        "fail": "Running on the panel machine: {names}. Viewers can find its address. Run the channels on a machine apart from the panel."
       },
       "shared_host": {
         "ok": "Each node and panel proxy has its own machine.",
