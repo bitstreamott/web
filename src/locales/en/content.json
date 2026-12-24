@@ -863,6 +863,8 @@
       "unavailable": "source unavailable"
     },
     "dash": {
+      "protected": "Protected",
+      "protectedNote": "This channel will not work: the source is protected (DRM).",
       "quality": "Quality",
       "change": "Change ({n})",
       "found": "{n} qualities.",

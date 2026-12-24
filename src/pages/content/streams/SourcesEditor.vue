@@ -19,6 +19,7 @@ import { useAccountCreate, useSourceAccounts } from '../shared/lib'
 import ProbeView from '../shared/ProbeView.vue'
 import TipButton from '../shared/TipButton.vue'
 import DashChoices from './DashChoices.vue'
+import ProtectedDash from './ProtectedDash.vue'
 import ReorderList from '../shared/ReorderList.vue'
 import { NONE, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
 
@@ -132,6 +133,8 @@ async function testAll() {
   }
 }
 
+/** A protected DASH source is analysed like any other; the notice comes below its qualities. */
+const isProtected = (r?: ProbeResult) => r?.error_code === 'encrypted_source' && !!r.qualities?.length
 /** "OK · 1080p · H.264/AAC · 4.2 Mbps · 320 ms", or the error in one line. */
 const codec = (c?: string) => ({ h264: 'H.264', hevc: 'H.265', h265: 'H.265', aac: 'AAC', mp3: 'MP3', ac3: 'AC-3', eac3: 'E-AC-3', mp2: 'MP2' })[c ?? ''] ?? (c ?? '').toUpperCase()
 function summary(p: { result?: ProbeResult; error?: string }) {
@@ -155,6 +158,7 @@ function summary(p: { result?: ProbeResult; error?: string }) {
 function status(f: { key: string | number; value: SourceForm }) {
   const p = probes.get(f.key)
   if (p?.loading) return { tone: 'busy', text: t('content.sources.testingShort') }
+  if (isProtected(p?.result)) return { tone: 'idle', text: t('content.dash.protected') }
   if (p) return p.result?.ok ? { tone: 'ok', text: t('content.sources.ok') } : { tone: 'bad', text: t('content.sources.error') }
   if (props.activeSourceId != null && f.value.id === props.activeSourceId) return { tone: 'ok', text: t('content.sources.inUse') }
   if (f.value.last_status === 'error') return { tone: 'bad', text: t('content.sources.failing'), title: f.value.last_error }
@@ -227,7 +231,8 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
         <p v-if="err" :id="`src-${field.key}-err`" class="text-[13px] font-medium text-destructive">{{ errText(err) }}</p>
         </Field>
 
-        <template v-if="probes.get(field.key) && !probes.get(field.key)!.loading">
+        <ProtectedDash v-if="isProtected(probes.get(field.key)?.result)" :list="probes.get(field.key)!.result!.qualities!" />
+        <template v-else-if="probes.get(field.key) && !probes.get(field.key)!.loading">
           <button
             type="button"
             class="flex min-w-0 items-center gap-1 rounded text-left text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -240,7 +245,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
           <ProbeView v-if="expanded.has(field.key)" v-bind="probes.get(field.key)" />
         </template>
         <p v-else-if="field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
-        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
+        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1 && !isProtected(probes.get(field.key)?.result)" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
 
         <details class="group">
           <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">

@@ -863,6 +863,8 @@
       "unavailable": "fonte indisponível"
     },
     "dash": {
+      "protected": "Protegida",
+      "protectedNote": "Este canal não vai funcionar: a fonte é protegida (DRM).",
       "quality": "Qualidade",
       "change": "Trocar ({n})",
       "found": "{n} qualidades.",
