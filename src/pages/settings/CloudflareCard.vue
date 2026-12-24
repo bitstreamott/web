@@ -2,7 +2,7 @@
 import { CloudCog, RefreshCw } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 
@@ -64,18 +65,13 @@ const form = useForm({
   initialValues: { panel_record: '', panel_proxied: false, auto_sync: true },
   validationSchema: zodForm(z.object({ panel_record: z.string(), panel_proxied: z.boolean(), auto_sync: z.boolean() })),
 })
-watch(
-  () => status.data.value,
-  (s) =>
-    s &&
-    form.resetForm({
-      values: { panel_record: s.panel_record ?? '', panel_proxied: s.panel_proxied ?? false, auto_sync: s.auto_sync },
-    }),
-  { immediate: true },
-)
+const fill = (s: NonNullable<typeof status.data.value>) =>
+  form.resetForm({ values: { panel_record: s.panel_record ?? '', panel_proxied: s.panel_proxied ?? false, auto_sync: s.auto_sync } })
+useServerForm(() => status.data.value, () => form.meta.value.dirty, fill)
 const saveConfig = useMutation({
   mutationFn: settingsApi.updateCloudflare,
   onSuccess: (s) => {
+    fill(s)
     setStatus(s)
     toast.success(t('ops.common.saved'))
   },

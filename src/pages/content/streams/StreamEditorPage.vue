@@ -21,6 +21,7 @@ import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import AdultField from '../shared/AdultField.vue'
 import EditorSection from '../shared/EditorSection.vue'
@@ -97,15 +98,17 @@ function setTreeBaseline(nodes: TreeNode[]) {
   treeInitial.value = JSON.stringify(tree.value)
 }
 
-watch(
+useServerForm(
   () => item.data.value,
-  (s) => s && resetForm({ values: toForm(s as Stream & CreatedChannel) }),
-  { immediate: true },
+  () => dirty.value,
+  (s) => resetForm({ values: toForm(s as Stream & CreatedChannel) }),
+  () => id.value,
 )
-watch(
+useServerForm(
   () => treeQ.data.value,
-  (tr) => tr && setTreeBaseline(tr.nodes),
-  { immediate: true },
+  () => treeDirty.value,
+  (tr) => setTreeBaseline(tr.nodes),
+  () => id.value,
 )
 // Going from an edit page to "new" (same component) starts clean.
 watch(id, (v) => {

@@ -2,7 +2,6 @@
 import { ExternalLink, Info, KeyRound, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
@@ -16,6 +15,7 @@ import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { confirm } from '@/composables/useConfirm'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 
 /** TMDB key, language and automatic matching. The key is write only. */
@@ -60,7 +60,7 @@ const form = useForm({
 })
 const fill = (s: TmdbSettings) =>
   form.resetForm({ values: { api_key: '', language: s.language || FOLLOW, auto_match: s.auto_match, min_confidence: String(Math.round(s.min_confidence * 100)) } })
-watch(() => q.data.value, (s) => s && fill(s), { immediate: true })
+useServerForm(() => q.data.value, () => form.meta.value.dirty, fill)
 
 const save = useMutation({
   mutationFn: (body: TmdbSettingsUpdate) => tmdbApi.updateSettings(body),

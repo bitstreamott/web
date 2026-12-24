@@ -14,6 +14,7 @@ import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import AdultField from '../shared/AdultField.vue'
 import EditorSection from '../shared/EditorSection.vue'
@@ -49,7 +50,6 @@ const { values, meta, resetForm, handleSubmit, isSubmitting, setFieldValue } = u
   validationSchema: zodForm(movieSchema),
   initialValues: toMovieForm(),
 })
-watch(() => movie.data.value, (m) => m && resetForm({ values: toMovieForm(m) }), { immediate: true })
 watch(id, (v) => v == null && resetForm({ values: toMovieForm() }))
 
 /**
@@ -61,7 +61,15 @@ type Mode = 'direct' | 'relay' | 'download' | 'local'
 const MODES: Mode[] = ['relay', 'direct', 'download', 'local']
 const mode = ref<Mode>('relay')
 const modeOf = (f: MovieForm): Mode => (f.source_kind === 'local' ? 'local' : f.direct_source ? 'direct' : 'relay')
-watch(() => movie.data.value, (m) => m && (mode.value = modeOf(toMovieForm(m))), { immediate: true })
+useServerForm(
+  () => movie.data.value,
+  () => meta.value.dirty,
+  (m) => {
+    resetForm({ values: toMovieForm(m) })
+    mode.value = modeOf(toMovieForm(m))
+  },
+  () => id.value,
+)
 watch(id, (v) => v == null && (mode.value = 'relay'))
 function pickMode(m: Mode) {
   mode.value = m

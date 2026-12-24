@@ -2,7 +2,7 @@
 import { Ban, CircleCheck, CircleOff, Dices, Download, Ellipsis, MessageCircle, RotateCw, Trash2, Unplug } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -17,6 +17,7 @@ import FormInput from '@/components/form/FormInput.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useServerForm } from '@/composables/useServerForm'
 import EditorSection from '@/pages/content/shared/EditorSection.vue'
 import EditorShell from '@/pages/content/shared/EditorShell.vue'
 import { useEditorGuard } from '@/pages/content/shared/lib'
@@ -67,19 +68,13 @@ const packageOptions = computed(() => [
 const currentPackage = computed(() => packages.data.value?.find((p) => p.id === line.data.value?.package_id)?.name)
 
 const { handleSubmit, resetForm, setFieldValue, setErrors, isFieldDirty, meta } = useForm({ validationSchema: zodForm(lineSchema) })
-watch(
-  () => line.data.value,
-  (l) => {
-    if (!l) return
-    resetForm({ values: toFormValues(l) })
-  },
-  { immediate: true },
-)
+useServerForm(() => line.data.value, () => meta.value.dirty, (l) => resetForm({ values: toFormValues(l) }), () => id.value)
 
 const save = useMutation({
   mutationFn: (body: Parameters<typeof linesApi.update>[1]) => linesApi.update(id.value, body),
   meta: { silent: true },
   onSuccess: (l) => {
+    resetForm({ values: toFormValues(l) })
     qc.setQueryData(['lines', 'one', id.value], l)
     void qc.invalidateQueries({ queryKey: ['lines'] })
     toast.success(t('ops.lines.toast.saved', { name: l.username ?? '' }))

@@ -2,7 +2,7 @@
 import { ShieldCheck } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
@@ -14,6 +14,7 @@ import FormSelect from '@/components/form/FormSelect.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 
@@ -38,7 +39,7 @@ const fill = (s: AiSettings) =>
   form.resetForm({
     values: { enabled: s.enabled ?? false, provider: s.provider ?? 'anthropic', model: s.model ?? '', tools_model: s.tools_model ?? '', api_key: '', base_url: s.base_url ?? '' },
   })
-watch(() => q.data.value, (s) => s && fill(s), { immediate: true })
+useServerForm(() => q.data.value, () => form.meta.value.dirty, fill)
 
 const save = useMutation({
   mutationFn: settingsApi.updateAi,

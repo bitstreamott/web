@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 
 const { t } = useI18n()
@@ -36,20 +37,20 @@ const schema = z
 const form = useForm({ validationSchema: zodForm(schema), initialValues: { preset: 'off' as Preset, cron: '', keep: 7, include_history: false } })
 const preset = computed(() => form.values.preset)
 
-watch(
+useServerForm(
   () => q.data.value?.backups,
+  () => form.meta.value.dirty,
   (b) => {
-    if (!b) return
     const cron = b.schedule ?? ''
     form.resetForm({ values: { preset: presetOf(cron), cron, keep: b.keep ?? 7, include_history: b.include_history ?? false } })
   },
-  { immediate: true },
 )
 
 const save = useMutation({
   mutationFn: (v: z.output<typeof schema>) =>
     settingsApi.update('backups', { schedule: v.preset === 'custom' ? v.cron : PRESETS[v.preset], keep: v.keep, include_history: v.include_history }),
   onSuccess: () => {
+    form.resetForm({ values: { ...form.values } })
     toast.success(t('ops.backups.schedule.saved'))
     void qc.invalidateQueries({ queryKey: ['ops', 'settings'] })
   },

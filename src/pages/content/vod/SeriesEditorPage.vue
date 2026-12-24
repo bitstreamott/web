@@ -13,6 +13,7 @@ import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
+import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import AdultField from '../shared/AdultField.vue'
 import EditorSection from '../shared/EditorSection.vue'
@@ -41,7 +42,7 @@ const newCategory = useCategoryCreate('series')
 const categoryOptions = computed(() => [{ value: NONE, label: t('content.categories.none') }, ...(categories.data.value ?? []).map((c) => ({ value: String(c.id), label: c.name }))])
 
 const { values, meta, resetForm, handleSubmit, isSubmitting, setFieldValue } = useForm<SeriesForm>({ validationSchema: zodForm(seriesSchema), initialValues: toSeriesForm() })
-watch(() => series.data.value, (s) => s && resetForm({ values: toSeriesForm(s) }), { immediate: true })
+useServerForm(() => series.data.value, () => meta.value.dirty, (s) => resetForm({ values: toSeriesForm(s) }), () => id.value)
 watch(id, (v) => v == null && resetForm({ values: toSeriesForm() }))
 
 const save = handleSubmit(
