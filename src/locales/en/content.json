@@ -329,7 +329,7 @@
         "no_source": "This channel has no source to test yet.",
         "no_node_online": "No server is online to test this source. Add one in Servers.",
         "probe_failed": "The source did not answer or could not be read.",
-        "encrypted_source": "This source is encrypted (DRM). Encrypted sources are not supported."
+        "encrypted_source": "Encrypted source is not supported."
       },
       "goToServers": "Go to Servers",
       "details": "Technical details"

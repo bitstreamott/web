@@ -329,7 +329,7 @@
         "no_source": "Este canal ainda não tem fonte para testar.",
         "no_node_online": "Nenhum servidor está ligado para testar a fonte. Adicione um em Servidores.",
         "probe_failed": "A fonte não respondeu ou não pôde ser lida.",
-        "encrypted_source": "Esta fonte é criptografada (DRM). Fontes criptografadas não são suportadas."
+        "encrypted_source": "Fonte criptografada não é suportada."
       },
       "goToServers": "Ir para Servidores",
       "details": "Detalhes técnicos"
