@@ -78,6 +78,8 @@ export type DashOutput = NonNullable<Stream['dash_output']>
 const str = (v?: string | null) => (v ?? '').trim()
 
 export const NONE = 'none'
+/** Qualities of a DASH source, the highest first: the node plays that one without a choice. */
+export const byBitrate = (list: Quality[]) => [...list].sort((a, b) => (b.bitrate_kbps ?? 0) - (a.bitrate_kbps ?? 0))
 const UA = 'user-agent'
 
 export const SOURCE_URL = /^(https?|rtmps?|rtsp|udp|rtp|srt):\/\/\S+$/i

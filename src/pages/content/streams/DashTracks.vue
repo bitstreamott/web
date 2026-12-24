@@ -2,17 +2,38 @@
 import { useFormContext } from 'vee-validate'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { AudioTrack, StreamForm } from './form'
+import { useFormat } from '@/composables/useFormat'
+import DashSelect, { type TrackOption } from './DashSelect.vue'
+import { NONE, byBitrate, type AudioTrack, type Quality, type StreamForm } from './form'
 
-/** Audio of a DASH source: all of them, or one. The subtitles found are only listed: channels play without them. */
-const props = defineProps<{ audio: AudioTrack[]; subtitles: AudioTrack[]; index: number }>()
+/**
+ * Video and audio of a DASH source, side by side: a channel plays one of each. The
+ * subtitles found are only listed: channels play without them.
+ */
+const props = defineProps<{ video: Quality[]; audio: AudioTrack[]; subtitles: AudioTrack[]; index: number; radio?: boolean }>()
 const { t, locale } = useI18n()
+const fmt = useFormat()
 const form = useFormContext<StreamForm>()
 
-const variant = computed({
-  get: () => form.values.sources?.[props.index]?.audio_variant ?? '',
+// What plays without a choice shows as chosen: the highest quality and the first audio.
+const qualities = computed(() => byBitrate(props.video))
+const pickedVideo = computed({
+  get: () => (qualities.value.find((q) => q.id === form.values.sources?.[props.index]?.variant) ?? qualities.value[0])?.id ?? '',
+  set: (v: string) => form.setFieldValue(`sources.${props.index}.variant` as never, v as never),
+})
+const pickedAudio = computed({
+  get: () => {
+    const id = form.values.sources?.[props.index]?.audio_variant
+    return id === NONE && !props.radio ? NONE : (props.audio.find((a) => a.id === id) ?? props.audio[0])?.id ?? ''
+  },
   set: (v: string) => form.setFieldValue(`sources.${props.index}.audio_variant` as never, v as never),
 })
+const detail = (codec?: string, kbps?: number) => [codec, kbps ? fmt.bitrate(kbps * 1000) : ''].filter(Boolean).join(', ')
+
+const videoOptions = computed<TrackOption[]>(() =>
+  qualities.value.map((q) => ({ id: q.id, label: q.height ? `${q.height}p` : t('content.dash.track', { id: q.id }), detail: detail(q.codec, q.bitrate_kbps) })),
+)
+
 function language(code?: string) {
   if (!code || code === 'und') return ''
   try {
@@ -22,36 +43,19 @@ function language(code?: string) {
     return code // not a language code the browser knows
   }
 }
-const base = (a: AudioTrack) => a.label || language(a.language) || t('content.dash.track', { id: a.id })
-/** Two tracks with the same name get the bitrate too, or the id. */
-function label(a: AudioTrack) {
-  const same = props.audio.filter((x) => base(x) === base(a))
-  if (same.length < 2) return base(a)
-  const rates = new Set(same.map((x) => x.bitrate_kbps))
-  return `${base(a)} (${a.bitrate_kbps && rates.size === same.length ? `${a.bitrate_kbps} kb/s` : a.id})`
-}
-const subs = computed(() => [...new Set(props.subtitles.map(base))].join(', '))
+const name = (a: AudioTrack) => a.label || language(a.language) || t('content.dash.track', { id: a.id })
+const audioOptions = computed<TrackOption[]>(() => [
+  ...props.audio.map((a) => ({ id: a.id, label: name(a), detail: detail(a.codec, a.bitrate_kbps) })),
+  ...(props.radio ? [] : [{ id: NONE, label: t('content.dash.audioOff') }]),
+])
+const subtitleOptions = computed<TrackOption[]>(() => [
+  { id: '', label: t('content.dash.subtitleOff') },
+  ...props.subtitles.map((s) => ({ id: s.id, label: name(s), disabled: true })),
+])
 </script>
 
 <template>
-  <div v-if="audio.length > 1 || subtitles.length" class="space-y-2 rounded-lg border px-3 py-2.5 text-[13px]">
-    <div v-if="audio.length > 1" class="flex flex-wrap items-center gap-1.5">
-      <span :id="`dash-audio-${index}`" class="mr-1 text-muted-foreground">{{ t('content.dash.audio') }}</span>
-      <div role="radiogroup" :aria-labelledby="`dash-audio-${index}`" class="flex flex-wrap gap-1.5">
-        <label
-          v-for="a in [null, ...audio]"
-          :key="a?.id ?? ''"
-          :title="a?.codec"
-          :class="[
-            'relative flex min-h-10 cursor-pointer items-center rounded-md border px-2.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-8',
-            variant === (a?.id ?? '') ? 'border-primary bg-primary/10 font-medium' : 'hover:bg-muted/50',
-          ]"
-        >
-          <input v-model="variant" type="radio" :name="`dash-audio-${index}`" :value="a?.id ?? ''" class="sr-only" />
-          {{ a ? label(a) : t('content.dash.audioAll') }}
-        </label>
-      </div>
-    </div>
-    <p v-if="subtitles.length" class="text-muted-foreground">{{ t('content.dash.subtitles', { list: subs }) }}</p>
-  </div>
+  <DashSelect v-if="video.length && !radio" v-model="pickedVideo" :label="t('content.dash.video')" :options="videoOptions" />
+  <DashSelect v-if="audio.length" v-model="pickedAudio" :label="t('content.dash.audio')" :options="audioOptions" />
+  <DashSelect v-if="subtitles.length" model-value="" :label="t('content.dash.subtitle')" :options="subtitleOptions" :title="t('content.dash.subtitleHint')" />
 </template>

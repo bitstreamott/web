@@ -22,14 +22,14 @@ import ModuleSourceFields from '@/modules/ModuleSourceFields.vue'
 import DashChoices from './DashChoices.vue'
 import DashTracks from './DashTracks.vue'
 import ReorderList from '../shared/ReorderList.vue'
-import { NONE, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
+import { NONE, byBitrate, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
 
 /**
  * Ordered sources of a stream, bound to the parent form ("sources"). The first is the primary,
  * the others are fallbacks in order. Each row is one line: URL, status, test, remove.
  * Test runs ffprobe on a node, saved or not; "Test all" runs every source, a few at a time.
  */
-const props = defineProps<{ streamId?: number; activeSourceId?: number | null; error?: string }>()
+const props = defineProps<{ streamId?: number; activeSourceId?: number | null; error?: string; radio?: boolean }>()
 const emit = defineEmits<{ probed: [ProbeResult] }>()
 const { t, te } = useI18n()
 const fmt = useFormat()
@@ -104,10 +104,11 @@ async function run(key: string | number, i: number) {
     if (result.ok || isProtected(result)) {
       const list = result.qualities ?? []
       form.setFieldValue(`sources.${i}.qualities` as never, list as never)
-      if (s.variant && !list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, '' as never)
+      // One of each is always chosen: the highest quality and the first audio until someone picks another.
+      if (!list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, (byBitrate(list)[0]?.id ?? '') as never)
       const audio = result.audio_tracks ?? []
       form.setFieldValue(`sources.${i}.audio_tracks` as never, audio as never)
-      if (s.audio_variant && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, '' as never)
+      if (s.audio_variant !== NONE && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, (audio[0]?.id ?? '') as never)
     }
     emit('probed', result)
   } catch (e) {
@@ -264,8 +265,10 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
           <ProbeView v-if="expanded.has(field.key)" v-bind="probes.get(field.key)" />
         </template>
         <p v-else-if="!probes.has(field.key) && field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
-        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
-        <DashTracks :audio="field.value.audio_tracks ?? []" :subtitles="probes.get(field.key)?.result?.subtitle_tracks ?? []" :index="i" />
+        <div v-if="field.value.qualities?.length || field.value.audio_tracks?.length" class="flex flex-wrap items-end gap-2">
+          <DashTracks :video="field.value.qualities ?? []" :audio="field.value.audio_tracks ?? []" :subtitles="probes.get(field.key)?.result?.subtitle_tracks ?? []" :index="i" :radio="radio" />
+          <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1 && !radio" :list="field.value.qualities" :index="i" :stream-id="streamId" />
+        </div>
         <p v-if="isProtected(probes.get(field.key)?.result)" class="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-[13px]" role="status">
           <Lock class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{{ t('content.dash.protectedNote') }}
         </p>

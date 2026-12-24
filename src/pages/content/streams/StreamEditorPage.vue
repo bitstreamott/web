@@ -386,7 +386,7 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
       <CreatedItemsEditor :error="itemsError" />
     </EditorSection>
     <EditorSection v-else id="sources" :title="t('content.editor.sources')" :description="t('content.sources.hint')">
-      <SourcesEditor ref="sourcesEditor" :stream-id="id ?? undefined" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
+      <SourcesEditor ref="sourcesEditor" :radio="kind === 'radio'" :stream-id="id ?? undefined" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
       <ModuleFormFields ref="modFields" form="stream" :entity-id="id ?? undefined" bare />
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-1 text-sm font-medium">{{ t('content.healthChecks.title') }}</legend>
