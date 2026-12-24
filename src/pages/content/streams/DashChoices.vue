@@ -44,13 +44,24 @@ watch(choice, (c) => {
   else if (form.values.dash_output === 'all_qualities') form.setFieldValue('dash_output', 'off')
 })
 
-// This channel keeps the best quality (no variant = best); the others become sub channels.
+// This channel keeps its own quality (no variant = best); the others can become sub channels.
+const kept = computed(() => qualities.value.find((q) => q.id === variant.value) ?? qualities.value[0])
+const others = computed(() => qualities.value.filter((q) => q.id !== kept.value?.id))
+const short = (q: Quality) => (q.height ? `${q.height}p` : label(q))
+const rate = (q: Quality) => (q.bitrate_kbps ? fmt.bitrate(q.bitrate_kbps * 1000) : '')
+const size = (q: Quality) => [q.width ? `${q.width}x${q.height}` : '', q.codec].filter(Boolean).join(' · ')
+/** Unique for a channel name: two 1080p get their bitrate too. */
+const nameLabel = (q: Quality) =>
+  qualities.value.filter((x) => label(x) === label(q)).length > 1 && q.bitrate_kbps ? `${label(q)} ${fmt.number(q.bitrate_kbps / 1000, { maximumFractionDigits: 1 })}M` : label(q)
+const picked = ref<string[]>([])
+const toCreate = computed(() => others.value.filter((q) => picked.value.includes(q.id)))
 const names = ref<Record<string, string>>({})
 watch(
   qualities,
   (qs) => {
     const base = (form.values.name ?? '').trim() || t('content.dash.channel')
-    names.value = Object.fromEntries(qs.slice(1).map((q) => [q.id, `${base} ${label(q)}`]))
+    names.value = Object.fromEntries(qs.map((q) => [q.id, `${base} ${nameLabel(q)}`]))
+    picked.value = qs.map((q) => q.id)
   },
   { immediate: true },
 )
@@ -61,10 +72,11 @@ async function createSubs() {
   if (!props.streamId) return
   creating.value = true
   try {
-    const items = qualities.value.slice(1).map((q) => ({ name: (names.value[q.id] ?? '').trim() || label(q), variant: q.id }))
+    const items = toCreate.value.map((q) => ({ name: (names.value[q.id] ?? '').trim() || nameLabel(q), variant: q.id }))
     const made = await streamsApi.subChannels(props.streamId, items, adaptive.value)
     if (adaptive.value) form.resetField('adaptive_variants', { value: made.map((s) => s.id) })
     toast.success(t(adaptive.value ? 'content.dash.subCreatedAdaptive' : 'content.dash.subCreated', { n: made.length }))
+    picked.value = [] // a second click must not make them again
     void qc.invalidateQueries({ queryKey: [QK] })
   } catch (e) {
     toast.error(errorMessage(e))
@@ -75,69 +87,70 @@ async function createSubs() {
 </script>
 
 <template>
-  <div class="space-y-3 rounded-lg border p-3 text-sm">
-    <p class="font-medium">{{ t('content.dash.found', { n: qualities.length }) }}</p>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-[13px]">
-        <thead class="text-muted-foreground">
-          <tr>
-            <th class="py-1 pr-3 font-normal">{{ t('content.dash.quality') }}</th>
-            <th class="py-1 pr-3 font-normal">{{ t('content.probe.resolution') }}</th>
-            <th class="py-1 pr-3 font-normal">{{ t('content.fields.bitrate') }}</th>
-            <th class="py-1 font-normal">{{ t('content.dash.codec') }}</th>
-          </tr>
-        </thead>
-        <tbody class="tabular">
-          <tr v-for="q in qualities" :key="q.id" class="border-t">
-            <td class="py-1 pr-3 font-medium">{{ label(q) }}</td>
-            <td class="py-1 pr-3">{{ q.width ? `${q.width}x${q.height}` : t('content.na') }}</td>
-            <td class="py-1 pr-3">{{ q.bitrate_kbps ? fmt.bitrate(q.bitrate_kbps * 1000) : t('content.na') }}</td>
-            <td class="py-1 font-mono text-xs">{{ q.codec || t('content.na') }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div role="radiogroup" :aria-label="t('content.dash.how')" class="grid gap-2">
-      <label v-for="c in (['one', 'sub', 'all'] as const)" :key="c" :class="['flex cursor-pointer gap-2 rounded-md border p-2.5', choice === c ? 'border-primary bg-accent/50' : 'hover:bg-muted/50']">
-        <input v-model="choice" type="radio" :name="`dash-choice-${index}`" :value="c" class="mt-0.5 size-4 accent-primary" />
-        <span>
-          <span class="block font-medium">{{ t(`content.dash.${c}`) }}</span>
-          <span class="block text-[13px] text-muted-foreground">{{ t(`content.dash.${c}Hint`) }}</span>
-        </span>
-      </label>
-    </div>
-
-    <div v-if="choice === 'one'" class="flex flex-col gap-1.5">
-      <label :for="`dash-variant-${index}`" class="text-sm font-medium">{{ t('content.dash.pick') }}</label>
-      <select :id="`dash-variant-${index}`" v-model="variant" class="h-11 rounded-md border bg-background px-2 md:h-9">
-        <option value="">{{ t('content.dash.best') }}</option>
-        <option v-for="q in qualities" :key="q.id" :value="q.id">{{ label(q) }}{{ q.width ? ` (${q.width}x${q.height})` : '' }}</option>
-      </select>
-      <p class="text-[13px] text-muted-foreground">{{ t('content.dash.saveHint') }}</p>
-    </div>
-
-    <div v-else-if="choice === 'sub'" class="flex flex-col gap-2">
-      <p class="text-[13px] text-muted-foreground">{{ t('content.dash.keeps', { quality: qualities[0] ? label(qualities[0]) : '' }) }}</p>
-      <div v-for="q in qualities.slice(1)" :key="q.id" class="flex flex-col gap-1">
-        <label :for="`dash-sub-${index}-${q.id}`" class="text-[13px] font-medium">{{ t('content.dash.nameFor', { quality: label(q) }) }}</label>
-        <Input :id="`dash-sub-${index}-${q.id}`" v-model="names[q.id]" class="h-11 md:h-9" />
-      </div>
-      <label class="flex cursor-pointer items-start gap-2 text-sm">
-        <input v-model="adaptive" type="checkbox" class="mt-0.5 size-4 accent-primary" />
-        <span>
-          <span class="block font-medium">{{ t('content.dash.adaptive') }}</span>
-          <span class="block text-[13px] text-muted-foreground">{{ t('content.dash.adaptiveHint') }}</span>
-        </span>
-      </label>
-      <p v-if="!streamId" class="text-[13px] text-muted-foreground">{{ t('content.dash.saveFirst') }}</p>
-      <div>
-        <Button variant="outline" :disabled="!streamId || creating" @click="createSubs">
-          <LoaderCircle v-if="creating" class="animate-spin" /> {{ t('content.dash.create', { n: qualities.length - 1 }) }}
-        </Button>
+  <div class="overflow-hidden rounded-lg border text-[13px]">
+    <div class="border-b bg-muted/40 p-1.5">
+      <div role="radiogroup" :aria-label="t('content.dash.how')" class="flex gap-0.5">
+        <label
+          v-for="c in (['one', 'sub', 'all'] as const)"
+          :key="c"
+          :class="[
+            'flex min-h-10 flex-auto cursor-pointer items-center justify-center rounded-md px-2 text-center leading-tight transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-7',
+            choice === c ? 'bg-background font-medium text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
+          ]"
+        >
+          <input v-model="choice" type="radio" :name="`dash-choice-${index}`" :value="c" class="sr-only" />
+          {{ t(`content.dash.${c}`) }}
+        </label>
       </div>
     </div>
 
-    <p v-else class="text-[13px] text-muted-foreground">{{ t('content.dash.saveHint') }}</p>
+    <div class="space-y-2 px-3 py-2.5">
+      <p class="text-muted-foreground">
+        <span class="font-medium text-foreground">{{ t('content.dash.found', { n: qualities.length }) }}</span>
+        {{ choice === 'sub' ? t('content.dash.keeps', { quality: kept ? nameLabel(kept) : '' }) : t(`content.dash.${choice}Hint`) }}
+      </p>
+
+      <div v-if="choice === 'one'" role="radiogroup" :aria-label="t('content.dash.pick')" class="flex flex-wrap gap-1.5">
+        <label
+          v-for="q in [null, ...qualities]"
+          :key="q?.id ?? ''"
+          :title="q ? size(q) : undefined"
+          :class="[
+            'flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-8',
+            variant === (q?.id ?? '') ? 'border-primary bg-primary/10 font-medium' : 'hover:bg-muted/50',
+          ]"
+        >
+          <input v-model="variant" type="radio" :name="`dash-variant-${index}`" :value="q?.id ?? ''" class="sr-only" />
+          {{ q ? short(q) : t('content.dash.best') }}
+          <span v-if="q" class="tabular text-xs font-normal text-muted-foreground">{{ rate(q) }}</span>
+        </label>
+      </div>
+
+      <template v-else-if="choice === 'sub'">
+        <ul class="divide-y rounded-md border">
+          <li v-for="q in others" :key="q.id" class="flex items-center gap-2 px-2 py-1">
+            <label class="flex min-h-10 shrink-0 cursor-pointer items-center gap-2 md:min-h-7" :title="size(q)">
+              <input v-model="picked" type="checkbox" :value="q.id" class="size-4 accent-primary" />
+              <span class="w-10 font-medium tabular">{{ short(q) }}</span>
+              <span class="tabular hidden w-16 text-xs text-muted-foreground sm:inline">{{ rate(q) }}</span>
+            </label>
+            <Input v-model="names[q.id]" :disabled="!picked.includes(q.id)" :aria-label="t('content.dash.nameFor', { quality: nameLabel(q) })" class="h-10 min-w-0 flex-1 md:h-7 md:text-[13px]" />
+          </li>
+        </ul>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label class="flex min-h-10 cursor-pointer items-center gap-2 md:min-h-7" :title="t('content.dash.adaptiveHint')">
+            <input v-model="adaptive" type="checkbox" class="size-4 accent-primary" :aria-describedby="`dash-adaptive-${index}`" />
+            {{ t('content.dash.adaptive') }}
+            <span :id="`dash-adaptive-${index}`" class="sr-only">{{ t('content.dash.adaptiveHint') }}</span>
+          </label>
+          <div class="ml-auto flex items-center gap-3">
+            <span v-if="!streamId" class="text-muted-foreground">{{ t('content.dash.saveFirst') }}</span>
+            <Button size="sm" :disabled="!streamId || creating || !toCreate.length" @click="createSubs">
+              <LoaderCircle v-if="creating" class="animate-spin" /> {{ t('content.dash.create', { n: toCreate.length }, toCreate.length) }}
+            </Button>
+          </div>
+        </div>
+      </template>
+    </div>
   </div>
 </template>
