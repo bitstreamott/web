@@ -84,6 +84,12 @@ async function run(key: string | number, i: number) {
             network: sourceNetwork(s),
           })
     probes.set(key, { loading: false, result })
+    // Kept with the source: the qualities show again when the channel is opened.
+    if (result.ok) {
+      const list = result.qualities ?? []
+      form.setFieldValue(`sources.${i}.qualities` as never, list as never)
+      if (s.variant && !list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, '' as never)
+    }
     emit('probed', result)
   } catch (e) {
     const fields = e instanceof ApiError && e.code === 'validation_failed' ? (e.details as { fields?: Record<string, string> } | undefined)?.fields : undefined
@@ -92,6 +98,15 @@ async function run(key: string | number, i: number) {
       probes.set(key, { loading: false, error: t('content.editor.fixErrors') })
     } else probes.set(key, { loading: false, error: errorMessage(e) })
   }
+}
+// Another address has other qualities. A new token (after ?) keeps the choice.
+let urlBefore = ''
+const urlFocus = (i: number) => (urlBefore = form.values.sources?.[i]?.url ?? '')
+function urlChanged(i: number) {
+  const base = (u = '') => u.trim().split('?')[0]
+  if (base(urlBefore) === base(form.values.sources?.[i]?.url)) return
+  form.setFieldValue(`sources.${i}.variant` as never, '' as never)
+  form.setFieldValue(`sources.${i}.qualities` as never, [] as never)
 }
 async function probe(key: string | number, i: number) {
   if (await valid(i)) await run(key, i)
@@ -185,6 +200,8 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
               :aria-invalid="err ? true : undefined"
               :aria-describedby="err ? `src-${field.key}-err` : undefined"
               class="h-11 w-full min-w-0 flex-1 rounded-lg border border-input bg-card px-3 font-mono text-sm text-foreground outline-none placeholder:font-sans placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:h-9 md:text-[13px] dark:bg-input/30"
+              @focus="urlFocus(i)"
+              @change="urlChanged(i)"
             />
           <span v-if="status(field)" class="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground" :title="status(field)!.title">
             <LoaderCircle v-if="status(field)!.tone === 'busy'" class="size-3 animate-spin" aria-hidden="true" />
@@ -223,7 +240,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
           <ProbeView v-if="expanded.has(field.key)" v-bind="probes.get(field.key)" />
         </template>
         <p v-else-if="field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
-        <DashChoices v-if="(probes.get(field.key)?.result?.qualities?.length ?? 0) > 1" :result="probes.get(field.key)!.result!" :index="i" :stream-id="streamId" />
+        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
 
         <details class="group">
           <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">

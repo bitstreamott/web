@@ -12259,29 +12259,7 @@ export interface components {
              */
             llod_compatible?: boolean;
             /** @description DASH sources only. Video qualities (representations) of the manifest, in manifest order. */
-            qualities?: {
-                /** @example 1 */
-                id: string;
-                /**
-                 * Format: int32
-                 * @example 1920
-                 */
-                width?: number;
-                /**
-                 * Format: int32
-                 * @example 1080
-                 */
-                height?: number;
-                /**
-                 * Format: int32
-                 * @example 4000
-                 */
-                bitrate_kbps?: number;
-                /** @example avc1.640028 */
-                codec?: string;
-                /** @example 25 */
-                fps?: number;
-            }[];
+            qualities?: components["schemas"]["DashQuality"][];
             /** @example  */
             error?: string;
             /**
@@ -14105,6 +14083,30 @@ export interface components {
              */
             doh?: string;
         };
+        /** @description One video quality (representation) of a DASH source. */
+        DashQuality: {
+            /** @example 1 */
+            id: string;
+            /**
+             * Format: int32
+             * @example 1920
+             */
+            width?: number;
+            /**
+             * Format: int32
+             * @example 1080
+             */
+            height?: number;
+            /**
+             * Format: int32
+             * @example 4000
+             */
+            bitrate_kbps?: number;
+            /** @example avc1.640028 */
+            codec?: string;
+            /** @example 25 */
+            fps?: number;
+        };
         StreamSource: {
             /**
              * Format: int64
@@ -14144,6 +14146,8 @@ export interface components {
              * @example
              */
             variant?: string;
+            /** @description DASH sources only. The qualities the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `variant`. */
+            qualities?: components["schemas"]["DashQuality"][];
             network?: components["schemas"]["SourceNetwork"];
             /**
              * @example unknown

@@ -7,26 +7,24 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { streamsApi } from '@/api/content'
 import { errorMessage } from '@/api/errors'
-import type { ProbeResult } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFormat } from '@/composables/useFormat'
 import { QK } from '../shared/lib'
-import type { StreamForm } from './form'
+import type { Quality, StreamForm } from './form'
 
 /**
  * A DASH source with several qualities: pick one for this channel, make one channel per
  * quality (sub channels), or send all of them as DASH. Never shown for encrypted sources
- * (the probe refuses those).
+ * (the probe refuses those). A saved source opens as one line with its choice.
  */
-const props = defineProps<{ result: ProbeResult; index: number; streamId?: number }>()
+const props = defineProps<{ list: Quality[]; index: number; streamId?: number; saved?: boolean }>()
 const { t } = useI18n()
 const fmt = useFormat()
 const qc = useQueryClient()
 const form = useFormContext<StreamForm>()
 
-type Quality = NonNullable<ProbeResult['qualities']>[number]
-const qualities = computed(() => [...(props.result.qualities ?? [])].sort((a, b) => (b.bitrate_kbps ?? 0) - (a.bitrate_kbps ?? 0)))
+const qualities = computed(() => [...props.list].sort((a, b) => (b.bitrate_kbps ?? 0) - (a.bitrate_kbps ?? 0)))
 const tag = (q: Quality) => ((q.height ?? 0) >= 2160 ? '4K' : (q.height ?? 0) >= 1080 ? 'FHD' : (q.height ?? 0) >= 720 ? 'HD' : 'SD')
 /** FHD, HD, SD; the height when two qualities share a tag. */
 const label = (q: Quality) => {
@@ -35,6 +33,7 @@ const label = (q: Quality) => {
 }
 
 const choice = ref<'one' | 'sub' | 'all'>(form.values.dash_output === 'all_qualities' ? 'all' : 'one')
+const open = ref(!props.saved)
 const variant = computed({
   get: () => form.values.sources?.[props.index]?.variant ?? '',
   set: (v: string) => form.setFieldValue(`sources.${props.index}.variant` as never, v as never),
@@ -87,14 +86,22 @@ async function createSubs() {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-lg border text-[13px]">
+  <div v-if="!open" class="flex items-center gap-2 rounded-lg border bg-muted/40 py-1 pr-1 pl-3 text-[13px]">
+    <span class="text-muted-foreground">{{ t('content.dash.quality') }}</span>
+    <span class="min-w-0 truncate font-medium">
+      <template v-if="choice === 'all'">{{ t('content.dash.all') }}</template>
+      <template v-else-if="kept">{{ variant ? '' : `${t('content.dash.best')}: ` }}{{ short(kept) }} <span class="tabular font-normal text-muted-foreground">{{ rate(kept) }}</span></template>
+    </span>
+    <Button variant="ghost" size="sm" class="ml-auto" @click="open = true">{{ t('content.dash.change', { n: qualities.length }) }}</Button>
+  </div>
+  <div v-else class="overflow-hidden rounded-lg border text-[13px]">
     <div class="border-b bg-muted/40 p-1.5">
       <div role="radiogroup" :aria-label="t('content.dash.how')" class="flex gap-0.5">
         <label
           v-for="c in (['one', 'sub', 'all'] as const)"
           :key="c"
           :class="[
-            'flex min-h-10 flex-auto cursor-pointer items-center justify-center rounded-md px-2 text-center leading-tight transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-7',
+            'relative flex min-h-10 flex-auto cursor-pointer items-center justify-center rounded-md px-2 text-center leading-tight transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-7',
             choice === c ? 'bg-background font-medium text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
           ]"
         >
@@ -116,7 +123,7 @@ async function createSubs() {
           :key="q?.id ?? ''"
           :title="q ? size(q) : undefined"
           :class="[
-            'flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-8',
+            'relative flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50 md:min-h-8',
             variant === (q?.id ?? '') ? 'border-primary bg-primary/10 font-medium' : 'hover:bg-muted/50',
           ]"
         >

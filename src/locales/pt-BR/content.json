@@ -863,6 +863,8 @@
       "unavailable": "fonte indisponível"
     },
     "dash": {
+      "quality": "Qualidade",
+      "change": "Trocar ({n})",
       "found": "{n} qualidades.",
       "channel": "Canal",
       "how": "Como usar as qualidades",
