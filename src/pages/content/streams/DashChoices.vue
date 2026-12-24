@@ -15,8 +15,8 @@ import type { Quality, StreamForm } from './form'
 
 /**
  * A DASH source with several qualities: pick one for this channel, make one channel per
- * quality (sub channels), or send all of them as DASH. Never shown for encrypted sources
- * (the probe refuses those). A saved source opens as one line with its choice.
+ * quality (sub channels), or send all of them as DASH. A saved source opens as one line
+ * with its choice.
  */
 const props = defineProps<{ list: Quality[]; index: number; streamId?: number; saved?: boolean }>()
 const { t } = useI18n()

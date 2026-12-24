@@ -7,10 +7,10 @@ import { modText, moduleSlot } from './sdk'
 import ModuleView from './ModuleView.vue'
 
 /**
- * Form fields added by modules (slot form:line). Values load with each field's load(id); the page calls save(id)
- * after its own save succeeded. Renders nothing when no module adds a field.
+ * Form fields added by modules (slots form:line and form:stream). Values load with each field's load(id);
+ * the page calls save(id) after its own save succeeded. Renders nothing when no module adds a field.
  */
-const props = defineProps<{ form: 'line'; entityId?: number }>()
+const props = defineProps<{ form: 'line' | 'stream'; entityId?: number; bare?: boolean }>()
 const { t } = useI18n()
 const fields = computed(() => moduleSlot(`form:${props.form}`))
 const values = reactive<Record<string, unknown>>({})
@@ -40,7 +40,17 @@ defineExpose({ save })
 </script>
 
 <template>
-  <Card v-if="fields.length">
+  <template v-if="bare">
+    <div v-if="fields.length" class="grid gap-4 sm:grid-cols-2">
+      <div v-for="f in fields" :key="f.key" class="flex flex-col gap-1.5">
+        <label :for="f.key" class="text-sm font-medium">{{ modText(f.module, f.def.label) }}</label>
+        <ModuleView v-if="f.def.component" :id="f.key" :component="f.def.component" :model-value="values[f.key]" @update:model-value="(v: unknown) => (values[f.key] = v)" />
+        <Input v-else :id="f.key" :model-value="String(values[f.key] ?? '')" autocomplete="off" @update:model-value="(v) => (values[f.key] = v)" />
+        <p v-if="f.def.description" class="text-[13px] text-muted-foreground">{{ modText(f.module, f.def.description) }}</p>
+      </div>
+    </div>
+  </template>
+  <Card v-else-if="fields.length">
     <CardHeader>
       <CardTitle>{{ t('modules.fieldsTitle') }}</CardTitle>
       <CardDescription>{{ t('modules.fieldsHint') }}</CardDescription>

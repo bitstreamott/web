@@ -82,6 +82,7 @@ async function run(key: string | number, i: number) {
             url: s.url.trim(),
             user_agent: (s.user_agent ?? '').trim() || form.values.user_agent?.trim() || undefined,
             headers: Object.fromEntries(headerLines(s.headers)),
+            stream_id: props.streamId,
             network: sourceNetwork(s),
           })
     probes.set(key, { loading: false, result })

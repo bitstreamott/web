@@ -18416,6 +18416,11 @@ export interface operations {
                     };
                     /**
                      * Format: int64
+                     * @description Existing channel the source belongs to.
+                     */
+                    stream_id?: number;
+                    /**
+                     * Format: int64
                      * @description Defaults to the first online node.
                      */
                     node_id?: number;

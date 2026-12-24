@@ -138,7 +138,7 @@ export interface ModuleSDK {
   dashboardWidget(def: WidgetDef): void
   detailSection(entity: 'stream', def: SectionDef): void
   tableColumn(table: 'lines', def: ColumnDef): void
-  formField(form: 'line', def: FieldDef): void
+  formField(form: 'line' | 'stream', def: FieldDef): void
 }
 
 export type ModuleSetup = (sdk: ModuleSDK) => void | Promise<void>
@@ -171,10 +171,11 @@ interface Slots {
   'detail:stream': Entry<SectionDef>[]
   'table:lines': Entry<ColumnDef>[]
   'form:line': Entry<FieldDef>[]
+  'form:stream': Entry<FieldDef>[]
 }
 export type SlotName = keyof Slots
 
-const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [] })
+const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [] })
 const slots = shallowRef<Slots>(empty())
 
 /** Contributions to one slot, reactive (read it inside a computed or a template). */
@@ -296,9 +297,9 @@ function makeSdk(m: ModuleUI): ModuleSDK {
       add('table:lines', id, def)
     },
     formField(form, def) {
-      if (form !== 'line') throw unknown('formField form', form, "'line'")
+      if (form !== 'line' && form !== 'stream') throw unknown('formField form', form, "'line' or 'stream'")
       if (typeof def.save !== 'function') throw new Error(`Bitstream module ${id}: formField needs save(id, value)`)
-      add('form:line', id, def)
+      add(`form:${form}` as 'form:line', id, def)
     },
   }
 }
