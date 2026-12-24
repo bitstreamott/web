@@ -23,6 +23,8 @@ const props = defineProps<{
   loading?: boolean
   /** Filled brand tile: use for the one figure that matters most on the page. */
   highlight?: boolean
+  /** No border of its own: a cell inside a card that holds several figures. */
+  flat?: boolean
 }>()
 
 const { t } = useI18n()
@@ -35,9 +37,11 @@ const good = computed(() => (props.delta ?? 0) >= 0 !== Boolean(props.invertDelt
     :is="to ? RouterLink : 'div'"
     :to="to"
     :class="[
-      'group relative flex flex-col gap-3 rounded-xl border p-5',
+      'group relative flex flex-col gap-3',
+      flat ? 'p-4' : 'rounded-xl border p-5',
       highlight ? 'border-primary/15 bg-highlight text-highlight-foreground' : 'bg-card text-card-foreground',
-      to && 'transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-[0_6px_20px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)]',
+      to && flat && 'transition-colors hover:bg-[color-mix(in_oklch,var(--muted)_50%,var(--card))]',
+      to && !flat && 'transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-[0_6px_20px_-12px_color-mix(in_oklch,var(--primary)_45%,transparent)]',
     ]"
   >
     <div class="flex items-center gap-2.5">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, CalendarClock, ChevronRight, CircleCheck, Gauge, RefreshCw, Server, Tv, Users } from '@lucide/vue'
+import { Activity, CalendarClock, CircleCheck, Gauge, RefreshCw, Server, Tv, Users } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useIntervalFn } from '@vueuse/core'
 import { computed, ref } from 'vue'
@@ -139,7 +139,6 @@ const totalViewers = computed(() => countries.value.reduce((a, c) => a + c.value
 const mapped = computed(() => countries.value.filter((c) => c.code))
 
 // One 12 column grid for every row (same tracks, same 16px gaps, same edges). Cards stretch to the row height.
-const KPI = 'col-span-6 xl:col-span-4 min-[112.5rem]:col-span-2'
 const HALF = 'col-span-12 xl:col-span-6'
 const TILE = 'col-span-12 sm:col-span-6 xl:col-span-4 min-[112.5rem]:col-span-3'
 const ROW = 'col-span-12 grid grid-cols-12 gap-4'
@@ -179,117 +178,102 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
 
     <QueryError v-if="summary.isError.value && !d" :error="summary.error.value" class="col-span-12" @retry="refresh" />
 
-    <!-- Row 1: what needs attention -->
-    <section v-if="d" data-tour="attention" :aria-label="t('dashboard.attention.title')" class="col-span-12 rounded-xl border bg-card">
-      <div class="flex items-center justify-between gap-2 border-b px-4 py-2.5">
-        <h2 class="text-sm font-semibold">{{ t('dashboard.attention.title') }}</h2>
-        <span v-if="attention.length" class="text-xs text-muted-foreground">{{
-          t('dashboard.attention.count', { count: attention.length }, attention.length)
-        }}</span>
+    <!-- Row 1: one card, the numbers on top and what needs attention below them -->
+    <section v-if="!summary.isError.value || d" class="col-span-12 overflow-hidden rounded-xl border bg-card">
+      <!-- gap-px over the border color draws the lines between the numbers. -->
+      <div role="group" :aria-label="t('dashboard.kpis')" class="grid grid-cols-2 gap-px bg-border md:grid-cols-3 min-[100rem]:grid-cols-6">
+        <StatCard
+          flat
+          :label="t('dashboard.kpi.online')"
+          :value="fmt.number(totals.online_lines ?? 0)"
+          :loading="summary.isPending.value"
+          :hint="t('dashboard.kpi.connections', { count: fmt.number(totals.connections ?? 0) }, totals.connections ?? 0)"
+          :icon="Activity"
+          :spark="spark(d?.connections_24h)"
+          to="/connections"
+        />
+        <StatCard
+          flat
+          :label="t('dashboard.kpi.streams')"
+          :value="
+            t('dashboard.kpi.streamsValue', {
+              active: fmt.number(totals.streams_running ?? 0),
+              total: fmt.number(totals.streams ?? 0),
+            })
+          "
+          :loading="summary.isPending.value"
+          :hint="
+            totals.streams_error
+              ? t('ops.dash.withErrors', { count: totals.streams_error }, totals.streams_error)
+              : undefined
+          "
+          :icon="Tv"
+          to="/streams"
+        />
+        <StatCard
+          flat
+          :label="t('dashboard.kpi.bandwidth')"
+          :value="fmt.bitrate((d?.bandwidth_now?.tx_mbps ?? 0) * 1e6)"
+          :loading="summary.isPending.value"
+          :delta="delta(d?.bandwidth_24h)"
+          :hint="t('ops.dash.vs24h')"
+          :icon="Gauge"
+          :spark="spark(d?.bandwidth_24h)"
+        />
+        <StatCard
+          flat
+          :label="t('ops.dash.nodesOnline')"
+          :value="
+            t('dashboard.kpi.streamsValue', {
+              active: fmt.number(totals.nodes_online ?? 0),
+              total: fmt.number(totals.nodes_total ?? 0),
+            })
+          "
+          :loading="summary.isPending.value"
+          :icon="Server"
+          to="/nodes"
+        />
+        <StatCard
+          flat
+          :label="t('dashboard.kpi.expiring')"
+          :value="fmt.number(totals.lines_expiring_7d ?? 0)"
+          :loading="summary.isPending.value"
+          :icon="CalendarClock"
+          to="/lines?status=expiring"
+        />
+        <StatCard
+          flat
+          :label="t('ops.dash.activeLines')"
+          :value="fmt.number(totals.lines_active ?? 0)"
+          :loading="summary.isPending.value"
+          :hint="t('ops.dash.onTrial', { count: fmt.number(totals.lines_trial ?? 0) })"
+          :icon="Users"
+          to="/lines"
+        />
       </div>
-      <p v-if="!attention.length" class="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium text-success">
-        <CircleCheck class="size-4" aria-hidden="true" /> {{ t('dashboard.attention.allGood') }}
-      </p>
-      <ul v-else class="grid divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
-        <li v-for="a in attention" :key="a.key" class="sm:border-b">
+      <div v-if="d" data-tour="attention" role="group" :aria-label="t('dashboard.attention.title')" class="border-t py-1.5 text-[13px]">
+        <div class="flex flex-wrap items-center gap-x-1 px-3">
+          <h2 class="px-2 py-1.5 font-medium text-muted-foreground">{{ t('dashboard.attention.title') }}</h2>
+          <p v-if="!attention.length" class="flex items-center gap-1.5 px-2 py-1.5 text-success">
+            <CircleCheck class="size-3.5" aria-hidden="true" /> {{ t('dashboard.attention.allGood') }}
+          </p>
           <component
             :is="a.to ? RouterLink : 'div'"
+            v-for="a in attention"
+            :key="a.key"
             :to="a.to"
-            class="group flex h-full min-h-11 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
+            :class="['flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1 md:min-h-8', a.to && 'transition-colors hover:bg-muted/60']"
           >
-            <component
-              :is="sev[a.severity].icon"
-              :class="['size-4 shrink-0', sev[a.severity].cls]"
-              aria-hidden="true"
-            />
-            <span class="min-w-0 flex-1 text-sm leading-snug">{{ a.text }}</span>
-            <ChevronRight
-              v-if="a.to"
-              class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+            <component :is="sev[a.severity].icon" :class="['size-3.5 shrink-0', sev[a.severity].cls]" aria-hidden="true" />
+            {{ a.text }}
           </component>
-        </li>
-      </ul>
-      <ChannelStability />
-    </section>
-    <Skeleton v-else-if="summary.isPending.value" class="col-span-12 h-40 w-full rounded-xl" />
-
-    <!-- Row 2: KPIs -->
-    <section v-if="!summary.isError.value || d" :aria-label="t('dashboard.kpis')" :class="ROW">
-      <StatCard
-        :class="KPI"
-        :label="t('dashboard.kpi.online')"
-        :value="fmt.number(totals.online_lines ?? 0)"
-        :loading="summary.isPending.value"
-        :hint="t('dashboard.kpi.connections', { count: fmt.number(totals.connections ?? 0) }, totals.connections ?? 0)"
-        :icon="Activity"
-        :spark="spark(d?.connections_24h)"
-        to="/connections"
-      />
-      <StatCard
-        :class="KPI"
-        :label="t('dashboard.kpi.streams')"
-        :value="
-          t('dashboard.kpi.streamsValue', {
-            active: fmt.number(totals.streams_running ?? 0),
-            total: fmt.number(totals.streams ?? 0),
-          })
-        "
-        :loading="summary.isPending.value"
-        :hint="
-          totals.streams_error
-            ? t('ops.dash.withErrors', { count: totals.streams_error }, totals.streams_error)
-            : undefined
-        "
-        :icon="Tv"
-        to="/streams"
-      />
-      <StatCard
-        :class="KPI"
-        :label="t('dashboard.kpi.bandwidth')"
-        :value="fmt.bitrate((d?.bandwidth_now?.tx_mbps ?? 0) * 1e6)"
-        :loading="summary.isPending.value"
-        :delta="delta(d?.bandwidth_24h)"
-        :hint="t('ops.dash.vs24h')"
-        :icon="Gauge"
-        :spark="spark(d?.bandwidth_24h)"
-        highlight
-      />
-      <StatCard
-        :class="KPI"
-        :label="t('ops.dash.nodesOnline')"
-        :value="
-          t('dashboard.kpi.streamsValue', {
-            active: fmt.number(totals.nodes_online ?? 0),
-            total: fmt.number(totals.nodes_total ?? 0),
-          })
-        "
-        :loading="summary.isPending.value"
-        :icon="Server"
-        to="/nodes"
-      />
-      <StatCard
-        :class="KPI"
-        :label="t('dashboard.kpi.expiring')"
-        :value="fmt.number(totals.lines_expiring_7d ?? 0)"
-        :loading="summary.isPending.value"
-        :icon="CalendarClock"
-        to="/lines?status=expiring"
-      />
-      <StatCard
-        :class="KPI"
-        :label="t('ops.dash.activeLines')"
-        :value="fmt.number(totals.lines_active ?? 0)"
-        :loading="summary.isPending.value"
-        :hint="t('ops.dash.onTrial', { count: fmt.number(totals.lines_trial ?? 0) })"
-        :icon="Users"
-        to="/lines"
-      />
+        </div>
+        <ChannelStability />
+      </div>
     </section>
 
     <template v-if="!summary.isError.value || d">
-      <!-- Row 3: charts -->
+      <!-- Row 2: charts -->
       <div class="col-span-12 flex justify-end">
         <div class="inline-flex rounded-lg border bg-card p-0.5" role="group" :aria-label="t('dashboard.range')">
           <button
@@ -354,7 +338,7 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
       <ClusterChart />
       <MachineTiles :tile-class="TILE" />
 
-      <!-- Row 4: map + nodes -->
+      <!-- Row 3: map + nodes -->
       <section :class="ROW">
         <Card :class="HALF">
           <CardHeader>
@@ -487,7 +471,7 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
         </Card>
       </section>
 
-      <!-- Row 5: top streams + expiring lines -->
+      <!-- Row 4: top streams + expiring lines -->
       <section :class="ROW">
         <Card :class="HALF">
           <CardHeader>

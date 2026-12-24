@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronRight } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -35,19 +34,16 @@ const tiles = computed(() => [
 
 <template>
   <QueryError v-if="q.isError.value && !s" compact class="m-4" :error="q.error.value" @retry="q.refetch()" />
-  <div v-else data-testid="channel-stability">
-    <p class="px-4 pt-3 text-xs text-muted-foreground">{{ t('stability.window', { hours: 6 }) }}</p>
-    <div class="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-4">
-      <template v-for="k in tiles" :key="k.key">
-        <!-- The clients number has its own request: when only that one fails, its tile still opens the page. -->
-        <Skeleton v-if="k.n === undefined && !(k.key === 'clients' && stuck.isError.value)" class="h-14 rounded-lg" />
-        <RouterLink v-else :to="k.to" class="group flex min-h-14 items-center gap-3 rounded-lg border px-4 py-2 transition-colors hover:bg-muted/50">
-          <span :class="['size-2 shrink-0 rounded-full', k.n ? k.dot : 'bg-muted-foreground/40']" aria-hidden="true" />
-          <span class="text-2xl leading-none font-semibold tabular">{{ k.n === undefined ? '-' : fmt.number(k.n) }}</span>
-          <span class="min-w-0 flex-1 text-sm leading-snug">{{ k.label }}</span>
-          <ChevronRight class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </RouterLink>
-      </template>
-    </div>
+  <div v-else data-testid="channel-stability" class="flex flex-wrap items-center gap-x-1 px-3">
+    <p class="px-2 py-1.5 font-medium text-muted-foreground">{{ t('stability.window', { hours: 6 }) }}</p>
+    <template v-for="k in tiles" :key="k.key">
+      <!-- The clients number has its own request: when only that one fails, its link still opens the page. -->
+      <Skeleton v-if="k.n === undefined && !(k.key === 'clients' && stuck.isError.value)" class="mx-2 h-4 w-28" />
+      <RouterLink v-else :to="k.to" class="flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1 transition-colors hover:bg-muted/60 md:min-h-8">
+        <span :class="['size-2 shrink-0 rounded-full', k.n ? k.dot : 'bg-muted-foreground/40']" aria-hidden="true" />
+        <span class="font-semibold tabular">{{ k.n === undefined ? '-' : fmt.number(k.n) }}</span>
+        {{ k.label }}
+      </RouterLink>
+    </template>
   </div>
 </template>
