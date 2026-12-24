@@ -8,7 +8,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { createdChannelsApi, epgApi, streamsApi, systemApi } from '@/api/content'
-import type { CreatedChannel, ProbeResult, Stream, TreeNode } from '@/api/types'
+import type { CreatedChannel, ProbeResult, Stream, TreeNode, StreamSource } from '@/api/types'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import FormField from '@/components/form/FormField.vue'
 import FormInput from '@/components/form/FormInput.vue'
@@ -80,7 +80,8 @@ const categoryOptions = computed(() => [
 ])
 
 const bouquetsField = ref<{ save: (id: number) => Promise<void> } | null>(null)
-const modFields = ref<{ save: (id: number) => Promise<void> } | null>(null)
+const modFields = ref<{ save: (id: number) => Promise<void>; dirty: boolean } | null>(null)
+const sourcesEditor = ref<{ saveModules: (id: number, saved: StreamSource[]) => Promise<void>; modulesDirty: boolean } | null>(null)
 const { values, errors, meta, resetForm, handleSubmit, setErrors, setFieldValue, isSubmitting } = useForm<StreamForm>({
   validationSchema: computed(() => zodForm(streamSchema(kind.value))),
   // Collapsed source details and sections unmount their fields. Keep their values for the save.
@@ -124,7 +125,7 @@ watch(
   { immediate: true },
 )
 
-const dirty = computed(() => meta.value.dirty || treeDirty.value)
+const dirty = computed(() => meta.value.dirty || treeDirty.value || !!modFields.value?.dirty || !!sourcesEditor.value?.modulesDirty)
 const stream = computed(() => (id.value != null ? (item.data.value) : undefined))
 
 // EPG channel
@@ -248,7 +249,10 @@ const save = handleSubmit(
     try {
       const saved = await persist(v)
       await bouquetsField.value?.save(saved.id)
-      if (kind.value !== 'created') await modFields.value?.save(saved.id)
+      if (kind.value !== 'created') {
+        await modFields.value?.save(saved.id)
+        await sourcesEditor.value?.saveModules(saved.id, (saved as Stream).sources ?? [])
+      }
       resetForm({ values: toForm(saved as Stream & CreatedChannel) })
       if (isNew) setTreeBaseline(tree.value)
       qc.setQueryData([QK, 'stream', kind.value, saved.id], saved)
@@ -382,7 +386,7 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
       <CreatedItemsEditor :error="itemsError" />
     </EditorSection>
     <EditorSection v-else id="sources" :title="t('content.editor.sources')" :description="t('content.sources.hint')">
-      <SourcesEditor :stream-id="id ?? undefined" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
+      <SourcesEditor ref="sourcesEditor" :stream-id="id ?? undefined" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
       <ModuleFormFields ref="modFields" form="stream" :entity-id="id ?? undefined" bare />
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-1 text-sm font-medium">{{ t('content.healthChecks.title') }}</legend>

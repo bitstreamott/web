@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ChevronRight, FlaskConical, ListChecks, LoaderCircle, Plus, Trash2 } from '@lucide/vue'
+import { ChevronRight, FlaskConical, ListChecks, LoaderCircle, Lock, Plus, Trash2 } from '@lucide/vue'
 import { Field, useFieldArray, useFormContext } from 'vee-validate'
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError } from '@/api/client'
 import { streamsApi } from '@/api/content'
 import { errorMessage } from '@/api/errors'
-import type { ProbeResult } from '@/api/types'
+import type { ProbeResult, StreamSource } from '@/api/types'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
@@ -18,9 +18,9 @@ import { useFormat } from '@/composables/useFormat'
 import { useAccountCreate, useSourceAccounts } from '../shared/lib'
 import ProbeView from '../shared/ProbeView.vue'
 import TipButton from '../shared/TipButton.vue'
+import ModuleSourceFields from '@/modules/ModuleSourceFields.vue'
 import DashChoices from './DashChoices.vue'
 import DashTracks from './DashTracks.vue'
-import ProtectedDash from './ProtectedDash.vue'
 import ReorderList from '../shared/ReorderList.vue'
 import { NONE, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
 
@@ -58,6 +58,19 @@ const accountOptions = computed(() => [
 ])
 
 const form = useFormContext<StreamForm>()
+
+// Module fields of each row (slot form:source), by field key.
+type ModRow = InstanceType<typeof ModuleSourceFields>
+const modRows = reactive(new Map<string | number, ModRow>())
+const setModRow = (key: string | number, el: unknown) => (el ? modRows.set(key, el as ModRow) : modRows.delete(key))
+/** Runs after the channel was saved: `saved` holds the sources in the order of the rows. */
+async function saveModules(streamId: number, saved: StreamSource[]) {
+  await Promise.all(
+    fields.value.map((f, position) => modRows.get(f.key)?.save({ streamId, sourceId: saved[position]?.id, position, url: saved[position]?.url ?? f.value.url.trim(), probe: probes.get(f.key)?.result })),
+  )
+}
+const modulesDirty = computed(() => [...modRows.values()].some((r) => r.dirty))
+defineExpose({ saveModules, modulesDirty })
 /** Keyed by the field array key: unsaved rows have no id yet. */
 const probes = reactive(new Map<string | number, { loading: boolean; result?: ProbeResult; error?: string }>())
 const expanded = reactive(new Set<string | number>())
@@ -88,7 +101,7 @@ async function run(key: string | number, i: number) {
           })
     probes.set(key, { loading: false, result })
     // Kept with the source: the qualities show again when the channel is opened.
-    if (result.ok) {
+    if (result.ok || isProtected(result)) {
       const list = result.qualities ?? []
       form.setFieldValue(`sources.${i}.qualities` as never, list as never)
       if (s.variant && !list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, '' as never)
@@ -140,7 +153,7 @@ async function testAll() {
   }
 }
 
-/** A protected DASH source is analysed like any other; the notice comes below its qualities. */
+/** A protected DASH source offers its video and audio like any other; the notice comes below them. */
 const isProtected = (r?: ProbeResult) => r?.error_code === 'encrypted_source' && !!r.qualities?.length
 /** "OK · 1080p · H.264/AAC · 4.2 Mbps · 320 ms", or the error in one line. */
 const codec = (c?: string) => ({ h264: 'H.264', hevc: 'H.265', h265: 'H.265', aac: 'AAC', mp3: 'MP3', ac3: 'AC-3', eac3: 'E-AC-3', mp2: 'MP2' })[c ?? ''] ?? (c ?? '').toUpperCase()
@@ -238,8 +251,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
         <p v-if="err" :id="`src-${field.key}-err`" class="text-[13px] font-medium text-destructive">{{ errText(err) }}</p>
         </Field>
 
-        <ProtectedDash v-if="isProtected(probes.get(field.key)?.result)" :list="probes.get(field.key)!.result!.qualities!" />
-        <template v-else-if="probes.get(field.key) && !probes.get(field.key)!.loading">
+        <template v-if="probes.get(field.key) && !probes.get(field.key)!.loading && !isProtected(probes.get(field.key)!.result)">
           <button
             type="button"
             class="flex min-w-0 items-center gap-1 rounded text-left text-xs focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -251,11 +263,15 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
           </button>
           <ProbeView v-if="expanded.has(field.key)" v-bind="probes.get(field.key)" />
         </template>
-        <p v-else-if="field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
-        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1 && !isProtected(probes.get(field.key)?.result)" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
-        <DashTracks v-if="!isProtected(probes.get(field.key)?.result)" :audio="field.value.audio_tracks ?? []" :subtitles="probes.get(field.key)?.result?.subtitle_tracks ?? []" :index="i" />
+        <p v-else-if="!probes.has(field.key) && field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
+        <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
+        <DashTracks :audio="field.value.audio_tracks ?? []" :subtitles="probes.get(field.key)?.result?.subtitle_tracks ?? []" :index="i" />
+        <p v-if="isProtected(probes.get(field.key)?.result)" class="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-[13px]" role="status">
+          <Lock class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{{ t('content.dash.protectedNote') }}
+        </p>
 
-        <details class="group">
+        <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <details class="group self-center open:basis-full">
           <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             <ChevronRight class="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
             {{ ownHeaders(field.value) ? t('content.headers.own', { n: ownHeaders(field.value) }, ownHeaders(field.value)) : t('content.headers.channel') }}
@@ -289,6 +305,8 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
             <FormSwitch :name="`sources[${i}].enabled`" :label="t('content.sources.enabled')" :description="t('content.sources.enabledHint')" />
           </div>
         </details>
+        <ModuleSourceFields :ref="(el) => setModRow(field.key, el)" :source="{ streamId, sourceId: field.value.id, position: i, url: field.value.url ?? '', probe: probes.get(field.key)?.result }" />
+        </div>
       </div>
     </template>
   </ReorderList>

@@ -10,6 +10,7 @@
  *     sdk.detailSection('stream', { id: 'info', title: 'streamTitle', component: StreamInfo })  // gets prop entityId
  *     sdk.tableColumn('lines', { id: 'note', header: 'noteColumn', value: (row) => notes[row.id as number] ?? '' })
  *     sdk.formField('line', { id: 'note', label: 'noteField', load: (id) => ..., save: (id, v) => ... })
+ *     sdk.sourceField({ id: 'profile', label: 'profile', options: [{ value: '', label: 'none' }], load: (src) => ..., save: (src, v) => ... })
  *   })
  *
  * Rules:
@@ -27,7 +28,7 @@ import type { Router } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, type RequestOptions } from '@/api/client'
 import { modulesApi } from '@/api/modules'
-import type { ModuleUI } from '@/api/types'
+import type { ModuleUI, ProbeResult } from '@/api/types'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
@@ -93,17 +94,47 @@ export interface ColumnDef {
   header: string
   value: (row: Record<string, unknown>) => unknown
 }
-/**
- * A field on an edit form. Without `component` it is a text input. A custom component gets `modelValue` and
- * emits `update:modelValue`. `save` runs after the panel saved the entity.
- */
-export interface FieldDef {
+export interface FieldOption {
+  value: string
+  label: string
+}
+/** What a field shows: a select with `options`, your own `component`, or a text input without both. */
+export interface FieldView {
   id: string
+  /** Empty: no label (a component that brings its own). */
   label: string
   description?: string
+  /** Choices of a select, or a function that loads them. */
+  options?: FieldOption[] | (() => Promise<FieldOption[]>)
+  /** Gets `modelValue` and emits `update:modelValue`. */
   component?: Component
+}
+/** A field on an edit form. `save` runs after the panel saved the entity. */
+export interface FieldDef extends FieldView {
   load?: (entityId: number) => Promise<unknown>
   save: (entityId: number, value: unknown) => Promise<void>
+}
+/**
+ * One source of a channel. The panel gives a source a new `sourceId` on every save, so keep your data by
+ * `streamId` and `url`: the stream.source filter gets the same two.
+ */
+export interface SourceRef {
+  /** Missing until a new channel is saved. */
+  streamId?: number
+  /** Missing until the source is saved. */
+  sourceId?: number
+  /** 0 is the main source. */
+  position: number
+  url: string
+  /** Result of the last test on this page. */
+  probe?: ProbeResult
+}
+/** A field on each source of a channel, next to its headers. A component also gets the prop `source`. */
+export interface SourceFieldDef extends FieldView {
+  /** Shows the field only on some sources. */
+  when?: (source: SourceRef) => boolean
+  load?: (source: SourceRef) => Promise<unknown>
+  save: (source: SourceRef & { streamId: number }, value: unknown) => Promise<void>
 }
 
 export interface ModuleApi {
@@ -139,6 +170,7 @@ export interface ModuleSDK {
   detailSection(entity: 'stream', def: SectionDef): void
   tableColumn(table: 'lines', def: ColumnDef): void
   formField(form: 'line' | 'stream', def: FieldDef): void
+  sourceField(def: SourceFieldDef): void
 }
 
 export type ModuleSetup = (sdk: ModuleSDK) => void | Promise<void>
@@ -172,10 +204,11 @@ interface Slots {
   'table:lines': Entry<ColumnDef>[]
   'form:line': Entry<FieldDef>[]
   'form:stream': Entry<FieldDef>[]
+  'form:source': Entry<SourceFieldDef>[]
 }
 export type SlotName = keyof Slots
 
-const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [] })
+const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [], 'form:source': [] })
 const slots = shallowRef<Slots>(empty())
 
 /** Contributions to one slot, reactive (read it inside a computed or a template). */
@@ -300,6 +333,10 @@ function makeSdk(m: ModuleUI): ModuleSDK {
       if (form !== 'line' && form !== 'stream') throw unknown('formField form', form, "'line' or 'stream'")
       if (typeof def.save !== 'function') throw new Error(`Bitstream module ${id}: formField needs save(id, value)`)
       add(`form:${form}` as 'form:line', id, def)
+    },
+    sourceField(def) {
+      if (typeof def.save !== 'function') throw new Error(`Bitstream module ${id}: sourceField needs save(source, value)`)
+      add('form:source', id, def)
     },
   }
 }
