@@ -12260,6 +12260,10 @@ export interface components {
             llod_compatible?: boolean;
             /** @description DASH sources only. Video qualities (representations) of the manifest, in manifest order. */
             qualities?: components["schemas"]["DashQuality"][];
+            /** @description DASH sources only. Audio tracks of the manifest, in manifest order. */
+            audio_tracks?: components["schemas"]["DashTrack"][];
+            /** @description DASH sources only. Subtitle tracks of the manifest. For information; channels play without them. */
+            subtitle_tracks?: components["schemas"]["DashTrack"][];
             /** @example  */
             error?: string;
             /**
@@ -14107,6 +14111,25 @@ export interface components {
             /** @example 25 */
             fps?: number;
         };
+        /** @description One audio or subtitle track (representation) of a DASH source. */
+        DashTrack: {
+            /** @example 7 */
+            id: string;
+            /**
+             * @description Language code as the manifest gives it.
+             * @example por
+             */
+            language?: string;
+            /** @example  */
+            label?: string;
+            /** @example mp4a.40.2 */
+            codec?: string;
+            /**
+             * Format: int32
+             * @example 128
+             */
+            bitrate_kbps?: number;
+        };
         StreamSource: {
             /**
              * Format: int64
@@ -14148,6 +14171,13 @@ export interface components {
             variant?: string;
             /** @description DASH sources only. The qualities the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `variant`. */
             qualities?: components["schemas"]["DashQuality"][];
+            /**
+             * @description DASH sources only. Id of the audio track to play, from the probe `audio_tracks`. Empty, or an id the source no longer has, plays every audio track.
+             * @example
+             */
+            audio_variant?: string;
+            /** @description DASH sources only. The audio tracks the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `audio_variant`. */
+            audio_tracks?: components["schemas"]["DashTrack"][];
             network?: components["schemas"]["SourceNetwork"];
             /**
              * @example unknown

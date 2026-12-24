@@ -19,6 +19,7 @@ import { useAccountCreate, useSourceAccounts } from '../shared/lib'
 import ProbeView from '../shared/ProbeView.vue'
 import TipButton from '../shared/TipButton.vue'
 import DashChoices from './DashChoices.vue'
+import DashTracks from './DashTracks.vue'
 import ProtectedDash from './ProtectedDash.vue'
 import ReorderList from '../shared/ReorderList.vue'
 import { NONE, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
@@ -91,6 +92,9 @@ async function run(key: string | number, i: number) {
       const list = result.qualities ?? []
       form.setFieldValue(`sources.${i}.qualities` as never, list as never)
       if (s.variant && !list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, '' as never)
+      const audio = result.audio_tracks ?? []
+      form.setFieldValue(`sources.${i}.audio_tracks` as never, audio as never)
+      if (s.audio_variant && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, '' as never)
     }
     emit('probed', result)
   } catch (e) {
@@ -109,6 +113,8 @@ function urlChanged(i: number) {
   if (base(urlBefore) === base(form.values.sources?.[i]?.url)) return
   form.setFieldValue(`sources.${i}.variant` as never, '' as never)
   form.setFieldValue(`sources.${i}.qualities` as never, [] as never)
+  form.setFieldValue(`sources.${i}.audio_variant` as never, '' as never)
+  form.setFieldValue(`sources.${i}.audio_tracks` as never, [] as never)
 }
 async function probe(key: string | number, i: number) {
   if (await valid(i)) await run(key, i)
@@ -247,6 +253,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
         </template>
         <p v-else-if="field.value.last_status === 'error' && field.value.last_error" class="truncate text-xs text-destructive" :title="field.value.last_error">{{ field.value.last_error }}</p>
         <DashChoices v-if="(field.value.qualities?.length ?? 0) > 1 && !isProtected(probes.get(field.key)?.result)" :key="probes.has(field.key) ? 'tested' : 'saved'" :list="field.value.qualities" :index="i" :stream-id="streamId" :saved="!probes.has(field.key)" />
+        <DashTracks v-if="!isProtected(probes.get(field.key)?.result)" :audio="field.value.audio_tracks ?? []" :subtitles="probes.get(field.key)?.result?.subtitle_tracks ?? []" :index="i" />
 
         <details class="group">
           <summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
