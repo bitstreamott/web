@@ -24,7 +24,7 @@ export const storeApi = {
   refresh: () => api<void>('/store/refresh', { method: 'POST' }),
   photo: (id: number) => api<Blob>(`/store/photos/${id}`, { blob: true }),
   inspect: (id: string) => api<ModuleReview>(`/store/plugins/${id}/inspect`, { method: 'POST' }),
-  install: (id: string, body: { version: string; password: string; code: string; enable: boolean }) =>
+  install: (id: string, body: { version: string; password?: string; code?: string; enable?: boolean }) =>
     api<Module>(`/store/plugins/${id}/install`, { method: 'POST', body }),
   request: (id: string, note: string) => api<void>(`/store/plugins/${id}/request`, { method: 'POST', body: { note } }),
 }

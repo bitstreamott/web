@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { toast } from 'vue-sonner'
+import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { storeApi } from '@/api/modules'
 import type { StorePlugin } from '@/api/types'
@@ -20,7 +21,7 @@ import { permText } from './words'
 
 /** The Bitstream plugin store: cards, then one plugin with photos, price and what the license allows. */
 const emit = defineEmits<{ install: [id: string]; changed: [] }>()
-const { t, locale, d } = useI18n()
+const { t, te, locale, d } = useI18n()
 const qc = useQueryClient()
 
 const store = useQuery({ queryKey: ['modules', 'store'], queryFn: storeApi.list, meta: { silent: true } })
@@ -62,6 +63,20 @@ const request = useMutation({
     await qc.invalidateQueries({ queryKey: ['modules', 'store'] })
   },
   onError: (e) => toast.error(errorMessage(e)),
+})
+/** An update goes straight away: this dialog already shows what changes, and the password was asked on install. */
+const update = useMutation({
+  mutationFn: (p: StorePlugin) => storeApi.install(p.id, { version: p.version }),
+  meta: { silent: true },
+  onSuccess: (m, p) => {
+    toast.success(t('modules.toast.upgraded', { name: text(p).name, version: m.version }))
+    openId.value = null
+    emit('changed')
+  },
+  onError: (e) => {
+    const key = `modules.error.${e instanceof ApiError ? e.code : ''}`
+    toast.error(te(key) ? t(key) : errorMessage(e))
+  },
 })
 function install(p: StorePlugin) {
   openId.value = null
@@ -195,8 +210,8 @@ function install(p: StorePlugin) {
           <Button
             v-if="!cur.installed_version || cur.update"
             size="lg"
-            :disabled="!cur.compatible"
-            @click="install(cur)"
+            :disabled="!cur.compatible || update.isPending.value"
+            @click="cur.update ? update.mutate(cur) : install(cur)"
           >
             {{ cur.update ? t('modules.review.confirmUpgrade') : t('modules.review.confirm') }}
           </Button>

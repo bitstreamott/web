@@ -5273,7 +5273,7 @@ export interface paths {
         put?: never;
         /**
          * Install or update a plugin
-         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). Needs the password again, plus a 2FA code when 2FA is on.
+         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). Installing needs the password again, plus a 2FA code when 2FA is on. Updating a plugin that came from the store does not.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -14172,7 +14172,7 @@ export interface components {
             /** @description DASH sources only. The qualities the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `variant`. */
             qualities?: components["schemas"]["DashQuality"][];
             /**
-             * @description DASH sources only. Id of the audio track to play, from the probe `audio_tracks`. Empty, or an id the source no longer has, plays every audio track.
+             * @description DASH sources only. Id of the audio track to play, from the probe `audio_tracks`. Empty, or an id the source no longer has, plays the first audio track. `none` plays the source without sound (ignored on a radio).
              * @example
              */
             audio_variant?: string;
@@ -24645,7 +24645,8 @@ export interface operations {
                 "application/json": {
                     /** @description The version the person reviewed. */
                     version: string;
-                    password: string;
+                    /** @description Needed to install, not to update a plugin that came from the store. */
+                    password?: string;
                     /** @description TOTP or recovery code, when 2FA is on. */
                     code?: string;
                     /** @default false */
