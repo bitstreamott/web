@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { Download, Pause, Play, ScrollText } from '@lucide/vue'
+import { Download, MonitorX, Pause, Pencil, Play, ScrollText } from '@lucide/vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink, useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import type { ListParams } from '@/api/client'
 import { errorMessage } from '@/api/errors'
 import { logsApi, type Row } from '@/api/logs'
+import { linesApi } from '@/api/ops'
 import DataTable from '@/components/common/DataTable.vue'
 import type { Column } from '@/components/common/data-table'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -20,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useListState } from '@/composables/useListState'
 import { useHideIps } from '@/composables/useHideIps'
+import ClientDrawer from '@/pages/client-health/ClientDrawer.vue'
 import { useAuthStore } from '@/stores/auth'
 import AiPanel from './AiPanel.vue'
 import DetectionDrawer from './DetectionDrawer.vue'
@@ -27,31 +30,51 @@ import LogCell from './LogCell.vue'
 import LogSettingsView from './LogSettingsView.vue'
 import NotesView from './NotesView.vue'
 import RawLogView from './RawLogView.vue'
-import { RANGES, VIEWS, type FilterKey, type LogView } from './views'
+import { lineViews, RANGES, VIEWS, type FilterKey, type LogView } from './views'
 
-/** Logs area: one tab per view, the shared filter bar, paged tables, CSV, live tail, charts and the AI. */
+/**
+ * Logs area: one tab per view, the shared filter bar, paged tables, CSV, live tail, charts and the AI.
+ * At /lines/:id/logs it shows only what belongs to that client.
+ */
 const { t } = useI18n()
 const auth = useAuthStore()
 const hideIps = useHideIps()
+const route = useRoute()
+
+const lineId = computed(() => Number(route.params.id) || null)
+const line = useQuery({
+  queryKey: computed(() => ['lines', 'one', lineId.value]),
+  queryFn: () => linesApi.get(lineId.value!),
+  enabled: computed(() => !!lineId.value),
+  meta: { silent: true },
+})
+const lineName = computed(() => line.data.value?.username || `#${lineId.value}`)
+const freezesOpen = ref(false)
 
 const FILTERS: FilterKey[] = ['line_id', 'reseller_id', 'stream_id', 'node_id', 'ip', 'country', 'level']
 const list = useListState({ filters: ['view', 'range', 'from', 'to', 'code', ...FILTERS] })
 
-const views = computed(() => VIEWS.filter((v) => auth.role && v.roles.includes(auth.role) && auth.can(v.permission)))
-const extra = computed(() => [
-  { id: 'notes' },
-  ...(auth.role === 'admin' && auth.can('logs:read') ? [{ id: 'raw' }] : []),
-  ...(auth.role === 'admin' && auth.can('settings:read') ? [{ id: 'settings' }] : []),
-])
-const tab = computed(() => list.filters.view.value || views.value[0]?.id || 'notes')
+const views = computed(() => (lineId.value ? lineViews(lineId.value) : VIEWS).filter((v) => auth.role && v.roles.includes(auth.role) && auth.can(v.permission)))
+const extra = computed<{ id: string; label?: string }[]>(() =>
+  lineId.value
+    ? []
+    : [
+        { id: 'notes' },
+        ...(auth.role === 'admin' && auth.can('logs:read') ? [{ id: 'raw' }] : []),
+        ...(auth.role === 'admin' && auth.can('settings:read') ? [{ id: 'settings' }] : []),
+      ],
+)
+const tab = computed(() => list.filters.view.value || views.value[0]?.id || (lineId.value ? '' : 'notes'))
+const viewName = (v: { id: string; label?: string }) => t(`logs.views.${v.label ?? v.id}`)
 const view = computed<LogView | undefined>(() => views.value.find((v) => v.id === tab.value))
 function pick(id: string) {
   list.set({ view: id, page: undefined, sort: undefined, q: undefined, code: undefined })
 }
 
-const range = computed(() => list.filters.range.value || '24h')
+const defaultRange = computed(() => (lineId.value ? '7d' : '24h'))
+const range = computed(() => list.filters.range.value || defaultRange.value)
 function setRange(v: string) {
-  list.set({ range: v === '24h' ? undefined : v, from: undefined, to: undefined, page: undefined })
+  list.set({ range: v === defaultRange.value ? undefined : v, from: undefined, to: undefined, page: undefined })
 }
 
 /** Query for the current view: fixed params, mapped filters, the time range. */
@@ -60,7 +83,8 @@ const params = refDebounced(
     const v = view.value
     if (!v) return {}
     const p: ListParams = { page: list.page.value, per_page: list.perPage.value, ...v.fixed }
-    if (list.sort.value) p.sort = list.sort.value
+    // The last sort is remembered for the page: another tab may not have that column.
+    if (v.columns.some((c) => c.sortable && c.key === list.sort.value.replace(/^-/, ''))) p.sort = list.sort.value
     if (list.search.value) p.q = list.search.value
     for (const f of FILTERS) {
       const to = v.filters[f]
@@ -145,7 +169,7 @@ async function exportCsv() {
     const blob = await logsApi.csv(view.value.path, params.value)
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${view.value.id}.csv`
+    a.download = `${lineId.value ? `${lineName.value}-` : ''}${view.value.id}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   } catch (e) {
@@ -160,9 +184,13 @@ const inputClass =
 </script>
 
 <template>
-  <PageHeader :title="t('nav.logs')" :description="t('logs.subtitle')">
-    <template v-if="view && auth.can('ai:use')" #actions>
-      <AiPanel :view="view.id" :title="t(`logs.views.${view.id}`)" :query="params" />
+  <PageHeader :title="lineId ? t('logs.line.title', { name: lineName }) : t('nav.logs')" :description="lineId ? t('logs.line.subtitle') : t('logs.subtitle')" :loading="!!lineId && line.isPending.value">
+    <template v-if="lineId || (view && auth.can('ai:use'))" #actions>
+      <template v-if="lineId">
+        <Button v-if="line.data.value" variant="outline" class="h-10 md:h-8" as-child><RouterLink :to="`/lines/${lineId}`"><Pencil /> {{ t('logs.line.edit') }}</RouterLink></Button>
+        <Button v-if="line.data.value && auth.role === 'admin' && auth.can('stats:read')" variant="outline" class="h-10 md:h-8" @click="freezesOpen = true"><MonitorX /> {{ t('logs.line.freezes') }}</Button>
+      </template>
+      <AiPanel v-if="view && auth.can('ai:use')" :view="view.id" :title="viewName(view)" :query="params" />
     </template>
   </PageHeader>
 
@@ -176,13 +204,13 @@ const inputClass =
       :aria-current="tab === v.id ? 'page' : undefined"
       @click="pick(v.id)"
     >
-      {{ t(`logs.views.${v.id}`) }}
+      {{ viewName(v) }}
     </Button>
   </nav>
 
-  <NotesView v-if="tab === 'notes'" />
-  <LogSettingsView v-else-if="tab === 'settings'" />
-  <RawLogView v-else-if="tab === 'raw'" />
+  <NotesView v-if="!lineId && tab === 'notes'" />
+  <LogSettingsView v-else-if="!lineId && tab === 'settings'" />
+  <RawLogView v-else-if="!lineId && tab === 'raw'" />
   <EmptyState v-else-if="!view" :icon="ScrollText" :title="t('logs.noAccess')" />
   <template v-else>
     <div class="mb-4 flex flex-wrap items-center gap-2" role="group" :aria-label="t('logs.filters')">
@@ -249,6 +277,7 @@ const inputClass =
     <QueryError v-if="data.isError.value && !data.data.value" :error="data.error.value" @retry="data.refetch()" />
     <DataTable
       v-else
+      :key="view.id"
       v-model:page="list.page.value"
       v-model:per-page="list.perPage.value"
       v-model:sort="list.sort.value"
@@ -259,8 +288,8 @@ const inputClass =
       :total="total"
       :loading="data.isPending.value"
       :refreshing="data.isPlaceholderData.value"
-      :storage-key="`logs-${view.id}`"
-      :label="t(`logs.views.${view.id}`)"
+      :storage-key="`${lineId ? 'line-logs' : 'logs'}-${view.id}`"
+      :label="viewName(view)"
       :search-placeholder="t('logs.search')"
     >
       <template v-for="c in view.columns" :key="c.key" #[`cell-${c.key}`]="{ row }">
@@ -278,4 +307,5 @@ const inputClass =
     </DataTable>
     <DetectionDrawer v-if="view.detection" v-model:open="detail.open" :kind="view.detection" :line-id="detail.lineId" />
   </template>
+  <ClientDrawer v-if="lineId" :id="freezesOpen ? lineId : null" :hours="168" @close="freezesOpen = false" />
 </template>

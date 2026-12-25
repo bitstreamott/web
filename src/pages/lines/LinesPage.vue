@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Pencil,
   RotateCw,
+  ScrollText,
   Trash2,
   Unplug,
   UserPlus,
@@ -59,6 +60,7 @@ const route = useRoute()
 const qc = useQueryClient()
 const isReseller = computed(() => auth.role === 'reseller')
 const admin = computed(() => auth.role === 'admin')
+const canLogs = computed(() => ['connections:read', 'stats:read', 'logs:read', 'audit:read'].some((p) => auth.can(p)))
 const expiringPage = computed(() => route.name === 'expiring')
 const word = (key: string, n = 1) => t(`ops.lines.${isReseller.value ? 'clients' : 'lines'}.${key}`, { count: fmt.number(n) }, n)
 
@@ -364,6 +366,7 @@ const chip = (on: boolean) =>
           <DropdownMenuContent align="end" class="w-52">
             <DropdownMenuItem @select="openAccess(row)"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</DropdownMenuItem>
             <DropdownMenuItem as-child><RouterLink :to="`/lines/${row.id}`"><Pencil /> {{ t('ops.common.edit') }}</RouterLink></DropdownMenuItem>
+            <DropdownMenuItem v-if="canLogs" as-child><RouterLink :to="`/lines/${row.id}/logs`"><ScrollText /> {{ t('logs.line.open') }}</RouterLink></DropdownMenuItem>
             <DropdownMenuItem :disabled="row.active_connections === 0" @select="kill.mutate(row)"><Unplug /> {{ t('ops.lines.kill') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="admin" :disabled="row.active_connections === 0" @select="fp = { lineId: row.id, name: row.username ?? '' }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="row.enabled" @select="setState.mutate({ l: row, action: 'disable' })"><CircleOff /> {{ t('ops.lines.disable') }}</DropdownMenuItem>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, CircleCheck, CircleOff, Dices, Download, Ellipsis, MessageCircle, RotateCw, Trash2, Unplug } from '@lucide/vue'
+import { Ban, CircleCheck, CircleOff, Dices, Download, Ellipsis, MessageCircle, RotateCw, ScrollText, Trash2, Unplug } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, ref } from 'vue'
@@ -50,6 +50,7 @@ const route = useRoute()
 const router = useRouter()
 const qc = useQueryClient()
 const admin = computed(() => auth.role === 'admin')
+const canLogs = computed(() => ['connections:read', 'stats:read', 'logs:read', 'audit:read'].some((p) => auth.can(p)))
 const id = computed(() => Number(route.params.id))
 
 const line = useQuery({ queryKey: computed(() => ['lines', 'one', id.value]), queryFn: () => linesApi.get(id.value), meta: { silent: true } })
@@ -181,6 +182,7 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
       </template>
       <template #actions>
         <Button variant="outline" class="h-10 md:h-8" :disabled="!line.data.value" :aria-label="t('ops.lines.renew')" @click="renewOpen = true"><RotateCw /> <span class="hidden sm:inline">{{ t('ops.lines.renew') }}</span></Button>
+        <Button v-if="canLogs" variant="outline" class="h-10 md:h-8" :aria-label="t('logs.line.open')" as-child><RouterLink :to="`/lines/${id}/logs`"><ScrollText /> <span class="hidden sm:inline">{{ t('logs.line.open') }}</span></RouterLink></Button>
         <template v-if="admin && line.data.value">
           <Button v-if="line.data.value.banned" variant="outline" class="h-10 md:h-8" :aria-label="t('ops.lines.unban')" @click="setState.mutate('unban')"><CircleCheck /> <span class="hidden sm:inline">{{ t('ops.lines.unban') }}</span></Button>
           <Button v-else variant="destructive" class="h-10 md:h-8" :aria-label="t('ops.lines.ban')" @click="setState.mutate('ban')"><Ban /> <span class="hidden sm:inline">{{ t('ops.lines.ban') }}</span></Button>

@@ -6,6 +6,13 @@
     "logs": "Registros"
   },
   "logs": {
+    "line": {
+      "open": "Registros",
+      "title": "Registros de {name}",
+      "subtitle": "Conexiones, eventos, IPs, cambios y créditos de este cliente.",
+      "edit": "Abrir cliente",
+      "freezes": "Congelamientos"
+    },
     "subtitle": "Lo que pasó en el panel: reproducciones, errores, cambios y clientes sospechosos.",
     "allChannels": "Todos los canales",
     "viewsLabel": "Vistas de registros",
@@ -48,6 +55,10 @@
     "prev": "Anterior",
     "next": "Siguiente",
     "views": {
+      "lineEvents": "Eventos",
+      "lineAddresses": "IPs",
+      "lineChanges": "Cambios",
+      "lineCredits": "Créditos",
       "activity": "Actividad",
       "live": "Conexiones en vivo",
       "lineIps": "IPs por cliente",

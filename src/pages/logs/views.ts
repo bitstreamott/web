@@ -55,6 +55,8 @@ export interface LogView {
   /** Row opens the detection drawer. */
   detection?: 'restream' | 'vod_theft'
   rowKey?: string
+  /** Name of the tab (logs.views.<label>) when it is not the id. */
+  label?: string
 }
 
 const ev = { line_id: 'line_id', reseller_id: 'reseller_id', stream_id: 'stream_id', node_id: 'node_id', ip: 'ip', country: 'country', level: 'level' } as const
@@ -194,5 +196,33 @@ export const VIEWS: LogView[] = [
     ],
   },
 ]
+
+/** Everything about one client: the views that can be narrowed to it, without the columns that would repeat it. */
+export function lineViews(id: number): LogView[] {
+  const base = (view: string) => VIEWS.find((v) => v.id === view)!
+  const own = (view: string, patch: Partial<LogView> = {}): LogView => {
+    const v = { ...base(view), ...patch }
+    const filters = { ...v.filters }
+    delete filters.line_id
+    delete filters.reseller_id
+    return {
+      ...v,
+      filters,
+      fixed: { ...v.fixed, ...(view === 'admin' ? { target_type: 'line', target_id: String(id) } : { line_id: String(id) }) },
+      columns: v.columns.filter((c) => !['line', 'owner', 'target_type', 'target_id'].includes(c.key)).map((c) => (['details', 'user_agent'].includes(c.key) ? { ...c, hidden: false } : c)),
+    }
+  }
+  return [
+    own('activity'),
+    own('live'),
+    // No type: plays, refusals and detections. The server gives resellers only the client events.
+    own('client', { label: 'lineEvents', fixed: {}, columns: [...base('client').columns, { key: 'msg', format: 'text' }, { key: 'data', format: 'json', hidden: true }] }),
+    own('lineIps', { label: 'lineAddresses' }),
+    own('admin', { label: 'lineChanges' }),
+    own('credits', { label: 'lineCredits' }),
+    own('restream'),
+    own('theft'),
+  ]
+}
 
 export const RANGES = { '1h': 1, '24h': 24, '7d': 168, '30d': 720 } as const

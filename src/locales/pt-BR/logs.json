@@ -6,6 +6,13 @@
     "logs": "Logs"
   },
   "logs": {
+    "line": {
+      "open": "Logs",
+      "title": "Logs de {name}",
+      "subtitle": "Conexões, eventos, IPs, alterações e créditos deste cliente.",
+      "edit": "Abrir cliente",
+      "freezes": "Travamentos"
+    },
     "subtitle": "O que aconteceu no painel: reproduções, erros, alterações e clientes suspeitos.",
     "allChannels": "Todos os canais",
     "viewsLabel": "Visões de logs",
@@ -48,6 +55,10 @@
     "prev": "Anterior",
     "next": "Próxima",
     "views": {
+      "lineEvents": "Eventos",
+      "lineAddresses": "IPs",
+      "lineChanges": "Alterações",
+      "lineCredits": "Créditos",
       "activity": "Atividade",
       "live": "Conexões ao vivo",
       "lineIps": "IPs por linha",
