@@ -10,8 +10,8 @@ export function setDocsUrl(url: string) {
   DOCS_URL = url.replace(/\/+$/, '')
 }
 
-const PT_BR = new Set(['/tutorials/install', '/tutorials/first-channel', '/tutorials/reseller', '/explanation/low-cost-deployment'])
-const ES = new Set(['/explanation/low-cost-deployment'])
+const PT_BR = new Set(['/tutorials/install', '/tutorials/first-channel', '/tutorials/reseller', '/explanation/low-cost-deployment', '/guides/backups'])
+const ES = new Set(['/explanation/low-cost-deployment', '/guides/backups'])
 
 export function docsLink(path: string, locale: string): string {
   if (!DOCS_URL) return ''

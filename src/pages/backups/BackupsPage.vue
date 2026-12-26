@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { CircleCheck, DatabaseBackup, Download, History, LoaderCircle, Plus, Trash2, TriangleAlert, Upload } from '@lucide/vue'
+import { CircleCheck, Clock, DatabaseBackup, Download, History, LoaderCircle, Plus, Send, Trash2, TriangleAlert, Upload } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
+import { backupDestinationsApi } from '@/api/backupDestinations'
 import { toastError } from '@/api/errors'
 import { backupsApi } from '@/api/ops'
 import type { Backup } from '@/api/types'
@@ -24,8 +25,10 @@ import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useListState } from '@/composables/useListState'
 import { zodForm } from '@/lib/zod-form'
+import DestinationsCard from './DestinationsCard.vue'
 import RestoreDialog from './RestoreDialog.vue'
 import ScheduleCard from './ScheduleCard.vue'
+import { useDestinations } from './useDestinations'
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -38,11 +41,29 @@ const q = useQuery({
   queryKey: [...key, list.params],
   queryFn: () => backupsApi.list(list.params.value),
   placeholderData: keepPreviousData,
-  // Poll only while a backup is still being made.
-  refetchInterval: (query) => (query.state.data?.data.some((b) => b.status === 'running') ? 3000 : false),
+  // Poll only while a backup is still being made or sent (one that waits hours for a retry does not count).
+  refetchInterval: (query) =>
+    query.state.data?.data.some((b) => b.status === 'running' || b.sends.some((s) => s.status === 'sending' || (s.status === 'pending' && !s.error_code))) ? 3000 : false,
   meta: { silent: true },
 })
 const rows = computed(() => q.data.value?.data ?? [])
+const { list: destinations } = useDestinations()
+
+const sendStyle = {
+  pending: 'text-muted-foreground',
+  sending: 'text-info',
+  sent: 'text-success',
+  failed: 'text-destructive',
+} as const
+const sendIcon = { pending: Clock, sending: LoaderCircle, sent: CircleCheck, failed: TriangleAlert } as const
+type Sent = Backup['sends'][number]
+const sendLabel = (s: Sent) => t(`backupDestinations.status.${s.status === 'pending' && s.error_code ? 'retry' : s.status}`)
+const canSend = (b: Backup) => destinations.value.some((d) => d.enabled && !b.sends.some((s) => s.destination_id === d.id && s.status !== 'failed'))
+const send = useMutation({
+  mutationFn: (b: Backup) => backupDestinationsApi.send(b.id),
+  onSuccess: () => toast.success(t('backupDestinations.queued')),
+  onSettled: () => qc.invalidateQueries({ queryKey: key }),
+})
 
 const statusStyle = {
   running: { icon: LoaderCircle, cls: 'bg-info/12 text-info ring-info/25' },
@@ -53,6 +74,7 @@ const columns = computed<Column[]>(() => [
   { key: 'filename', label: t('ops.backups.file'), mobile: 'title', hideable: false, class: 'font-mono text-[13px]' },
   { key: 'status', label: t('ops.backups.status'), mobile: 'badge', hideable: false },
   { key: 'kind', label: t('ops.backups.kind'), mobile: 'meta' },
+  ...(destinations.value.length ? [{ key: 'sends', label: t('backupDestinations.sentTo'), mobile: 'meta' } as const] : []),
   { key: 'size_bytes', label: t('ops.backups.size'), align: 'right', mobile: 'meta' },
   { key: 'created_by', label: t('ops.backups.by'), mobile: 'meta' },
   { key: 'created_at', label: t('ops.backups.created'), mobile: 'meta' },
@@ -155,6 +177,25 @@ const upload = useMutation({
         <template #cell-kind="{ row }">
           <Badge variant="outline">{{ t(`ops.backups.kinds.${row.kind}`) }}</Badge>
         </template>
+        <template #cell-sends="{ row }">
+          <span v-if="!row.sends.length">-</span>
+          <span v-else class="flex flex-col gap-0.5">
+            <span
+              v-for="s in row.sends"
+              :key="s.destination_id"
+              class="inline-flex items-center gap-1 text-xs"
+              :title="s.error_code ? t(`backupDestinations.errors.${s.error_code}`) : s.sent_at ? fmt.dateTime(s.sent_at) : undefined"
+            >
+              <component
+                :is="sendIcon[s.status]"
+                :class="['size-3.5 shrink-0', sendStyle[s.status], s.status === 'sending' && 'animate-spin motion-reduce:animate-none']"
+                aria-hidden="true"
+              />
+              <span class="max-w-32 truncate">{{ s.name }}</span>
+              <span class="text-muted-foreground">{{ sendLabel(s) }}</span>
+            </span>
+          </span>
+        </template>
         <template #cell-size_bytes="{ row }">{{ row.size_bytes != null ? fmt.bytes(row.size_bytes) : '-' }}</template>
         <template #cell-created_by="{ row }">{{ row.created_by?.username ?? t('ops.backups.system') }}</template>
         <template #cell-created_at="{ row }">
@@ -162,6 +203,16 @@ const upload = useMutation({
         </template>
         <template #actions="{ row }">
           <template v-if="row.status === 'done'">
+            <Button
+              v-if="auth.can('backups:write') && canSend(row)"
+              variant="ghost"
+              size="sm"
+              :disabled="send.isPending.value"
+              :aria-label="t('backupDestinations.sendFor', { name: row.filename })"
+              @click="send.mutate(row)"
+            >
+              <Send /> {{ t('backupDestinations.sendNow') }}
+            </Button>
             <Button variant="ghost" size="sm" :disabled="downloading === row.id" :aria-label="t('ops.backups.downloadFor', { name: row.filename })" @click="download(row)">
               <Download /> {{ t('ops.backups.download') }}
             </Button>
@@ -188,6 +239,7 @@ const upload = useMutation({
       </DataTable>
     </section>
     <ScheduleCard />
+    <DestinationsCard />
   </div>
 
   <ResponsiveDialog v-model:open="open" :title="t('ops.backups.createTitle')" :description="t('ops.backups.createDescription')">

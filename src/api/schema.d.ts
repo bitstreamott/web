@@ -3983,6 +3983,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/backups/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List backup destinations
+         * @description Places outside the server where automatic backups are also sent. Keys, passwords and tokens are never returned.
+         *
+         *     Roles: `admin`. API key scopes: `backups:read`.
+         */
+        get: operations["listBackupDestinations"];
+        put?: never;
+        /**
+         * Add a backup destination
+         * @description At most 3. Automatic backups are sent to every enabled destination after they finish. Files are sent encrypted, as they are on the server.
+         *
+         *     Needs the password again, and a TOTP or recovery code when two-step sign-in is on. Errors: `400 invalid_password`, `400 totp_invalid`, `409 destination_limit`, `409 host_key_mismatch`, `429 rate_limited` (5 password tries per 15 minutes).
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        post: operations["createBackupDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups/destinations/host-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read the host key of an SFTP server
+         * @description Connects without logging in and returns the fingerprint. Show it to the admin and send it back as `config.host_key` once they confirm it. Later connections accept only that key.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        post: operations["getBackupHostKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups/destinations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a backup destination
+         * @description The files already sent stay where they are.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        delete: operations["deleteBackupDestination"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a backup destination
+         * @description `config` replaces the whole config. When something other than the folder changes in it, send the secrets again: a stored secret is never used with another server or account. Files sent to the old place stay there and are no longer deleted by the panel.
+         *
+         *     With `config` or `secrets` it needs the password again, and a TOTP or recovery code when two-step sign-in is on.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        patch: operations["updateBackupDestination"];
+        trace?: never;
+    };
+    "/backups/destinations/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test a backup destination
+         * @description Writes a small file there, reads it back and deletes it. A failed test is a `200` with `ok: false`. It can take up to 80 seconds.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        post: operations["testBackupDestination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/backups/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a backup to the destinations now
+         * @description Queues the file for every enabled destination that does not have it. The progress is in `sends` of the backup. Errors: `409 backup_not_ready`, `409 nothing_to_send`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:write`.
+         */
+        post: operations["sendBackup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/backups/{id}/restore": {
         parameters: {
             query?: never;
@@ -7511,6 +7647,160 @@ export interface components {
              * @example 2026-11-28T14:30:00Z
              */
             finished_at?: string | null;
+            /** @description Where this file was sent, or is about to be. */
+            sends: components["schemas"]["BackupSend"][];
+        };
+        /** @description One backup file at one destination. */
+        BackupSend: {
+            /** Format: int64 */
+            destination_id: number;
+            name: string;
+            /** @enum {string} */
+            type: "s3" | "drive" | "sftp" | "onedrive" | "dropbox";
+            /**
+             * @description pending waits for its turn or for the next try (with error_code set). failed gave up after 5 tries.
+             * @enum {string}
+             */
+            status: "pending" | "sending" | "sent" | "failed";
+            /** @enum {string} */
+            error_code: "" | "rclone_missing" | "file_missing" | "auth_failed" | "permission_denied" | "host_key_changed" | "address_not_allowed" | "not_found" | "no_space" | "unreachable" | "timeout" | "cleanup_failed" | "failed";
+            /** @description The answer of the destination, in English, without secrets. */
+            error: string;
+            /**
+             * Format: date-time
+             * @description RFC 3339 timestamp in UTC.
+             */
+            sent_at: string | null;
+        };
+        /** @description The fields each type uses. The others are ignored. */
+        BackupDestinationConfig: {
+            /** @description Folder for the files. Created when missing. For sftp it can start with /. */
+            folder?: string;
+            /** @description s3. Address like https://s3.example.com. Empty for Amazon S3. */
+            endpoint?: string;
+            /** @description s3. Required for Amazon S3. */
+            region?: string;
+            /** @description s3. An existing bucket. */
+            bucket?: string;
+            /** @description s3. */
+            access_key_id?: string;
+            /** @description sftp. */
+            host?: string;
+            /** @description sftp. 22 when absent. */
+            port?: number;
+            /** @description sftp. */
+            user?: string;
+            /** @description sftp. The fingerprint from `POST /backups/destinations/host-key` that the admin confirmed. */
+            host_key?: string;
+            /** @description drive, onedrive, dropbox. Your own app. Required for drive. */
+            client_id?: string;
+        };
+        /** @description Write only. On an update, an empty field keeps the stored value. */
+        BackupDestinationSecrets: {
+            /**
+             * Format: password
+             * @description s3.
+             */
+            secret_access_key?: string;
+            /**
+             * Format: password
+             * @description sftp. This or private_key.
+             */
+            password?: string;
+            /**
+             * Format: password
+             * @description sftp. A private key without a passphrase.
+             */
+            private_key?: string;
+            /**
+             * Format: password
+             * @description drive, onedrive, dropbox. The secret of client_id.
+             */
+            client_secret?: string;
+            /**
+             * Format: password
+             * @description drive, onedrive, dropbox. What `rclone authorize` printed.
+             */
+            token?: string;
+        };
+        BackupDestination: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            type: "s3" | "drive" | "sftp" | "onedrive" | "dropbox";
+            name: string;
+            enabled: boolean;
+            /** @description How many automatic backups to keep there. Only files this panel sent are deleted. */
+            keep: number;
+            config: components["schemas"]["BackupDestinationConfig"];
+            /**
+             * Format: date-time
+             * @description RFC 3339 timestamp in UTC.
+             */
+            last_success_at: string | null;
+            /**
+             * Format: date-time
+             * @description RFC 3339 timestamp in UTC.
+             */
+            last_error_at: string | null;
+            /**
+             * @description Empty when the last upload worked. cleanup_failed means the upload worked and an old file could not be deleted.
+             * @enum {string}
+             */
+            last_error_code: "" | "rclone_missing" | "file_missing" | "auth_failed" | "permission_denied" | "host_key_changed" | "address_not_allowed" | "not_found" | "no_space" | "unreachable" | "timeout" | "cleanup_failed" | "failed";
+            last_error: string;
+        };
+        BackupDestinationList: {
+            data: components["schemas"]["BackupDestination"][];
+            /** @example 3 */
+            limit: number;
+            /** @description false when rclone is not installed on the panel server. Nothing is sent then. */
+            available: boolean;
+        };
+        BackupDestinationCreate: {
+            /** @enum {string} */
+            type: "s3" | "drive" | "sftp" | "onedrive" | "dropbox";
+            name: string;
+            enabled?: boolean;
+            /** @description How many automatic backups to keep there. Only files this panel sent are deleted. */
+            keep?: number;
+            config: components["schemas"]["BackupDestinationConfig"];
+            secrets: components["schemas"]["BackupDestinationSecrets"];
+            /**
+             * Format: password
+             * @description The current password of the signed in panel user.
+             */
+            password: string;
+            /** @description TOTP or recovery code. Required when two-step sign-in is on. */
+            totp_code?: string;
+        };
+        BackupDestinationUpdate: {
+            name?: string;
+            enabled?: boolean;
+            /** @description How many automatic backups to keep there. Only files this panel sent are deleted. */
+            keep?: number;
+            config?: components["schemas"]["BackupDestinationConfig"];
+            secrets?: components["schemas"]["BackupDestinationSecrets"];
+            /**
+             * Format: password
+             * @description The current password of the signed in panel user.
+             */
+            password?: string;
+            /** @description TOTP or recovery code. Required when two-step sign-in is on. */
+            totp_code?: string;
+        };
+        BackupDestinationTest: {
+            ok: boolean;
+            /** @enum {string} */
+            error_code: "" | "rclone_missing" | "file_missing" | "auth_failed" | "permission_denied" | "host_key_changed" | "address_not_allowed" | "not_found" | "no_space" | "unreachable" | "timeout" | "cleanup_failed" | "failed";
+            /** @description The answer of the destination, in English, without secrets. */
+            error: string;
+        };
+        BackupHostKey: {
+            /** @example SHA256:2vZ7hA3cQm1xk0yq6l0C1n6m2l1y0b8J5u9w3e7r4t0 */
+            fingerprint: string;
+            /** @example ssh-ed25519 */
+            key_type: string;
         };
         BackupList: {
             data: components["schemas"]["Backup"][];
@@ -22540,6 +22830,220 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listBackupDestinations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupDestinationList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createBackupDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupDestinationCreate"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupDestination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The SSH server could not be reached (`ssh_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getBackupHostKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SSHTarget"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupHostKey"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The SSH server could not be reached (`ssh_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteBackupDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    updateBackupDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupDestinationUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupDestination"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+            /** @description The SSH server could not be reached (`ssh_unreachable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    testBackupDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupDestinationTest"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sendBackup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Backup"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };
     };
