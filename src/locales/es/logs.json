@@ -8,9 +8,9 @@
   "logs": {
     "line": {
       "open": "Registros",
-      "title": "Registros de {name}",
       "subtitle": "Conexiones, eventos, IPs, cambios y créditos de este cliente.",
-      "edit": "Abrir cliente",
+      "connectedFor": "Conectado hace",
+      "since": "Desde {when}",
       "freezes": "Congelamientos"
     },
     "subtitle": "Lo que pasó en el panel: reproducciones, errores, cambios y clientes sospechosos.",

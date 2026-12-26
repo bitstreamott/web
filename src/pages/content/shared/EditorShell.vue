@@ -17,7 +17,8 @@ const props = defineProps<{
   title: string
   backTo: string
   backLabel: string
-  sections: { id: string; label: string }[]
+  /** panel: opens in place of the form (slot "panel", v-model:panel) instead of scrolling to it. */
+  sections: { id: string; label: string; panel?: boolean }[]
   dirty: boolean
   saving: boolean
   loading?: boolean
@@ -28,6 +29,7 @@ const props = defineProps<{
   aboveBottomNav?: boolean
 }>()
 const emit = defineEmits<{ save: [] }>()
+const panel = defineModel<string>('panel', { default: '' })
 const { t } = useI18n()
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
@@ -54,7 +56,7 @@ function observe() {
       for (const e of entries) seen.set(e.target.id, e.isIntersecting)
       // At the very bottom the last sections can never reach the top band, so pick the last one.
       const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-      const ids = props.sections.map((s) => s.id)
+      const ids = props.sections.filter((s) => !s.panel).map((s) => s.id)
       active.value = (atEnd ? ids.at(-1) : ids.find((id) => seen.get(id))) ?? active.value
     },
     { rootMargin: `-${topPx() + headPx.value + 16}px 0px -65% 0px` },
@@ -65,14 +67,23 @@ function observe() {
   }
 }
 watch(
-  () => [props.loading, props.sections.map((s) => s.id).join(), headPx.value],
+  () => [props.loading, props.sections.map((s) => s.id).join(), headPx.value, panel.value],
   () => nextTick(observe),
   { immediate: true },
 )
 onBeforeUnmount(() => io?.disconnect())
 // The panel runs under <base href="/<code>/">: a plain "#id" link resolves against the base
 // and opens the home page. Scroll in place instead.
-function go(id: string) {
+async function go({ id, panel: opens }: { id: string; panel?: boolean }) {
+  if (opens) {
+    panel.value = id
+    window.scrollTo({ top: 0 })
+    return
+  }
+  if (panel.value) {
+    panel.value = ''
+    await nextTick()
+  }
   active.value = id
   const el = document.getElementById(id)
   el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -105,7 +116,7 @@ function go(id: string) {
         'grid gap-6',
         !sections.length
           ? ''
-          : $slots.aside
+          : $slots.aside && !panel
             ? 'lg:grid-cols-[160px_minmax(0,1fr)] xl:grid-cols-[160px_minmax(0,1fr)_360px]'
             : 'lg:grid-cols-[160px_minmax(0,1fr)]',
       ]"
@@ -118,19 +129,21 @@ function go(id: string) {
           <li v-for="s in sections" :key="s.id">
             <a
               :href="`#${s.id}`"
-              :aria-current="active === s.id ? 'location' : undefined"
+              :aria-current="(panel || active) === s.id ? 'location' : undefined"
               :class="[
                 'block rounded-md px-2.5 py-1.5 hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                active === s.id ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground',
+                (panel || active) === s.id ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground',
               ]"
-              @click.prevent="go(s.id)"
+              @click.prevent="go(s)"
               >{{ s.label }}</a
             >
           </li>
         </ul>
       </nav>
-      <!-- Anchored sections stop below the pinned title instead of under it. -->
+      <div v-if="panel" class="min-w-0"><slot name="panel" /></div>
+      <!-- Anchored sections stop below the pinned title instead of under it. Hidden, not removed: the form keeps its edits. -->
       <div
+        v-show="!panel"
         class="flex min-w-0 flex-col gap-6 [&_[id]]:scroll-mt-[calc(var(--sticky-top,3.5rem)+var(--editor-head,0px)+1rem)]"
       >
         <!-- Same box as EditorSection: title, hint, label + input pairs. -->
@@ -147,7 +160,7 @@ function go(id: string) {
         </LoadingRegion>
         <slot v-else />
       </div>
-      <aside v-if="$slots.aside" class="min-w-0 lg:col-start-2 xl:col-start-auto">
+      <aside v-if="$slots.aside && !panel" class="min-w-0 lg:col-start-2 xl:col-start-auto">
         <!-- Fixed on wide screens: the side column scrolls on its own and never drifts with the form. -->
         <div
           class="flex flex-col gap-4 xl:sticky xl:top-[calc(var(--sticky-top,3.5rem)+var(--editor-head,0px)+0.5rem)] xl:max-h-[calc(100dvh-var(--sticky-top,3.5rem)-var(--editor-head,0px)-5.5rem)] xl:overflow-y-auto xl:overscroll-contain xl:pr-1"
@@ -159,6 +172,7 @@ function go(id: string) {
 
     <!-- Sticky save bar -->
     <div
+      v-show="!panel || dirty"
       :class="aboveBottomNav ? 'bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0' : 'bottom-0'"
       class="sticky z-30 -mx-4 mt-6 -mb-6 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:-mx-6 lg:-mx-8"
     >

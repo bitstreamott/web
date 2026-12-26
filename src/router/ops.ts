@@ -56,7 +56,6 @@ export const opsRoutes: RouteRecordRaw[] = [
   // Resellers create from /lines/new (their menu item). Admins get the same page here.
   { path: 'lines/add', name: 'lineCreate', component: () => import('@/pages/lines/NewLinePage.vue'), meta: { parent: 'lines', roles: ['admin'] } },
   { path: 'lines/:id(\\d+)', name: 'lineEdit', component: () => import('@/pages/lines/LineEditPage.vue'), meta: { parent: 'lines' } },
-  { path: 'lines/:id(\\d+)/logs', name: 'lineLogs', component: () => import('@/pages/logs/LogsPage.vue'), meta: { parent: 'lines' } },
   // ?role=admin|reseller picks the kind, from the list it was opened from.
   { path: 'users/new', name: 'userCreate', component: () => import('@/pages/users/UserCreatePage.vue'), meta: { parent: 'resellers' } },
   { path: 'users/:id(\\d+)', name: 'userDetail', component: () => import('@/pages/users/UserDetailPage.vue'), meta: { parent: 'resellers', skeleton: 'detail' } },

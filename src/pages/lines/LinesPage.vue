@@ -366,7 +366,7 @@ const chip = (on: boolean) =>
           <DropdownMenuContent align="end" class="w-52">
             <DropdownMenuItem @select="openAccess(row)"><MessageCircle /> {{ t('ops.lines.sendAccess') }}</DropdownMenuItem>
             <DropdownMenuItem as-child><RouterLink :to="`/lines/${row.id}`"><Pencil /> {{ t('ops.common.edit') }}</RouterLink></DropdownMenuItem>
-            <DropdownMenuItem v-if="canLogs" as-child><RouterLink :to="`/lines/${row.id}/logs`"><ScrollText /> {{ t('logs.line.open') }}</RouterLink></DropdownMenuItem>
+            <DropdownMenuItem v-if="canLogs" as-child><RouterLink :to="`/lines/${row.id}?tab=logs`"><ScrollText /> {{ t('logs.line.open') }}</RouterLink></DropdownMenuItem>
             <DropdownMenuItem :disabled="row.active_connections === 0" @select="kill.mutate(row)"><Unplug /> {{ t('ops.lines.kill') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="admin" :disabled="row.active_connections === 0" @select="fp = { lineId: row.id, name: row.username ?? '' }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
             <DropdownMenuItem v-if="row.enabled" @select="setState.mutate({ l: row, action: 'disable' })"><CircleOff /> {{ t('ops.lines.disable') }}</DropdownMenuItem>

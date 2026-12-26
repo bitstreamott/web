@@ -2,7 +2,7 @@
 import { Ban, CircleCheck, CircleOff, Dices, Download, Ellipsis, MessageCircle, RotateCw, ScrollText, Trash2, Unplug } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -42,6 +42,8 @@ import LineAdvancedFields from './LineAdvancedFields.vue'
 import { advancedPayload, lineSchema, serverFieldErrors, toFormValues } from './lineForm'
 import RenewDialog from './RenewDialog.vue'
 
+const LogsPage = defineAsyncComponent(() => import('@/pages/logs/LogsPage.vue'))
+
 const { t } = useI18n()
 const fmt = useFormat()
 const hideIps = useHideIps()
@@ -52,6 +54,8 @@ const qc = useQueryClient()
 const admin = computed(() => auth.role === 'admin')
 const canLogs = computed(() => ['connections:read', 'stats:read', 'logs:read', 'audit:read'].some((p) => auth.can(p)))
 const id = computed(() => Number(route.params.id))
+/** "logs": the logs take the place of the form. ?tab=logs opens the page there. */
+const panel = ref(canLogs.value && route.query.tab === 'logs' ? 'logs' : '')
 
 const line = useQuery({ queryKey: computed(() => ['lines', 'one', id.value]), queryFn: () => linesApi.get(id.value), meta: { silent: true } })
 const conns = useQuery({
@@ -157,6 +161,7 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
   <QueryError v-else-if="line.error.value" :error="line.error.value" @retry="line.refetch()" />
   <template v-else>
     <EditorShell
+      v-model:panel="panel"
       :title="line.data.value?.username ?? ''"
       back-to="/lines"
       :back-label="t('ops.lines.backToList')"
@@ -164,6 +169,7 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
         { id: 'login', label: t('ops.lines.loginTitle') },
         { id: 'client', label: t('ops.lines.clientTitle') },
         { id: 'rules', label: t('ops.lines.accessRules') },
+        ...(canLogs ? [{ id: 'logs', label: t('logs.line.open'), panel: true }] : []),
       ]"
       :dirty="meta.dirty"
       :saving="save.isPending.value"
@@ -182,7 +188,8 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
       </template>
       <template #actions>
         <Button variant="outline" class="h-10 md:h-8" :disabled="!line.data.value" :aria-label="t('ops.lines.renew')" @click="renewOpen = true"><RotateCw /> <span class="hidden sm:inline">{{ t('ops.lines.renew') }}</span></Button>
-        <Button v-if="canLogs" variant="outline" class="h-10 md:h-8" :aria-label="t('logs.line.open')" as-child><RouterLink :to="`/lines/${id}/logs`"><ScrollText /> <span class="hidden sm:inline">{{ t('logs.line.open') }}</span></RouterLink></Button>
+        <!-- The side menu has it on wide screens. -->
+        <Button v-if="canLogs" :variant="panel ? 'default' : 'outline'" class="h-10 md:h-8 lg:hidden" :aria-label="t('logs.line.open')" :aria-pressed="panel === 'logs'" @click="panel = panel ? '' : 'logs'"><ScrollText /> <span class="hidden sm:inline">{{ t('logs.line.open') }}</span></Button>
         <template v-if="admin && line.data.value">
           <Button v-if="line.data.value.banned" variant="outline" class="h-10 md:h-8" :aria-label="t('ops.lines.unban')" @click="setState.mutate('unban')"><CircleCheck /> <span class="hidden sm:inline">{{ t('ops.lines.unban') }}</span></Button>
           <Button v-else variant="destructive" class="h-10 md:h-8" :aria-label="t('ops.lines.ban')" @click="setState.mutate('ban')"><Ban /> <span class="hidden sm:inline">{{ t('ops.lines.ban') }}</span></Button>
@@ -242,6 +249,8 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
 
         <ModuleFormFields ref="modFields" form="line" :entity-id="id" />
       </form>
+
+      <template #panel><LogsPage /></template>
 
       <template #footer>
         <Button type="button" variant="outline" size="lg" :disabled="!meta.dirty" @click="line.data.value && resetForm({ values: toFormValues(line.data.value) })">{{ t('common.cancel') }}</Button>

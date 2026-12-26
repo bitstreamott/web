@@ -8,9 +8,9 @@
   "logs": {
     "line": {
       "open": "Logs",
-      "title": "Logs de {name}",
       "subtitle": "Conexões, eventos, IPs, alterações e créditos deste cliente.",
-      "edit": "Abrir cliente",
+      "connectedFor": "Conectado há",
+      "since": "Desde {when}",
       "freezes": "Travamentos"
     },
     "subtitle": "O que aconteceu no painel: reproduções, erros, alterações e clientes suspeitos.",

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Download, MonitorX, Pause, Pencil, Play, ScrollText } from '@lucide/vue'
+import { Download, MonitorX, Pause, Play, ScrollText } from '@lucide/vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { toast } from 'vue-sonner'
 import type { ListParams } from '@/api/client'
 import { errorMessage } from '@/api/errors'
@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useListState } from '@/composables/useListState'
 import { useHideIps } from '@/composables/useHideIps'
+import LineNow from '@/pages/lines/LineNow.vue'
 import ClientDrawer from '@/pages/client-health/ClientDrawer.vue'
 import { useAuthStore } from '@/stores/auth'
 import AiPanel from './AiPanel.vue'
@@ -34,7 +35,7 @@ import { lineViews, RANGES, VIEWS, type FilterKey, type LogView } from './views'
 
 /**
  * Logs area: one tab per view, the shared filter bar, paged tables, CSV, live tail, charts and the AI.
- * At /lines/:id/logs it shows only what belongs to that client.
+ * Inside the client page (/lines/:id) it shows only what belongs to that client.
  */
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -184,15 +185,21 @@ const inputClass =
 </script>
 
 <template>
-  <PageHeader :title="lineId ? t('logs.line.title', { name: lineName }) : t('nav.logs')" :description="lineId ? t('logs.line.subtitle') : t('logs.subtitle')" :loading="!!lineId && line.isPending.value">
-    <template v-if="lineId || (view && auth.can('ai:use'))" #actions>
-      <template v-if="lineId">
-        <Button v-if="line.data.value" variant="outline" class="h-10 md:h-8" as-child><RouterLink :to="`/lines/${lineId}`"><Pencil /> {{ t('logs.line.edit') }}</RouterLink></Button>
-        <Button v-if="line.data.value && auth.role === 'admin' && auth.can('stats:read')" variant="outline" class="h-10 md:h-8" @click="freezesOpen = true"><MonitorX /> {{ t('logs.line.freezes') }}</Button>
-      </template>
-      <AiPanel v-if="view && auth.can('ai:use')" :view="view.id" :title="viewName(view)" :query="params" />
+  <PageHeader v-if="!lineId" :title="t('nav.logs')" :description="t('logs.subtitle')">
+    <template v-if="view && auth.can('ai:use')" #actions>
+      <AiPanel :view="view.id" :title="viewName(view)" :query="params" />
     </template>
   </PageHeader>
+  <template v-else>
+    <LineNow v-if="auth.can('connections:read')" :id="lineId" />
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm text-muted-foreground">{{ t('logs.line.subtitle') }}</p>
+      <div class="flex flex-wrap gap-2">
+        <Button v-if="auth.role === 'admin' && auth.can('stats:read')" variant="outline" class="h-10 md:h-8" @click="freezesOpen = true"><MonitorX /> {{ t('logs.line.freezes') }}</Button>
+        <AiPanel v-if="view && auth.can('ai:use')" :view="view.id" :title="viewName(view)" :query="params" />
+      </div>
+    </div>
+  </template>
 
   <nav class="scrollbar-thin -mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1" :aria-label="t('logs.viewsLabel')">
     <Button
