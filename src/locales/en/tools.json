@@ -155,10 +155,11 @@
         "custom_sid": "Custom SID",
         "epg": "Guide (EPG)",
         "hot_standby": "Keep a warm backup",
-        "ffmpeg_version": "FFmpeg version"
+        "ffmpeg_version": "FFmpeg version",
+        "scheduled_restart": "Scheduled restart"
       },
       "restart": "Restart running channels now",
-      "restartHint": "Needed for a new mode or DASH output. Without it, channels pick the change up on their next start.",
+      "restartHint": "Needed for a new mode, DASH output or FFmpeg version. Without it, channels pick the change up on their next start.",
       "confirmTitle": "Change nothing? | Change 1 item? | Change {count} items?",
       "confirmBody": "These fields change: {fields}. Everything else stays as it is.",
       "apply": "Apply changes",

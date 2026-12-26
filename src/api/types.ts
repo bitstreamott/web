@@ -49,6 +49,8 @@ export type TreeNode = S['TreeNode']
 export type StreamBulkAction = S['StreamBulkRequest']['action']
 export type ProbeResult = S['ProbeResult']
 export type StandbyWindow = S['StandbyWindow']
+/** With both parts filled in, as the API answers it. */
+export type ScheduledRestart = Required<S['ScheduledRestart']>
 export type LogEntry = S['LogEntry']
 export type SourceAccount = S['SourceAccount']
 export type SourceAccountCreate = S['SourceAccountCreate']

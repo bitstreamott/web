@@ -1531,6 +1531,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/{id}/restart-ffmpeg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change the ffmpeg process without a cut
+         * @description Starts a second ffmpeg on the source on air, waits for its picture (up to 20 s) and puts it on air in place of the running one. Viewers may see a few seconds again. The new process uses the saved config. If it does not get ready the running one stays and the server answers `accepted: false`. The source sees two connections for a few seconds.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["restartStreamFFmpeg"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/streams/{id}/switch-standby": {
         parameters: {
             query?: never;
@@ -5467,7 +5489,7 @@ export interface paths {
         put?: never;
         /**
          * Install or update a plugin
-         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). When the plugin needs a Python that the server does not have, the panel downloads it first; `503 python_unavailable` when that fails, and nothing changes. Installing needs the password again, plus a 2FA code when 2FA is on. Updating a plugin that came from the store does not.
+         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). When the plugin needs a Python that the server does not have, the panel downloads it first; `503 python_unavailable` when that fails, and nothing changes. The Python libraries it declares are installed next, in its own folder; `503 python_packages_failed` when that fails, with the reason in `details.detail`, and nothing changes. Installing needs the password again, plus a 2FA code when 2FA is on. Updating a plugin that came from the store does not.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -5619,7 +5641,9 @@ export interface paths {
         post?: never;
         /**
          * Uninstall a module
-         * @description Stops it, removes its files, settings and API key. Its data (`module_kv`) is deleted unless `keep_data=true`.
+         * @description Stops it, removes its files, settings, API key and Python libraries. Its data (`module_kv`) is deleted unless `keep_data=true`.
+         *
+         *     When the libraries cannot be removed the answer is `500 python_packages_not_removed` and the plugin stays on the list, stopped. Send the request again.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -8132,10 +8156,12 @@ export interface components {
             /** @enum {string} */
             dash_output?: "off" | "on" | "all_qualities";
             /**
-             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A running channel takes a change on its next start or restart (`POST /streams/{id}/restart-ffmpeg` does it without a cut).
              * @example 7.1
              */
             ffmpeg_version?: string;
+            /** @description Restart of the channel on a schedule. Null (default) is off. Not for created channels nor for mode direct. */
+            scheduled_restart?: components["schemas"]["ScheduledRestart"] | null;
             archive_enabled?: boolean;
             archive_days?: number;
             /** Format: int64 */
@@ -8160,7 +8186,7 @@ export interface components {
                 pattern: string;
             };
             /**
-             * @description Restart running streams now when `mode` or `dash_output` changed. False lets them pick it up on their next start.
+             * @description Restart running streams now when `mode`, `dash_output` or `ffmpeg_version` changed. False lets them pick it up on their next start.
              * @default false
              */
             restart: boolean;
@@ -13532,6 +13558,12 @@ export interface components {
              * @example 2000
              */
             warm_backup_min_pause_ms?: number;
+            /**
+             * Format: int32
+             * @description Channels that scheduled restarts work on at the same time. The others wait in line. Default 2.
+             * @example 2
+             */
+            scheduled_restarts_at_once?: number;
             /** @example Bitstream/1.0 */
             default_user_agent?: string;
             /**
@@ -14033,10 +14065,26 @@ export interface components {
              */
             http_proxy?: string;
             /**
-             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A running channel takes a change on its next start or restart (`POST /streams/{id}/restart-ffmpeg` does it without a cut).
              * @example 7.1
              */
             ffmpeg_version?: string;
+            /** @description Restart of the channel on a schedule. Null (default) is off. Not for created channels nor for mode direct. */
+            scheduled_restart?: components["schemas"]["ScheduledRestart"] | null;
+            /** @description Where the channel stands in the queue of scheduled restarts. Only in `GET /streams/{id}`, a few seconds after a schedule was saved. */
+            readonly scheduled_restart_state?: {
+                /**
+                 * Format: date-time
+                 * @description Next restart. In the past while it waits its turn (`streaming.scheduled_restarts_at_once`).
+                 */
+                next_at: string;
+                /** @description Failed attempts of the current restart. It is tried again every 10 minutes, for one hour. */
+                tries: number;
+                /** Format: date-time */
+                last_at: string | null;
+                /** @description Why the last attempt failed, a code of `POST /streams/{id}/restart-ffmpeg` or `no_nodes`. Empty when it worked. */
+                last_error: string;
+            };
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -14242,10 +14290,12 @@ export interface components {
              */
             http_proxy?: string;
             /**
-             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A running channel takes a change on its next start or restart (`POST /streams/{id}/restart-ffmpeg` does it without a cut).
              * @example 7.1
              */
             ffmpeg_version?: string;
+            /** @description Restart of the channel on a schedule. Null (default) is off. Not for created channels nor for mode direct. */
+            scheduled_restart?: components["schemas"]["ScheduledRestart"] | null;
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -14370,6 +14420,30 @@ export interface components {
         StreamList: {
             data: components["schemas"]["Stream"][];
             meta: components["schemas"]["PageMeta"];
+        };
+        /** @description Set `every_hours` or `times`, not both. With neither it is off. */
+        ScheduledRestart: {
+            /**
+             * @description Hours from one restart to the next, counted from when the last one ended.
+             * @default 0
+             * @example 12
+             */
+            every_hours: number;
+            /**
+             * @description Times of day on some weekdays, in the panel timezone.
+             * @default []
+             */
+            times: {
+                /** @description Weekdays, 0 is Sunday. */
+                days: number[];
+                /** @example 04:30 */
+                at: string;
+            }[];
+            /**
+             * @description Change only the ffmpeg process, without a cut, as `POST /streams/{id}/restart-ffmpeg` does. False restarts the channel, with a short gap.
+             * @default false
+             */
+            ffmpeg_only: boolean;
         };
         StandbyWindow: {
             /**
@@ -14710,10 +14784,12 @@ export interface components {
              */
             http_proxy?: string;
             /**
-             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A running channel takes a change on its next start or restart (`POST /streams/{id}/restart-ffmpeg` does it without a cut).
              * @example 7.1
              */
             ffmpeg_version?: string;
+            /** @description Restart of the channel on a schedule. Null (default) is off. Not for created channels nor for mode direct. */
+            scheduled_restart?: components["schemas"]["ScheduledRestart"] | null;
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -15501,6 +15577,11 @@ export interface components {
             signed: boolean;
             /** @description Name of the trusted key that signed it. */
             publisher: string | null;
+            /** @description Python libraries it declares, by name. They are installed only for this plugin and removed with it. */
+            python_packages: {
+                name: string;
+                version: string;
+            }[];
         };
         Module: components["schemas"]["ModuleManifestInfo"] & {
             enabled: boolean;
@@ -15512,6 +15593,8 @@ export interface components {
             /** @description Empty, or why it was turned off automatically (`crashed`, `timeouts`, `errors`), or because it may not run: `file_install_off` (it was installed from a file, install it from the store), `no_grant`, `grant_ended`, `store_stale`, `license_revoked`. */
             disabled_reason: string;
             last_error: string;
+            /** @description The libraries of `python_packages` are installed on this panel machine. False when it declares none, or when installing them failed (`last_error` says why). Turning the plugin on tries again. */
+            python_packages_installed?: boolean;
             settings: {
                 [key: string]: unknown;
             };
@@ -18799,6 +18882,58 @@ export interface operations {
                              * @enum {string}
                              */
                             code?: "not_assigned" | "node_offline" | "node_error";
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description `no_nodes`: the stream is not assigned to any node yet. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    restartStreamFFmpeg: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NodeTarget"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nodes?: {
+                            /** Format: int64 */
+                            node_id?: number;
+                            accepted?: boolean;
+                            error?: string;
+                            /**
+                             * @description error as a code to translate.
+                             * @enum {string}
+                             */
+                            code?: "not_assigned" | "node_offline" | "node_error" | "node_too_old" | "not_running" | "no_process" | "no_slot";
                         }[];
                     };
                 };
@@ -25474,7 +25609,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
-            /** @description The store could not be reached (`store_unreachable`), or it sent a package that cannot be used (`package_refused`). Nothing was installed. */
+            /** @description The store could not be reached (`store_unreachable`), it sent a package that cannot be used (`package_refused`), or the Python (`python_unavailable`) or the Python libraries (`python_packages_failed`) of the plugin could not be installed. Nothing was installed. */
             503: {
                 headers: {
                     [name: string]: unknown;

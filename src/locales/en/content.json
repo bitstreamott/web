@@ -402,7 +402,7 @@
       "sidHint": "Enigma2 service reference. Leave empty unless your boxes need it.",
       "ffmpeg": "FFmpeg version",
       "ffmpegServer": "The server's version",
-      "ffmpegHint": "Only this channel uses it. A change restarts the channel. More versions can be installed on the server page.",
+      "ffmpegHint": "Only this channel uses it. A change applies once the channel restarts or its FFmpeg process is changed. More versions can be installed on the server page.",
       "ffmpegMissing": "Not installed on {servers}. There the channel runs on the newest version of the server. Install FFmpeg {v} on the server page."
     },
     "flags": {
@@ -1170,6 +1170,42 @@
       "applied": "{name} updated.",
       "deleted": "{name} deleted.",
       "cta": "Create with AI"
+    },
+    "scheduledRestart": {
+      "label": "Scheduled restart",
+      "hint": "The channel restarts on its own at the interval or times you choose, in the panel timezone. When many channels are due at once, they wait in line.",
+      "mode": {
+        "off": "Off",
+        "every": "Every X hours",
+        "times": "Days and times"
+      },
+      "every": "Every",
+      "hours": "hours",
+      "at": "Time",
+      "only": "Change only the FFmpeg process",
+      "onlyHint": "Opens a new process beside the current one and changes over once it has picture, without cutting viewers. The source gets two connections for a few seconds. If it fails, the channel stays as it is and tries again every 10 minutes, for 1 hour.",
+      "fullHint": "When off, the whole channel restarts and viewers see a short cut.",
+      "next": "Next restart: {when}.",
+      "retry": "Next try: {when}.",
+      "waiting": "Waiting in line to restart.",
+      "last": "Last restart: {when}.",
+      "failed": "The try of {when} did not work: {why}",
+      "why": {
+        "no_slot": "the provider account has no free connection.",
+        "node_offline": "the server is offline.",
+        "node_error": "the new process could not open the source. See the channel logs.",
+        "node_too_old": "the server needs an update.",
+        "not_assigned": "the channel is not set to run on the server.",
+        "no_nodes": "the channel is not on any server.",
+        "not_running": "the channel is not running.",
+        "no_process": "the channel has no FFmpeg process on the server."
+      }
+    },
+    "swap": {
+      "action": "Change FFmpeg process",
+      "started": "Opening a new process for {name}. The channel stays on air.",
+      "done": "{name} is on a new FFmpeg process.",
+      "failed": "{name} stays on the current process: {why}"
     }
   }
 }

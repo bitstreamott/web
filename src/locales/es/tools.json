@@ -155,10 +155,11 @@
         "custom_sid": "SID personalizado",
         "epg": "Guía (EPG)",
         "hot_standby": "Mantener un respaldo listo",
-        "ffmpeg_version": "Versión de FFmpeg"
+        "ffmpeg_version": "Versión de FFmpeg",
+        "scheduled_restart": "Reinicio programado"
       },
       "restart": "Reiniciar ahora los canales en marcha",
-      "restartHint": "Hace falta para un modo o salida DASH nuevos. Sin esto, los canales toman el cambio en su próximo arranque.",
+      "restartHint": "Hace falta para un modo, salida DASH o versión de FFmpeg nuevos. Sin esto, los canales toman el cambio en su próximo arranque.",
       "confirmTitle": "¿No cambiar nada? | ¿Cambiar 1 elemento? | ¿Cambiar {count} elementos?",
       "confirmBody": "Cambian estos campos: {fields}. Lo demás queda como está.",
       "apply": "Aplicar cambios",

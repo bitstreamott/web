@@ -31,6 +31,7 @@ import InstallDialog from './InstallDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 import StoreTab from './StoreTab.vue'
 import SystemCard from './SystemCard.vue'
+import { packageError, packageList } from './words'
 
 const { t, d, locale } = useI18n()
 const qc = useQueryClient()
@@ -66,7 +67,10 @@ const toggle = useMutation({
     toast.success(t(m.enabled ? 'modules.toast.enabled' : 'modules.toast.disabled', { name: name(m) }))
     await changed()
   },
-  onError: (e) => toast.error(errorMessage(e)),
+  onError: (e) => {
+    toast.error(errorMessage(e), { description: packageError(e) })
+    void changed()
+  },
 })
 
 const tab = ref('store')
@@ -103,11 +107,17 @@ const remove = useMutation({
   mutationFn: (m: Module) => modulesApi.uninstall(m.id, keepData.value),
   meta: { silent: true },
   onSuccess: async (_r, m) => {
-    toast.success(t('modules.toast.uninstalled', { name: name(m) }))
+    toast.success(
+      t('modules.toast.uninstalled', { name: name(m) }),
+      m.python_packages.length ? { description: t('modules.toast.packagesRemoved', { list: packageList(m) }) } : undefined,
+    )
     removing.value = null
     await changed()
   },
-  onError: (e) => toast.error(errorMessage(e)),
+  onError: (e) => {
+    toast.error(errorMessage(e))
+    void changed() // stopped, with the reason on its card
+  },
 })
 </script>
 
@@ -225,6 +235,10 @@ const remove = useMutation({
     :title="removing ? t('modules.remove.title', { name: name(removing) }) : ''"
     :description="t('modules.remove.body')"
   >
+    <p v-if="removing?.python_packages.length" class="text-sm">
+      {{ t('modules.remove.packages') }}
+      <span class="font-mono text-xs break-words">{{ packageList(removing) }}</span>
+    </p>
     <label class="flex items-center gap-2 text-sm"
       ><Checkbox v-model="keepData" /> {{ t('modules.remove.keep') }}</label
     >

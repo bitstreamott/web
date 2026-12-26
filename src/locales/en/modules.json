@@ -31,7 +31,9 @@
       "upgraded": "{name} is now on version {version}.",
       "uninstalled": "{name} is uninstalled.",
       "saved": "Settings saved. The plugin restarts to use them.",
-      "configSaved": "Saved."
+      "configSaved": "Saved.",
+      "packages": "Python libraries installed: {list}",
+      "packagesRemoved": "Python libraries removed: {list}"
     },
     "state": {
       "running": "Running",
@@ -88,7 +90,9 @@
         "system": "Uses Python {version}, already on this server",
         "installed": "Uses Python {version}, already installed by the panel",
         "download": "Needs Python {version}. The panel downloads it (about 30 MB) and keeps it apart from the server's own."
-      }
+      },
+      "packages": "Installs these Python libraries, only for this plugin. They are removed when you uninstall it.",
+      "packagesWait": "Installing the Python libraries. This can take a few minutes."
     },
     "perm": {
       "lines_read": "See your clients",
@@ -180,7 +184,8 @@
       "plugin_not_granted": "Your license does not have this plugin.",
       "store_unreachable": "The store did not answer. Try again in a moment.",
       "python_unavailable": "The Python this plugin needs could not be installed. Check that the server reaches github.com and has free disk space. Nothing was changed.",
-      "python_unsupported": "It needs a Python version that this panel cannot provide on this server."
+      "python_unsupported": "It needs a Python version that this panel cannot provide on this server.",
+      "python_packages_failed": "The Python libraries of this plugin could not be installed. Nothing was changed."
     },
     "form": {
       "title": "{name} settings",
@@ -206,13 +211,17 @@
       "lastError": "Last error",
       "kind": "Call",
       "logs": "Logs",
-      "noLogs": "No logs in the last 24 hours."
+      "noLogs": "No logs in the last 24 hours.",
+      "packages": "Python libraries",
+      "packagesOk": "Installed, only for this plugin.",
+      "packagesMissing": "Not installed. Turn the plugin off and on to try again."
     },
     "remove": {
       "title": "Uninstall {name}?",
       "body": "It stops now and its files and settings are removed.",
       "keep": "Keep its data so a new install can use it again",
-      "confirm": "Uninstall"
+      "confirm": "Uninstall",
+      "packages": "These Python libraries are removed too:"
     },
     "openStore": "Open the store",
     "tab": {

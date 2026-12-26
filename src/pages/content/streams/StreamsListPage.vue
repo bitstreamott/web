@@ -18,6 +18,7 @@ import {
   Plus,
   Power,
   PowerOff,
+  RefreshCw,
   RotateCw,
   Server,
   Trash2,
@@ -244,6 +245,18 @@ const switchBackup = useMutation({
     else toast.error(t('content.hotStandby.switchFailed'))
   },
   onSettled: () => qc.invalidateQueries({ queryKey: [QK] }),
+})
+/** New ffmpeg process on every server that runs one; servers without it have nothing to change. */
+const swapFfmpeg = useMutation({
+  mutationFn: (s: Stream) => streamsApi.restartFfmpeg(s.id),
+  onMutate: (s) => void toast.info(t('content.swap.started', { name: s.name })),
+  onSuccess: (r, s) => {
+    const all = r.nodes ?? []
+    const bad = all.find((n) => !n.accepted && n.code !== 'not_running' && n.code !== 'no_process') ?? (all.some((n) => n.accepted) ? undefined : all[0])
+    if (bad) toast.error(t('content.swap.failed', { name: s.name, why: t(`content.scheduledRestart.why.${bad.code ?? 'node_error'}`) }))
+    else toast.success(t('content.swap.done', { name: s.name }))
+  },
+  onSettled: () => qc.invalidateQueries({ queryKey: [QK, 'streams'] }),
 })
 async function askSwitch(s: Stream) {
   if (standbyOf(s).some((n) => n.standby === 'mismatch')) {
@@ -517,6 +530,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
         <DropdownMenuContent align="end">
           <DropdownMenuItem as-child><RouterLink :to="`${base}/${row.id}`"><Pencil /> {{ t('content.actions.edit') }}</RouterLink></DropdownMenuItem>
           <DropdownMenuItem v-if="standbyOf(row).length" @select="askSwitch(row)"><ArrowLeftRight /> {{ t('content.hotStandby.switch') }}</DropdownMenuItem>
+          <DropdownMenuItem v-if="row.enabled !== false && row.mode !== 'llod' && row.mode !== 'direct'" class="whitespace-nowrap" @select="swapFfmpeg.mutate(row)"><RefreshCw /> {{ t('content.swap.action') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="kind === 'live' && auth.can('epg:read')" class="whitespace-nowrap" @select="epgOf = row; epgOpen = true"><CalendarDays /> {{ t('player.epg.action') }}</DropdownMenuItem>
           <DropdownMenuItem @select="openDup(row)"><Copy /> {{ t('content.actions.duplicate') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="kind === 'live'" @select="fp = { contentId: row.id, name: row.name }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>

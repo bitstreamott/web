@@ -402,7 +402,7 @@
       "sidHint": "Referência de serviço Enigma2. Deixe vazio, a não ser que seus receptores precisem.",
       "ffmpeg": "Versão do FFmpeg",
       "ffmpegServer": "A versão do servidor",
-      "ffmpegHint": "Só este canal usa. Ao mudar, o canal reinicia. Dá para instalar mais versões na página do servidor.",
+      "ffmpegHint": "Só este canal usa. A mudança vale depois de reiniciar o canal ou de trocar o processo FFmpeg. Dá para instalar mais versões na página do servidor.",
       "ffmpegMissing": "Não instalada em {servers}. Ali o canal roda na versão mais nova do servidor. Instale o FFmpeg {v} na página do servidor."
     },
     "flags": {
@@ -1170,6 +1170,42 @@
       "applied": "{name} atualizado.",
       "deleted": "{name} excluído.",
       "cta": "Criar com IA"
+    },
+    "scheduledRestart": {
+      "label": "Reinício programado",
+      "hint": "O canal reinicia sozinho no intervalo ou nos horários escolhidos, no fuso do painel. Quando muitos canais caem no mesmo horário, eles entram em uma fila.",
+      "mode": {
+        "off": "Desligado",
+        "every": "A cada X horas",
+        "times": "Dias e horários"
+      },
+      "every": "A cada",
+      "hours": "horas",
+      "at": "Horário",
+      "only": "Trocar apenas o processo FFmpeg",
+      "onlyHint": "Abre um processo novo ao lado do atual e troca quando a imagem chega, sem cortar o cliente. A fonte recebe duas conexões por alguns segundos. Se não der, o canal continua como está e tenta de novo a cada 10 minutos, por 1 hora.",
+      "fullHint": "Desligado, o canal reinicia por completo e o cliente vê um corte curto.",
+      "next": "Próximo reinício: {when}.",
+      "retry": "Nova tentativa: {when}.",
+      "waiting": "Na fila para reiniciar.",
+      "last": "Último reinício: {when}.",
+      "failed": "A tentativa de {when} não deu certo: {why}",
+      "why": {
+        "no_slot": "a conta do provedor não tem conexão livre.",
+        "node_offline": "o servidor está fora do ar.",
+        "node_error": "o processo novo não abriu a fonte. Veja os logs do canal.",
+        "node_too_old": "o servidor precisa ser atualizado.",
+        "not_assigned": "o canal não está marcado para rodar no servidor.",
+        "no_nodes": "o canal não está em nenhum servidor.",
+        "not_running": "o canal não está rodando.",
+        "no_process": "o canal não usa um processo FFmpeg no servidor."
+      }
+    },
+    "swap": {
+      "action": "Trocar processo FFmpeg",
+      "started": "Abrindo um processo novo para {name}. O canal continua no ar.",
+      "done": "{name} está em um processo FFmpeg novo.",
+      "failed": "{name} continua no processo atual: {why}"
     }
   }
 }

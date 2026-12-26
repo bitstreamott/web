@@ -1514,7 +1514,9 @@
           "warm_backup_delay_seconds": "Retraso del respaldo listo (segundos)",
           "warm_backup_delay_secondsHint": "Los canales con respaldo listo llegan a los clientes con este retraso. Más tiempo cubre fuentes que envían el video en bloques largos. Se aplica al instante.",
           "warm_backup_min_pause_ms": "Pausa mínima para cambiar (milisegundos)",
-          "warm_backup_min_pause_msHint": "Tiempo sin video nuevo que cambia el canal a su respaldo. Las fuentes que envían en bloques usan un límite mayor, aprendido de su ritmo."
+          "warm_backup_min_pause_msHint": "Tiempo sin video nuevo que cambia el canal a su respaldo. Las fuentes que envían en bloques usan un límite mayor, aprendido de su ritmo.",
+          "scheduled_restarts_at_once": "Reinicios programados a la vez",
+          "scheduled_restarts_at_onceHint": "Cuántos canales puede reiniciar juntos el horario programado. Los demás esperan en la fila. Los reinicios hechos a mano no entran en ella."
         },
         "client_api": {
           "ip_check": "Comprobar la IP del cliente (en vivo)",

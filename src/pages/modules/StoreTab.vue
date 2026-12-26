@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import StorePhoto from './StorePhoto.vue'
-import { permText } from './words'
+import { packageError, permText } from './words'
 
 /** The Bitstream plugin store: cards, then one plugin with photos, price and what the license allows. */
 const emit = defineEmits<{ install: [id: string]; changed: [] }>()
@@ -75,7 +75,7 @@ const update = useMutation({
   },
   onError: (e) => {
     const key = `modules.error.${e instanceof ApiError ? e.code : ''}`
-    toast.error(te(key) ? t(key) : errorMessage(e))
+    toast.error(te(key) ? t(key) : errorMessage(e), { description: packageError(e) })
   },
 })
 function install(p: StorePlugin) {

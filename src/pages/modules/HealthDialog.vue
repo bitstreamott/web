@@ -10,6 +10,7 @@ import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
+import { packageList } from './words'
 
 /** Counters since the control started, plus the module log. */
 const props = defineProps<{ module: Module | null }>()
@@ -74,6 +75,13 @@ const levelCls: Record<string, string> = { error: 'text-destructive', warn: 'tex
           </table>
         </div>
       </template>
+      <section v-if="module?.python_packages.length">
+        <h3 class="font-medium">{{ t('modules.healthDlg.packages') }}</h3>
+        <p :class="module.python_packages_installed ? 'text-muted-foreground' : 'text-destructive'">
+          {{ t(module.python_packages_installed ? 'modules.healthDlg.packagesOk' : 'modules.healthDlg.packagesMissing') }}
+        </p>
+        <p class="mt-1 font-mono text-xs break-words">{{ packageList(module) }}</p>
+      </section>
       <section>
         <h3 class="font-medium">{{ t('modules.healthDlg.logs') }}</h3>
         <QueryError v-if="logs.error.value" compact :error="logs.error.value" @retry="logs.refetch()" />

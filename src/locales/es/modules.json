@@ -31,7 +31,9 @@
       "upgraded": "{name} ahora está en la versión {version}.",
       "uninstalled": "{name} se desinstaló.",
       "saved": "Ajustes guardados. El plugin se reinicia para usarlos.",
-      "configSaved": "Guardado."
+      "configSaved": "Guardado.",
+      "packages": "Bibliotecas de Python instaladas: {list}",
+      "packagesRemoved": "Bibliotecas de Python quitadas: {list}"
     },
     "state": {
       "running": "Funcionando",
@@ -88,7 +90,9 @@
         "system": "Usa Python {version}, que ya está en este servidor",
         "installed": "Usa Python {version}, que el panel ya instaló",
         "download": "Necesita Python {version}. El panel lo descarga (unos 30 MB) y lo guarda aparte del Python del servidor."
-      }
+      },
+      "packages": "Instala estas bibliotecas de Python, solo para este plugin. Se quitan cuando lo desinstalas.",
+      "packagesWait": "Instalando las bibliotecas de Python. Puede tardar unos minutos."
     },
     "perm": {
       "lines_read": "Ver tus clientes",
@@ -180,7 +184,8 @@
       "plugin_not_granted": "Tu licencia no tiene este plugin.",
       "store_unreachable": "La tienda no respondió. Inténtalo en un momento.",
       "python_unavailable": "No se pudo instalar el Python que usa este plugin. Comprueba que el servidor llega a github.com y tiene espacio en disco. No se cambió nada.",
-      "python_unsupported": "Necesita una versión de Python que este panel no puede ofrecer en este servidor."
+      "python_unsupported": "Necesita una versión de Python que este panel no puede ofrecer en este servidor.",
+      "python_packages_failed": "No se pudieron instalar las bibliotecas de Python de este plugin. No se cambió nada."
     },
     "form": {
       "title": "Ajustes de {name}",
@@ -206,13 +211,17 @@
       "lastError": "Último error",
       "kind": "Llamada",
       "logs": "Registros",
-      "noLogs": "No hay registros en las últimas 24 horas."
+      "noLogs": "No hay registros en las últimas 24 horas.",
+      "packages": "Bibliotecas de Python",
+      "packagesOk": "Instaladas, solo para este plugin.",
+      "packagesMissing": "No instaladas. Apaga y enciende el plugin para intentarlo de nuevo."
     },
     "remove": {
       "title": "¿Desinstalar {name}?",
       "body": "Se detiene ahora y se quitan sus archivos y ajustes.",
       "keep": "Conservar sus datos para que una nueva instalación los use otra vez",
-      "confirm": "Desinstalar"
+      "confirm": "Desinstalar",
+      "packages": "Estas bibliotecas de Python también se quitan:"
     },
     "openStore": "Abrir la tienda",
     "tab": {

@@ -112,6 +112,8 @@ export const streamsApi = {
   start: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/start`, { body: { node_ids } }),
   stop: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/stop`, { body: { node_ids } }),
   restart: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/restart`, { body: { node_ids } }),
+  /** A new ffmpeg process takes the place of the running one, without a cut. */
+  restartFfmpeg: (id: number, node_ids?: number[]) => api<{ nodes?: { node_id?: number; accepted?: boolean; error?: string; code?: string }[] }>(`/streams/${id}/restart-ffmpeg`, { body: { node_ids } }),
   switchStandby: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/switch-standby`, { body: { node_ids } }),
   probe: (id: number, source_id?: number) => api<ProbeResult>(`/streams/${id}/probe`, { body: { source_id } }),
   /** Same as probe, for a source that is not saved yet. */

@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useAuthStore } from '@/stores/auth'
 import ReauthFields from './ReauthFields.vue'
-import { eventText, filterText, permText, problemText, warningText } from './words'
+import { eventText, filterText, packageError, packageList, permText, problemText, warningText } from './words'
 
 /** Review screen: what the package asks for, in plain words, then the password again and install. */
 const props = defineProps<{ plugin: string | null }>()
@@ -39,13 +39,13 @@ const r = computed(() => review.data.value)
 const password = ref('')
 const code = ref('')
 const enableNow = ref(true)
-const errors = reactive({ password: '', code: '', form: '' })
+const errors = reactive({ password: '', code: '', form: '', detail: '' })
 watch(
   () => props.plugin,
   () => {
     password.value = code.value = ''
     enableNow.value = true
-    errors.password = errors.code = errors.form = ''
+    errors.password = errors.code = errors.form = errors.detail = ''
   },
 )
 
@@ -62,13 +62,14 @@ const install = useMutation({
       enable: enableNow.value && !r.value!.installed_version, // an update keeps the plugin on or off
     }),
   meta: { silent: true },
-  onMutate: () => (errors.password = errors.code = errors.form = ''),
+  onMutate: () => (errors.password = errors.code = errors.form = errors.detail = ''),
   onSuccess: (m) => {
     const up = r.value?.installed_version
     toast.success(
       up
         ? t('modules.toast.upgraded', { name: m.name, version: m.version })
         : t('modules.toast.installed', { name: m.name }),
+      m.python_packages.length ? { description: t('modules.toast.packages', { list: packageList(m) }) } : undefined,
     )
     emit('installed', m)
   },
@@ -78,6 +79,7 @@ const install = useMutation({
     else if (c === 'totp_invalid' || c === 'invalid_totp') errors.code = t('errors.totp_invalid')
     else if (te(`modules.error.${c}`)) errors.form = t(`modules.error.${c}`)
     else errors.form = errorMessage(e)
+    errors.detail = packageError(e) ?? ''
   },
 })
 
@@ -182,6 +184,10 @@ const title = computed(() => {
         <ul class="mt-1 list-disc pl-5">
           <li v-if="r.has_backend">{{ t('modules.review.backend') }}</li>
           <li v-if="r.python">{{ t(`modules.review.python.${r.python.source}`, { version: r.python.version }) }}</li>
+          <li v-if="r.python_packages.length">
+            {{ t('modules.review.packages') }}
+            <span class="font-mono text-xs break-words">{{ packageList(r) }}</span>
+          </li>
           <li v-if="r.has_ui">{{ t('modules.review.ui') }}</li>
         </ul>
       </section>
@@ -198,8 +204,12 @@ const title = computed(() => {
           ><Switch v-model="enableNow" /> {{ t('modules.review.enableNow') }}</label
         >
       </template>
-      <p v-if="errors.form" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-destructive">
-        {{ errors.form }}
+      <div v-if="errors.form" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-destructive">
+        <p>{{ errors.form }}</p>
+        <p v-if="errors.detail" class="mt-1 font-mono text-xs break-words">{{ errors.detail }}</p>
+      </div>
+      <p v-if="install.isPending.value && r.python_packages.length" role="status" class="text-muted-foreground">
+        {{ t('modules.review.packagesWait') }}
       </p>
     </form>
     <template #footer>

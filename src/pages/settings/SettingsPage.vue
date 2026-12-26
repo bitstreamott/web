@@ -126,6 +126,7 @@ const streaming = computed<SettingsField[]>(() => [
   { key: 'primary_return_healthy_seconds', kind: 'number' },
   { key: 'warm_backup_delay_seconds', kind: 'number' },
   { key: 'warm_backup_min_pause_ms', kind: 'number' },
+  { key: 'scheduled_restarts_at_once', kind: 'number' },
   { key: 'ts_buffer_seconds', kind: 'number' },
   { key: 'client_prebuffer_seconds', kind: 'number' },
   { key: 'restreamer_prebuffer_seconds', kind: 'number' },

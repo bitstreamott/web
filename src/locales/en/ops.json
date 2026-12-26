@@ -1514,7 +1514,9 @@
           "warm_backup_delay_seconds": "Warm backup delay (seconds)",
           "warm_backup_delay_secondsHint": "Channels with a warm backup reach viewers this late. More time covers sources that send video in long blocks. Applies at once.",
           "warm_backup_min_pause_ms": "Shortest pause to switch (milliseconds)",
-          "warm_backup_min_pause_msHint": "Time without new video that switches the channel to its backup. Sources that send in blocks use a longer limit, learned from their rhythm."
+          "warm_backup_min_pause_msHint": "Time without new video that switches the channel to its backup. Sources that send in blocks use a longer limit, learned from their rhythm.",
+          "scheduled_restarts_at_once": "Scheduled restarts at the same time",
+          "scheduled_restarts_at_onceHint": "How many channels the schedule may restart together. The others wait in line. Restarts made by hand are not part of it."
         },
         "client_api": {
           "ip_check": "Check the client IP (live)",

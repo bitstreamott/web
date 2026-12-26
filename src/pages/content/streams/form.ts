@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { CreatedChannel, CreatedChannelItem, Stream, StandbyWindow, StreamMode, StreamSource } from '@/api/types'
+import type { CreatedChannel, CreatedChannelItem, ScheduledRestart, Stream, StandbyWindow, StreamMode, StreamSource } from '@/api/types'
 import { msg } from '@/lib/zod-form'
 import { toNum } from '../shared/lib'
 
@@ -49,6 +49,8 @@ export interface StreamForm {
   user_agent: string
   http_proxy: string
   ffmpeg_version: string
+  /** Null is off. */
+  scheduled_restart: ScheduledRestart | null
   probe_size: string
   analyze_duration_ms: string
   custom_sid: string
@@ -201,6 +203,7 @@ export function toForm(s?: Partial<Stream & CreatedChannel>): StreamForm {
     user_agent: s?.user_agent ?? '',
     http_proxy: s?.http_proxy ?? '',
     ffmpeg_version: s?.ffmpeg_version || NONE,
+    scheduled_restart: ((s as Stream | undefined)?.scheduled_restart) ?? null,
     probe_size: s?.probe_size != null ? String(s.probe_size) : '',
     analyze_duration_ms: s?.analyze_duration_ms != null ? String(s.analyze_duration_ms) : '',
     custom_sid: s?.custom_sid ?? '',
@@ -259,6 +262,7 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
     user_agent: str(f.user_agent),
     http_proxy: str(f.http_proxy),
     ffmpeg_version: !f.ffmpeg_version || f.ffmpeg_version === NONE ? '' : f.ffmpeg_version,
+    scheduled_restart: f.mode === 'direct' ? null : (f.scheduled_restart ?? null),
     probe_size: toNum(f.probe_size),
     analyze_duration_ms: toNum(f.analyze_duration_ms),
     sources: f.sources.map(

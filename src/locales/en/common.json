@@ -386,7 +386,9 @@
     "sync_bouquet_taken": "Another source already uses one of these bouquets.",
     "sync_category_taken": "The category has items outside the bouquets of this source.",
     "source_unreachable": "The source could not be read.",
-    "ai_request_rejected": "The AI provider refused the test. Check the model name and the API address."
+    "ai_request_rejected": "The AI provider refused the test. Check the model name and the API address.",
+    "python_packages_failed": "The Python libraries of this plugin could not be installed.",
+    "python_packages_not_removed": "The Python libraries of this plugin could not be removed, so it was not uninstalled. Try again."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

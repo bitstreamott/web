@@ -155,10 +155,11 @@
         "custom_sid": "SID personalizado (Enigma2)",
         "epg": "Guia (EPG)",
         "hot_standby": "Aquecer canal de backup",
-        "ffmpeg_version": "Versão do FFmpeg"
+        "ffmpeg_version": "Versão do FFmpeg",
+        "scheduled_restart": "Reinício programado"
       },
       "restart": "Reiniciar agora os canais rodando",
-      "restartHint": "Necessário para um novo modo ou saída DASH. Sem isso, os canais pegam a mudança na próxima partida.",
+      "restartHint": "Necessário para um novo modo, saída DASH ou versão do FFmpeg. Sem isso, os canais pegam a mudança na próxima partida.",
       "confirmTitle": "Mudar nada? | Mudar 1 item? | Mudar {count} itens?",
       "confirmBody": "Estes campos mudam: {fields}. O resto fica como está.",
       "apply": "Aplicar mudanças",

@@ -21,6 +21,7 @@ import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { confirm } from '@/composables/useConfirm'
+import { useFormat } from '@/composables/useFormat'
 import { useServerForm } from '@/composables/useServerForm'
 import { zodForm } from '@/lib/zod-form'
 import AdultField from '../shared/AdultField.vue'
@@ -40,6 +41,7 @@ import HotStandbyField from './HotStandbyField.vue'
 import { NONE, streamSchema, toBody, toForm, type StreamForm } from './form'
 import LivePanel from './LivePanel.vue'
 import NodesEditor from './NodesEditor.vue'
+import ScheduledRestartField from './ScheduledRestartField.vue'
 import SourcesEditor from './SourcesEditor.vue'
 import { modText, moduleSlot } from '@/modules/sdk'
 import ModuleView from '@/modules/ModuleView.vue'
@@ -49,6 +51,7 @@ import ModuleFormFields from '@/modules/ModuleFormFields.vue'
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const fmt = useFormat()
 const qc = useQueryClient()
 
 const kind = computed<'live' | 'radio' | 'created'>(() =>
@@ -112,6 +115,29 @@ const ffMissing = computed(() => {
   if (!ffmpeg.data.value || !ffVersion.value || ffVersion.value === NONE) return []
   const has = builds.value.find((b) => b.version === ffVersion.value)?.node_ids ?? []
   return tree.value.filter((n) => !has.includes(n.node_id)).map((n) => nodes.data.value?.find((x) => x.id === n.node_id)?.name || `#${n.node_id}`)
+})
+
+// Next restart and how the last one went, for the saved schedule.
+const restartSaved = computed(() => {
+  const s = item.data.value
+  return id.value != null && !!s && 'scheduled_restart' in s && !!s.scheduled_restart
+})
+const restartQ = useQuery({
+  queryKey: computed(() => [QK, 'scheduled-restart', id.value]),
+  queryFn: () => streamsApi.get(id.value!).then((s) => s.scheduled_restart_state ?? null),
+  enabled: restartSaved,
+  refetchInterval: 10_000,
+  meta: { silent: true },
+})
+const restartState = computed(() => {
+  const s = restartSaved.value ? restartQ.data.value : null
+  if (!s) return null
+  const waiting = new Date(s.next_at).getTime() <= Date.now()
+  return {
+    next: waiting ? t('content.scheduledRestart.waiting') : t(s.tries ? 'content.scheduledRestart.retry' : 'content.scheduledRestart.next', { when: fmt.dateTime(s.next_at) }),
+    last: s.last_at && !s.last_error ? t('content.scheduledRestart.last', { when: fmt.dateTime(s.last_at) }) : '',
+    failed: s.last_at && s.last_error ? t('content.scheduledRestart.failed', { when: fmt.dateTime(s.last_at), why: t(`content.scheduledRestart.why.${s.last_error}`) }) : '',
+  }
 })
 
 useServerForm(
@@ -493,6 +519,18 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
           <p v-if="ffMissing.length" class="flex items-start gap-1.5 text-[13px] text-warning" role="status">
             <TriangleAlert class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> {{ t('content.advanced.ffmpegMissing', { v: ffVersion, servers: ffMissing.join(', ') }) }}
           </p>
+        </div>
+      </div>
+      <div v-if="kind !== 'created' && mode !== 'direct'" class="flex flex-col gap-3 rounded-md border p-4">
+        <div>
+          <p class="text-sm font-medium">{{ t('content.scheduledRestart.label') }}</p>
+          <p class="text-[13px] text-muted-foreground">{{ t('content.scheduledRestart.hint') }}</p>
+        </div>
+        <ScheduledRestartField :model-value="values.scheduled_restart ?? null" :no-process="mode === 'llod'" @update:model-value="(v) => setFieldValue('scheduled_restart', v)" />
+        <div v-if="restartState && values.scheduled_restart" class="flex flex-col gap-1 text-[13px] text-muted-foreground" role="status">
+          <p>{{ restartState.next }}</p>
+          <p v-if="restartState.last">{{ restartState.last }}</p>
+          <p v-if="restartState.failed" class="flex items-start gap-1.5 text-warning"><TriangleAlert class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> {{ restartState.failed }}</p>
         </div>
       </div>
       <FormInput name="custom_sid" :label="t('content.advanced.sid')" :description="t('content.advanced.sidHint')" plain />

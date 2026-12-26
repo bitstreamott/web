@@ -642,6 +642,7 @@ export const settings: Settings = {
     primary_return_healthy_seconds: 120,
     warm_backup_delay_seconds: 8,
     warm_backup_min_pause_ms: 2000,
+    scheduled_restarts_at_once: 2,
     default_user_agent: 'Bitstream/1.0',
     default_headers: '',
     balance_by: 'connections',

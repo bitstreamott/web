@@ -386,7 +386,9 @@
     "sync_bouquet_taken": "Outra fonte já usa um destes bouquets.",
     "sync_category_taken": "A categoria tem itens fora dos bouquets desta fonte.",
     "source_unreachable": "Não foi possível ler a fonte.",
-    "ai_request_rejected": "O provedor de IA recusou o teste. Confira o nome do modelo e o endereço da API."
+    "ai_request_rejected": "O provedor de IA recusou o teste. Confira o nome do modelo e o endereço da API.",
+    "python_packages_failed": "Não foi possível instalar as bibliotecas Python deste plugin.",
+    "python_packages_not_removed": "Não foi possível remover as bibliotecas Python deste plugin, então ele não foi desinstalado. Tente de novo."
   },
   "toast": {
     "copied": "Copiado. É só colar."
