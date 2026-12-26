@@ -93,15 +93,12 @@
         "saved": "Agendamento de backup salvo."
       },
       "restorePassword": "Sua senha",
-      "notLocal": "Este arquivo não pode ser restaurado aqui. Envie de novo com a chave de licença do painel que fez o backup.",
+      "notLocal": "Este arquivo não pode ser restaurado aqui. Envie de novo.",
       "restoreRateLimited": "Muitas tentativas erradas. Espere 15 minutos e tente de novo.",
       "upload": "Enviar backup",
       "uploadTitle": "Enviar um arquivo de backup",
       "uploadDescription": "Escolha um backup deste painel ou de outro servidor.",
       "uploadWarning": "Se o backup for de outro servidor, a restauração traz os dados e as chaves dele, e o painel reinicia.",
-      "uploadLicense": "Chave de licença do painel antigo",
-      "uploadLicenseHint": "Este backup é de um painel com outra licença.",
-      "uploadLicenseBad": "Esta não é a chave de licença do painel que fez o backup.",
       "uploadFile": "Arquivo de backup",
       "uploaded": "Backup enviado."
     },

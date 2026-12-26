@@ -3948,7 +3948,11 @@ export interface paths {
         };
         /**
          * Download a backup file
-         * @description Roles: `admin`. API key scopes: `backups:read`.
+         * @description The file opens without a password and holds every secret of the panel. Keep it in a safe place.
+         *
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `backups:read`.
          */
         get: operations["downloadBackup"];
         put?: never;
@@ -3970,7 +3974,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a backup file
-         * @description A backup carries its key, locked with the license key of the panel that made it. This panel opens its own files and those of a panel with the same license. For another license send `license_key`: without it the answer is `409 backup_other_license`. A file made before 0.7.0 has no key inside: it opens only with the same master key. With another `master_key` it is stored and can be downloaded, but not restored (`backup_not_local`).
+         * @description A backup carries its own key, so any panel opens and restores it with nothing else. A file made before 0.7.0 has no key inside: it opens with the master key of this panel, or with the one sent in `master_key`.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -4132,7 +4136,7 @@ export interface paths {
          * Restore a backup
          * @description Takes a pre_restore backup first, then replaces the database. All sessions are signed out and nodes resync. A backup of another server also brings its master key, and the panel starts again when the restore ends. Send `confirm: "RESTORE"`, your password and, when two-step sign-in is on, a TOTP or recovery code.
          *
-         *     Needs a signed in user: API keys get `403 api_key_not_allowed`. Errors: `400 invalid_password`, `400 totp_invalid`, `409 backup_not_local` (the file was uploaded with another master key), `409 master_key_fixed` (a backup of another server, and this panel reads its key from `BS_MASTER_KEY`), `429 rate_limited` (5 password tries per 15 minutes).
+         *     Needs a signed in user: API keys get `403 api_key_not_allowed`. Errors: `400 invalid_password`, `400 totp_invalid`, `409 backup_not_local` (the file is damaged, or was kept from another panel by a version before 0.7.0: upload it again), `409 master_key_fixed` (a backup of another server, and this panel reads its key from `BS_MASTER_KEY`), `429 rate_limited` (5 password tries per 15 minutes).
          *
          *     Roles: `admin`. API key scopes: `backups:write`.
          */
@@ -22794,7 +22798,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The encrypted backup file. */
+            /** @description The backup file. */
             200: {
                 headers: {
                     "Content-Disposition"?: string;
@@ -22822,8 +22826,6 @@ export interface operations {
                 "multipart/form-data": {
                     /** Format: binary */
                     file: string;
-                    /** @description License key of the panel that made it, if different. */
-                    license_key?: string;
                     /** @description Master key of the instance that made it, for a file made before 0.7.0. */
                     master_key?: string;
                 };
@@ -22842,7 +22844,6 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
         };
     };

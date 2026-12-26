@@ -3,13 +3,12 @@ import { useAuthStore } from '@/stores/auth'
 import { CircleCheck, Clock, DatabaseBackup, Download, History, LoaderCircle, Plus, Send, Trash2, TriangleAlert, Upload } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import { backupDestinationsApi } from '@/api/backupDestinations'
-import { ApiError } from '@/api/client'
-import { errorMessage, toastError } from '@/api/errors'
+import { toastError } from '@/api/errors'
 import { backupsApi } from '@/api/ops'
 import type { Backup } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
@@ -22,7 +21,6 @@ import FormInput from '@/components/form/FormInput.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useListState } from '@/composables/useListState'
@@ -128,28 +126,11 @@ async function remove(b: Backup) {
 
 const restoring = ref<Backup | null>(null)
 
-// Upload a file of this panel, or of the one that moves to this server.
+// Upload a file made by this panel (for example one downloaded before a reinstall on the same key).
 const uploadOpen = ref(false)
 const file = ref<File | null>(null)
-// Asked only when the file is of a panel with another license.
-const askLicense = ref(false)
-const license = ref('')
-const uploadError = ref('')
-function pick(f: File | null) {
-  file.value = f
-  askLicense.value = false
-  license.value = uploadError.value = ''
-}
-watch(uploadOpen, () => pick(null))
 const upload = useMutation({
-  mutationFn: (f: File) => backupsApi.upload(f, license.value.trim() || undefined),
-  meta: { silent: true },
-  onMutate: () => (uploadError.value = ''),
-  onError: (e) => {
-    if (e instanceof ApiError && e.code === 'backup_other_license') askLicense.value = true
-    else if (e instanceof ApiError && e.code === 'validation_failed' && askLicense.value) uploadError.value = t('ops.backups.uploadLicenseBad')
-    else uploadError.value = errorMessage(e)
-  },
+  mutationFn: (f: File) => backupsApi.upload(f),
   onSuccess: () => {
     toast.success(t('ops.backups.uploaded'))
     uploadOpen.value = false
@@ -285,19 +266,13 @@ const upload = useMutation({
           type="file"
           accept=".bsb,.enc,application/octet-stream"
           class="text-sm file:mr-3 file:rounded-md file:border file:bg-card file:px-3 file:py-1.5 file:text-sm file:font-medium"
-          @change="pick(($event.target as HTMLInputElement).files?.[0] ?? null)"
+          @change="file = ($event.target as HTMLInputElement).files?.[0] ?? null"
         />
       </div>
-      <div v-if="askLicense" class="flex flex-col gap-1.5">
-        <label for="backup-license" class="text-sm font-medium">{{ t('ops.backups.uploadLicense') }}</label>
-        <Input id="backup-license" v-model="license" class="font-mono" placeholder="BSL-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" aria-describedby="backup-license-hint" />
-        <p id="backup-license-hint" class="text-[13px] text-muted-foreground">{{ t('ops.backups.uploadLicenseHint') }}</p>
-      </div>
-      <p v-if="uploadError" role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{{ uploadError }}</p>
     </form>
     <template #footer>
       <Button variant="outline" size="lg" @click="uploadOpen = false">{{ t('common.cancel') }}</Button>
-      <Button type="submit" form="upload-backup" size="lg" :disabled="!file || (askLicense && !license.trim()) || upload.isPending.value">
+      <Button type="submit" form="upload-backup" size="lg" :disabled="!file || upload.isPending.value">
         <LoaderCircle v-if="upload.isPending.value" class="animate-spin" /><Upload v-else /> {{ t('ops.backups.upload') }}
       </Button>
     </template>

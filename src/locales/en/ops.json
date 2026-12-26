@@ -93,15 +93,12 @@
         "saved": "Backup schedule saved."
       },
       "restorePassword": "Your password",
-      "notLocal": "This file cannot be restored here. Upload it again with the license key of the panel that made it.",
+      "notLocal": "This file cannot be restored here. Upload it again.",
       "restoreRateLimited": "Too many wrong tries. Wait 15 minutes and try again.",
       "upload": "Upload backup",
       "uploadTitle": "Upload a backup file",
       "uploadDescription": "Pick a backup of this panel or of another server.",
       "uploadWarning": "When the backup is of another server, the restore brings its data and keys, and the panel starts again.",
-      "uploadLicense": "License key of the old panel",
-      "uploadLicenseHint": "This backup is of a panel with another license.",
-      "uploadLicenseBad": "This is not the license key of the panel that made the backup.",
       "uploadFile": "Backup file",
       "uploaded": "Backup uploaded."
     },
