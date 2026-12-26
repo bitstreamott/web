@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useFormat } from '@/composables/useFormat'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
-import SkeletonList from '@/components/common/skeletons/SkeletonList.vue'
+import TopContent from './TopContent.vue'
 
 /** Traffic, sessions and watch time per day (GET /stats/bandwidth), split by server or type, plus the top content (GET /stats/top). */
 const { t } = useI18n()
@@ -21,7 +21,7 @@ const fmt = useFormat()
 const route = useRoute()
 const router = useRouter()
 
-const RANGES = { '7d': 7, '30d': 30, '90d': 90 } as const
+const RANGES = { '1d': 1, '3d': 3, '7d': 7, '30d': 30, '90d': 90 } as const
 type Range = keyof typeof RANGES
 const GROUPS = ['none', 'node', 'content_kind'] as const
 type Group = (typeof GROUPS)[number]
@@ -38,11 +38,6 @@ const from = computed(() => new Date(Date.now() - RANGES[range.value] * 86400_00
 const bw = useQuery({
   queryKey: computed(() => ['stats', 'bandwidth', from.value, group.value]),
   queryFn: () => statsApi.bandwidth({ from: from.value, group_by: group.value }),
-  meta: { silent: true },
-})
-const top = useQuery({
-  queryKey: computed(() => ['stats', 'top', from.value]),
-  queryFn: () => statsApi.top({ from: from.value, subject: 'content', metric: 'bytes_out', limit: 10 }),
   meta: { silent: true },
 })
 const nodes = useQuery({
@@ -71,7 +66,6 @@ const sum = (f: (p: Point) => number | undefined) => (bw.data.value ?? []).reduc
 const totals = computed(() => ({ bytes: sum((p) => p.bytes_out), sessions: sum((p) => p.sessions), seconds: sum((p) => p.watch_seconds) }))
 const stacked = computed(() => group.value !== 'none')
 const empty = computed(() => !bw.data.value?.some((s) => s.points.length))
-const topMax = computed(() => Math.max(1, ...(top.data.value ?? []).map((x) => x.value ?? 0)))
 </script>
 
 <template>
@@ -123,24 +117,8 @@ const topMax = computed(() => Math.max(1, ...(top.data.value ?? []).map((x) => x
         </CardContent>
       </Card>
     </div>
-    <Card>
-      <CardHeader>
-        <CardTitle>{{ t('ops.bw.top') }}</CardTitle>
-        <CardDescription>{{ t('ops.bw.topHint') }}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SkeletonList v-if="top.isPending.value" dense :rows="5" />
-        <p v-else-if="!top.data.value?.length" class="text-sm text-muted-foreground">{{ t('ops.bw.noData') }}</p>
-        <ol v-else class="flex flex-col gap-2">
-          <li v-for="x in top.data.value" :key="x.key" class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
-            <span class="min-w-0 truncate">{{ x.label || `#${x.key}` }}</span>
-            <span class="tabular text-muted-foreground">{{ fmt.bytes(x.value ?? 0) }}</span>
-            <span class="col-span-2 h-1.5 rounded-full bg-muted" aria-hidden="true">
-              <span class="block h-full rounded-full bg-primary" :style="{ width: `${((x.value ?? 0) / topMax) * 100}%` }" />
-            </span>
-          </li>
-        </ol>
-      </CardContent>
-    </Card>
+    <div class="grid gap-4 lg:grid-cols-3">
+      <TopContent v-for="k in ['live', 'movie', 'series'] as const" :key="k" :kind="k" :from="from" />
+    </div>
   </div>
 </template>
