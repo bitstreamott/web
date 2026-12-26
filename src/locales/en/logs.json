@@ -80,7 +80,19 @@
       "settings": "Settings",
       "raw": "Raw logs"
     },
+    "event": {
+      "client_play": "Opened",
+      "client_api": "App loaded a list",
+      "client_denied": "Access refused",
+      "ondemand_start": "Channel started on demand",
+      "ondemand_ready": "Ready to watch",
+      "ondemand_idle_stop": "Channel stopped, nobody watching",
+      "ondemand_fail": "Channel did not start",
+      "detect_flag": "Flagged as suspicious",
+      "detect_action": "Automatic action"
+    },
     "col": {
+      "ip_player": "IP and player",
       "started_at": "Started",
       "line": "Client",
       "content_name": "Content",

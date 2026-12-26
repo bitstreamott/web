@@ -80,7 +80,19 @@
       "settings": "Configurações",
       "raw": "Registros brutos"
     },
+    "event": {
+      "client_play": "Abriu",
+      "client_api": "App carregou uma lista",
+      "client_denied": "Acesso recusado",
+      "ondemand_start": "Canal ligado sob demanda",
+      "ondemand_ready": "Pronto para assistir",
+      "ondemand_idle_stop": "Canal desligado, ninguém assistindo",
+      "ondemand_fail": "O canal não iniciou",
+      "detect_flag": "Marcado como suspeito",
+      "detect_action": "Ação automática"
+    },
     "col": {
+      "ip_player": "IP e player",
       "started_at": "Início",
       "line": "Cliente",
       "content_name": "Conteúdo",

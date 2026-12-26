@@ -11,7 +11,7 @@ import type { Format } from './views'
 
 /** One table cell of a Logs view, rendered by column format. */
 const props = defineProps<{ format: Format; value: unknown; row: Record<string, unknown> }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const fmt = useFormat()
 const hideIps = useHideIps()
 
@@ -20,6 +20,12 @@ const ref = computed(() => props.value as Ref)
 const evidence = computed(() => (Array.isArray(props.value) ? (props.value as { code: string; points: number }[]) : []))
 const level = computed(() => (typeof props.value === 'string' ? props.value : ''))
 const levelVariant = computed(() => (level.value === 'error' ? 'destructive' : level.value === 'warn' ? 'outline' : 'secondary'))
+// An event says what happened, then why: its message, or its code when that adds something.
+const eventKey = computed(() => `logs.event.${String(props.value).replaceAll('.', '_')}`)
+const eventNote = computed(() => {
+  const { msg, code } = props.row as { msg?: string; code?: string }
+  return msg || (code === 'redirect' || code === 'ok' ? '' : (code ?? ''))
+})
 const score = computed(() => Number(props.value ?? 0))
 const json = computed(() => {
   const v = props.value
@@ -40,14 +46,25 @@ const json = computed(() => {
   <template v-else-if="format === 'user'">
     <RouterLink v-if="ref?.id" :to="`/users/${ref.id}`" class="hover:underline">{{ ref.username || `#${ref.id}` }}</RouterLink>
   </template>
-  <span v-else-if="format === 'ip'" class="inline-flex items-center gap-1.5 font-mono text-[13px]">
-    <CountryFlag v-if="row.country_code" :code="String(row.country_code)" />
-    <span class="break-all">{{ hideIps ? maskIp(String(value)) : value }}</span>
-  </span>
+  <div v-else-if="format === 'ip' || format === 'ipPlayer'">
+    <span class="inline-flex items-center gap-1.5 font-mono text-[13px]">
+      <CountryFlag v-if="row.country_code" :code="String(row.country_code)" />
+      <!-- An IPv4 never breaks; an IPv6 may, in a box wide enough to read it. -->
+      <span :class="String(value).includes(':') ? 'min-w-0 break-all md:min-w-40' : 'whitespace-nowrap'">{{ hideIps ? maskIp(String(value)) : value }}</span>
+    </span>
+    <span v-if="format === 'ipPlayer' && row.user_agent" class="block max-w-56 truncate text-xs text-muted-foreground" :title="String(row.user_agent)">{{ row.user_agent }}</span>
+  </div>
   <span v-else-if="format === 'bytes'" class="tabular">{{ fmt.bytes(Number(value)) }}</span>
   <span v-else-if="format === 'duration'" class="tabular">{{ fmt.duration(Number(value)) }}</span>
   <span v-else-if="format === 'ms'" class="tabular">{{ fmt.number(Math.round(Number(value))) }} ms</span>
   <span v-else-if="format === 'number'" class="tabular">{{ fmt.number(Number(value)) }}</span>
+  <span v-else-if="format === 'event'" class="flex max-w-64 items-start gap-2">
+    <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="row.level === 'error' ? 'bg-destructive' : row.level === 'warn' ? 'bg-amber-500' : 'bg-primary/50'" :title="row.level ? t(`logs.level.${row.level}`) : undefined" />
+    <span class="min-w-0">
+      <span class="block truncate font-medium" :title="String(value)">{{ te(eventKey) ? t(eventKey) : value }}<span v-if="row.level && row.level !== 'info'" class="sr-only"> ({{ t(`logs.level.${row.level}`) }})</span></span>
+      <span v-if="eventNote" class="block truncate text-xs text-muted-foreground" :title="eventNote">{{ eventNote }}</span>
+    </span>
+  </span>
   <Badge v-else-if="format === 'level'" :variant="levelVariant">{{ t(`logs.level.${level}`) }}</Badge>
   <span v-else-if="format === 'bool'">{{ value ? t('logs.yes') : t('logs.no') }}</span>
   <span v-else-if="format === 'score'" class="inline-flex items-center gap-2">

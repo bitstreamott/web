@@ -80,7 +80,19 @@
       "settings": "Ajustes",
       "raw": "Registros sin procesar"
     },
+    "event": {
+      "client_play": "Abrió",
+      "client_api": "La app cargó una lista",
+      "client_denied": "Acceso rechazado",
+      "ondemand_start": "Canal iniciado bajo demanda",
+      "ondemand_ready": "Listo para ver",
+      "ondemand_idle_stop": "Canal detenido, nadie lo ve",
+      "ondemand_fail": "El canal no inició",
+      "detect_flag": "Marcado como sospechoso",
+      "detect_action": "Acción automática"
+    },
     "col": {
+      "ip_player": "IP y reproductor",
       "started_at": "Inicio",
       "line": "Cliente",
       "content_name": "Contenido",

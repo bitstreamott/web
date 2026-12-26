@@ -6,11 +6,13 @@ import type { Role } from '@/api/types'
 
 export type Format =
   | 'text'
+  | 'event'
   | 'mono'
   | 'time'
   | 'line'
   | 'user'
   | 'ip'
+  | 'ipPlayer'
   | 'bytes'
   | 'duration'
   | 'ms'
@@ -30,6 +32,8 @@ export interface ViewColumn {
   format: Format
   sortable?: boolean
   hidden?: boolean
+  /** Key of logs.col when it is not the column key. */
+  label?: string
 }
 
 /** Shared filter bar fields. */
@@ -209,13 +213,20 @@ export function lineViews(id: number): LogView[] {
       ...v,
       filters,
       fixed: { ...v.fixed, ...(view === 'admin' ? { target_type: 'line', target_id: String(id) } : { line_id: String(id) }) },
-      columns: v.columns.filter((c) => !['line', 'owner', 'target_type', 'target_id'].includes(c.key)).map((c) => (['details', 'user_agent'].includes(c.key) ? { ...c, hidden: false } : c)),
+      // The page is narrower here: the player goes under its IP instead of in a column of its own.
+      columns: v.columns
+        .filter((c) => !['line', 'owner', 'target_type', 'target_id', 'user_agent'].includes(c.key))
+        .map((c) => (c.key === 'details' ? { ...c, hidden: false } : c.key === 'ip' && v.columns.some((x) => x.key === 'user_agent') ? { ...c, format: 'ipPlayer', label: 'ip_player' } : c)),
     }
   }
   return [
     own('activity'),
     // No type: plays, refusals and detections. The server gives resellers only the client events.
-    own('client', { label: 'lineEvents', fixed: {}, columns: [...base('client').columns, { key: 'msg', format: 'text' }, { key: 'data', format: 'json', hidden: true }] }),
+    own('client', { label: 'lineEvents', fixed: {}, columns: [
+      { key: 'at', format: 'time', sortable: true }, { key: 'type', format: 'event' }, { key: 'content_name', format: 'content' },
+      { key: 'ip', format: 'ip' }, { key: 'user_agent', format: 'text' }, { key: 'level', format: 'level', hidden: true },
+      { key: 'code', format: 'mono', hidden: true }, { key: 'msg', format: 'text', hidden: true }, { key: 'data', format: 'json', hidden: true },
+    ] }),
     own('lineIps', { label: 'lineAddresses' }),
     own('admin', { label: 'lineChanges' }),
     own('credits', { label: 'lineCredits' }),

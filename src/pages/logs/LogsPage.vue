@@ -120,7 +120,7 @@ const total = computed(() => data.data.value?.meta.total ?? 0)
 const columns = computed<Column[]>(() =>
   (view.value?.columns ?? []).map((c, i) => ({
     key: c.key,
-    label: t(`logs.col.${c.key}`),
+    label: t(`logs.col.${c.label ?? c.key}`),
     sortable: c.sortable,
     defaultHidden: c.hidden,
     hideable: i > 0,
@@ -236,7 +236,7 @@ const inputClass =
       <template v-for="f in FILTERS" :key="f">
         <template v-if="view.filters[f]">
           <Select v-if="f === 'level'" :model-value="list.filters.level.value || 'all'" @update:model-value="(v) => (list.filters.level.value = v === 'all' ? '' : String(v))">
-            <SelectTrigger class="h-10 w-32 md:h-8" :aria-label="t('logs.filter.level')"><SelectValue /></SelectTrigger>
+            <SelectTrigger class="h-10 w-40 md:h-8" :aria-label="t('logs.filter.level')"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('logs.filter.allLevels') }}</SelectItem>
               <SelectItem v-for="l in ['info', 'warn', 'error']" :key="l" :value="l">{{ t(`logs.level.${l}`) }}</SelectItem>
