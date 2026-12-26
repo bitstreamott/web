@@ -501,14 +501,9 @@
       "unknown": "Sin país"
     },
     "nodes": {
-      "title": "Servidores",
-      "subtitle": "{count} servidor | {count} servidores",
-      "name": "Servidor",
       "cpu": "CPU",
       "ram": "RAM",
-      "out": "Salida",
       "clients": "Clientes",
-      "clientsCount": "{count} cliente | {count} clientes",
       "cpuOf": "CPU de {name}",
       "ramOf": "RAM de {name}"
     },

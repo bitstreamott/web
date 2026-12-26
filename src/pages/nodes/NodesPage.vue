@@ -183,7 +183,6 @@ const setBalance = useMutation({
     <template #cell-clients="{ row }">{{ fmt.number(row.live?.clients ?? 0) }}</template>
     <template #cell-streams="{ row }">
       {{ fmt.number(row.live?.streams_running ?? 0) }}
-      <span v-if="row.live?.streams_error" class="text-xs text-destructive">({{ t('ops.nodes.errors', { count: row.live?.streams_error }, row.live?.streams_error) }})</span>
     </template>
     <template #cell-agent_version="{ row }">
       <span class="font-mono text-xs text-muted-foreground">{{ row.agent_version || '-' }}</span>

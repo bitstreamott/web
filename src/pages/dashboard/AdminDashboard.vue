@@ -7,7 +7,6 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { dashboardApi } from '@/api/ops'
 import type { TimePoint } from '@/api/types'
-import Meter from '@/components/common/Meter.vue'
 import MetricChart from '@/components/common/MetricChart.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
@@ -22,7 +21,6 @@ import { useFormat } from '@/composables/useFormat'
 import { lineStatus } from '@/lib/ops'
 import { modText, moduleSlot } from '@/modules/sdk'
 import ModuleView from '@/modules/ModuleView.vue'
-import { nodeStatus } from '@/pages/nodes/nodeStatus'
 import { sev, useAttention } from './attention'
 import SkeletonChart from '@/components/common/skeletons/SkeletonChart.vue'
 import SkeletonMap from '@/components/common/skeletons/SkeletonMap.vue'
@@ -338,9 +336,9 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
       <ClusterChart />
       <MachineTiles :tile-class="TILE" />
 
-      <!-- Row 3: map + nodes -->
+      <!-- Row 3: map. Each server is in the machine tiles above. -->
       <section :class="ROW">
-        <Card :class="HALF">
+        <Card class="col-span-12">
           <CardHeader>
             <CardTitle>{{ t('dashboard.map.title') }}</CardTitle>
             <CardDescription>{{
@@ -354,16 +352,16 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
               :error="geo.error.value"
               @retry="geo.refetch()"
             />
-            <SkeletonMap v-else-if="geo.isPending.value && !countries.length" :height="240" />
+            <SkeletonMap v-else-if="geo.isPending.value && !countries.length" :height="380" />
             <p v-else-if="!countries.length" class="py-10 text-center text-sm text-muted-foreground">
               {{ t('ops.conns.empty') }}
             </p>
-            <div v-else class="grid items-center gap-4 md:grid-cols-[1fr_200px]">
+            <div v-else class="grid items-center gap-4 md:grid-cols-[1fr_240px]">
               <WorldMap
                 :data="mapped"
                 :label="t('dashboard.map.title')"
                 class="hidden sm:block"
-                :height="240"
+                :height="380"
                 @select="(c) => router.push({ path: '/connections', query: { country_code: c } })"
               />
               <ol class="flex flex-col gap-1" :aria-label="t('dashboard.map.top')">
@@ -388,85 +386,6 @@ const ROW = 'col-span-12 grid grid-cols-12 gap-4'
                 </li>
               </ol>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card :class="HALF">
-          <CardHeader>
-            <CardTitle>{{ t('dashboard.nodes.title') }}</CardTitle>
-            <CardDescription>{{
-              t('dashboard.nodes.subtitle', { count: d?.nodes?.length ?? 0 }, d?.nodes?.length ?? 0)
-            }}</CardDescription>
-          </CardHeader>
-          <CardContent class="px-0">
-            <div v-if="summary.isPending.value" class="space-y-3 px-4">
-              <Skeleton v-for="i in 4" :key="i" class="h-8 w-full" />
-            </div>
-            <p v-else-if="!d?.nodes?.length" class="px-4 py-8 text-center text-sm text-muted-foreground">
-              {{ t('ops.nodes.empty') }}
-              <RouterLink to="/nodes" class="font-medium text-primary underline-offset-4 hover:underline">{{
-                t('ops.nodes.add')
-              }}</RouterLink>
-            </p>
-            <template v-else>
-              <table class="hidden w-full text-sm sm:table">
-                <caption class="sr-only">
-                  {{
-                    t('dashboard.nodes.title')
-                  }}
-                </caption>
-                <thead>
-                  <tr class="border-b text-xs text-muted-foreground">
-                    <th scope="col" class="px-4 pb-2 text-left font-medium">{{ t('dashboard.nodes.name') }}</th>
-                    <th scope="col" class="px-2 pb-2 text-left font-medium">{{ t('dashboard.nodes.cpu') }}</th>
-                    <th scope="col" class="px-2 pb-2 text-left font-medium">{{ t('dashboard.nodes.ram') }}</th>
-                    <th scope="col" class="px-2 pb-2 text-right font-medium">{{ t('dashboard.nodes.out') }}</th>
-                    <th scope="col" class="px-4 pb-2 text-right font-medium">{{ t('dashboard.nodes.clients') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="n in d.nodes" :key="n.id" class="border-b last:border-0">
-                    <td class="px-4 py-2.5">
-                      <RouterLink :to="`/nodes/${n.id}`" class="flex flex-col gap-1 rounded hover:underline">
-                        <span class="font-medium">{{ n.name }}</span>
-                        <StatusBadge :status="nodeStatus(n.status)" size="sm" />
-                      </RouterLink>
-                    </td>
-                    <td class="px-2">
-                      <Meter
-                        v-if="n.status === 'online'"
-                        :value="(n.cpu_pct ?? 0) / 100"
-                        :label="t('dashboard.nodes.cpuOf', { name: n.name })"
-                      /><span v-else class="text-muted-foreground">-</span>
-                    </td>
-                    <td class="px-2">
-                      <Meter
-                        v-if="n.status === 'online'"
-                        :value="(n.mem_pct ?? 0) / 100"
-                        :label="t('dashboard.nodes.ramOf', { name: n.name })"
-                      /><span v-else class="text-muted-foreground">-</span>
-                    </td>
-                    <td class="px-2 text-right tabular">{{ fmt.bitrate((n.tx_mbps ?? 0) * 1e6) }}</td>
-                    <td class="px-4 text-right tabular">{{ fmt.number(n.clients ?? 0) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <ul class="flex flex-col divide-y sm:hidden">
-                <li v-for="n in d.nodes" :key="n.id">
-                  <RouterLink :to="`/nodes/${n.id}`" class="flex min-h-11 items-center justify-between gap-3 px-4 py-3">
-                    <div class="min-w-0">
-                      <p class="font-medium">{{ n.name }}</p>
-                      <p class="text-xs text-muted-foreground tabular">
-                        {{ t('dashboard.nodes.cpu') }} {{ fmt.percent((n.cpu_pct ?? 0) / 100, 0) }} ·
-                        {{ fmt.bitrate((n.tx_mbps ?? 0) * 1e6) }} ·
-                        {{ t('dashboard.nodes.clientsCount', { count: fmt.number(n.clients ?? 0) }, n.clients ?? 0) }}
-                      </p>
-                    </div>
-                    <StatusBadge :status="nodeStatus(n.status)" size="sm" />
-                  </RouterLink>
-                </li>
-              </ul>
-            </template>
           </CardContent>
         </Card>
       </section>
