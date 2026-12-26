@@ -5441,7 +5441,7 @@ export interface paths {
         put?: never;
         /**
          * Install or update a plugin
-         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). Installing needs the password again, plus a 2FA code when 2FA is on. Updating a plugin that came from the store does not.
+         * @description Installs the given version from the store. A higher version of an installed plugin updates it and keeps its settings and data. The same or a lower version is refused (`already_installed`, `downgrade`). When the plugin needs a Python that the server does not have, the panel downloads it first; `503 python_unavailable` when that fails, and nothing changes. Installing needs the password again, plus a 2FA code when 2FA is on. Updating a plugin that came from the store does not.
          *
          *     Needs a signed in user: API keys get `403 api_key_not_allowed`.
          *
@@ -15409,10 +15409,20 @@ export interface components {
         ModuleReview: components["schemas"]["ModuleManifestInfo"] & {
             /** @description Set when this would upgrade an installed module. */
             installed_version: string | null;
-            /** @description Codes that block the install (incompatible, downgrade, already_installed, no_backend_for_platform). */
+            /** @description Codes that block the install (incompatible, downgrade, already_installed, no_backend_for_platform, python_unsupported). */
             problems: string[];
             /** @description Codes worth a look (client_routes, fail_closed). */
             warnings: string[];
+            /** @description The Python this plugin gets on this server. Null when it needs none, or when `problems` has `python_unsupported`. */
+            python: {
+                /** @description Full version, like 3.12.3. */
+                version: string;
+                /**
+                 * @description `system` is the Python of the server. `installed` was downloaded by the panel before. `download` is downloaded during the install.
+                 * @enum {string}
+                 */
+                source: "system" | "installed" | "download";
+            } | null;
         };
         /** @description Whether this panel's license may use the plugin now. */
         StoreVerdict: {

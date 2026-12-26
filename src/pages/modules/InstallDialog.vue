@@ -181,6 +181,7 @@ const title = computed(() => {
         <h3 class="font-medium">{{ t('modules.review.parts') }}</h3>
         <ul class="mt-1 list-disc pl-5">
           <li v-if="r.has_backend">{{ t('modules.review.backend') }}</li>
+          <li v-if="r.python">{{ t(`modules.review.python.${r.python.source}`, { version: r.python.version }) }}</li>
           <li v-if="r.has_ui">{{ t('modules.review.ui') }}</li>
         </ul>
       </section>

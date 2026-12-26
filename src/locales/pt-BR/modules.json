@@ -83,7 +83,12 @@
       "enableNow": "Ligar agora",
       "confirm": "Instalar",
       "confirmUpgrade": "Atualizar",
-      "failClosed": "Se ele falhar, o pedido é recusado"
+      "failClosed": "Se ele falhar, o pedido é recusado",
+      "python": {
+        "system": "Usa o Python {version}, que já está neste servidor",
+        "installed": "Usa o Python {version}, que o painel já instalou",
+        "download": "Precisa do Python {version}. O painel baixa (cerca de 30 MB) e guarda separado do Python do servidor."
+      }
     },
     "perm": {
       "lines_read": "Ver seus clientes",
@@ -139,7 +144,8 @@
       "incompatible": "Não funciona com esta versão do Bitstream.",
       "downgrade": "Uma versão mais nova já está instalada.",
       "already_installed": "Esta versão já está instalada.",
-      "no_backend_for_platform": "Não tem programa para o sistema deste servidor."
+      "no_backend_for_platform": "Não tem programa para o sistema deste servidor.",
+      "python_unsupported": "Precisa de uma versão do Python que este painel não consegue oferecer neste servidor."
     },
     "warning": {
       "client_routes": "Cria endereços públicos que qualquer um pode abrir.",
@@ -148,7 +154,9 @@
     "error": {
       "package_refused": "Este plugin não pode ser instalado. Nada foi alterado.",
       "plugin_not_granted": "A sua licença não tem este plugin.",
-      "store_unreachable": "A loja não respondeu. Tente de novo daqui a pouco."
+      "store_unreachable": "A loja não respondeu. Tente de novo daqui a pouco.",
+      "python_unavailable": "Não foi possível instalar o Python que este plugin usa. Confira se o servidor acessa github.com e tem espaço em disco. Nada foi alterado.",
+      "python_unsupported": "Precisa de uma versão do Python que este painel não consegue oferecer neste servidor."
     },
     "form": {
       "title": "Configurações de {name}",

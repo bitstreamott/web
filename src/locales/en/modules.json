@@ -83,7 +83,12 @@
       "enableNow": "Turn it on now",
       "confirm": "Install",
       "confirmUpgrade": "Upgrade",
-      "failClosed": "If it fails, the request is refused"
+      "failClosed": "If it fails, the request is refused",
+      "python": {
+        "system": "Uses Python {version}, already on this server",
+        "installed": "Uses Python {version}, already installed by the panel",
+        "download": "Needs Python {version}. The panel downloads it (about 30 MB) and keeps it apart from the server's own."
+      }
     },
     "perm": {
       "lines_read": "See your clients",
@@ -139,7 +144,8 @@
       "incompatible": "It does not support this Bitstream version.",
       "downgrade": "A newer version is already installed.",
       "already_installed": "This version is already installed.",
-      "no_backend_for_platform": "It has no program for this server's system."
+      "no_backend_for_platform": "It has no program for this server's system.",
+      "python_unsupported": "It needs a Python version that this panel cannot provide on this server."
     },
     "warning": {
       "client_routes": "It adds public addresses anyone can open.",
@@ -148,7 +154,9 @@
     "error": {
       "package_refused": "This plugin cannot be installed. Nothing was changed.",
       "plugin_not_granted": "Your license does not have this plugin.",
-      "store_unreachable": "The store did not answer. Try again in a moment."
+      "store_unreachable": "The store did not answer. Try again in a moment.",
+      "python_unavailable": "The Python this plugin needs could not be installed. Check that the server reaches github.com and has free disk space. Nothing was changed.",
+      "python_unsupported": "It needs a Python version that this panel cannot provide on this server."
     },
     "form": {
       "title": "{name} settings",
