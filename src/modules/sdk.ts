@@ -10,6 +10,7 @@
  *     sdk.dashboardWidget({ id: 'stats', title: 'widgetTitle', component: HelloWidget })
  *     sdk.detailSection('stream', { id: 'info', title: 'streamTitle', component: StreamInfo })  // gets prop entityId
  *     sdk.tableColumn('lines', { id: 'note', header: 'noteColumn', value: (row) => notes[row.id as number] ?? '' })
+ *     sdk.rowAction('lines', { id: 'charge', label: 'charge', bulk: true, run: (ids) => sdk.api.post('charge', { ids }) })
  *     sdk.formField('line', { id: 'note', label: 'noteField', load: (id) => ..., save: (id, v) => ... })
  *     sdk.sourceField({ id: 'profile', label: 'profile', options: [{ value: '', label: 'none' }], load: (src) => ..., save: (src, v) => ... })
  *   })
@@ -104,6 +105,21 @@ export interface ColumnDef {
   header: string
   value: (row: Record<string, unknown>) => unknown
 }
+export type ActionTable = 'lines' | 'streams'
+/** An item in the menu of each row of a list. With `bulk`, also a button when rows are selected. */
+export interface ActionDef {
+  id: string
+  label: string
+  icon?: Component
+  /** Also offered for all selected rows at once. `when` does not run for those. */
+  bulk?: boolean
+  /** Shows the item only on some rows. */
+  when?: (row: Record<string, unknown> & { id: number }) => boolean
+  /** Runs on click. The panel shows the error when it rejects, and refreshes the page when it resolves. */
+  run?: (ids: number[]) => unknown
+  /** Instead of `run`: opens a dialog with your component. It gets the prop `ids: number[]` and emits `close`. */
+  component?: Component
+}
 export interface FieldOption {
   value: string
   label: string
@@ -180,6 +196,7 @@ export interface ModuleSDK {
   dashboardWidget(def: WidgetDef): void
   detailSection(entity: 'stream', def: SectionDef): void
   tableColumn(table: 'lines', def: ColumnDef): void
+  rowAction(table: ActionTable, def: ActionDef): void
   formField(form: 'line' | 'stream', def: FieldDef): void
   sourceField(def: SourceFieldDef): void
 }
@@ -214,13 +231,15 @@ interface Slots {
   dashboard: Entry<WidgetDef>[]
   'detail:stream': Entry<SectionDef>[]
   'table:lines': Entry<ColumnDef>[]
+  'action:lines': Entry<ActionDef>[]
+  'action:streams': Entry<ActionDef>[]
   'form:line': Entry<FieldDef>[]
   'form:stream': Entry<FieldDef>[]
   'form:source': Entry<SourceFieldDef>[]
 }
 export type SlotName = keyof Slots
 
-const empty = (): Slots => ({ page: [], menu: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [], 'form:source': [] })
+const empty = (): Slots => ({ page: [], menu: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'action:lines': [], 'action:streams': [], 'form:line': [], 'form:stream': [], 'form:source': [] })
 const slots = shallowRef<Slots>(empty())
 
 /** Contributions to one slot, reactive (read it inside a computed or a template). */
@@ -349,6 +368,11 @@ function makeSdk(m: ModuleUI): ModuleSDK {
       if (table !== 'lines') throw unknown('tableColumn table', table, "'lines'")
       if (typeof def.value !== 'function') throw new Error(`Bitstream module ${id}: tableColumn needs value(row)`)
       add('table:lines', id, def)
+    },
+    rowAction(table, def) {
+      if (table !== 'lines' && table !== 'streams') throw unknown('rowAction table', table, "'lines' or 'streams'")
+      if (typeof def.run !== 'function' && !def.component) throw new Error(`Bitstream module ${id}: rowAction needs run(ids) or a component`)
+      add(`action:${table}` as 'action:lines', id, def)
     },
     formField(form, def) {
       if (form !== 'line' && form !== 'stream') throw unknown('formField form', form, "'line' or 'stream'")

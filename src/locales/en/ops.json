@@ -2249,7 +2249,9 @@
       "noServers": "No servers yet.",
       "load": "CPU {cpu} · RAM {mem}",
       "onBackup": "On a backup source on {node}.",
-      "notPlaying": "Not playing on {node}."
+      "notPlaying": "Not playing on {node}.",
+      "plugins": "From plugins",
+      "dismiss": "Remove: {title}"
     },
     "history": {
       "subtitle": "Sessions that already ended. Search by client.",

@@ -51,6 +51,7 @@ import {
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { watchChannel } from '@/composables/usePlayer'
+import ModuleActions from '@/modules/ModuleActions.vue'
 import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '../shared/FilterSelect.vue'
 import DuplicateDialog from '../shared/DuplicateDialog.vue'
@@ -368,6 +369,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
       <Button variant="outline" size="sm" @click="runBulk('start')"><CirclePlay /> {{ t('content.actions.start') }}</Button>
       <Button variant="outline" size="sm" @click="bulkStop"><CircleStop /> {{ t('content.actions.stop') }}</Button>
       <Button variant="outline" size="sm" @click="runBulk('restart')"><RotateCw /> {{ t('content.actions.restart') }}</Button>
+      <ModuleActions table="streams" :ids="selected.map(Number)" />
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
           <Button variant="outline" size="sm"><EllipsisVertical /> {{ t('common.more') }}</Button>
@@ -520,6 +522,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
           <DropdownMenuItem v-if="kind === 'live'" @select="fp = { contentId: row.id, name: row.name }; fpOpen = true"><Fingerprint /> {{ t('ops.fingerprint.action') }}</DropdownMenuItem>
           <DropdownMenuItem v-if="row.enabled !== false" @select="bulk.mutate({ ids: [row.id], action: 'disable' })"><PowerOff /> {{ t('content.actions.disable') }}</DropdownMenuItem>
           <DropdownMenuItem v-else @select="bulk.mutate({ ids: [row.id], action: 'enable' })"><Power /> {{ t('content.actions.enable') }}</DropdownMenuItem>
+          <ModuleActions table="streams" :row="row" />
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" @select="removeOne(row)"><Trash2 /> {{ t('content.actions.delete') }}</DropdownMenuItem>
         </DropdownMenuContent>

@@ -225,6 +225,7 @@ export type ModulesConfig = S['ModulesConfig']
 export type Store = S['Store']
 export type StorePlugin = S['StorePlugin']
 export type ModuleUI = S['ModuleUI']
+export type ModuleNotice = S['ModuleNotice']
 export type ModuleHealth = S['ModuleHealth']
 export type ModuleLogLine = S['ModuleLogLine']
 

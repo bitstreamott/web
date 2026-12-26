@@ -75,6 +75,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/settings': () => o.settings,
     '/store': o.store,
     '/modules': () => ({ data: [], safe_mode: false }),
+    '/modules/notices': () => ({ data: [] }),
     '/modules/config': () => ({ safe_mode: false, safe_mode_env: false }),
     '/tmdb/settings': () => ({
       api_key_set: false,

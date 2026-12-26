@@ -1,6 +1,6 @@
 /** Module (plugin) endpoints: store, install, enable, settings, health, and the bundles the panel loads. */
 import { api } from './client'
-import type { Module, ModuleHealth, ModuleLogLine, ModuleReview, ModulesConfig, ModuleUI, Store } from './types'
+import type { Module, ModuleHealth, ModuleLogLine, ModuleNotice, ModuleReview, ModulesConfig, ModuleUI, Store } from './types'
 
 export const modulesApi = {
   list: () => api<{ data: Module[]; safe_mode: boolean }>('/modules'),
@@ -16,6 +16,8 @@ export const modulesApi = {
   config: () => api<ModulesConfig>('/modules/config'),
   setConfig: (body: { safe_mode: boolean }) => api<ModulesConfig>('/modules/config', { method: 'PUT', body }),
   ui: () => api<{ safe_mode: boolean; data: ModuleUI[] }>('/modules/ui'),
+  notices: () => api<{ data: ModuleNotice[] }>('/modules/notices'),
+  dismissNotice: (id: string, key: string) => api<void>(`/modules/${id}/notices/${key}`, { method: 'DELETE' }),
 }
 
 /** The Bitstream store. This panel's server asks it; the browser never does. */

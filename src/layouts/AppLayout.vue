@@ -11,6 +11,7 @@ import LiveStrip from '@/components/app/LiveStrip.vue'
 import MobileBottomNav from '@/components/app/MobileBottomNav.vue'
 import OnboardingTour from '@/components/app/OnboardingTour.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
+import ModuleActionDialog from '@/modules/ModuleActionDialog.vue'
 import { playerChannel } from '@/composables/usePlayer'
 import WatchersDialog from '@/components/ops/WatchersDialog.vue'
 import PageSkeleton from '@/components/common/skeletons/PageSkeleton.vue'
@@ -84,6 +85,7 @@ onUnmounted(() => {
     <OnboardingTour />
   </SidebarProvider>
   <ConfirmDialog />
+  <ModuleActionDialog />
   <WatchersDialog />
   <ChannelPlayer v-if="playerChannel" :channel="playerChannel" />
 </template>

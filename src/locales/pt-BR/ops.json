@@ -2249,7 +2249,9 @@
       "noServers": "Nenhum servidor ainda.",
       "load": "CPU {cpu} · RAM {mem}",
       "onBackup": "Na fonte reserva em {node}.",
-      "notPlaying": "Fora do ar em {node}."
+      "notPlaying": "Fora do ar em {node}.",
+      "plugins": "Dos plugins",
+      "dismiss": "Remover: {title}"
     },
     "history": {
       "subtitle": "Sessões que já terminaram. Busque pelo cliente.",

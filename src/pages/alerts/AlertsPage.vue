@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ChevronRight, CircleCheck, RefreshCw } from '@lucide/vue'
-import { useQuery } from '@tanstack/vue-query'
+import { ChevronRight, CircleCheck, RefreshCw, X } from '@lucide/vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { modulesApi } from '@/api/modules'
 import { dashboardApi } from '@/api/ops'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
@@ -12,8 +13,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
+import { useNotices, type Notice } from '@/modules/notices'
 import { sev, useAttention } from '@/pages/dashboard/attention'
 import { nodeStatus } from '@/pages/nodes/nodeStatus'
+import { useAuthStore } from '@/stores/auth'
 
 /**
  * Everything that needs attention, from GET /dashboard (the same source as the
@@ -25,6 +28,13 @@ const fmt = useFormat()
 const summary = useQuery({ queryKey: ['dashboard'], queryFn: dashboardApi.summary, refetchInterval: 15_000, meta: { silent: true } })
 const d = computed(() => summary.data.value)
 const attention = useAttention(d)
+const auth = useAuthStore()
+const notices = useNotices()
+const qc = useQueryClient()
+const dismiss = useMutation({
+  mutationFn: (n: Notice) => modulesApi.dismissNotice(n.module_id, n.key),
+  onSuccess: () => qc.invalidateQueries({ queryKey: ['modules', 'notices'] }),
+})
 const problems = computed(() => d.value?.problem_streams ?? [])
 // The server's reason is English; code and node are translated here.
 const problemReason = (s: (typeof problems.value)[number]) =>
@@ -59,6 +69,37 @@ const nodes = computed(() => [...(d.value?.nodes ?? [])].sort((a, b) => Number(a
         </li>
       </ul>
       <p class="mt-2 text-xs text-muted-foreground">{{ t('ops.alerts.updated', { time: fmt.dateTime(d.generated_at) }) }}</p>
+    </section>
+
+    <section v-if="notices.length" aria-labelledby="plugin-notices">
+      <h2 id="plugin-notices" class="mb-2 text-sm font-semibold">{{ t('ops.alerts.plugins') }}</h2>
+      <ul class="divide-y rounded-xl border bg-card">
+        <li v-for="n in notices" :key="n.id" class="flex items-center gap-1 pr-2">
+          <component
+            :is="n.link ? RouterLink : 'div'"
+            :to="n.link"
+            :class="['flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl px-4 py-3', n.link && 'transition-colors hover:bg-muted/50']"
+          >
+            <component :is="sev[n.level].icon" :class="['mt-0.5 size-4 shrink-0', sev[n.level].cls]" aria-hidden="true" />
+            <span class="sr-only">{{ t(`ops.alerts.severity.${n.level}`) }}:</span>
+            <span class="min-w-0 flex-1 text-sm">
+              <span class="block break-words">{{ n.title }}</span>
+              <span v-if="n.body" class="mt-0.5 block break-words whitespace-pre-line text-muted-foreground">{{ n.body }}</span>
+              <span class="mt-0.5 block text-xs text-muted-foreground">{{ n.module_name }} · {{ fmt.relative(Date.parse(n.updated_at)) }}</span>
+            </span>
+          </component>
+          <Button
+            v-if="auth.can('modules:write')"
+            variant="ghost"
+            size="icon"
+            class="max-md:size-10"
+            :aria-label="t('ops.alerts.dismiss', { title: n.title })"
+            :disabled="dismiss.isPending.value"
+            @click="dismiss.mutate(n)"
+            ><X
+          /></Button>
+        </li>
+      </ul>
     </section>
 
     <div class="grid gap-4 lg:grid-cols-2">

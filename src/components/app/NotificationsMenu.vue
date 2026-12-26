@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Bell, CheckCheck, Inbox } from '@lucide/vue'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import EmptyState from '@/components/common/EmptyState.vue'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useFormat } from '@/composables/useFormat'
+import { useNotices } from '@/modules/notices'
 import { useNotificationsStore, type AppNotification } from '@/stores/notifications'
 
 const { t } = useI18n()
@@ -14,8 +15,10 @@ const fmt = useFormat()
 const router = useRouter()
 const store = useNotificationsStore()
 const open = ref(false)
+const notices = useNotices()
+watch(notices, (v) => (store.notices = v), { immediate: true })
 
-const severe = new Set<AppNotification['kind']>(['stream_offline', 'node_offline'])
+const severe = new Set<NonNullable<AppNotification['kind']>>(['stream_offline', 'node_offline'])
 
 function openItem(n: AppNotification) {
   store.markRead(n.id)
@@ -58,13 +61,13 @@ function openItem(n: AppNotification) {
             @click="openItem(n)"
           >
             <span
-              :class="['mt-1.5 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : severe.has(n.kind) ? 'bg-destructive' : 'bg-primary']"
+              :class="['mt-1.5 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : n.severe || (n.kind && severe.has(n.kind)) ? 'bg-destructive' : 'bg-primary']"
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1">
-              <span :class="['block text-sm', !n.read && 'font-medium']">{{ t(`notifications.kinds.${n.kind}`, n.params) }}</span>
+              <span :class="['block text-sm', !n.read && 'font-medium']">{{ n.text ?? t(`notifications.kinds.${n.kind}`, n.params ?? {}) }}</span>
               <span class="mt-0.5 block text-xs text-muted-foreground">
-                {{ fmt.relative(n.at) }}<span v-if="!n.read" class="sr-only">, {{ t('shell.unread') }}</span>
+                <template v-if="n.from">{{ n.from }} · </template>{{ fmt.relative(n.at) }}<span v-if="!n.read" class="sr-only">, {{ t('shell.unread') }}</span>
               </span>
             </span>
           </button>

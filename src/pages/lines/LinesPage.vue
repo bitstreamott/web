@@ -35,6 +35,7 @@ import QueryError from '@/components/common/QueryError.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
 import ViewersCount from '@/pages/content/shared/ViewersCount.vue'
+import ModuleActions from '@/modules/ModuleActions.vue'
 import { modText, moduleSlot } from '@/modules/sdk'
 import { Button } from '@/components/ui/button'
 import {
@@ -316,6 +317,7 @@ const chip = (on: boolean) =>
       <Button size="sm" variant="outline" @click="runBulk('enable')"><CircleCheck /> {{ t('ops.lines.bulk.enable') }}</Button>
       <Button size="sm" variant="outline" @click="runBulk('disable')"><CircleOff /> {{ t('ops.lines.bulk.disable') }}</Button>
       <Button size="sm" variant="outline" @click="runBulk('kill')"><Unplug /> {{ t('ops.lines.bulk.kill') }}</Button>
+      <ModuleActions v-if="admin" table="lines" :ids="selected.map(Number)" />
       <Button size="sm" variant="destructive" @click="runBulk('delete')"><Trash2 /> {{ t('ops.lines.bulk.delete') }}</Button>
     </template>
 
@@ -375,6 +377,7 @@ const chip = (on: boolean) =>
               <DropdownMenuItem v-if="row.banned" @select="setState.mutate({ l: row, action: 'unban' })"><CircleCheck /> {{ t('ops.lines.unban') }}</DropdownMenuItem>
               <DropdownMenuItem v-else @select="setState.mutate({ l: row, action: 'ban' })"><Ban /> {{ t('ops.lines.ban') }}</DropdownMenuItem>
             </template>
+            <ModuleActions v-if="admin" table="lines" :row="row" />
             <DropdownMenuSeparator />
             <DropdownMenuItem class="text-destructive" @select="askDelete(row)"><Trash2 /> {{ t('common.delete') }}</DropdownMenuItem>
           </DropdownMenuContent>

@@ -5530,6 +5530,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/modules/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notices of modules
+         * @description What enabled modules want the admin to know, newest first. The panel shows them in the bell and on the Alerts page. Empty in safe mode.
+         *
+         *     Roles: `admin`. API key scopes: `modules:read`.
+         */
+        get: operations["listModuleNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/modules/{module_id}/notices/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Module id. */
+                module_id: components["parameters"]["ModuleId"];
+                key: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a notice
+         * @description Removes a notice for everyone. The module may show it again.
+         *
+         *     Roles: `admin`. API key scopes: `modules:write`.
+         */
+        delete: operations["dismissModuleNotice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/modules/{module_id}": {
         parameters: {
             query?: never;
@@ -15494,6 +15542,31 @@ export interface components {
             /** @description BS_MODULES_SAFE_MODE=1 is set; the panel switch cannot turn it off. */
             safe_mode_env: boolean;
         };
+        ModuleNotice: {
+            module_id: string;
+            module_name: string;
+            /** @description Chosen by the module, unique in it. */
+            key: string;
+            /** @enum {string} */
+            level: "info" | "warning" | "critical";
+            /** @description Text by language (en, pt-BR, es). en is always there. */
+            title: {
+                [key: string]: string;
+            };
+            /** @description Longer text by language, null when there is none. */
+            body: {
+                [key: string]: string;
+            } | null;
+            /** @description Page of the panel to open, empty when there is none. */
+            link: string;
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description When the text, level or link last changed.
+             */
+            updated_at: string;
+        };
         ModuleUI: {
             id: string;
             version: string;
@@ -25427,6 +25500,54 @@ export interface operations {
                         data: components["schemas"]["ModuleUI"][];
                     };
                 };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listModuleNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModuleNotice"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    dismissModuleNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Module id. */
+                module_id: components["parameters"]["ModuleId"];
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

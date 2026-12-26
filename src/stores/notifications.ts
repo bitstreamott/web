@@ -1,16 +1,21 @@
+import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import type { Notice } from '@/modules/notices'
 import { DEMO } from './auth'
 
 /**
- * Alerts shown in the top bar bell. The backend sends a kind plus params, the text
- * comes from notifications.kinds.<kind> so every alert is translated.
- * ponytail: in-memory list for now. Wire it to GET /notifications + the live event stream when the API lands.
+ * Alerts shown in the top bar bell: the notices of plugins, which bring their text. Alerts of the panel
+ * itself have a kind, translated by notifications.kinds.<kind>, and only the demo has them for now.
  */
 export interface AppNotification {
   id: string
-  kind: 'stream_offline' | 'node_offline' | 'node_high_load' | 'cert_expiring' | 'ticket_new' | 'line_expiring'
-  params: Record<string, string | number>
+  kind?: 'stream_offline' | 'node_offline' | 'node_high_load' | 'cert_expiring' | 'ticket_new' | 'line_expiring'
+  params?: Record<string, string | number>
+  text?: string
+  /** Who says it (a plugin). */
+  from?: string
+  severe?: boolean
   at: number
   read: boolean
   /** Route to open on click. */
@@ -25,15 +30,33 @@ const demo: AppNotification[] = [
 ]
 
 export const useNotificationsStore = defineStore('notifications', () => {
-  const items = ref<AppNotification[]>(DEMO ? demo : [])
+  const own = ref<AppNotification[]>(DEMO ? demo : [])
+  const notices = ref<Notice[]>([])
+  // ponytail: read marks live in this browser. Keep them on the server if people ask to share them.
+  const read = useStorage<string[]>('bs-notices-read', [])
+  const items = computed<AppNotification[]>(() => [
+    ...notices.value.map((n) => ({
+      id: n.id,
+      text: n.title,
+      from: n.module_name,
+      severe: n.level === 'critical',
+      at: Date.parse(n.updated_at),
+      read: read.value.includes(n.id),
+      to: n.link ?? '/alerts',
+    })),
+    ...own.value,
+  ])
   const unread = computed(() => items.value.filter((n) => !n.read).length)
 
   function markRead(id: string) {
-    const n = items.value.find((x) => x.id === id)
+    const n = own.value.find((x) => x.id === id)
     if (n) n.read = true
+    // Only marks of notices that still exist are kept, so the list never grows.
+    else read.value = notices.value.map((x) => x.id).filter((x) => x === id || read.value.includes(x))
   }
   function markAllRead() {
-    items.value.forEach((n) => (n.read = true))
+    own.value.forEach((n) => (n.read = true))
+    read.value = notices.value.map((n) => n.id)
   }
-  return { items, unread, markRead, markAllRead }
+  return { items, notices, unread, markRead, markAllRead }
 })

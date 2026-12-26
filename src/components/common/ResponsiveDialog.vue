@@ -14,7 +14,7 @@ const isMobile = useIsMobile()
 
 <template>
   <Drawer v-if="isMobile" v-model:open="open">
-    <DrawerContent :role="role">
+    <DrawerContent :role="role ?? 'dialog'">
       <DrawerHeader class="text-left">
         <DrawerTitle>{{ title }}</DrawerTitle>
         <DrawerDescription v-if="description">{{ description }}</DrawerDescription>
@@ -27,7 +27,7 @@ const isMobile = useIsMobile()
   </Drawer>
   <Dialog v-else v-model:open="open">
     <!-- Long forms scroll inside the dialog, so the title and the buttons always stay on screen. -->
-    <DialogContent :class="['max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-md', $props.class]" :role="role">
+    <DialogContent :class="['max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-md', $props.class]" :role="role ?? 'dialog'">
       <DialogHeader>
         <DialogTitle>{{ title }}</DialogTitle>
         <DialogDescription v-if="description">{{ description }}</DialogDescription>
