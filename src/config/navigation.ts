@@ -192,10 +192,24 @@ export const resellerNav: NavGroup[] = [
   },
 ]
 
+/** A module with its own menu (sdk.menu) gets one item, and its pages live inside it. */
+function modulePageItems(): NavItem[] {
+  const pages = moduleSlot('page')
+  return pages.flatMap((e, i) => {
+    const item: NavItem = { name: e.key, path: e.path!, icon: e.def.icon ?? Puzzle }
+    const menu = moduleSlot('menu').find((m) => m.module === e.module)
+    if (!menu) return [item]
+    const first = pages.findIndex((p) => p.module === e.module)
+    const inside = { ...item, menuHidden: true, menuParent: pages[first]!.path }
+    // The module item comes first: it wins over the page with the same address.
+    return i === first ? [{ name: `mod_${e.module}`, path: item.path, icon: menu.def.icon ?? item.icon }, inside] : [inside]
+  })
+}
+
 export function navFor(role: Role | null, can: (p: string) => boolean): NavGroup[] {
   // Pages added by modules (admins only, see src/modules/sdk.ts). Reactive: callers read this in a computed.
   const modulePages: NavGroup[] = role === 'admin' && can('modules:read') && moduleSlot('page').length
-    ? [{ id: 'modules', items: moduleSlot('page').map((e) => ({ name: e.key, path: e.path!, icon: e.def.icon ?? Puzzle })) }]
+    ? [{ id: 'modules', items: modulePageItems() }]
     : []
   const groups = role === 'reseller' ? resellerNav : adminNav.flatMap((g) => (g.id === 'servers' ? [...modulePages, g] : [g]))
   return groups

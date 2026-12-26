@@ -24,6 +24,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { settingsApi } from '@/api/ops'
 import PageHeader from '@/components/common/PageHeader.vue'
 import QueryError from '@/components/common/QueryError.vue'
+import SectionNav from '@/components/common/SectionNav.vue'
 import { LOCALES } from '@/i18n'
 import AiSection from './AiSection.vue'
 import BrandingSection from './BrandingSection.vue'
@@ -185,26 +186,12 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
   <PageHeader pinned :title="t('ops.settings.title')" :description="t('ops.settings.subtitle')" />
 
   <div class="grid grid-cols-1 gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
-    <nav :aria-label="t('ops.settings.sectionsLabel')" class="-mx-4 md:mx-0">
-      <ul class="scrollbar-thin flex gap-1.5 overflow-x-auto px-4 pb-1 md:sticky md:top-[calc(var(--sticky-top,3.5rem)+var(--page-head,0px)+0.5rem)] md:max-h-[calc(100dvh-var(--sticky-top,3.5rem)-var(--page-head,0px)-3.5rem)] md:flex-col md:overflow-y-auto md:overscroll-contain md:px-0">
-        <li v-for="s in SECTIONS" :key="s.id" class="shrink-0">
-          <button
-            type="button"
-            :aria-current="section === s.id ? 'page' : undefined"
-            :class="[
-              'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors md:h-9',
-              section === s.id
-                ? 'bg-accent text-accent-foreground'
-                : 'border text-muted-foreground hover:bg-muted hover:text-foreground md:border-transparent',
-            ]"
-            @click="section = s.id"
-          >
-            <component :is="s.icon" class="size-4 shrink-0" aria-hidden="true" />
-            {{ t(`ops.settings.sections.${s.id}`) }}
-          </button>
-        </li>
-      </ul>
-    </nav>
+    <SectionNav
+      :label="t('ops.settings.sectionsLabel')"
+      :active="section"
+      :items="SECTIONS.map((s) => ({ ...s, label: t(`ops.settings.sections.${s.id}`) }))"
+      @select="(id) => (section = id)"
+    />
 
     <section :aria-label="t(`ops.settings.sections.${section}`)" class="flex min-w-0 flex-col gap-4">
       <template v-if="isGroup">

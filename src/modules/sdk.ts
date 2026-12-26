@@ -6,6 +6,7 @@
  *
  *   window.bitstream.register('hello', (sdk) => {
  *     sdk.page({ id: 'index', label: 'nav', component: HelloPage })
+ *     sdk.menu({ label: 'nav', layout: 'side' })  // one item in the side menu, the pages in a menu inside the module
  *     sdk.dashboardWidget({ id: 'stats', title: 'widgetTitle', component: HelloWidget })
  *     sdk.detailSection('stream', { id: 'info', title: 'streamTitle', component: StreamInfo })  // gets prop entityId
  *     sdk.tableColumn('lines', { id: 'note', header: 'noteColumn', value: (row) => notes[row.id as number] ?? '' })
@@ -43,7 +44,7 @@ import { Switch } from '@/components/ui/switch'
 import { confirm, type ConfirmOptions } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { i18n, LOCALES } from '@/i18n'
-import ModuleView from './ModuleView.vue'
+import ModulePage from './ModulePage.vue'
 
 export type Query = RequestOptions['query']
 
@@ -75,6 +76,15 @@ export interface PageDef {
   label: string
   component: Component
   icon?: Component
+}
+/** Puts all pages of the module under one item of the side menu. They open with their own menu inside. */
+export interface MenuDef {
+  /** Name in the side menu and title above the pages. */
+  label: string
+  description?: string
+  icon?: Component
+  /** side (default): a menu on the left, like Settings. top: a row above the page. */
+  layout?: 'side' | 'top'
 }
 /** A card on the admin dashboard. */
 export interface WidgetDef {
@@ -166,6 +176,7 @@ export interface ModuleSDK {
   /** Numbers and dates in the panel language. Call it in setup(). */
   useFormat: typeof useFormat
   page(def: PageDef): void
+  menu(def: MenuDef): void
   dashboardWidget(def: WidgetDef): void
   detailSection(entity: 'stream', def: SectionDef): void
   tableColumn(table: 'lines', def: ColumnDef): void
@@ -199,6 +210,7 @@ export interface Entry<T> {
 
 interface Slots {
   page: Entry<PageDef>[]
+  menu: Entry<MenuDef & { id: string }>[]
   dashboard: Entry<WidgetDef>[]
   'detail:stream': Entry<SectionDef>[]
   'table:lines': Entry<ColumnDef>[]
@@ -208,7 +220,7 @@ interface Slots {
 }
 export type SlotName = keyof Slots
 
-const empty = (): Slots => ({ page: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [], 'form:source': [] })
+const empty = (): Slots => ({ page: [], menu: [], dashboard: [], 'detail:stream': [], 'table:lines': [], 'form:line': [], 'form:stream': [], 'form:source': [] })
 const slots = shallowRef<Slots>(empty())
 
 /** Contributions to one slot, reactive (read it inside a computed or a template). */
@@ -220,6 +232,15 @@ export function moduleSlot<K extends SlotName>(name: K): Slots[K] {
 export function modText(module: string, text: string): string {
   const k = `mod.${module}.${text}`
   return i18n.global.te(k) || i18n.global.te(k, 'en') ? i18n.global.t(k) : text
+}
+
+// Nav labels go through nav.<name> everywhere (sidebar, palette, breadcrumbs, title): give a module item one.
+function navLabel(module: string, name: string, label: string) {
+  const k = `mod.${module}.${label}`
+  for (const { code } of LOCALES) {
+    const text = i18n.global.te(k, code) || i18n.global.te(k, 'en') ? i18n.global.t(k, {}, { locale: code }) : label
+    i18n.global.mergeLocaleMessage(code, { nav: { [name]: escapeMessage(text) } } as never)
+  }
 }
 
 const ID = /^[a-z0-9_]{1,32}$/
@@ -304,20 +325,20 @@ function makeSdk(m: ModuleUI): ModuleSDK {
       const path = def.id === 'index' ? `/ext/${id}` : `/ext/${id}-${def.id}`
       add('page', id, def, path)
       const key = `mod_${id}_${def.id}`
-      // Nav labels go through nav.<name> everywhere (sidebar, palette, breadcrumbs, title): give the page one.
-      const k = `mod.${id}.${def.label}`
-      for (const { code } of LOCALES) {
-        const text = i18n.global.te(k, code) || i18n.global.te(k, 'en') ? i18n.global.t(k, {}, { locale: code }) : def.label
-        i18n.global.mergeLocaleMessage(code, { nav: { [key]: escapeMessage(text) } } as never)
-      }
+      navLabel(id, key, def.label)
       const comp = markRaw(def.component)
       const remove = router.addRoute('app', {
         path: path.slice(1),
         name: key,
-        component: defineComponent({ name: key, setup: () => () => h(ModuleView, { component: comp }) }),
+        component: defineComponent({ name: key, setup: () => () => h(ModulePage, { module: id, pageKey: key, component: comp }) }),
         meta: { nav: key, roles: ['admin'] },
       })
       routeRemovers.set(id, [...(routeRemovers.get(id) ?? []), remove])
+    },
+    menu(def) {
+      if (def.layout && def.layout !== 'side' && def.layout !== 'top') throw unknown('menu layout', def.layout, "'side' or 'top'")
+      add('menu', id, { ...def, id: 'menu' })
+      navLabel(id, `mod_${id}`, def.label)
     },
     dashboardWidget: (def) => add('dashboard', id, def),
     detailSection(entity, def) {

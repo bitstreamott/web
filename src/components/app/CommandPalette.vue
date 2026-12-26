@@ -129,7 +129,7 @@ function hitStatus(g: string, h: SearchHit): HitStatus | null {
       <CommandGroup v-for="g in groups" :key="g.id" :heading="t(`navGroup.${g.id}`)">
         <CommandItem
           v-for="item in g.items"
-          :key="item.path"
+          :key="item.name"
           :value="`${t(navLabelKey(item.name, auth.role))} ${item.path}`"
           @select="run(() => router.push(item.path))"
         >
