@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { linesApi } from '@/api/ops'
 import type { Line } from '@/api/types'
+import { useAuthStore } from '@/stores/auth'
 import CopyField from '@/components/common/CopyField.vue'
 import QueryError from '@/components/common/QueryError.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
@@ -22,6 +23,7 @@ import { copyText } from '@/lib/ops'
 const props = defineProps<{ line: Line | null }>()
 const open = defineModel<boolean>('open', { default: false })
 const { t } = useI18n()
+const auth = useAuthStore()
 
 const links = useQuery({
   queryKey: computed(() => ['lines', props.line?.id, 'links']),
@@ -91,7 +93,7 @@ const outputs = computed(() => [
 const contents = computed(() => [
   ['live', t('nav.streams')],
   ['movie', t('nav.movies')],
-  ['created_live', t('nav.createdChannels')],
+  ...(auth.can('channels_247') ? [['created_live', t('nav.createdChannels')] as const] : []),
   ['radio_streams', t('nav.radio')],
   ['series', t('nav.series')],
 ] as const)

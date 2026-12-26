@@ -368,6 +368,7 @@
     "tmdb_not_configured": "Agrega una clave de TMDB en Ajustes, TMDB.",
     "tmdb_unavailable": "TMDB no responde. Inténtalo más tarde. Tus cambios no se perdieron.",
     "tmdb_key_refused": "TMDB rechazó la clave guardada. Revísala en Ajustes, TMDB.",
+    "channels_247_unavailable": "Los canales 24/7 todavía no están disponibles en este panel.",
     "license_revoked": "La plataforma revocó la licencia de este panel, así que no puedes crear nuevos clientes ni canales. Todo lo que ya existe sigue funcionando. Mira la página Licencia.",
     "license_server_unreachable": "No pudimos contactar con el servidor de licencias. Revisa que este servidor tenga acceso a internet e inténtalo de nuevo.",
     "license_rejected": "El servidor de licencias no aceptó la activación. Inténtalo de nuevo en unos minutos.",

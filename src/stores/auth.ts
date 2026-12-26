@@ -33,8 +33,10 @@ export const useAuthStore = defineStore('auth', () => {
   const role = computed<Role | null>(() => user.value?.role ?? null)
 
   /** UI only: hides what the role cannot do. The server enforces every permission on its own. */
-  function can(permission: string) {
+  function can(permission: string): boolean {
     if (DEMO && user.value?.role === 'admin') return true
+    // Not finished: the platform turns the 24/7 channels on per license.
+    if (permission === 'channels_247') return Boolean(user.value?.channels_247) && can('streams:read')
     return (user.value?.permissions ?? []).includes(permission)
   }
   const isOwner = computed(() => user.value?.group.builtin === 'owner')

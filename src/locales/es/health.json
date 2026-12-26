@@ -101,6 +101,29 @@
         "ok": "Ningún nodo está fuera de línea.",
         "fail": "Fuera de línea hace más de 5 minutos: {names}."
       }
+    },
+    "update": {
+      "title": "La versión {version} está disponible",
+      "current": "Este panel usa la {version}.",
+      "notes": "Qué cambió",
+      "go": "Actualizar ahora",
+      "later": "Ahora no",
+      "retry": "Intentar de nuevo",
+      "running": "Actualizando Bitstream",
+      "backup": "Haciendo la copia de la base de datos.",
+      "installing": "Descargando e instalando. El panel se reinicia unos segundos y esta página vuelve sola.",
+      "failed": "La actualización no terminó",
+      "failedBody": "El final del registro está abajo. Puedes intentarlo de nuevo.",
+      "log": "Registro de la actualización",
+      "noHelper": "Este panel no se instaló con el instalador de Bitstream, así que no puede actualizarse solo.",
+      "need2fa": "Activa primero la verificación en dos pasos en tu cuenta. La actualización pide el código.",
+      "ask": "Bitstream descarga la versión nueva de GitHub y la instala. ¿Quieres actualizar ahora?",
+      "what": {
+        "backup": "Antes se hace una copia de la base de datos.",
+        "restart": "El panel se reinicia unos segundos.",
+        "viewers": "Quien está viendo no se corta: el servidor de streaming mueve a los clientes poco a poco.",
+        "others": "Los otros servidores de streaming siguen en su versión. Actualízalos con Instalar por SSH."
+      }
     }
   },
   "cluster": {

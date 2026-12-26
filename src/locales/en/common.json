@@ -368,6 +368,7 @@
     "tmdb_not_configured": "Add a TMDB key in Settings, TMDB first.",
     "tmdb_unavailable": "TMDB is not answering. Try again later. Your changes were not lost.",
     "tmdb_key_refused": "TMDB refused the saved key. Check it in Settings, TMDB.",
+    "channels_247_unavailable": "24/7 channels are not available on this panel yet.",
     "license_revoked": "The platform revoked this panel's license, so you cannot create new clients or channels. Everything that already exists keeps working. See the License page.",
     "license_server_unreachable": "We could not reach the license server. Check that this server has internet access and try again.",
     "license_rejected": "The license server did not accept the activation. Try again in a few minutes.",

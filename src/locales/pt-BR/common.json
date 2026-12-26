@@ -368,6 +368,7 @@
     "tmdb_not_configured": "Adicione uma chave do TMDB em Configurações, TMDB.",
     "tmdb_unavailable": "O TMDB não está respondendo. Tente de novo mais tarde. Suas alterações não foram perdidas.",
     "tmdb_key_refused": "O TMDB recusou a chave salva. Confira em Configurações, TMDB.",
+    "channels_247_unavailable": "Os canais 24/7 ainda não estão disponíveis neste painel.",
     "license_revoked": "A plataforma revogou a licença deste painel, então não dá para criar novas linhas nem canais. Tudo o que já existe continua funcionando. Veja a página Licença.",
     "license_server_unreachable": "Não conseguimos falar com o servidor de licença. Confira se este servidor tem acesso à internet e tente de novo.",
     "license_rejected": "O servidor de licença não aceitou a ativação. Tente de novo em alguns minutos.",

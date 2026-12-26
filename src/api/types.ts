@@ -184,6 +184,7 @@ export type DatabaseAccess = S['DatabaseAccess']
 export type DatabaseAccessCreate = S['DatabaseAccessCreate']
 export type DatabaseAccessCreated = S['DatabaseAccessCreated']
 export type Reauth = S['Reauth']
+export type PanelUpdate = S['PanelUpdate']
 export type HostService = S['HostService']
 export type Settings = S['Settings']
 export type SettingsGroup = keyof Settings

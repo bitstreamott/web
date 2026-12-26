@@ -95,7 +95,7 @@ export const adminNav: NavGroup[] = [
     id: 'content',
     items: [
       { name: 'streams', path: '/streams', icon: Tv, tour: 'nav-streams', permission: 'streams:read' },
-      { name: 'createdChannels', path: '/created-channels', icon: ListVideo, permission: 'streams:read' },
+      { name: 'createdChannels', path: '/created-channels', icon: ListVideo, permission: 'channels_247' },
       { name: 'movies', path: '/movies', icon: Film, permission: 'vod:read' },
       { name: 'series', path: '/series', icon: Clapperboard, permission: 'vod:read' },
       { name: 'radio', path: '/radio', icon: Radio, permission: 'streams:read' },

@@ -101,6 +101,29 @@
         "ok": "No node is offline.",
         "fail": "Offline for over 5 minutes: {names}."
       }
+    },
+    "update": {
+      "title": "Version {version} is available",
+      "current": "This panel runs {version}.",
+      "notes": "What's new",
+      "go": "Update now",
+      "later": "Not now",
+      "retry": "Try again",
+      "running": "Updating Bitstream",
+      "backup": "Making a backup of the database.",
+      "installing": "Downloading and installing. The panel restarts for a few seconds and this page comes back by itself.",
+      "failed": "The update did not finish",
+      "failedBody": "The end of the log is below. You can try again.",
+      "log": "Update log",
+      "noHelper": "This panel was not installed with the Bitstream installer, so it cannot update itself.",
+      "need2fa": "Turn on two-factor sign in for your account first. The update asks for the code.",
+      "ask": "Bitstream downloads the new version from GitHub and installs it. Do you want to update now?",
+      "what": {
+        "backup": "A backup of the database is made first.",
+        "restart": "The panel restarts for a few seconds.",
+        "viewers": "Viewers are not cut: the streaming server moves them over little by little.",
+        "others": "Other streaming servers keep their version. Update them with Install over SSH."
+      }
     }
   },
   "cluster": {

@@ -101,6 +101,29 @@
         "ok": "Nenhum node está offline.",
         "fail": "Offline há mais de 5 minutos: {names}."
       }
+    },
+    "update": {
+      "title": "A versão {version} está disponível",
+      "current": "Este painel usa a {version}.",
+      "notes": "O que mudou",
+      "go": "Atualizar agora",
+      "later": "Agora não",
+      "retry": "Tentar de novo",
+      "running": "Atualizando o Bitstream",
+      "backup": "Fazendo o backup do banco de dados.",
+      "installing": "Baixando e instalando. O painel reinicia por alguns segundos e esta página volta sozinha.",
+      "failed": "A atualização não terminou",
+      "failedBody": "O fim do log está abaixo. Você pode tentar de novo.",
+      "log": "Log da atualização",
+      "noHelper": "Este painel não foi instalado com o instalador do Bitstream, então não consegue se atualizar sozinho.",
+      "need2fa": "Ative primeiro o login em duas etapas na sua conta. A atualização pede o código.",
+      "ask": "O Bitstream baixa a versão nova do GitHub e instala. Quer atualizar agora?",
+      "what": {
+        "backup": "Antes, é feito um backup do banco de dados.",
+        "restart": "O painel reinicia por alguns segundos.",
+        "viewers": "Quem está assistindo não cai: o servidor de streaming muda os clientes aos poucos.",
+        "others": "Os outros servidores de streaming ficam na versão atual. Atualize com Instalar por SSH."
+      }
     }
   },
   "cluster": {

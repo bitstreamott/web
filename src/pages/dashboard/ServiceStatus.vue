@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables/useFormat'
 import { docsLink } from '@/config/docs'
+import UpdateNotice from './UpdateNotice.vue'
 
 /** "Service status": best practice checks computed by the control (GET /dashboard/health, cached 60 s). */
 const props = defineProps<{ now: number }>()
@@ -109,6 +110,7 @@ function fix(c: HealthCheck): { to?: string; href?: string } | null {
           />
         </button>
       </div>
+      <UpdateNotice />
       <div v-if="groups.length" class="grid border-t md:grid-cols-3 md:divide-x">
         <section
           v-for="grp in groups"

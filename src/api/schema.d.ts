@@ -2984,7 +2984,7 @@ export interface paths {
         };
         /**
          * Bandwidth and watch time over time
-         * @description Daily buckets from the usage aggregate. `group_by` splits the series.
+         * @description Daily buckets from the usage aggregate. `group_by` splits the series. The answer is cached for up to 5 minutes.
          *
          *     Roles: `admin`, `reseller`. API key scopes: `stats:read`.
          */
@@ -3006,7 +3006,9 @@ export interface paths {
         };
         /**
          * Top content or lines
-         * @description Roles: `admin`, `reseller`. API key scopes: `stats:read`.
+         * @description With `subject=content`, `kind` limits the list to channels and radio (`live`), movies or series. A series adds up its episodes. The answer is cached for up to 5 minutes.
+         *
+         *     Roles: `admin`, `reseller`. API key scopes: `stats:read`.
          */
         get: operations["getTop"];
         put?: never;
@@ -3646,6 +3648,36 @@ export interface paths {
          *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `security:write`.
          */
         post: operations["rotateRedisPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * New version and update in progress
+         * @description The panel looks for a new release on GitHub every six hours. `available` is the release it can update to. While an update runs, `state` says where it is and `lines` has the end of the installer log. The panel restarts during `installing`: requests fail for a few seconds.
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        get: operations["getUpdate"];
+        put?: never;
+        /**
+         * Update the panel
+         * @description Makes a backup, then downloads the available release from GitHub, checks it and installs it on the panel server. The panel restarts for a few seconds. bs-node changes with the gradual update, which starts by itself: viewers are not cut. System packages are not updated. Other streaming servers keep their version. Needs `password` and `totp_code`; 2FA must be on.
+         *
+         *     Errors: `409 no_update`, `409 update_running`, `503 setup_helper_unavailable` (this panel was not installed with the installer).
+         *
+         *     Owner only, in a panel session (no API keys). Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["startUpdate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10228,6 +10260,19 @@ export interface components {
             code?: string;
             health?: components["schemas"]["HealthDiag"];
         };
+        PanelUpdate: {
+            /** @description The version that runs now. */
+            version: string;
+            /** @description The newer release, or null. */
+            available: string | null;
+            /** Format: date-time */
+            checked_at: string | null;
+            /** @enum {string} */
+            state: "idle" | "backup" | "installing" | "failed";
+            /** @description Why the update did not start. Empty when the installer failed, see `lines`. */
+            error: string;
+            lines: string[];
+        };
         Reauth: {
             /** Format: password */
             password: string;
@@ -10428,6 +10473,8 @@ export interface components {
             dry_run: boolean;
         };
         Me: {
+            /** @description The panel shows the 24/7 channels. While false, creating one answers `403 channels_247_unavailable`. Channels that exist keep playing. */
+            channels_247?: boolean;
             /**
              * @description Country calling code added to client phones typed without one (settings general.phone_country_code).
              * @example 55
@@ -21027,6 +21074,8 @@ export interface operations {
                 /** @description End of the time range (exclusive), RFC 3339. Defaults to now. */
                 to?: components["parameters"]["To"];
                 subject: "content" | "lines" | "countries" | "user_agents";
+                /** @description Only with `subject=content`. Default is everything in one list, with episodes one by one. */
+                kind?: "live" | "movie" | "series";
                 metric?: "watch_seconds" | "bytes_out" | "sessions";
                 limit?: number;
             };
@@ -21918,6 +21967,68 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PanelUpdate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    startUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reauth"];
+            };
+        };
+        responses: {
+            /** @description Started */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example v1.0.1 */
+                        version: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            /** @description The setup helper does not run on this server (`setup_helper_unavailable`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listHostServices: {
@@ -24333,7 +24444,10 @@ export interface operations {
                          * @example 1
                          */
                         node_proto?: number;
-                        /** @example 1.0.1 */
+                        /**
+                         * @description The newer release this panel can update to (`GET /system/update`). Admins only, null otherwise.
+                         * @example v1.0.1
+                         */
                         update_available?: string | null;
                     };
                 };

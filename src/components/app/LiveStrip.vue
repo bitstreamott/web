@@ -63,8 +63,9 @@ const items = computed<Item[]>(() => {
     { key: 'off', icon: MonitorOff, value: off, label: t('live.offline'), to: { path: '/streams', query: { health: 'red' } }, format: count, tone: off > 0 ? 'bad' : undefined },
   )
   // 24/7 channels count apart from live ones; the "off" chip only when one is down.
-  const con = d.created_online ?? 0
-  const coff = d.created_offline ?? 0
+  const has247 = auth.can('channels_247')
+  const con = has247 ? (d.created_online ?? 0) : 0
+  const coff = has247 ? (d.created_offline ?? 0) : 0
   if (con || coff) out.push({ key: 'c-on', icon: ListVideo, value: con, label: t('live.createdOnline'), to: '/created-channels', format: count, tone: con > 0 ? 'ok' : undefined })
   if (coff) out.push({ key: 'c-off', icon: MonitorOff, value: coff, label: t('live.createdOffline'), to: '/created-channels', format: count, tone: 'bad' })
   if (d.bandwidth) {

@@ -29,6 +29,7 @@ import type {
   DatabaseAccessCreated,
   DatabaseSecurity,
   HostService,
+  PanelUpdate,
   Reauth,
   BlockedAsn,
   BlockedCountry,
@@ -168,6 +169,7 @@ export const statsApi = {
   top: (query: {
     from: string
     subject: 'content' | 'lines' | 'countries' | 'user_agents'
+    kind?: 'live' | 'movie' | 'series'
     metric?: 'watch_seconds' | 'bytes_out' | 'sessions'
     limit?: number
   }) => api<{ data: { key?: string; label?: string; value?: number }[] }>('/stats/top', { query }).then((r) => r.data),
@@ -301,6 +303,8 @@ export const hostApi = {
   services: () => api<{ data: HostService[] }>('/system/host/services').then((r) => r.data),
   restart: (name: string, body: Reauth) => api<{ restarting?: boolean }>(`/system/host/services/${name}/restart`, { body }),
   reboot: (body: Reauth) => api<{ restarting?: boolean }>('/system/host/reboot', { body: { confirm: 'REBOOT', ...body } }),
+  update: () => api<PanelUpdate>('/system/update'),
+  startUpdate: (body: Reauth) => api<{ version: string }>('/system/update', { body }),
   /** Streaming servers: restart bs-node, or reboot the machine. */
   nodeRestart: (id: number, body: Reauth) => api<{ restarting?: boolean }>(`/system/nodes/${id}/restart`, { body }),
   nodeReboot: (id: number, body: Reauth) => api<{ restarting?: boolean }>(`/system/nodes/${id}/reboot`, { body: { confirm: 'REBOOT', ...body } }),

@@ -2355,6 +2355,8 @@
       "subtitle": "Tráfico, sesiones y tiempo visto por día.",
       "range": "Periodo",
       "ranges": {
+        "1d": "Ayer y hoy",
+        "3d": "Últimos 3 días",
         "7d": "Últimos 7 días",
         "30d": "Últimos 30 días",
         "90d": "Últimos 90 días"
@@ -2373,7 +2375,11 @@
       "noData": "Todavía no hay datos en este periodo.",
       "trafficSummary": "{value} enviados en este periodo.",
       "sessionsSummary": "{value} sesiones en este periodo.",
-      "top": "Contenido más visto",
+      "top": {
+        "live": "Top 10 canales",
+        "movie": "Top 10 películas",
+        "series": "Top 10 series"
+      },
       "topHint": "Más tráfico en este periodo."
     },
     "roles": {
