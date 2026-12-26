@@ -1346,6 +1346,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart many channels
+         * @description Puts the channels in a queue and answers at once. Give `ids` or `category_id`, one of them. The queue restarts a few at a time (setting `streaming.scheduled_restarts_at_once`), after the scheduled restarts that are due. `GET /streams/restarts` shows what still waits and what failed.
+         *
+         *     Only channels on air are queued, so a stopped channel stays stopped. `watched` is checked now and again when the turn of the channel comes. A channel that no longer matches leaves the queue without a restart. Asking again for a channel that waits does not restart it twice. Requests older than an hour are dropped when the panel starts.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["restartStreams"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/streams/restarts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Queue of requested restarts
+         * @description Channels asked through `POST /streams/restart` that still wait or are restarting, and those that failed in the last hour. A channel that restarted is no longer here.
+         *
+         *     Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["listStreamRestarts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/streams/{id}/sources": {
         parameters: {
             query?: never;
@@ -18117,6 +18163,8 @@ export interface operations {
                 parent_id?: number;
                 /** @description Filter by health color. `live` is on air from any source (the summary's online count). `backup` is on air from a backup source. */
                 health?: "live" | "backup" | "green" | "yellow" | "red" | "grey";
+                /** @description `true`: only channels somebody watches now. `false`: only channels nobody watches. */
+                watched?: boolean;
                 mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
                 /** @description `mapped` or `unmapped`. */
                 epg?: "mapped" | "unmapped";
@@ -18535,6 +18583,97 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    restartStreams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Channels to restart. Up to 1000. */
+                    ids?: number[];
+                    /**
+                     * Format: int64
+                     * @description Every channel of this category.
+                     */
+                    category_id?: number;
+                    /** @description `false`: only channels nobody watches. `true`: only channels somebody watches. Omitted: all. */
+                    watched?: boolean;
+                    /**
+                     * @description Changes only the ffmpeg process, without a cut for viewers, as in `/streams/{id}/restart-ffmpeg`.
+                     * @default false
+                     */
+                    ffmpeg_only?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Channels in the queue. */
+                        queued: number[];
+                        skipped: {
+                            /** Format: int64 */
+                            id: number;
+                            /**
+                             * @description `not_found` also covers a channel that is turned off.
+                             * @enum {string}
+                             */
+                            code: "not_found" | "not_running" | "watched" | "not_watched";
+                        }[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listStreamRestarts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: int64 */
+                            stream_id: number;
+                            ffmpeg_only: boolean;
+                            /** Format: date-time */
+                            requested_at: string;
+                            /** Format: date-time */
+                            failed_at: string | null;
+                            /** @description Why it failed: `no_nodes` or a code of `/streams/{id}/restart-ffmpeg`. Empty while it waits. */
+                            error: string;
+                        }[];
+                    };
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
