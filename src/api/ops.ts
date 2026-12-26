@@ -325,8 +325,10 @@ export const backupsApi = {
   /** Needs the password again, plus a TOTP or recovery code when 2FA is on. */
   restore: (id: number, body: { password: string; totp_code?: string }) =>
     api<void>(`/backups/${id}/restore`, { body: { confirm: 'RESTORE', ...body } }),
-  upload: (file: File) => {
+  /** license: of the panel that made the file, when it is not the license of this one. */
+  upload: (file: File, license?: string) => {
     const body = new FormData()
+    if (license) body.append('license_key', license)
     body.append('file', file)
     return api<Backup>('/backups/upload', { body })
   },

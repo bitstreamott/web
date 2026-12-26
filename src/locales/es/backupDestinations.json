@@ -4,8 +4,7 @@
     "description": "Cada copia automática también se envía a estos lugares. Puedes tener hasta {n}.",
     "add": "Agregar lugar",
     "full": "Ya tienes {n} lugares. Quita uno para agregar otro.",
-    "key": "Las copias se cifran con la clave maestra de este panel. Para restaurarlas en otro servidor necesitas esa clave. Guarda una copia fuera de este servidor: {path}",
-    "keyDocs": "Cómo guardar la clave",
+    "key": "Los archivos están cifrados. Un servidor nuevo los abre con la clave de licencia de este panel, así que no hay nada más que guardar.",
     "missing": "rclone no está instalado en el servidor del panel, así que no se envía nada. Ejecuta el instalador otra vez para agregarlo.",
     "empty": "Aún no hay lugares. Las copias se quedan solo en este servidor.",
     "types": {

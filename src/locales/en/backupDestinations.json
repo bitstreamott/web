@@ -4,8 +4,7 @@
     "description": "Each automatic backup is also sent to these places. You can add up to {n}.",
     "add": "Add place",
     "full": "You already have {n} places. Remove one to add another.",
-    "key": "Backups are encrypted with the master key of this panel. To restore them on another server you need that key. Keep a copy of it away from this server: {path}",
-    "keyDocs": "How to keep the key",
+    "key": "The files are encrypted. A new server opens them with the license key of this panel, so there is nothing else to keep.",
     "missing": "rclone is not installed on the panel server, so nothing is sent. Run the installer again to add it.",
     "empty": "No place added yet. Backups stay only on this server.",
     "types": {

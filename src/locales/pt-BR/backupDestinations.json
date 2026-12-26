@@ -4,8 +4,7 @@
     "description": "Cada backup automático também é enviado para estes lugares. Você pode ter até {n}.",
     "add": "Adicionar lugar",
     "full": "Você já tem {n} lugares. Remova um para adicionar outro.",
-    "key": "Os backups são criptografados com a chave mestra deste painel. Para restaurar em outro servidor, você precisa dessa chave. Guarde uma cópia dela fora deste servidor: {path}",
-    "keyDocs": "Como guardar a chave",
+    "key": "Os arquivos são criptografados. Um servidor novo abre com a chave de licença deste painel, então não há mais nada para guardar.",
     "missing": "O rclone não está instalado no servidor do painel, então nada é enviado. Rode o instalador de novo para instalar.",
     "empty": "Nenhum lugar adicionado. Os backups ficam só neste servidor.",
     "types": {

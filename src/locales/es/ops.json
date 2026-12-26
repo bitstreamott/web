@@ -93,12 +93,15 @@
         "saved": "Programación de copias guardada."
       },
       "restorePassword": "Tu contraseña",
-      "notLocal": "Este respaldo viene de otra instalación, así que no se puede restaurar aquí. Solo se pueden restaurar respaldos hechos por este panel.",
+      "notLocal": "Este archivo no se puede restaurar aquí. Súbelo otra vez con la clave de licencia del panel que lo hizo.",
       "restoreRateLimited": "Demasiados intentos fallidos. Espera 15 minutos e inténtalo otra vez.",
       "upload": "Subir respaldo",
       "uploadTitle": "Subir un archivo de respaldo",
-      "uploadDescription": "Elige un archivo que descargaste de este panel antes.",
-      "uploadWarning": "Los respaldos de otras instalaciones no se pueden restaurar aquí. Para llevar un panel a otro servidor, copia antes su clave maestra allí.",
+      "uploadDescription": "Elige un respaldo de este panel o de otro servidor.",
+      "uploadWarning": "Si el respaldo es de otro servidor, la restauración trae sus datos y claves, y el panel se reinicia.",
+      "uploadLicense": "Clave de licencia del panel anterior",
+      "uploadLicenseHint": "Este respaldo es de un panel con otra licencia.",
+      "uploadLicenseBad": "Esta no es la clave de licencia del panel que hizo el respaldo.",
       "uploadFile": "Archivo de respaldo",
       "uploaded": "Respaldo subido."
     },

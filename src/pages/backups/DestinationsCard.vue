@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, KeyRound, LoaderCircle, Pencil, PlugZap, Plus, Trash2, TriangleAlert } from '@lucide/vue'
+import { CircleCheck, LoaderCircle, Pencil, PlugZap, Plus, Trash2, TriangleAlert } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -14,20 +14,18 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
-import { docsLink } from '@/config/docs'
 import { useAuthStore } from '@/stores/auth'
 import DestinationDialog from './DestinationDialog.vue'
 import { useDestinations } from './useDestinations'
 
 /** Places outside the server that also get each automatic backup (S3, SFTP, cloud drives). */
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const fmt = useFormat()
 const auth = useAuthStore()
 const qc = useQueryClient()
 const canWrite = computed(() => auth.can('backups:write'))
 const { q, key, list, limit } = useDestinations()
 const refresh = () => qc.invalidateQueries({ queryKey: key })
-const docs = computed(() => docsLink('/guides/backups', locale.value))
 
 const place = ({ type, config: c }: BackupDestination) =>
   type === 'sftp' ? `${c.user}@${c.host}:${c.port}/${c.folder ?? ''}` : [c.bucket, c.folder].filter(Boolean).join('/')
@@ -149,16 +147,7 @@ async function remove(d: BackupDestination) {
           </li>
         </ul>
         <p v-if="list.length >= limit" class="text-[13px] text-muted-foreground">{{ t('backupDestinations.full', { n: limit }) }}</p>
-        <div class="flex gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-          <KeyRound class="mt-0.5 size-4 shrink-0 text-warning-foreground dark:text-warning" aria-hidden="true" />
-          <p class="min-w-0">
-            <i18n-t keypath="backupDestinations.key" scope="global">
-              <template #path><code class="font-mono text-[13px] break-all">/opt/bitstream/data/control/master.key</code></template>
-            </i18n-t>
-            {{ ' ' }}
-            <a v-if="docs" :href="docs" target="_blank" rel="noopener" class="underline underline-offset-4">{{ t('backupDestinations.keyDocs') }}</a>
-          </p>
-        </div>
+        <p class="text-[13px] text-muted-foreground">{{ t('backupDestinations.key') }}</p>
       </template>
     </CardContent>
   </Card>
