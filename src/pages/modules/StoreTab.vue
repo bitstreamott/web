@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, RefreshCw, Store as StoreIcon, WifiOff } from '@lucide/vue'
+import { Clock, KeyRound, RefreshCw, Store as StoreIcon, WifiOff } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -107,6 +107,12 @@ function install(p: StorePlugin) {
   >
     <Button :disabled="store.isFetching.value" @click="store.refetch()"><RefreshCw /> {{ t('ops.common.retry') }}</Button>
   </EmptyState>
+  <EmptyState
+    v-else-if="store.data.value?.state === 'soon' && !plugins.length"
+    :icon="Clock"
+    :title="t('modules.store.soon')"
+    :description="t('modules.store.soonBody')"
+  />
   <EmptyState
     v-else-if="!plugins.length"
     :icon="StoreIcon"

@@ -195,6 +195,8 @@
       "refresh": "Revisar mis plugins otra vez",
       "empty": "La tienda está vacía",
       "emptyBody": "No hay plugins por ahora.",
+      "soon": "Disponible pronto",
+      "soonBody": "La tienda de plugins todavía no está abierta para tu licencia. Aparecerá aquí cuando lo esté.",
       "noLicense": "La tienda necesita una clave de licencia",
       "noLicenseBody": "Escribe tu clave en la página Licencia. La clave gratis también sirve.",
       "openLicense": "Abrir Licencia",

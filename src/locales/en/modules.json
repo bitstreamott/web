@@ -195,6 +195,8 @@
       "refresh": "Check my plugins again",
       "empty": "The store is empty",
       "emptyBody": "There is no plugin for now.",
+      "soon": "Available soon",
+      "soonBody": "The plugin store is not open to your license yet. It will show up here when it is.",
       "noLicense": "The store needs a license key",
       "noLicenseBody": "Enter your key in the License page. The free key works too.",
       "openLicense": "Open License",

@@ -5183,7 +5183,7 @@ export interface paths {
         };
         /**
          * List the plugin store
-         * @description Plugins of the Bitstream store with their price, what this panel has installed and what its license may use. This server asks the store; the browser never does. Without a license key, or when the store does not answer, `state` says so and the list is empty.
+         * @description Plugins of the Bitstream store with their price, what this panel has installed and what its license may use. This server asks the store; the browser never does. Without a license key, or when the store does not answer, `state` says so and the list is empty. `soon` means the store is not open to this license yet.
          *
          *     Roles: `admin`. API key scopes: `modules:read`.
          */
@@ -15129,8 +15129,11 @@ export interface components {
             grant: components["schemas"]["StoreVerdict"];
         };
         Store: {
-            /** @enum {string} */
-            state: "ok" | "no_license" | "unreachable";
+            /**
+             * @description `soon`: the store is not open to this license yet. `plugins` then has only what the license already has.
+             * @enum {string}
+             */
+            state: "ok" | "soon" | "no_license" | "unreachable";
             currency: string;
             plugins: components["schemas"]["StorePlugin"][];
         };
