@@ -59,14 +59,13 @@ watch(
 
 const columns = computed<Column[]>(() => [
   { key: 'name', label: t('ops.nodes.name'), sortable: true, mobile: 'title', hideable: false },
-  { key: 'status', label: t('ops.nodes.status'), mobile: 'badge' },
+  { key: 'status', label: t('ops.nodes.status'), mobile: 'badge', class: 'whitespace-nowrap' },
   { key: 'cpu', label: t('dashboard.nodes.cpu'), mobile: 'meta' },
   { key: 'mem', label: t('dashboard.nodes.ram'), mobile: 'meta' },
-  { key: 'network', label: t('ops.nodes.network'), mobile: 'meta' },
+  { key: 'network', label: t('ops.nodes.network'), mobile: 'meta', class: 'whitespace-nowrap' },
   { key: 'clients', label: t('dashboard.nodes.clients'), align: 'right', mobile: 'meta' },
   { key: 'streams', label: t('ops.nodes.streams'), align: 'right', mobile: 'meta' },
   { key: 'agent_version', label: t('ops.nodes.version'), mobile: false, class: 'whitespace-nowrap' },
-  { key: 'last_seen_at', label: t('ops.nodes.lastSeen'), mobile: false },
 ])
 
 const label = (n: Node) => n.name || n.hostname
@@ -101,7 +100,7 @@ const setBalance = useMutation({
   </PageHeader>
 
   <div v-if="settings.data.value" class="mb-4 flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row sm:items-center">
-    <label for="balance-by" class="text-sm font-medium sm:w-48 sm:shrink-0">{{ t('ops.nodes.balance.label') }}</label>
+    <label for="balance-by" class="text-sm font-medium whitespace-nowrap sm:mr-2 sm:shrink-0">{{ t('ops.nodes.balance.label') }}</label>
     <Select :model-value="balanceBy" :disabled="setBalance.isPending.value" @update:model-value="(v) => setBalance.mutate(v as BalanceBy)">
       <SelectTrigger id="balance-by" class="h-10 w-full sm:w-64 md:h-8"><SelectValue /></SelectTrigger>
       <SelectContent>
@@ -144,39 +143,43 @@ const setBalance = useMutation({
           <span v-if="row.role === 'proxy'" class="rounded bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">{{ t('ops.nodes.proxy.badge') }}</span>
           <span v-if="row.require_proxy" class="rounded bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">{{ t('ops.nodes.proxy.requires') }}</span>
         </span>
-        <span class="text-xs font-normal text-muted-foreground">{{ row.public_host || row.hostname }}</span>
-        <span v-if="row.role === 'proxy' && row.proxy_backends?.length" class="text-xs font-normal text-muted-foreground">
+        <span class="text-xs font-normal whitespace-nowrap text-muted-foreground">{{ row.public_host || row.hostname }}</span>
+        <span v-if="row.role === 'proxy' && row.proxy_backends?.length" :title="row.proxy_backends.map(nameOf).join(', ')" class="block max-w-56 truncate text-xs font-normal text-muted-foreground">
           {{ t('ops.nodes.proxy.fronts', { names: row.proxy_backends.map(nameOf).join(', ') }) }}
         </span>
-        <span v-else-if="row.proxies?.length" class="text-xs font-normal text-muted-foreground">
+        <span v-else-if="row.proxies?.length" :title="row.proxies.map(nameOf).join(', ')" class="block max-w-56 truncate text-xs font-normal text-muted-foreground">
           {{ t('ops.nodes.proxy.via', { names: row.proxies.map(nameOf).join(', ') }) }}
         </span>
       </RouterLink>
     </template>
     <template #cell-status="{ row }">
       <StatusBadge :status="nodeStatus(row.status)" :reason="row.status === 'maintenance' ? t('ops.nodes.states.maintenance') : undefined" size="sm" />
+      <span class="mt-0.5 hidden text-xs text-muted-foreground md:block">
+        <time v-if="row.last_seen_at" :datetime="row.last_seen_at" :title="`${t('ops.nodes.lastSeen')}: ${fmt.dateTime(row.last_seen_at)}`">{{ fmt.relative(row.last_seen_at) }}</time>
+        <template v-else>{{ t('ops.common.never') }}</template>
+      </span>
     </template>
     <template #cell-cpu="{ row }">
       <div v-if="isUp(row)" class="flex items-center gap-2">
         <Meter :value="(row.live?.cpu_pct ?? 0) / 100" :label="t('dashboard.nodes.cpuOf', { name: label(row) })" />
-        <Sparkline :data="history.get(row.id)?.cpu ?? []" class="hidden !w-14 lg:block" />
+        <Sparkline :data="history.get(row.id)?.cpu ?? []" class="hidden !w-14 2xl:block" />
       </div>
       <span v-else class="text-muted-foreground">-</span>
     </template>
     <template #cell-mem="{ row }">
       <div v-if="isUp(row)" class="flex items-center gap-2">
         <Meter :value="(row.live?.mem_pct ?? 0) / 100" :label="t('dashboard.nodes.ramOf', { name: label(row) })" />
-        <Sparkline :data="history.get(row.id)?.mem ?? []" class="hidden !w-14 lg:block" />
+        <Sparkline :data="history.get(row.id)?.mem ?? []" class="hidden !w-14 2xl:block" />
       </div>
       <span v-else class="text-muted-foreground">-</span>
     </template>
     <template #cell-network="{ row }">
       <div v-if="isUp(row)" class="flex items-center gap-2">
-        <span class="text-xs tabular">
-          <span class="sr-only">{{ t('ops.nodes.out') }}</span>↑ {{ fmt.bitrate((row.live?.tx_mbps ?? 0) * 1e6) }}
+        <span class="flex gap-x-2 text-xs whitespace-nowrap tabular md:flex-col">
+          <span><span class="sr-only">{{ t('ops.nodes.out') }}</span>↑ {{ fmt.bitrate((row.live?.tx_mbps ?? 0) * 1e6) }}</span>
           <span class="text-muted-foreground"><span class="sr-only">{{ t('ops.nodes.in') }}</span>↓ {{ fmt.bitrate((row.live?.rx_mbps ?? 0) * 1e6) }}</span>
         </span>
-        <Sparkline :data="history.get(row.id)?.tx ?? []" class="hidden !w-14 lg:block" />
+        <Sparkline :data="history.get(row.id)?.tx ?? []" class="hidden !w-14 2xl:block" />
       </div>
       <span v-else class="text-muted-foreground">-</span>
     </template>
@@ -185,14 +188,10 @@ const setBalance = useMutation({
       {{ fmt.number(row.live?.streams_running ?? 0) }}
     </template>
     <template #cell-agent_version="{ row }">
-      <span class="font-mono text-xs text-muted-foreground">{{ row.agent_version || '-' }}</span>
-      <RouterLink v-if="row.update" :to="`/nodes/${row.id}`" class="ml-2 text-xs font-medium text-primary underline-offset-4 hover:underline">
+      <span class="block max-w-28 truncate font-mono min-[1400px]:max-w-52 text-xs text-muted-foreground" :title="row.agent_version || undefined">{{ row.agent_version || '-' }}</span>
+      <RouterLink v-if="row.update" :to="`/nodes/${row.id}`" class="text-xs font-medium text-primary underline-offset-4 hover:underline">
         {{ t(row.update.state === 'ready' ? 'rollout.badgeReady' : 'rollout.badge') }}
       </RouterLink>
-    </template>
-    <template #cell-last_seen_at="{ row }">
-      <time v-if="row.last_seen_at" :datetime="row.last_seen_at" :title="fmt.dateTime(row.last_seen_at)" class="text-muted-foreground">{{ fmt.relative(row.last_seen_at) }}</time>
-      <span v-else class="text-muted-foreground">{{ t('ops.common.never') }}</span>
     </template>
 
     <template #empty>
