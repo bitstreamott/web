@@ -71,7 +71,7 @@ const treeQ = useQuery({
   meta: { silent: true },
 })
 const nodes = useNodes()
-const ffmpeg = useQuery({ queryKey: [QK, 'ffmpeg'], queryFn: systemApi.ffmpeg, staleTime: 300_000, meta: { silent: true } })
+const ffmpeg = useQuery({ queryKey: [QK, 'ffmpeg'], queryFn: systemApi.ffmpeg, staleTime: 10_000, meta: { silent: true } })
 const catKind = computed(() => (kind.value === 'radio' ? 'radio' : 'live'))
 const categories = useCategories(catKind)
 const newCategory = useCategoryCreate(catKind)
@@ -97,6 +97,22 @@ function setTreeBaseline(nodes: TreeNode[]) {
   tree.value = nodes.map((n) => ({ node_id: n.node_id, parent_node_id: n.parent_node_id ?? null, may_pull_source: n.may_pull_source !== false, desired_state: n.desired_state ?? 'running', status: n.status }))
   treeInitial.value = JSON.stringify(tree.value)
 }
+
+// The channel's own ffmpeg: what the servers have, plus a saved one that is gone.
+const ffVersion = computed(() => values.ffmpeg_version)
+const builds = computed(() => ffmpeg.data.value?.builds ?? [])
+const ffOptions = computed(() => {
+  const all = builds.value.flatMap((b) => b.version ?? [])
+  const cur = ffVersion.value
+  if (cur && cur !== NONE && !all.includes(cur)) all.push(cur)
+  return [{ value: NONE, label: t('content.advanced.ffmpegServer') }, ...all.map((v) => ({ value: v, label: `FFmpeg ${v}` }))]
+})
+// Servers of this channel without the chosen version run their newest one.
+const ffMissing = computed(() => {
+  if (!ffmpeg.data.value || !ffVersion.value || ffVersion.value === NONE) return []
+  const has = builds.value.find((b) => b.version === ffVersion.value)?.node_ids ?? []
+  return tree.value.filter((n) => !has.includes(n.node_id)).map((n) => nodes.data.value?.find((x) => x.id === n.node_id)?.name || `#${n.node_id}`)
+})
 
 useServerForm(
   () => item.data.value,
@@ -472,6 +488,12 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
         <FormInput name="http_proxy" :label="t('content.advanced.proxy')" :description="t('content.advanced.proxyHint')" :placeholder="t('content.ph.proxy')" plain />
         <FormInput name="probe_size" :label="t('content.advanced.probeSize')" :description="t('content.advanced.defaultHint')" inputmode="numeric" />
         <FormInput name="analyze_duration_ms" :label="t('content.advanced.analyze')" :description="t('content.advanced.defaultHint')" inputmode="numeric" />
+        <div v-if="mode !== 'llod' && mode !== 'direct'" class="flex flex-col gap-1.5 sm:col-span-2">
+          <FormSelect name="ffmpeg_version" :label="t('content.advanced.ffmpeg')" :description="t('content.advanced.ffmpegHint')" :options="ffOptions" :loading="ffmpeg.isPending.value" />
+          <p v-if="ffMissing.length" class="flex items-start gap-1.5 text-[13px] text-warning" role="status">
+            <TriangleAlert class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> {{ t('content.advanced.ffmpegMissing', { v: ffVersion, servers: ffMissing.join(', ') }) }}
+          </p>
+        </div>
       </div>
       <FormInput name="custom_sid" :label="t('content.advanced.sid')" :description="t('content.advanced.sidHint')" plain />
       <FlagsEditor name="input_flags" :label="t('content.flags.input')" :description="t('content.flags.inputHint')" :allowed="ffmpeg.data.value?.allowed_input_flags ?? []" />

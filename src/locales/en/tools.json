@@ -131,7 +131,8 @@
         "direct": "Direct",
         "off": "Off",
         "on": "On",
-        "all_qualities": "All qualities"
+        "all_qualities": "All qualities",
+        "none": "The server's version"
       },
       "field": {
         "category_id": "Category",
@@ -153,7 +154,8 @@
         "is_adult": "Adult content",
         "custom_sid": "Custom SID",
         "epg": "Guide (EPG)",
-        "hot_standby": "Keep a warm backup"
+        "hot_standby": "Keep a warm backup",
+        "ffmpeg_version": "FFmpeg version"
       },
       "restart": "Restart running channels now",
       "restartHint": "Needed for a new mode or DASH output. Without it, channels pick the change up on their next start.",

@@ -1039,6 +1039,19 @@
           "not_root": "This login has no root access. Sign in as root, or use a user with sudo."
         },
         "rootHint": "Use root, or a user with sudo. Without root access the install stops before it changes anything."
+      },
+      "ffmpeg": {
+        "title": "FFmpeg versions",
+        "hint": "Several versions can be installed side by side. Each channel can use its own.",
+        "installed": "Installed",
+        "install": "Install",
+        "installOne": "Install FFmpeg {v}",
+        "installing": "Installing",
+        "confirmTitle": "Install FFmpeg {v}?",
+        "confirmBody": "The server downloads it and adds it next to the others. Running channels keep playing. It uses about 500 MB of disk.",
+        "confirmBuild": "This version is compiled on the server and takes several minutes. Running channels keep playing. It copies video and audio and does not read DASH sources.",
+        "failed": "FFmpeg {v} was not installed ({when}).",
+        "unavailable": "This server cannot install versions from the panel yet. Update it with the installer."
       }
     },
     "packages": {

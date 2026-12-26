@@ -131,7 +131,8 @@
         "direct": "Direto",
         "off": "Desligado",
         "on": "Ligado",
-        "all_qualities": "Todas as qualidades"
+        "all_qualities": "Todas as qualidades",
+        "none": "A versão do servidor"
       },
       "field": {
         "category_id": "Categoria",
@@ -153,7 +154,8 @@
         "is_adult": "Conteúdo adulto",
         "custom_sid": "SID personalizado (Enigma2)",
         "epg": "Guia (EPG)",
-        "hot_standby": "Aquecer canal de backup"
+        "hot_standby": "Aquecer canal de backup",
+        "ffmpeg_version": "Versão do FFmpeg"
       },
       "restart": "Reiniciar agora os canais rodando",
       "restartHint": "Necessário para um novo modo ou saída DASH. Sem isso, os canais pegam a mudança na próxima partida.",

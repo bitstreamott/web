@@ -399,7 +399,11 @@
       "analyze": "Analyze duration (ms)",
       "defaultHint": "Deixe vazio para usar o padrão do servidor.",
       "sid": "SID personalizado (Enigma2)",
-      "sidHint": "Referência de serviço Enigma2. Deixe vazio, a não ser que seus receptores precisem."
+      "sidHint": "Referência de serviço Enigma2. Deixe vazio, a não ser que seus receptores precisem.",
+      "ffmpeg": "Versão do FFmpeg",
+      "ffmpegServer": "A versão do servidor",
+      "ffmpegHint": "Só este canal usa. Ao mudar, o canal reinicia. Dá para instalar mais versões na página do servidor.",
+      "ffmpegMissing": "Não instalada em {servers}. Ali o canal roda na versão mais nova do servidor. Instale o FFmpeg {v} na página do servidor."
     },
     "flags": {
       "input": "Flags extras de entrada",

@@ -257,6 +257,8 @@ export const opsNodesApi = {
   rolloutDiscard: (id: number) => api<Node>(`/nodes/${id}/update`, { method: 'DELETE' }),
   rolloutFinish: (id: number) => api<Node>(`/nodes/${id}/update/finish`, { method: 'POST' }),
   rolloutRevert: (id: number) => api<Node>(`/nodes/${id}/update/revert`, { method: 'POST' }),
+  /** Asks for one more ffmpeg version; the outcome comes in node.inventory.ffmpeg_install.job. */
+  installFfmpeg: (id: number, version: string) => api<void>(`/nodes/${id}/ffmpeg`, { method: 'POST', body: { version } }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),

@@ -1039,6 +1039,19 @@
           "not_root": "Este login não tem acesso root. Entre como root, ou use um usuário com sudo."
         },
         "rootHint": "Use root, ou um usuário com sudo. Sem acesso root a instalação para antes de mudar qualquer coisa."
+      },
+      "ffmpeg": {
+        "title": "Versões do FFmpeg",
+        "hint": "Várias versões podem ficar instaladas lado a lado. Cada canal pode usar a sua.",
+        "installed": "Instalada",
+        "install": "Instalar",
+        "installOne": "Instalar FFmpeg {v}",
+        "installing": "Instalando",
+        "confirmTitle": "Instalar o FFmpeg {v}?",
+        "confirmBody": "O servidor baixa a versão e coloca ao lado das outras. Os canais no ar continuam. Usa cerca de 500 MB de disco.",
+        "confirmBuild": "Esta versão é compilada no servidor e leva alguns minutos. Os canais no ar continuam. Ela copia vídeo e áudio e não lê fontes DASH.",
+        "failed": "O FFmpeg {v} não foi instalado ({when}).",
+        "unavailable": "Este servidor ainda não instala versões pelo painel. Atualize com o instalador."
       }
     },
     "packages": {

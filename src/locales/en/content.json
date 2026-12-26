@@ -399,7 +399,11 @@
       "analyze": "Analyze duration (ms)",
       "defaultHint": "Leave empty to use the node default.",
       "sid": "Custom service id",
-      "sidHint": "Enigma2 service reference. Leave empty unless your boxes need it."
+      "sidHint": "Enigma2 service reference. Leave empty unless your boxes need it.",
+      "ffmpeg": "FFmpeg version",
+      "ffmpegServer": "The server's version",
+      "ffmpegHint": "Only this channel uses it. A change restarts the channel. More versions can be installed on the server page.",
+      "ffmpegMissing": "Not installed on {servers}. There the channel runs on the newest version of the server. Install FFmpeg {v} on the server page."
     },
     "flags": {
       "input": "Extra input flags",

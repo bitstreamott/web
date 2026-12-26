@@ -48,6 +48,7 @@ export interface StreamForm {
   on_demand: boolean
   user_agent: string
   http_proxy: string
+  ffmpeg_version: string
   probe_size: string
   analyze_duration_ms: string
   custom_sid: string
@@ -199,6 +200,7 @@ export function toForm(s?: Partial<Stream & CreatedChannel>): StreamForm {
     on_demand: s?.on_demand ?? true,
     user_agent: s?.user_agent ?? '',
     http_proxy: s?.http_proxy ?? '',
+    ffmpeg_version: s?.ffmpeg_version || NONE,
     probe_size: s?.probe_size != null ? String(s.probe_size) : '',
     analyze_duration_ms: s?.analyze_duration_ms != null ? String(s.analyze_duration_ms) : '',
     custom_sid: s?.custom_sid ?? '',
@@ -256,6 +258,7 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
     ...(kind === 'live' ? { adaptive_variants: f.adaptive_variants ?? [] } : {}),
     user_agent: str(f.user_agent),
     http_proxy: str(f.http_proxy),
+    ffmpeg_version: !f.ffmpeg_version || f.ffmpeg_version === NONE ? '' : f.ffmpeg_version,
     probe_size: toNum(f.probe_size),
     analyze_duration_ms: toNum(f.analyze_duration_ms),
     sources: f.sources.map(

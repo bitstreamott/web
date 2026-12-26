@@ -2610,6 +2610,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/ffmpeg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install one more ffmpeg version on a server
+         * @description Takes a version of `inventory.ffmpeg_install.versions`. A root helper on the server (bs-node-ffmpeg, a systemd path unit) downloads the pinned build, checks it and adds it next to the others. Version 4.4 is compiled there and takes several minutes. Running channels are not touched. Follow `inventory.ffmpeg_install.job` of the node. `409 node_offline`, `409 node_too_old` (server without the installer) or `409 ffmpeg_unavailable` (unknown version, or another install is running).
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["installNodeFFmpeg"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{id}/domains": {
         parameters: {
             query?: never;
@@ -8109,6 +8131,11 @@ export interface components {
             mode?: "ffmpeg" | "llod_ffmpeg" | "llod" | "direct";
             /** @enum {string} */
             dash_output?: "off" | "on" | "all_qualities";
+            /**
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @example 7.1
+             */
+            ffmpeg_version?: string;
             archive_enabled?: boolean;
             archive_days?: number;
             /** Format: int64 */
@@ -11549,6 +11576,26 @@ export interface components {
                 version: string;
                 path?: string;
             }[];
+            /** @description What the panel can install on this server with `POST /nodes/{id}/ffmpeg`. Absent when the server has no installer (older version). */
+            ffmpeg_install?: {
+                /**
+                 * @example [
+                 *       "4.4",
+                 *       "6.1",
+                 *       "7.1"
+                 *     ]
+                 */
+                versions: string[];
+                /** @description The last install. */
+                job?: {
+                    version: string;
+                    /** @enum {string} */
+                    state: "running" | "done" | "error";
+                    error?: string;
+                    /** Format: date-time */
+                    at: string;
+                };
+            };
             tuning?: components["schemas"]["NodeTuningReport"];
         };
         NodeTuningReport: {
@@ -13985,6 +14032,11 @@ export interface components {
              * @example
              */
             http_proxy?: string;
+            /**
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @example 7.1
+             */
+            ffmpeg_version?: string;
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -14189,6 +14241,11 @@ export interface components {
              * @example
              */
             http_proxy?: string;
+            /**
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @example 7.1
+             */
+            ffmpeg_version?: string;
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -14652,6 +14709,11 @@ export interface components {
              * @example
              */
             http_proxy?: string;
+            /**
+             * @description ffmpeg build of this channel, one of `GET /system/ffmpeg`. Empty uses the build of the server. A server that does not have it uses its newest build. A change restarts the channel.
+             * @example 7.1
+             */
+            ffmpeg_version?: string;
             /** @description Adult channel even in a non-adult category. Lines that hide adult content do not see it. Default false. */
             is_adult?: boolean;
             /**
@@ -20813,6 +20875,40 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    installNodeFFmpeg: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 7.1 */
+                    version: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Requested. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

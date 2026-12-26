@@ -131,7 +131,8 @@
         "direct": "Directo",
         "off": "Apagado",
         "on": "Encendido",
-        "all_qualities": "Todas las calidades"
+        "all_qualities": "Todas las calidades",
+        "none": "La versión del servidor"
       },
       "field": {
         "category_id": "Categoría",
@@ -153,7 +154,8 @@
         "is_adult": "Contenido para adultos",
         "custom_sid": "SID personalizado",
         "epg": "Guía (EPG)",
-        "hot_standby": "Mantener un respaldo listo"
+        "hot_standby": "Mantener un respaldo listo",
+        "ffmpeg_version": "Versión de FFmpeg"
       },
       "restart": "Reiniciar ahora los canales en marcha",
       "restartHint": "Hace falta para un modo o salida DASH nuevos. Sin esto, los canales toman el cambio en su próximo arranque.",

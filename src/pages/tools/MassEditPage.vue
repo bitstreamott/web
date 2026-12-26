@@ -5,7 +5,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { bouquetsApi, categoriesApi, epgApi, nodesApi, tmdbApi } from '@/api/content'
+import { bouquetsApi, categoriesApi, epgApi, nodesApi, systemApi, tmdbApi } from '@/api/content'
 import { toastError } from '@/api/errors'
 import { inChunks, toolsApi, type EditType } from '@/api/tools'
 import type { BulkResult, CategoryKind, ListOp } from '@/api/types'
@@ -55,6 +55,7 @@ interface Field {
   max?: number
   step?: number
 }
+const NONE = 'none'
 const S: EditType[] = ['live', 'radio', 'created']
 const fields: Field[] = [
   { key: 'category_id', kind: 'category', types: [...S, 'movie', 'series'] },
@@ -65,6 +66,7 @@ const fields: Field[] = [
   // idle_timeout_s is gone: nodes always use the panel setting (Settings, streaming).
   { key: 'mode', kind: 'select', types: ['live', 'radio'], options: ['ffmpeg', 'llod_ffmpeg', 'llod', 'direct'] },
   { key: 'dash_output', kind: 'select', types: S, options: ['off', 'on', 'all_qualities'] },
+  { key: 'ffmpeg_version', kind: 'select', types: ['live', 'radio'], options: [NONE] },
   { key: 'archive_enabled', kind: 'bool', types: ['live', 'created'] },
   { key: 'archive_days', kind: 'number', types: ['live', 'created'], min: 1, max: 30 },
   { key: 'archive_node_id', kind: 'node', types: ['live', 'created'] },
@@ -86,7 +88,7 @@ const lists = reactive<Record<string, ListOp>>({ bouquets: { op: 'add', ids: [] 
 const restart = ref(false)
 function reset() {
   for (const k of Object.keys(change)) change[k] = false
-  Object.assign(values, { enabled: true, on_demand: true, idle_timeout_s: 60, mode: 'ffmpeg', dash_output: 'off', archive_enabled: true, archive_days: 7,
+  Object.assign(values, { enabled: true, on_demand: true, idle_timeout_s: 60, mode: 'ffmpeg', dash_output: 'off', ffmpeg_version: NONE, archive_enabled: true, archive_days: 7,
     archive_node_id: '', fast_detection: true, priority_backup: true, hot_standby: true, rating: 7, year: new Date().getFullYear(), container: 'mp4', category_id: '', is_adult: true, custom_sid: '' })
   lists.bouquets = { op: 'add', ids: [] }
   lists.nodes = { op: 'add', ids: [] }
@@ -100,6 +102,7 @@ if (typeof route.query.field === 'string') change[route.query.field] = true
 const catKind = computed<CategoryKind>(() => (stream.value ? (type.value === 'radio' ? 'radio' : 'live') : type.value === 'series' ? 'series' : 'movie'))
 const cats = useQuery({ queryKey: ['tools', 'cats', catKind], queryFn: () => categoriesApi.all(catKind.value) })
 const bouquets = useQuery({ queryKey: ['tools', 'bouquets'], queryFn: () => bouquetsApi.all() })
+const ffmpeg = useQuery({ queryKey: ['tools', 'ffmpeg'], queryFn: systemApi.ffmpeg, enabled: stream })
 const nodes = useQuery({ queryKey: ['tools', 'nodes'], queryFn: () => nodesApi.all(), enabled: stream })
 // Guide: map from a pattern in one source, auto-match by name (POST /epg/mapping/auto), or clear.
 const epg = reactive({ how: 'pattern', source: '', pattern: '{name}' })
@@ -122,7 +125,7 @@ const params = computed(() => {
       if (epg.how === 'clear') p.epg_channel_id = null
       else if (epg.how === 'pattern') p.epg = { source_id: Number(epg.source), pattern: epg.pattern.trim() }
     }
-    else p[f.key] = values[f.key]
+    else p[f.key] = values[f.key] === NONE ? '' : values[f.key]
   }
   if (stream.value && restart.value) p.restart = true
   return p
@@ -253,8 +256,12 @@ v-if="epg.how !== 'clear'" v-model="epg.source" block required :label="t('tools.
               <SelectTrigger class="w-full" :aria-label="t(`tools.edit.field.${f.key}`)"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="o in f.options" :key="o" :value="o">{{ t(`tools.edit.opt.${o}`) }}</SelectItem>
+                <template v-if="f.key === 'ffmpeg_version'">
+                  <SelectItem v-for="v in (ffmpeg.data.value?.builds ?? []).flatMap((b) => b.version ?? [])" :key="v" :value="v">FFmpeg {{ v }}</SelectItem>
+                </template>
               </SelectContent>
             </Select>
+            <p v-if="f.key === 'ffmpeg_version'" class="text-xs text-muted-foreground">{{ t('content.advanced.ffmpegHint') }}</p>
             <FilterSelect
               v-else-if="f.kind === 'category' || f.kind === 'node'"
               :model-value="String(values[f.key] ?? '')"
