@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ChevronRight, FlaskConical, ListChecks, LoaderCircle, Lock, Plus, Trash2 } from '@lucide/vue'
 import { Field, useFieldArray, useFormContext } from 'vee-validate'
-import { computed, reactive, ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError } from '@/api/client'
 import { streamsApi } from '@/api/content'
+import { modulesApi } from '@/api/modules'
 import { errorMessage } from '@/api/errors'
 import type { ProbeResult, StreamSource } from '@/api/types'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
@@ -15,6 +17,7 @@ import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFormat } from '@/composables/useFormat'
+import { useAuthStore } from '@/stores/auth'
 import { useAccountCreate, useSourceAccounts } from '../shared/lib'
 import ProbeView from '../shared/ProbeView.vue'
 import TipButton from '../shared/TipButton.vue'
@@ -58,6 +61,24 @@ const accountOptions = computed(() => [
 ])
 
 const form = useFormContext<StreamForm>()
+
+// Plugins that can give the URL of a source (hook stream.url).
+const auth = useAuthStore()
+const modules = useQuery({ queryKey: ['modules', 'list'], queryFn: modulesApi.list, enabled: computed(() => auth.can('modules:read')), meta: { silent: true } })
+const urlModules = computed(() =>
+  (modules.data.value?.data ?? []).filter((m) => m.enabled && m.filters?.some((f) => f.name === 'stream.url')).map((m) => ({ value: m.id, label: m.name })),
+)
+/** A saved plugin that is off, removed or not listed for this admin stays in the list by its id. */
+const urlModuleOptions = (s: SourceForm) =>
+  s.url_module && !urlModules.value.some((o) => o.value === s.url_module) ? [...urlModules.value, { value: s.url_module, label: s.url_module }] : urlModules.value
+// With one plugin there is nothing to choose.
+watch(
+  () => (form.values.sources ?? []).map((s) => !!s.url_module_on && !s.url_module),
+  (missing) => {
+    const only = urlModules.value.length === 1 ? urlModules.value[0]!.value : ''
+    if (only) missing.forEach((m, i) => m && form.setFieldValue(`sources.${i}.url_module` as never, only as never))
+  },
+)
 
 // Module fields of each row (slot form:source), by field key.
 type ModRow = InstanceType<typeof ModuleSourceFields>
@@ -281,6 +302,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
             <template v-if="field.value.account_id && field.value.account_id !== NONE"> · {{ t('content.sources.account') }}</template>
             <template v-if="field.value.enabled === false"> · {{ t('content.sources.off') }}</template>
             <template v-if="field.value.net_mode === 'custom'"> · {{ t('content.sources.net.custom') }}</template>
+            <template v-if="field.value.url_module_on && field.value.url_module"> · {{ urlModuleOptions(field.value).find((o) => o.value === field.value.url_module)?.label }}</template>
           </summary>
           <div class="mt-3 grid gap-4 rounded-lg border p-3 sm:grid-cols-2">
             <FormInput :name="`sources[${i}].user_agent`" :label="t('content.sources.userAgent')" :description="t('content.sources.userAgentHint')" :placeholder="t('content.headers.useChannel')" plain />
@@ -304,6 +326,10 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
                 <FormSelect :name="`sources[${i}].net_dns_mode`" :label="t('content.sources.net.dns')" :options="dnsModes" />
                 <FormInput v-if="field.value.net_dns_mode !== 'system'" :name="`sources[${i}].net_dns`" :label="dnsLabel(field.value)" :placeholder="dnsPlaceholder(field.value)" plain />
               </div>
+            </div>
+            <div v-if="urlModules.length || field.value.url_module" class="flex flex-col gap-4 sm:col-span-2">
+              <FormSwitch :name="`sources[${i}].url_module_on`" :label="t('content.sources.urlModule')" :description="t('content.sources.urlModuleHint')" />
+              <FormSelect v-if="field.value.url_module_on" :name="`sources[${i}].url_module`" :label="t('content.sources.plugin')" :options="urlModuleOptions(field.value)" />
             </div>
             <FormSwitch :name="`sources[${i}].enabled`" :label="t('content.sources.enabled')" :description="t('content.sources.enabledHint')" />
           </div>

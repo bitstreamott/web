@@ -29,6 +29,9 @@ export interface SourceForm {
   net_bind: string
   net_dns_mode: 'system' | 'dns' | 'doh'
   net_dns: string
+  /** Plugin that gives a new URL when this source fails (hook stream.url), and its switch. */
+  url_module: string
+  url_module_on: boolean
   last_status?: StreamSource['last_status']
   last_error?: string
 }
@@ -104,7 +107,7 @@ export function streamSchema(kind: 'live' | 'radio' | 'created') {
                 url: z.string().trim().regex(SOURCE_URL, 'content.validation.sourceUrl'),
                 headers: z.string().refine((h) => h.split('\n').every((l) => !l.trim() || /^[\w-]+\s*:/.test(l)), 'content.validation.headers'),
                 net_proxy: z.union([z.literal(''), z.string().trim().regex(/^(https?|socks5h?):\/\/\S+$/i, 'content.validation.netProxy')]).optional(),
-              }).loose(), // the form saves what this returns: without it the other source fields are lost
+              }).loose().refine((s) => !s.url_module_on || !!s.url_module, { path: ['url_module'], message: 'content.validation.urlModule' }), // the form saves what this returns: without it the other source fields are lost
             ),
       items: z.array(z.unknown()),
     })
@@ -156,6 +159,8 @@ export function toSourceForm(s: StreamSource): SourceForm {
     audio_variant: s.audio_variant ?? '',
     audio_tracks: s.audio_tracks ?? [],
     ...netForm(s.network),
+    url_module: s.url_module ?? '',
+    url_module_on: s.url_module_on ?? false,
     last_status: s.last_status,
     last_error: s.last_error,
   }
@@ -168,7 +173,7 @@ export const headerLines = (h = '') =>
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()] as [string, string])
     .filter(([k]) => k)
 
-export const emptySource = (): SourceForm => ({ url: '', account_id: NONE, user_agent: '', headers: '', enabled: true, variant: '', qualities: [], audio_variant: '', audio_tracks: [], ...netForm() })
+export const emptySource = (): SourceForm => ({ url: '', account_id: NONE, user_agent: '', headers: '', enabled: true, variant: '', qualities: [], audio_variant: '', audio_tracks: [], ...netForm(), url_module: '', url_module_on: false })
 
 function netForm(n?: StreamSource['network']): Pick<SourceForm, 'net_mode' | 'net_proxy' | 'net_bind' | 'net_dns_mode' | 'net_dns'> {
   const custom = !!(n?.proxy || n?.bind || n?.dns || n?.doh)
@@ -277,6 +282,8 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
         audio_variant: str(s.audio_variant),
         audio_tracks: s.audio_tracks ?? [],
         network: sourceNetwork(s),
+        url_module: s.url_module ?? '',
+        url_module_on: !!s.url_module_on,
         headers: Object.fromEntries([...(str(s.user_agent) ? [['User-Agent', str(s.user_agent)]] : []), ...headerLines(s.headers)]),
       }),
     ),

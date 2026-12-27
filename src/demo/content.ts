@@ -99,8 +99,8 @@ export const streams: Stream[] = LIVE.map(([name, category_id], i) => {
       reason: state === 'error' ? 'refused' : state === 'fallback' ? 'Using the backup source.' : undefined,
     },
     sources: [
-      { id: 1000 + i * 2, position: 1, url: `http://origin1.example.com/live/${slug(name)}.ts`, enabled: true, last_status: state === 'error' ? 'error' : 'ok' },
-      { id: 1001 + i * 2, position: 2, url: `http://origin2.example.com/live/${slug(name)}.m3u8`, enabled: true, last_status: 'ok' },
+      { id: 1000 + i * 2, position: 1, url: `http://origin1.example.com/live/${slug(name)}.ts`, enabled: true, url_module_on: false, last_status: state === 'error' ? 'error' : 'ok' },
+      { id: 1001 + i * 2, position: 2, url: `http://origin2.example.com/live/${slug(name)}.m3u8`, enabled: true, url_module_on: false, last_status: 'ok' },
     ],
     node_ids: i % 3 === 0 ? [1, 2] : [STREAM_NODES[i % 2] as number],
     created_at: iso(-(60 + i) * DAY),

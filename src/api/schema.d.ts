@@ -1346,6 +1346,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change many sources
+         * @description Changes sources of any channels in one call. A field left out stays as it was. Made for plugins that turn the `stream.url` hook on or off, or that replace many URLs.
+         *
+         *     Source ids change when the source list of a channel is saved, so ids that no longer exist come back in `missing` and the others are saved. An invalid value refuses the whole call. Channels on air are not restarted: they use the new values the next time the source opens.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        patch: operations["patchStreamSources"];
+        trace?: never;
+    };
     "/streams/restart": {
         parameters: {
             query?: never;
@@ -14746,6 +14770,16 @@ export interface components {
             audio_tracks?: components["schemas"]["DashTrack"][];
             network?: components["schemas"]["SourceNetwork"];
             /**
+             * @description Id of the plugin that gives a new URL when this source fails (hook `stream.url`). Kept while `url_module_on` is false.
+             * @example
+             */
+            url_module?: string;
+            /**
+             * @description Asks `url_module` for a URL when this source fails, before the next source is used. Needs `url_module`.
+             * @default false
+             */
+            url_module_on: boolean;
+            /**
              * @example unknown
              * @enum {string}
              */
@@ -15584,7 +15618,7 @@ export interface components {
         };
         ModuleFilterHook: {
             /** @enum {string} */
-            name: "playlist" | "player_api" | "play.authorize";
+            name: "playlist" | "player_api" | "play.authorize" | "stream.source" | "stream.url";
             /** @description When the module fails, refuse instead of skipping it. */
             fail_closed: boolean;
             timeout_ms: number;
@@ -18580,6 +18614,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    patchStreamSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    items: {
+                        /**
+                         * Format: int64
+                         * @description Source id. Listed once.
+                         */
+                        id: number;
+                        url?: string;
+                        /** @description Id of the plugin that gives the URL. */
+                        url_module?: string;
+                        /** @description Needs a plugin, sent here or already in the source. */
+                        url_module_on?: boolean;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Sources saved. */
+                        updated: number;
+                        /** @description Ids that do not exist. */
+                        missing: number[];
+                    };
                 };
             };
             400: components["responses"]["BadRequest"];
