@@ -133,6 +133,7 @@
       "system_read": "See system information",
       "modules_read": "See plugins",
       "modules_write": "Manage plugins",
+      "servers_choose": "Choose by itself the servers it runs on",
       "catalog_sync": "Create, move and remove its own channels, movies and series",
       "client_routes": "Add public addresses that apps and viewers can open without signing in",
       "license_write": "Activate the license again"
@@ -183,7 +184,7 @@
       "fail_closed": "If it stops working, some requests will be refused."
     },
     "error": {
-      "package_refused": "This plugin cannot be installed. Nothing was changed.",
+      "package_refused": "The store package does not pass the checks of this panel. Nothing was changed. Send this reason to the author of the plugin:",
       "plugin_not_granted": "Your license does not have this plugin.",
       "store_unreachable": "The store did not answer. Try again in a moment.",
       "python_unavailable": "The Python this plugin needs could not be installed. Check that the server reaches github.com and has free disk space. Nothing was changed.",

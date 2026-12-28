@@ -127,6 +127,7 @@ const title = computed(() => {
       class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
     >
       {{ t(`modules.error.${review.error.value.code}`) }}
+      <span v-if="packageError(review.error.value)" class="mt-1 block font-mono text-xs break-words">{{ packageError(review.error.value) }}</span>
     </p>
     <QueryError v-else-if="review.error.value" compact :error="review.error.value" @retry="review.refetch()" />
     <form

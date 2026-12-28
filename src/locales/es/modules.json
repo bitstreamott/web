@@ -133,6 +133,7 @@
       "system_read": "Ver información del sistema",
       "modules_read": "Ver plugins",
       "modules_write": "Gestionar plugins",
+      "servers_choose": "Elegir por sí mismo en qué servidores se ejecuta",
       "catalog_sync": "Crear, mover y quitar los canales, películas y series que él mismo creó",
       "client_routes": "Crear direcciones públicas que apps y espectadores abren sin iniciar sesión",
       "license_write": "Activar la licencia de nuevo"
@@ -183,7 +184,7 @@
       "fail_closed": "Si deja de funcionar, algunas solicitudes se rechazarán."
     },
     "error": {
-      "package_refused": "Este plugin no se puede instalar. No se cambió nada.",
+      "package_refused": "El paquete de la tienda no pasa las comprobaciones de este panel. No se cambió nada. Envíe este motivo al autor del plugin:",
       "plugin_not_granted": "Tu licencia no tiene este plugin.",
       "store_unreachable": "La tienda no respondió. Inténtalo en un momento.",
       "python_unavailable": "No se pudo instalar el Python que usa este plugin. Comprueba que el servidor llega a github.com y tiene espacio en disco. No se cambió nada.",
