@@ -21,7 +21,7 @@ const qc = useQueryClient()
 const username = ref('')
 const password = ref('')
 const failed = ref('')
-const force = ref(false) // the login works but the test movie did not open
+const force = ref(false) // the test could not finish: the admin may save the login anyway
 const busy = ref(false)
 watch(open, (o) => {
   if (!o) return
@@ -43,7 +43,7 @@ async function submit() {
     void qc.invalidateQueries({ queryKey: ['vod-accounts'] })
   } catch (e) {
     failed.value = errorMessage(e)
-    force.value = e instanceof ApiError && e.code === 'vod_title_refused'
+    force.value = !props.account && e instanceof ApiError && ['vod_title_refused', 'vod_blocked', 'vod_unreachable'].includes(e.code)
   } finally {
     busy.value = false
   }
