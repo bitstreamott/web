@@ -22,7 +22,7 @@
       "admin_panel": "Panel address",
       "admin_api": "Panel API address",
       "reseller_panel": "Reseller address (optional)",
-      "client_api": "Apps address"
+      "client_api": "Apps DNS"
     },
     "placeholders": {
       "admin_panel": "painel.mybrand-admin.com",
@@ -135,7 +135,7 @@
     },
     "names": {
       "panel": "Panel",
-      "apps": "Apps",
+      "apps": "Apps DNS",
       "video": "Video"
     },
     "uses": {
@@ -204,7 +204,7 @@
       "appsOldKept": "The old address still works. Who already uses it does not need to change anything.",
       "appsOldLost": "Apps with {host} may stop. Tell your clients the new address.",
       "panelSaved": "Panel address saved.",
-      "appsSaved": "Apps address saved.",
+      "appsSaved": "Apps DNS saved.",
       "byHand": "Cloudflare is not connected. Create the DNS record where your domain is managed.",
       "appsLists": "New lists use the new address."
     },

@@ -22,7 +22,7 @@
       "admin_panel": "Dirección del panel",
       "admin_api": "Dirección de la API del panel",
       "reseller_panel": "Dirección de los revendedores (opcional)",
-      "client_api": "Dirección de las apps"
+      "client_api": "DNS de Apps"
     },
     "placeholders": {
       "admin_panel": "panel.mimarca-admin.com",
@@ -135,7 +135,7 @@
     },
     "names": {
       "panel": "Panel",
-      "apps": "Apps",
+      "apps": "DNS de Apps",
       "video": "Video"
     },
     "uses": {
@@ -204,7 +204,7 @@
       "appsOldKept": "La dirección anterior sigue funcionando. Quien ya la usa no necesita cambiar nada.",
       "appsOldLost": "Las apps con {host} pueden dejar de funcionar. Avise a sus clientes de la dirección nueva.",
       "panelSaved": "Dirección del panel guardada.",
-      "appsSaved": "Dirección de las apps guardada.",
+      "appsSaved": "DNS de Apps guardado.",
       "byHand": "Cloudflare no está conectada. Cree el registro DNS donde se administra su dominio.",
       "appsLists": "Las listas nuevas usan la dirección nueva."
     },

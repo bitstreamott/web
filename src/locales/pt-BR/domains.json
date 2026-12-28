@@ -22,7 +22,7 @@
       "admin_panel": "Endereço do painel",
       "admin_api": "Endereço da API do painel",
       "reseller_panel": "Endereço das revendas (opcional)",
-      "client_api": "Endereço dos apps"
+      "client_api": "DNS de Apps"
     },
     "placeholders": {
       "admin_panel": "painel.minhamarca-admin.com",
@@ -135,7 +135,7 @@
     },
     "names": {
       "panel": "Painel",
-      "apps": "Apps",
+      "apps": "DNS de Apps",
       "video": "Vídeo"
     },
     "uses": {
@@ -204,7 +204,7 @@
       "appsOldKept": "O endereço antigo continua funcionando. Quem já usa não precisa mudar nada.",
       "appsOldLost": "Apps com {host} podem parar. Avise seus clientes do endereço novo.",
       "panelSaved": "Endereço do painel salvo.",
-      "appsSaved": "Endereço dos apps salvo.",
+      "appsSaved": "DNS de Apps salvo.",
       "byHand": "A Cloudflare não está conectada. Crie o registro DNS no site que cuida do seu domínio.",
       "appsLists": "Listas novas usam o endereço novo."
     },
