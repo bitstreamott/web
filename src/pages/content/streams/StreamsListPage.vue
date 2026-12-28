@@ -366,7 +366,7 @@ const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].i
     selectable
     :storage-key="`content-${kind}`"
     :label="t(kind === 'radio' ? 'content.radios.title' : 'content.streams.title')"
-    :search-placeholder="t('content.streams.searchPlaceholder')"
+    :search-placeholder="t('content.streams.searchSourcePlaceholder')"
   >
     <template #filters>
       <FilterSelect v-model="filter.category_id.value" :label="t('content.fields.category')" :options="categoryOptions" />

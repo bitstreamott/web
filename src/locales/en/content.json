@@ -184,6 +184,7 @@
       "emptyTitle": "No channels yet",
       "emptyBody": "Add one or import an M3U list.",
       "searchPlaceholder": "Search by name",
+      "searchSourcePlaceholder": "Search by name or source",
       "serversSource": "Servers and source",
       "signal": "Signal",
       "noStats": "No data from the servers yet",

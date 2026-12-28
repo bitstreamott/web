@@ -184,6 +184,7 @@
       "emptyTitle": "Aún no hay canales",
       "emptyBody": "Agrega uno o importa una lista M3U.",
       "searchPlaceholder": "Buscar por nombre",
+      "searchSourcePlaceholder": "Buscar por nombre o fuente",
       "serversSource": "Servidores y fuente",
       "signal": "Señal",
       "noStats": "Los servidores aún no enviaron datos",

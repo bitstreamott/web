@@ -1164,6 +1164,8 @@ export interface paths {
          *     Sortable fields: position, name, id, created_at, clients, uptime. `uptime` lists the newest on air first and `-uptime` the oldest;
          *     channels off air come last either way.
          *
+         *     `q` matches the name. With a dot or a slash in it (`dns.example.com`) it also matches source addresses: a channel on air by the source in use, a channel off air by any enabled source.
+         *
          *     Roles: `admin`. API key scopes: `streams:read`.
          */
         get: operations["listStreams"];
@@ -1221,6 +1223,8 @@ export interface paths {
         /**
          * List radio stations
          * @description Radio stations (kind radio). Read, update and delete them through `/streams/{id}`.
+         *
+         *     `q` matches the name. With a dot or a slash in it (`dns.example.com`) it also matches source addresses: a channel on air by the source in use, a channel off air by any enabled source.
          *
          *     Sortable fields: position, name, id.
          *
