@@ -61,7 +61,7 @@
     },
     "reauth": {
       "password": "Tu contraseña",
-      "code": "Código de la app o un código de recuperación"
+      "code": "Código del autenticador"
     },
     "review": {
       "title": "¿Instalar {name}?",

@@ -31,7 +31,7 @@ const isProxy = computed(() => props.role === 'proxy')
 const needsCode = computed(() => auth.user?.totp_enabled ?? false)
 
 const view = ref<'form' | 'review' | 'progress' | 'manual'>('form')
-const blank = { name: '', host: '', port: 22, user: 'root', method: 'password' as 'password' | 'key', password: '', key: '', passphrase: '', sudo: '', prefix: '', extra: '' }
+const blank = { name: '', host: '', port: 22, user: 'root', method: 'password' as 'password' | 'key', password: '', key: '', passphrase: '', sudo: '', prefix: '', typed: '' }
 const f = reactive({ ...blank })
 const picked = ref<string[]>([])
 const backends = ref<number[]>([])
@@ -90,9 +90,8 @@ watch(
 
 const names = computed(() => {
   const p = f.prefix.trim().toLowerCase()
-  const own = p ? zones.value.filter((z) => picked.value.includes(z.name)).map((z) => `${p}.${z.name}`) : []
-  const more = f.extra.toLowerCase().split(/[\s,]+/).filter(Boolean)
-  return [...new Set([...own, ...more])]
+  if (zones.value.length) return p ? zones.value.filter((z) => picked.value.includes(z.name)).map((z) => `${p}.${z.name}`) : []
+  return [...new Set(f.typed.toLowerCase().split(/[\s,]+/).filter(Boolean))] // no Cloudflare: typed by hand
 })
 const login = computed(() => ({
   host: f.host.trim(),
@@ -108,24 +107,25 @@ function explain(e: unknown) {
   formError.value = key && te(key) ? t(key) : errorMessage(e)
 }
 
-const readKey = useMutation({
-  mutationFn: () => opsNodesApi.sshHostKey({ host: f.host.trim(), port: f.port }),
+// The key of the server is taken as is on the first contact (the owner's choice: nobody compares it)
+// and then pinned: the check and the install refuse a server that shows another one.
+const check = useMutation({
+  mutationFn: async () => {
+    hostKey.value ??= await opsNodesApi.sshHostKey({ host: f.host.trim(), port: f.port })
+    return opsNodesApi.sshCheck({ ...login.value, domains: names.value, role: props.role })
+  },
   onMutate: () => (formError.value = ''),
-  onSuccess: (k) => {
-    hostKey.value = k
-    result.value = null
+  onSuccess: (r) => {
+    result.value = r
     view.value = 'review'
   },
   onError: explain,
   meta: { silent: true },
 })
-const check = useMutation({
-  mutationFn: () => opsNodesApi.sshCheck({ ...login.value, domains: names.value, role: props.role }),
-  onMutate: () => (formError.value = ''),
-  onSuccess: (r) => (result.value = r),
-  onError: explain,
-  meta: { silent: true },
-})
+function start() {
+  hostKey.value = null // maybe another address
+  check.mutate()
+}
 const install = useMutation({
   mutationFn: () =>
     opsNodesApi.sshInstall({
@@ -147,8 +147,10 @@ const install = useMutation({
 
 // A failed install starts over with the same data; only the login is typed again.
 function again(s: NodeSetup) {
-  Object.assign(f, { ...blank, name: s.name, host: s.host, prefix: '', extra: s.domains.map((d) => d.domain).join(' ') })
-  picked.value = []
+  const ds = s.domains.map((d) => d.domain)
+  const p = ds[0]?.split('.')[0] ?? ''
+  Object.assign(f, { ...blank, name: s.name, host: s.host, prefix: p || nextPrefix.value, typed: ds.join(' ') })
+  picked.value = zones.value.filter((z) => ds.includes(`${p}.${z.name}`)).map((z) => z.name)
   view.value = 'form'
 }
 
@@ -190,7 +192,7 @@ const inputCls =
 
 <template>
   <ResponsiveDialog v-model:open="open" :title="title" :description="description" class="sm:max-w-2xl">
-    <form v-if="view === 'form'" id="add-node-form" class="grid gap-4" autocomplete="off" @submit.prevent="readKey.mutate()">
+    <form v-if="view === 'form'" id="add-node-form" class="grid gap-4" autocomplete="off" @submit.prevent="start">
       <div class="flex flex-col gap-1.5">
         <label for="add-name" class="text-sm font-medium">{{ t('ops.nodes.setup.name') }}</label>
         <input id="add-name" v-model="f.name" required maxlength="50" :placeholder="t('ops.nodes.setup.namePlaceholder')" :class="inputCls" />
@@ -252,10 +254,10 @@ const inputCls =
             </li>
           </ul>
         </template>
-        <p v-else-if="!cf.isPending.value" class="text-[13px] text-muted-foreground">{{ t('ops.nodes.setup.noCloudflare') }}</p>
-        <div class="flex flex-col gap-1.5">
-          <label for="add-extra" class="text-sm font-medium">{{ t(zones.length ? 'ops.nodes.setup.extra' : 'ops.nodes.setup.domains') }}</label>
-          <input id="add-extra" v-model="f.extra" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="edge1.example.com" :class="inputCls" />
+        <div v-else-if="!cf.isPending.value" class="flex flex-col gap-1.5">
+          <label for="add-domains" class="text-sm font-medium">{{ t('ops.nodes.setup.domains') }}</label>
+          <input id="add-domains" v-model="f.typed" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="edge1.example.com" aria-describedby="add-domains-hint" :class="inputCls" />
+          <p id="add-domains-hint" class="text-[13px] text-muted-foreground">{{ t('ops.nodes.setup.noCloudflare') }}</p>
         </div>
       </div>
       <div v-if="isProxy" class="space-y-3 border-t pt-4"><ProxyBackendsPicker v-model="backends" /></div>
@@ -266,11 +268,6 @@ const inputCls =
     </form>
 
     <div v-else-if="view === 'review'" class="space-y-4">
-      <div v-if="hostKey" class="space-y-2 rounded-lg bg-muted p-3">
-        <p class="text-sm">{{ t('ops.nodes.setup.keyOf', { host: f.host.trim(), type: hostKey.key_type }) }}</p>
-        <p class="font-mono text-sm break-all">{{ hostKey.fingerprint }}</p>
-        <p v-if="!result" class="text-[13px] text-muted-foreground">{{ t('ops.nodes.ssh.fingerprintHint') }}</p>
-      </div>
       <p v-if="check.isPending.value" class="flex items-center gap-2 text-sm" role="status"><LoaderCircle class="size-4 animate-spin" /> {{ t('ops.nodes.setup.checking') }}</p>
       <template v-if="result">
         <p class="text-sm text-muted-foreground">
@@ -315,8 +312,8 @@ const inputCls =
     <template #footer>
       <template v-if="view === 'form'">
         <Button variant="outline" size="lg" @click="open = false">{{ t('common.cancel') }}</Button>
-        <Button size="lg" type="submit" form="add-node-form" :disabled="!canReview || readKey.isPending.value">
-          <LoaderCircle v-if="readKey.isPending.value" class="animate-spin" /> {{ t('ops.nodes.setup.next') }}
+        <Button size="lg" type="submit" form="add-node-form" :disabled="!canReview || check.isPending.value">
+          <LoaderCircle v-if="check.isPending.value" class="animate-spin" /> {{ t(check.isPending.value ? 'ops.nodes.setup.checking' : 'ops.nodes.setup.next') }}
         </Button>
       </template>
       <template v-else-if="view === 'review'">
@@ -324,7 +321,7 @@ const inputCls =
         <Button v-if="result?.ready" size="lg" :disabled="!canInstall || install.isPending.value" @click="install.mutate()">
           <LoaderCircle v-if="install.isPending.value" class="animate-spin" /> {{ t('ops.nodes.setup.install') }}
         </Button>
-        <Button v-else size="lg" :disabled="check.isPending.value" @click="check.mutate()">{{ t(result ? 'ops.nodes.setup.checkAgain' : 'ops.nodes.setup.confirmKey') }}</Button>
+        <Button v-else size="lg" :disabled="check.isPending.value" @click="check.mutate()">{{ t('ops.nodes.setup.checkAgain') }}</Button>
       </template>
       <Button v-else size="lg" @click="open = false">{{ t('common.close') }}</Button>
     </template>
