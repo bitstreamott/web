@@ -1,9 +1,9 @@
 {
   "domainsPlan": {
-    "title": "Plan de dominios",
+    "title": "Configuración de las direcciones",
     "subtitle": "Qué dirección atiende el panel, la API, los revendedores, las apps y el streaming.",
-    "save": "Guardar plan",
-    "saved": "Plan de dominios guardado.",
+    "save": "Guardar",
+    "saved": "Direcciones guardadas.",
     "warningsTitle": "Funciona, pero no es la forma que recomendamos",
     "recommended": {
       "title": "Cómo lo recomendamos",
@@ -14,15 +14,15 @@
     "hosting": {
       "label": "Dónde se sirve el panel",
       "control": "En este servidor",
-      "controlHint": "Lo más simple. El panel y la API comparten una dirección.",
+      "controlHint": "Lo más simple. El panel y la API del panel usan la misma dirección.",
       "external": "En un hosting estático",
       "externalHint": "Cloudflare Pages o similar. La API mantiene su propia dirección."
     },
     "fields": {
-      "admin_panel": "Panel admin",
-      "admin_api": "API admin",
-      "reseller_panel": "Panel de revendedores (opcional)",
-      "client_api": "API de clientes (apps)"
+      "admin_panel": "Dirección del panel",
+      "admin_api": "Dirección de la API del panel",
+      "reseller_panel": "Dirección de los revendedores (opcional)",
+      "client_api": "Dirección de las apps"
     },
     "placeholders": {
       "admin_panel": "panel.mimarca-admin.com",
@@ -34,29 +34,29 @@
       "admin_panel": "Solo tú y tu equipo usan esta dirección.",
       "admin_api": "Debe estar en el mismo dominio que el panel, como panel.x.com y api.x.com.",
       "reseller_panel": "Déjalo vacío para que los revendedores usen la dirección del panel admin.",
-      "client_api": "Las apps usan esta dirección para player_api.php, get.php y xmltv.php."
+      "client_api": "Dé esta dirección a sus clientes. La escriben en la app."
     },
     "switches": {
-      "admin_proxied": "Proxy de Cloudflare en el panel",
-      "admin_proxiedHint": "Oculta la IP del servidor y bloquea ataques.",
-      "client_proxied": "Proxy de Cloudflare en la API de clientes",
-      "client_proxiedHint": "Protege inicios de sesión y listas. Los streams siguen yendo directo a los servidores."
+      "admin_proxied": "Ocultar la IP del panel",
+      "admin_proxiedHint": "La dirección pasa por Cloudflare y la IP del servidor queda oculta.",
+      "client_proxied": "Ocultar la IP de la dirección de las apps",
+      "client_proxiedHint": "Protege los accesos y las listas. El video usa las direcciones de cada servidor."
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Cada servidor tiene sus propios dominios. Cámbialos en la pestaña Servidores. Recomendamos el proxy de Cloudflare activo para ocultar la IP de los servidores.",
+      "hint": "Cada servidor tiene sus propias direcciones de video. Cámbielas en Configuración, Dominios.",
       "none": "Todavía no hay servidores.",
       "noDomain": "sin dominio todavía"
     },
     "issues": {
-      "admin_client_same_domain": "El admin y las apps comparten un dominio ({hosts}). Si ese dominio se bloquea o se ataca, también pierdes el panel.",
-      "reseller_on_admin_domain": "El panel de revendedores está en tu dominio admin ({hosts}). Los revendedores sabrán tu dirección admin.",
-      "admin_not_proxied": "El proxy de Cloudflare está apagado en el panel ({hosts}). La IP del servidor queda pública.",
-      "client_not_proxied": "El proxy de Cloudflare está apagado en la API de clientes ({hosts}).",
-      "streaming_not_proxied": "El streaming no está detrás del proxy de Cloudflare ({hosts}). Quien mira puede ver la IP del servidor. Active el proxy en la página del servidor.",
-      "streaming_on_admin_domain": "Un servidor de streaming usa el mismo dominio que el panel admin ({hosts}). Si ese dominio se bloquea, el streaming se corta también. Un dominio aparte es más seguro.",
-      "panel_origin_not_allowed": "Agrega {hosts} a http.spa_origins en la config del control, o el panel no podrá iniciar sesión.",
-      "panel_url_exposes_control": "La URL del panel o de los clientes ({hosts}) muestra la IP de este servidor. Las apps la verían y saltarían los proxies del panel. Use el dominio que pasa por Cloudflare."
+      "admin_client_same_domain": "El panel y las apps usan un solo dominio. Si lo bloquean, ambos se detienen.",
+      "reseller_on_admin_domain": "Los revendedores usan el dominio del panel ({hosts}). Conocerán la dirección de su panel.",
+      "admin_not_proxied": "La IP del servidor es visible en la dirección del panel ({hosts}).",
+      "client_not_proxied": "La IP del servidor es visible en la dirección de las apps ({hosts}).",
+      "streaming_not_proxied": "La IP del servidor es visible en las direcciones de video ({hosts}).",
+      "streaming_on_admin_domain": "Todas las direcciones de video de este servidor están en el dominio del panel. Si lo bloquean, el video también se detiene. Agregue una dirección en otro dominio.",
+      "panel_origin_not_allowed": "El panel todavía no abre en esta dirección. Envíe esto a soporte.",
+      "panel_url_exposes_control": "La dirección {hosts} muestra la IP de este servidor. Use un dominio que pase por Cloudflare."
     },
     "errors": {
       "invalid_host": "Usa un nombre como panel.ejemplo.com, sin http:// ni puerto.",
@@ -78,7 +78,7 @@
       "okProxied": "Pasa por Cloudflare. La IP del servidor queda oculta.",
       "missing": "Todavía no aparece en el DNS. Los registros nuevos pueden tardar unos minutos.",
       "proxy_off": "Encontrado ({ips}), pero el proxy de Cloudflare está apagado.",
-      "proxy_on": "Encontrado, pero pasa por el proxy de Cloudflare. Apaga el proxy en el streaming."
+      "proxy_on": "Encontrado, pero pasa por Cloudflare y aquí eso está desactivado."
     },
     "dns": {
       "title": "Registros DNS",
@@ -88,10 +88,12 @@
       "reasons": {
         "external_panel": "omitido. Tu hosting estático te da este registro.",
         "outside_zone": "omitido. No está en tu dominio de Cloudflare.",
-        "no_public_ip": "omitido. Todavía no se conoce la IP pública."
+        "no_public_ip": "omitido. Todavía no se conoce la IP pública.",
+        "account_without_key": "omitido. La cuenta de Cloudflare de este dominio no tiene clave guardada."
       },
       "redirectRemoved": "Quitamos una redirección de Cloudflare hacia {target}. Enviaba tus dominios allí antes de llegar al servidor.",
-      "standardPorts": "Las apps y los navegadores pueden usar {hosts} sin puerto (80 y 443). Cloudflare los pasa a los puertos del panel."
+      "standardPorts": "Las apps y los navegadores pueden usar {hosts} sin puerto (80 y 443). Cloudflare los pasa a los puertos del panel.",
+      "updated": "DNS actualizado."
     },
     "links": {
       "title": "Tus enlaces",
@@ -111,34 +113,123 @@
       "choose": "Elige un dominio",
       "none": "No usar",
       "other": "Otro dominio (escribirlo)",
-      "useList": "Elegir entre mis dominios de Cloudflare"
+      "useList": "Elegir entre mis dominios de Cloudflare",
+      "domain": "Dominio"
     },
     "pending": {
       "title": "Cambia los nameservers",
       "body": "Estos dominios se agregaron a tu Cloudflare. Solo funcionan después de poner estos nameservers donde compraste el dominio. Puede tardar algunas horas."
     },
     "servers": {
-      "title": "Dominios de los servidores",
-      "subtitle": "Las direcciones que usan las apps para obtener el video de cada servidor. El primero es el principal, los otros quedan de reserva. Al guardar, el panel crea el DNS y el certificado.",
       "none": "Aún no hay servidores.",
-      "proxied": "Ocultar la IP del servidor (nube naranja de Cloudflare)",
       "main": "Principal",
       "backup": "Reserva",
-      "domain": "Dominio",
-      "remove": "Quitar {domain}",
-      "add": "Agregar dominio",
-      "save": "Guardar",
-      "saved": "Dominios de {name} guardados.",
-      "savedDns": "Dominios de {name} guardados. DNS y certificado actualizados.",
-      "proxiedHint": "Activo: las apps se conectan a Cloudflare, que las pasa al servidor. La IP queda oculta. Inactivo: las apps se conectan directo a la IP del servidor.",
-      "mode": "Cómo usar los dominios",
+      "mode": "Cómo usar las direcciones",
       "modes": {
         "order": "En orden",
-        "orderHint": "Siempre el principal. Los otros son reserva.",
+        "orderHint": "Siempre la principal. Las otras son reserva.",
         "random": "Aleatorio",
-        "randomHint": "Sortea un dominio en cada inicio."
+        "randomHint": "Elige una dirección al azar en cada apertura."
       },
-      "failover": "Si un dominio no funciona para un cliente, el panel envía ese cliente al siguiente. Si falla para muchos clientes, el dominio queda fuera de uso 30 minutos y aparece una alerta."
+      "failover": "Si una dirección no funciona para un cliente, el panel envía a ese cliente a la siguiente. Si falla para muchos clientes, queda fuera de uso por 30 minutos y aparece una alerta."
+    },
+    "names": {
+      "panel": "Panel",
+      "apps": "Apps",
+      "video": "Video"
+    },
+    "uses": {
+      "panel": "Solo usted, su equipo y los revendedores la usan.",
+      "apps": "Dé esta dirección a sus clientes.",
+      "video": "Las apps reciben estas direcciones solas."
+    },
+    "noAddress": "Ninguna dirección todavía.",
+    "edit": "Cambiar",
+    "pickOne": "Elegir",
+    "checkNow": "Comprobar ahora",
+    "checkedAt": "Comprobado {when}",
+    "status": {
+      "checking": "Comprobando",
+      "ok": "Todo bien · IP oculta",
+      "visible": "Todo bien · IP visible",
+      "missing": "Esta dirección todavía no aparece en el DNS. Los registros nuevos pueden tardar unos minutos.",
+      "missingByHand": "Cree un registro que apunte a la IP del servidor, donde se administra su dominio.",
+      "proxy_off": "La IP del servidor es visible. Cloudflare no está cubriendo esta dirección.",
+      "proxy_on": "Esta dirección pasa por Cloudflare, pero aquí eso está desactivado.",
+      "cert": "El certificado HTTPS de esta dirección falló."
+    },
+    "fix": {
+      "missing": "Crear el DNS",
+      "proxy_off": "Ocultar la IP",
+      "proxy_on": "Corregir el DNS",
+      "hide": "Ocultar la IP",
+      "cert": "Ver el certificado",
+      "reserve": "Usar un dominio más",
+      "support": "Para soporte"
+    },
+    "reserve": {
+      "panel": "También abre en {count} dirección de reserva | También abre en {count} direcciones de reserva",
+      "apps": "También funciona en {count} dirección de reserva | También funciona en {count} direcciones de reserva",
+      "old": "Dirección anterior",
+      "remove": "Dejar de usar",
+      "removeTitle": "¿Dejar de usar {host}?",
+      "removeBody": "Quien todavía use esta dirección no podrá entrar. El registro en Cloudflare no se borra."
+    },
+    "fresh": {
+      "title": "Elija un dominio para empezar",
+      "body": "Hoy usted abre el panel en {host}. Con un dominio, el panel y las apps tienen su propia dirección y HTTPS.",
+      "connect": "Conectar Cloudflare",
+      "byHand": "Configurar a mano",
+      "choose": "Elegir la dirección"
+    },
+    "hide": {
+      "label": "Ocultar la IP",
+      "hint": "La dirección pasa por Cloudflare. Déjelo activado.",
+      "videoHint": "Las apps se conectan a Cloudflare, que reenvía el video. Desactivado, se conectan directo a la IP del servidor.",
+      "on": "IP oculta",
+      "off": "IP visible"
+    },
+    "change": {
+      "panel": "Cambiar la dirección del panel",
+      "panelNew": "Elegir la dirección del panel",
+      "apps": "Cambiar la dirección de las apps",
+      "appsNew": "Elegir la dirección de las apps",
+      "today": "Hoy:",
+      "new": "Dirección",
+      "effects": "Qué cambia",
+      "panelClients": "Sus clientes no necesitan cambiar nada.",
+      "panelLogin": "Usted inicia sesión de nuevo en la dirección nueva.",
+      "panelOldKept": "La dirección anterior sigue abriendo el panel.",
+      "panelOldLost": "La dirección anterior puede dejar de abrir el panel.",
+      "appsOldKept": "La dirección anterior sigue funcionando. Quien ya la usa no necesita cambiar nada.",
+      "appsOldLost": "Las apps con {host} pueden dejar de funcionar. Avise a sus clientes de la dirección nueva.",
+      "panelSaved": "Dirección del panel guardada.",
+      "appsSaved": "Dirección de las apps guardada.",
+      "byHand": "Cloudflare no está conectada. Cree el registro DNS donde se administra su dominio.",
+      "appsLists": "Las listas nuevas usan la dirección nueva."
+    },
+    "steps": {
+      "save": "Guardar",
+      "dns": "Crear el DNS",
+      "check": "Comprobar",
+      "submit": "Guardar",
+      "retry": "Intentar de nuevo",
+      "savedNoDns": "La dirección se guardó, pero el DNS no quedó listo. Intente de nuevo."
+    },
+    "video": {
+      "title": "Direcciones de video de {name}",
+      "body": "Marque las direcciones que usa este servidor. Si un dominio se detiene, los otros siguen.",
+      "saved": "Direcciones de video de {name} guardadas.",
+      "none": "Ninguna dirección todavía. Las apps usan la IP del servidor.",
+      "ready": "{count} dirección lista | {count} direcciones listas",
+      "bad": "{bad} de {count} direcciones necesita atención | {bad} de {count} direcciones necesitan atención",
+      "one": "Deje al menos una dirección marcada.",
+      "dropped": "Quien abra un canal ya no usará {hosts}. El registro anterior queda en Cloudflare.",
+      "makeMain": "Usar como principal",
+      "more": "Más opciones",
+      "typed": "Escribir otra dirección",
+      "add": "Agregar",
+      "order": "El orden viene de la pestaña Dominios."
     }
   },
   "setup": {

@@ -8798,6 +8798,10 @@ export interface components {
             client_proxied: boolean;
             /** @description More panel hosts proxied by Cloudflare accounts the panel does not manage. Changed with `/domains/extra`, never with `PUT /domains`. */
             readonly extra_hosts?: components["schemas"]["DomainsExtraHost"][];
+            /** @description Earlier addresses of the panel. They keep their DNS and keep working. `PUT /domains` adds the old address by itself when it was in use. Leave the field out to keep the list, send it to remove one. */
+            kept_panel?: string[];
+            /** @description Earlier addresses of the apps, like `kept_panel`. */
+            kept_client?: string[];
         };
         DomainsExtraHost: {
             host: string;
@@ -8823,6 +8827,11 @@ export interface components {
              */
             code: "admin_client_same_domain" | "reseller_on_admin_domain" | "admin_not_proxied" | "client_not_proxied" | "streaming_not_proxied" | "streaming_on_admin_domain" | "panel_origin_not_allowed" | "panel_url_exposes_control";
             hosts: string[];
+            /**
+             * Format: int64
+             * @description The server, on the streaming codes.
+             */
+            node_id?: number;
         };
         DomainNode: {
             /** Format: int64 */
@@ -8838,6 +8847,10 @@ export interface components {
             warnings: components["schemas"]["DomainIssue"][];
             /** @description http.spa_origins of the control config (read only). */
             spa_origins: string[];
+            /** @description More addresses that open the panel. The same name in the other panel domains, then the earlier addresses. */
+            also_panel: string[];
+            /** @description More addresses that serve the apps. */
+            also_client: string[];
         };
         DomainCheck: {
             /** @enum {string} */
@@ -24814,6 +24827,8 @@ export interface operations {
                             status?: string;
                             /** @description Id of the account that sees the zone. Empty for the main account. */
                             account?: string;
+                            /** @description Name servers to set at the registrar while the status is not `active`. */
+                            name_servers?: string[];
                         }[];
                     };
                 };

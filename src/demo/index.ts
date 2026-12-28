@@ -98,7 +98,12 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
         client_api_on_admin_hosts: false,
         admin_proxied: true,
         client_proxied: true,
+        kept_panel: [],
+        kept_client: ['tv.example.com'],
+        extra_hosts: [],
       },
+      also_panel: ['panel.example.net'],
+      also_client: ['example.net', 'tv.example.com'],
       nodes: [
         { id: 1, name: 'node-east-01', hosts: ['s1.example.com', 's1.example.net'], proxied: true, port: 443 },
         { id: 2, name: 'node-east-02', hosts: ['s2.example.com'], proxied: true, port: 443 },
@@ -106,6 +111,51 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
       warnings: [],
       spa_origins: [],
     }),
+    '/domains/verify': () => ({
+      data: ['panel.example.com', 'example.com', 'panel.example.net', 'example.net', 'tv.example.com', 's1.example.com', 's1.example.net', 's2.example.com'].map((host) => ({
+        role: host.startsWith('s') ? 'streaming' : host.startsWith('panel') ? 'admin_panel' : 'client_api',
+        host,
+        want: 'proxied',
+        resolves: true,
+        cloudflare: true,
+        addresses: ['104.16.0.10'],
+        status: 'ok',
+      })),
+    }),
+    '/domains/dns': () => ({ data: [] }),
+    '/domains/links': () => ({
+      data: [
+        { key: 'admin_panel', url: 'https://panel.example.com/' },
+        { key: 'client_api', url: 'https://example.com' },
+      ],
+    }),
+    '/cloudflare': () => ({
+      token_set: true,
+      token_hint: 'a1b2',
+      zone_id: 'z1',
+      zone_name: 'example.com',
+      auto_sync: true,
+      last_sync_at: new Date(Date.now() - 3_600_000).toISOString(),
+      last_sync_error: null,
+      accounts: [],
+      domains: [
+        { zone_id: 'z1', name: 'example.com', panel: true, servers: 'all', node_ids: [], account: '' },
+        { zone_id: 'z2', name: 'example.net', panel: true, servers: 'some', node_ids: [1], account: '' },
+      ],
+    }),
+    '/cloudflare/zones': () => ({
+      data: ['example.com', 'example.net', 'example.org'].map((name, i) => ({ id: `z${i + 1}`, name, status: 'active', account: '' })),
+    }),
+    '/certificates': () => ({
+      data: ['example.com', 'panel.example.com', 'example.net', 's1.example.com', 's2.example.com'].map((domain, i) => ({
+        id: i + 1,
+        domain,
+        challenge: 'dns-01',
+        status: 'valid',
+        expires_at: new Date(Date.now() + (40 + i * 9) * 86_400_000).toISOString(),
+      })),
+    }),
+    '/cloudflare/prepare': () => ({ connected: true, pending: [] }),
     '/legacy-api': () => ({
       enabled: true,
       urls: ['https://panel.example.com/'],

@@ -1,9 +1,9 @@
 {
   "domainsPlan": {
-    "title": "Domains plan",
+    "title": "Address settings",
     "subtitle": "Which address serves the panel, the API, resellers, apps and streaming.",
-    "save": "Save plan",
-    "saved": "Domains plan saved.",
+    "save": "Save",
+    "saved": "Addresses saved.",
     "warningsTitle": "This works, but it is not the setup we recommend",
     "recommended": {
       "title": "Recommended layout",
@@ -14,15 +14,15 @@
     "hosting": {
       "label": "Where the panel is served",
       "control": "On this server",
-      "controlHint": "Simplest. The panel and the API share one address.",
+      "controlHint": "The simplest way. The panel and its API use the same address.",
       "external": "On a static host",
       "externalHint": "Cloudflare Pages or similar. The API keeps its own address."
     },
     "fields": {
-      "admin_panel": "Admin panel",
-      "admin_api": "Admin API",
-      "reseller_panel": "Reseller panel (optional)",
-      "client_api": "Client API (apps)"
+      "admin_panel": "Panel address",
+      "admin_api": "Panel API address",
+      "reseller_panel": "Reseller address (optional)",
+      "client_api": "Apps address"
     },
     "placeholders": {
       "admin_panel": "painel.mybrand-admin.com",
@@ -34,29 +34,29 @@
       "admin_panel": "Only you and your team use this address.",
       "admin_api": "Must be on the same domain as the panel, like panel.x.com and api.x.com.",
       "reseller_panel": "Leave it empty to let resellers use the admin panel address.",
-      "client_api": "Apps use this for player_api.php, get.php and xmltv.php."
+      "client_api": "Give this address to your clients. They type it in the app."
     },
     "switches": {
-      "admin_proxied": "Cloudflare proxy for the panel",
-      "admin_proxiedHint": "Hides your server IP and blocks attacks.",
-      "client_proxied": "Cloudflare proxy for the client API",
-      "client_proxiedHint": "Protects logins and playlists. Streams still go straight to the servers."
+      "admin_proxied": "Hide the panel IP",
+      "admin_proxiedHint": "The address goes through Cloudflare and the server IP stays hidden.",
+      "client_proxied": "Hide the IP of the apps address",
+      "client_proxiedHint": "Protects sign ins and lists. The video uses the addresses of each server."
     },
     "streaming": {
       "title": "Streaming",
-      "hint": "Each server has its own domains. Change them in the Servers tab. We recommend the Cloudflare proxy on, to hide the servers IP.",
+      "hint": "Each server has its own video addresses. Change them in Settings, Domains.",
       "none": "No servers yet.",
       "noDomain": "no domain yet"
     },
     "issues": {
-      "admin_client_same_domain": "Admin and apps share one domain ({hosts}). If that domain is blocked or attacked, you lose the panel too.",
-      "reseller_on_admin_domain": "The reseller panel is on your admin domain ({hosts}). Resellers will know your admin address.",
-      "admin_not_proxied": "The Cloudflare proxy is off for the panel ({hosts}). Your server IP is public.",
-      "client_not_proxied": "The Cloudflare proxy is off for the client API ({hosts}).",
-      "streaming_not_proxied": "Streaming is not behind the Cloudflare proxy ({hosts}). Viewers can see the server IP. Turn the proxy on in the server page.",
-      "streaming_on_admin_domain": "A streaming server uses the same domain as the admin panel ({hosts}). If that domain is blocked, streaming stops too. A separate domain is safer.",
-      "panel_origin_not_allowed": "Add {hosts} to http.spa_origins in the control config, or the panel cannot sign in.",
-      "panel_url_exposes_control": "Your panel or client URL ({hosts}) shows this server's own IP. Apps would learn it and skip the panel proxies. Use the domain that goes through Cloudflare."
+      "admin_client_same_domain": "The panel and the apps use only one domain. If it is blocked, both stop together.",
+      "reseller_on_admin_domain": "Resellers use the panel domain ({hosts}). They will know your panel address.",
+      "admin_not_proxied": "The server IP is visible on the panel address ({hosts}).",
+      "client_not_proxied": "The server IP is visible on the apps address ({hosts}).",
+      "streaming_not_proxied": "The server IP is visible on the video addresses ({hosts}).",
+      "streaming_on_admin_domain": "All the video addresses of this server are in the panel domain. If it is blocked, the video stops too. Add an address in another domain.",
+      "panel_origin_not_allowed": "The panel does not open at this address yet. Send this to support.",
+      "panel_url_exposes_control": "The address {hosts} shows the IP of this server. Use a domain that goes through Cloudflare."
     },
     "errors": {
       "invalid_host": "Use a name like panel.example.com, without http:// or a port.",
@@ -78,7 +78,7 @@
       "okProxied": "Goes through Cloudflare. The server IP stays hidden.",
       "missing": "Not found in DNS yet. New records can take a few minutes.",
       "proxy_off": "Found ({ips}), but the Cloudflare proxy is off.",
-      "proxy_on": "Found, but it goes through the Cloudflare proxy. Turn the proxy off for streaming."
+      "proxy_on": "Found, but it goes through Cloudflare and here that is off."
     },
     "dns": {
       "title": "DNS records",
@@ -88,10 +88,12 @@
       "reasons": {
         "external_panel": "skipped. Your static host gives you this record.",
         "outside_zone": "skipped. It is not in your Cloudflare domain.",
-        "no_public_ip": "skipped. The public IP is not known yet."
+        "no_public_ip": "skipped. The public IP is not known yet.",
+        "account_without_key": "skipped. The Cloudflare account of this domain has no key saved."
       },
       "redirectRemoved": "A Cloudflare redirect to {target} was removed. It sent your domains there before they reached the server.",
-      "standardPorts": "Apps and browsers can use {hosts} without a port (80 and 443). Cloudflare passes them on to the panel ports."
+      "standardPorts": "Apps and browsers can use {hosts} without a port (80 and 443). Cloudflare passes them on to the panel ports.",
+      "updated": "DNS updated."
     },
     "links": {
       "title": "Your links",
@@ -111,34 +113,123 @@
       "choose": "Choose a domain",
       "none": "Do not use",
       "other": "Other domain (type it)",
-      "useList": "Pick from my Cloudflare domains"
+      "useList": "Pick from my Cloudflare domains",
+      "domain": "Domain"
     },
     "pending": {
       "title": "Change the name servers",
       "body": "These domains were added to your Cloudflare. They only work after you set these name servers where you bought the domain. It can take a few hours."
     },
     "servers": {
-      "title": "Server domains",
-      "subtitle": "The addresses apps use to get video from each server. The first is the main one, the others are backups. On save, the panel creates the DNS and the certificate.",
       "none": "No servers yet.",
-      "proxied": "Hide the server IP (Cloudflare orange cloud)",
       "main": "Main",
       "backup": "Backup",
-      "domain": "Domain",
-      "remove": "Remove {domain}",
-      "add": "Add domain",
-      "save": "Save",
-      "saved": "Domains of {name} saved.",
-      "savedDns": "Domains of {name} saved. DNS and certificate updated.",
-      "proxiedHint": "On: apps connect to Cloudflare, which passes them to the server. The IP stays hidden. Off: apps connect straight to the server IP.",
-      "mode": "How to use the domains",
+      "mode": "How to use the addresses",
       "modes": {
         "order": "In order",
-        "orderHint": "Always the main one. The others are backups.",
+        "orderHint": "Always the main one. The others are reserves.",
         "random": "Random",
-        "randomHint": "Picks a domain at each start."
+        "randomHint": "Picks one address at each opening."
       },
-      "failover": "If a domain does not work for a client, the panel sends that client to the next one. If it fails for many clients, the domain is left out for 30 minutes and an alert shows."
+      "failover": "If an address does not work for a client, the panel sends that client to the next one. If it fails for many clients, it is not used for 30 minutes and an alert appears."
+    },
+    "names": {
+      "panel": "Panel",
+      "apps": "Apps",
+      "video": "Video"
+    },
+    "uses": {
+      "panel": "Only you, your team and the resellers use it.",
+      "apps": "Give this address to your clients.",
+      "video": "The apps get these addresses by themselves."
+    },
+    "noAddress": "No address yet.",
+    "edit": "Change",
+    "pickOne": "Choose",
+    "checkNow": "Check now",
+    "checkedAt": "Checked {when}",
+    "status": {
+      "checking": "Checking",
+      "ok": "All good · IP hidden",
+      "visible": "All good · IP visible",
+      "missing": "This address is not in the DNS yet. New records can take a few minutes.",
+      "missingByHand": "Create a record that points to the IP of the server, where your domain is managed.",
+      "proxy_off": "The server IP is visible. Cloudflare is not covering this address.",
+      "proxy_on": "This address goes through Cloudflare, but here that is off.",
+      "cert": "The HTTPS certificate of this address failed."
+    },
+    "fix": {
+      "missing": "Create the DNS",
+      "proxy_off": "Hide the IP",
+      "proxy_on": "Fix the DNS",
+      "hide": "Hide the IP",
+      "cert": "See the certificate",
+      "reserve": "Use one more domain",
+      "support": "For support"
+    },
+    "reserve": {
+      "panel": "Also opens at {count} reserve address | Also opens at {count} reserve addresses",
+      "apps": "Also works at {count} reserve address | Also works at {count} reserve addresses",
+      "old": "Earlier address",
+      "remove": "Stop using",
+      "removeTitle": "Stop using {host}?",
+      "removeBody": "Who still uses this address will not get in. The record in Cloudflare is not deleted."
+    },
+    "fresh": {
+      "title": "Choose a domain to start",
+      "body": "Today you open the panel at {host}. With a domain, the panel and the apps get their own address and HTTPS.",
+      "connect": "Connect Cloudflare",
+      "byHand": "Set up by hand",
+      "choose": "Choose the address"
+    },
+    "hide": {
+      "label": "Hide the IP",
+      "hint": "The address goes through Cloudflare. Leave it on.",
+      "videoHint": "The apps connect to Cloudflare, which passes the video on. Off, they connect straight to the server IP.",
+      "on": "IP hidden",
+      "off": "IP visible"
+    },
+    "change": {
+      "panel": "Change the panel address",
+      "panelNew": "Choose the panel address",
+      "apps": "Change the apps address",
+      "appsNew": "Choose the apps address",
+      "today": "Today:",
+      "new": "Address",
+      "effects": "What changes",
+      "panelClients": "Your clients do not need to change anything.",
+      "panelLogin": "You sign in again at the new address.",
+      "panelOldKept": "The old address still opens the panel.",
+      "panelOldLost": "The old address may stop opening the panel.",
+      "appsOldKept": "The old address still works. Who already uses it does not need to change anything.",
+      "appsOldLost": "Apps with {host} may stop. Tell your clients the new address.",
+      "panelSaved": "Panel address saved.",
+      "appsSaved": "Apps address saved.",
+      "byHand": "Cloudflare is not connected. Create the DNS record where your domain is managed.",
+      "appsLists": "New lists use the new address."
+    },
+    "steps": {
+      "save": "Save",
+      "dns": "Create the DNS",
+      "check": "Check",
+      "submit": "Save",
+      "retry": "Try again",
+      "savedNoDns": "The address was saved, but the DNS is not ready. Try again."
+    },
+    "video": {
+      "title": "Video addresses of {name}",
+      "body": "Check the addresses this server uses. If one domain stops, the others keep working.",
+      "saved": "Video addresses of {name} saved.",
+      "none": "No address yet. The apps use the server IP.",
+      "ready": "{count} address ready | {count} addresses ready",
+      "bad": "{bad} of {count} addresses needs attention | {bad} of {count} addresses need attention",
+      "one": "Leave at least one address checked.",
+      "dropped": "New viewers stop using {hosts}. The old record stays in Cloudflare.",
+      "makeMain": "Use as main",
+      "more": "More options",
+      "typed": "Type another address",
+      "add": "Add",
+      "order": "The order comes from the Domains tab."
     }
   },
   "setup": {
