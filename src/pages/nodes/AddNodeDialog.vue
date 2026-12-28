@@ -31,7 +31,7 @@ const isProxy = computed(() => props.role === 'proxy')
 const needsCode = computed(() => auth.user?.totp_enabled ?? false)
 
 const view = ref<'form' | 'review' | 'progress' | 'manual'>('form')
-const blank = { name: '', host: '', port: 22, user: 'root', method: 'password' as 'password' | 'key', password: '', key: '', passphrase: '', sudo: '', prefix: '', typed: '' }
+const blank = { name: '', host: '', port: 22, user: 'root', method: 'password' as 'password' | 'key', password: '', key: '', passphrase: '', sudo: '', prefix: '', typed: '', hideIp: true }
 const f = reactive({ ...blank })
 const picked = ref<string[]>([])
 const backends = ref<number[]>([])
@@ -130,7 +130,7 @@ const install = useMutation({
   mutationFn: () =>
     opsNodesApi.sshInstall({
       ...login.value,
-      server: { name: f.name.trim(), domains: names.value, role: props.role, proxy_backends: isProxy.value ? backends.value : undefined },
+      server: { name: f.name.trim(), domains: names.value, role: props.role, proxy_backends: isProxy.value ? backends.value : undefined, proxied: f.hideIp },
       password: panelPassword.value,
       totp_code: needsCode.value ? code.value.trim() : undefined,
     }),
@@ -253,6 +253,10 @@ const inputCls =
               </label>
             </li>
           </ul>
+          <label class="flex items-start gap-2 text-sm">
+            <input v-model="f.hideIp" type="checkbox" class="mt-1" aria-describedby="add-hide-hint" />
+            <span><span class="font-medium">{{ t('ops.nodes.setup.hideIp') }}</span><span id="add-hide-hint" class="block text-[13px] text-muted-foreground">{{ t('ops.nodes.setup.hideIpHint') }}</span></span>
+          </label>
         </template>
         <div v-else-if="!cf.isPending.value" class="flex flex-col gap-1.5">
           <label for="add-domains" class="text-sm font-medium">{{ t('ops.nodes.setup.domains') }}</label>

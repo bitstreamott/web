@@ -10440,6 +10440,11 @@ export interface components {
             role: "node" | "proxy";
             /** @description Required with role proxy. The nodes the new proxy fronts. */
             proxy_backends?: number[];
+            /**
+             * @description Create the Cloudflare records with the orange cloud, which hides the IP of the server. Ignored for domains outside the Cloudflare of the panel.
+             * @default true
+             */
+            proxied: boolean;
         };
         SSHCheckRequest: {
             host: string;

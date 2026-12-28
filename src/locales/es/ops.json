@@ -778,7 +778,7 @@
         "randomDomainHint": "Cada redirección usa uno de los dominios al azar. Apagado usa el primero. El dominio que escribió el espectador siempre gana si es de este servidor.",
         "proxied": "Proxy de Cloudflare (nube naranja)",
         "proxiedHint": "Se usa cuando el panel crea los registros DNS por ti.",
-        "proxiedWarn": "El proxy de Cloudflare no está hecho para video en la mayoría de los planes. Puede hacer lentos o bloquear los canales, y solo reenvía algunos puertos. Déjalo apagado salvo que tu plan lo permita.",
+        "proxiedWarn": "Activado, oculta la IP del servidor. En algunos planes, Cloudflare puede hacer lento el video o bloquearlo. Si ocurre, desactívelo. Solo reenvía algunos puertos.",
         "ipv4": "IPv4 pública",
         "ipv6": "IPv6 pública",
         "ipHint": "El servidor las completa al unirse. Cámbialas solo si está detrás de NAT.",
@@ -1155,7 +1155,9 @@
           "manual": "{domain}: fuera de la Cloudflare del panel. Usted crea el registro a mano.",
           "conflict": "{domain}: ya apunta a {detail}. El panel no cambia ese registro. Use otro prefijo o borre el registro en Cloudflare.",
           "error": "{domain}: Cloudflare respondió con un error. {detail}"
-        }
+        },
+        "hideIp": "Ocultar la IP del servidor",
+        "hideIpHint": "El video pasa por Cloudflare (nube naranja). Puede cambiarlo después en la página del servidor."
       }
     },
     "packages": {

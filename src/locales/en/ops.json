@@ -778,7 +778,7 @@
         "randomDomainHint": "Each redirect uses one of the domains at random. Off uses the first one. The domain the viewer typed always wins when it belongs to this server.",
         "proxied": "Cloudflare proxy (orange cloud)",
         "proxiedHint": "Used when the panel creates the DNS records for you.",
-        "proxiedWarn": "Cloudflare proxy is not made for video on most plans. It may slow or block streams, and it only forwards some ports. Keep it off unless you know your plan allows it.",
+        "proxiedWarn": "On, it hides the IP of the server. On some plans Cloudflare can slow down or block video. If that happens, turn it off. It only forwards some ports.",
         "ipv4": "Public IPv4",
         "ipv6": "Public IPv6",
         "ipHint": "The server fills these in when it joins. Change them only if it is behind NAT.",
@@ -1155,7 +1155,9 @@
           "manual": "{domain}: outside the Cloudflare of the panel. You create the record by hand.",
           "conflict": "{domain}: already points to {detail}. The panel does not change that record. Use another prefix or delete the record in Cloudflare.",
           "error": "{domain}: Cloudflare answered with an error. {detail}"
-        }
+        },
+        "hideIp": "Hide the IP of the server",
+        "hideIpHint": "The video goes through Cloudflare (orange cloud). You can change it later on the server page."
       }
     },
     "packages": {
