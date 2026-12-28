@@ -30,9 +30,9 @@ import { NONE, byBitrate, emptySource, headerLines, sourceNetwork, type SourceFo
 /**
  * Ordered sources of a stream, bound to the parent form ("sources"). The first is the primary,
  * the others are fallbacks in order. Each row is one line: URL, status, test, remove.
- * Test runs ffprobe on a node, saved or not; "Test all" runs every source, a few at a time.
+ * Test runs ffprobe on the server chosen for the channel (nodeId), saved or not; "Test all" runs every source, a few at a time.
  */
-const props = defineProps<{ streamId?: number; activeSourceId?: number | null; error?: string; radio?: boolean }>()
+const props = defineProps<{ streamId?: number; nodeId?: number; activeSourceId?: number | null; error?: string; radio?: boolean }>()
 const emit = defineEmits<{ probed: [ProbeResult] }>()
 const { t, te } = useI18n()
 const fmt = useFormat()
@@ -112,12 +112,13 @@ async function run(key: string | number, i: number) {
     const saved = form.meta.value.initialValues?.sources?.find((x) => x.id != null && x.id === s.id)
     const result =
       props.streamId && s.id && same(s, saved)
-        ? await streamsApi.probe(props.streamId, s.id)
+        ? await streamsApi.probe(props.streamId, s.id, props.nodeId)
         : await streamsApi.probeUrl({
             url: s.url.trim(),
             user_agent: (s.user_agent ?? '').trim() || form.values.user_agent?.trim() || undefined,
             headers: Object.fromEntries(headerLines(s.headers)),
             stream_id: props.streamId,
+            node_id: props.nodeId,
             network: sourceNetwork(s),
           })
     probes.set(key, { loading: false, result })

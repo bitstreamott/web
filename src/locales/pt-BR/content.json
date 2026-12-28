@@ -326,6 +326,7 @@
       "audio": "Áudio",
       "subtitles": "Legendas",
       "openTime": "Tempo para abrir",
+      "testedOn": "Testado em",
       "ms": "{ms} ms",
       "format": "Formato",
       "llodYes": "Funciona com LLOD",
@@ -333,6 +334,7 @@
       "errors": {
         "no_source": "Este canal ainda não tem fonte para testar.",
         "no_node_online": "Nenhum servidor está ligado para testar a fonte. Adicione um em Servidores.",
+        "node_offline": "O servidor deste canal está desligado, então a fonte não foi testada. Ligue o servidor ou escolha outro para o canal.",
         "probe_failed": "A fonte não respondeu ou não pôde ser lida.",
         "encrypted_source": "Fonte criptografada não é suportada."
       },

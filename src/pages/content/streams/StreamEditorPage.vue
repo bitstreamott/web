@@ -101,6 +101,12 @@ function setTreeBaseline(nodes: TreeNode[]) {
   treeInitial.value = JSON.stringify(tree.value)
 }
 
+// Where sources are tested: a server chosen here that pulls the source, one that is on first.
+const testNode = computed(() => {
+  const roots = tree.value.filter((n) => n.parent_node_id == null).map((n) => n.node_id)
+  return roots.find((id) => nodes.data.value?.find((x) => x.id === id)?.status === 'online') ?? roots[0]
+})
+
 // The channel's own ffmpeg: what the servers have, plus a saved one that is gone.
 const ffVersion = computed(() => values.ffmpeg_version)
 const builds = computed(() => ffmpeg.data.value?.builds ?? [])
@@ -431,7 +437,7 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
       <CreatedItemsEditor :error="itemsError" />
     </EditorSection>
     <EditorSection v-else id="sources" :title="t('content.editor.sources')" :description="t('content.sources.hint')">
-      <SourcesEditor ref="sourcesEditor" :radio="kind === 'radio'" :stream-id="id ?? undefined" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
+      <SourcesEditor ref="sourcesEditor" :radio="kind === 'radio'" :stream-id="id ?? undefined" :node-id="testNode" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
       <ModuleFormFields ref="modFields" form="stream" :entity-id="id ?? undefined" bare />
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-1 text-sm font-medium">{{ t('content.healthChecks.title') }}</legend>

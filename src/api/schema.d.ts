@@ -12803,11 +12803,18 @@ export interface components {
             /** @example  */
             error?: string;
             /**
-             * @description Why the probe failed, for a translated message. `error` keeps the technical detail. encrypted_source means the DASH manifest has ContentProtection (DRM); encrypted sources are never decrypted and are not supported.
+             * Format: int64
+             * @description Server that ran the test. Absent when no server ran it.
+             */
+            node_id?: number;
+            /** @description Name of that server. */
+            node_name?: string;
+            /**
+             * @description Why the probe failed, for a translated message. node_offline means the servers of the channel are off; the source is never tested on another one. `error` keeps the technical detail. encrypted_source means the DASH manifest has ContentProtection (DRM); encrypted sources are never decrypted and are not supported.
              * @example no_node_online
              * @enum {string}
              */
-            error_code?: "no_source" | "no_node_online" | "probe_failed" | "encrypted_source";
+            error_code?: "no_source" | "no_node_online" | "node_offline" | "probe_failed" | "encrypted_source";
         };
         ProcessMachine: {
             /** @description "control" for the panel machine, else a stable machine key. */
@@ -19293,12 +19300,12 @@ export interface operations {
                     };
                     /**
                      * Format: int64
-                     * @description Existing channel the source belongs to.
+                     * @description Existing channel the source belongs to. Without `node_id` the test runs on its server, with its ffmpeg version.
                      */
                     stream_id?: number;
                     /**
                      * Format: int64
-                     * @description Defaults to the first online node.
+                     * @description Defaults to the server of the channel, or the first online one when there is no channel.
                      */
                     node_id?: number;
                     network?: components["schemas"]["SourceNetwork"];

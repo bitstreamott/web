@@ -326,6 +326,7 @@
       "audio": "Audio",
       "subtitles": "Subtítulos",
       "openTime": "Tiempo para abrir",
+      "testedOn": "Probado en",
       "ms": "{ms} ms",
       "format": "Formato",
       "llodYes": "Funciona con LLOD",
@@ -333,6 +334,7 @@
       "errors": {
         "no_source": "Este canal aún no tiene fuente para probar.",
         "no_node_online": "Ningún servidor está encendido para probar la fuente. Agrega uno en Servidores.",
+        "node_offline": "El servidor de este canal está apagado, así que la fuente no se probó. Enciéndelo o elige otro servidor para el canal.",
         "probe_failed": "La fuente no respondió o no se pudo leer.",
         "encrypted_source": "Fuente cifrada no compatible."
       },

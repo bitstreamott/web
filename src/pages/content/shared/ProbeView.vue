@@ -24,9 +24,10 @@ const fmt = useFormat()
         <RouterLink v-if="result.error_code === 'no_node_online'" to="/nodes" class="font-medium text-primary underline-offset-4 hover:underline">
           {{ t('content.probe.goToServers') }}
         </RouterLink>
-        <p v-else-if="result.error" class="font-mono text-xs break-all text-muted-foreground">
+        <p v-else-if="result.error && result.error_code !== 'node_offline'" class="font-mono text-xs break-all text-muted-foreground">
           <span class="sr-only">{{ t('content.probe.details') }}: </span>{{ result.error }}
         </p>
+        <p v-if="result.node_name" class="text-xs text-muted-foreground">{{ t('content.probe.testedOn') }}: {{ result.node_name }}</p>
       </div>
       <p v-if="result.ok && result.llod_compatible !== undefined" class="mb-2.5">
         <span
@@ -66,6 +67,10 @@ const fmt = useFormat()
         <div>
           <dt class="text-xs text-muted-foreground">{{ t('content.probe.format') }}</dt>
           <dd class="font-medium">{{ result.format || t('content.na') }}</dd>
+        </div>
+        <div v-if="result.node_name">
+          <dt class="text-xs text-muted-foreground">{{ t('content.probe.testedOn') }}</dt>
+          <dd class="font-medium break-words">{{ result.node_name }}</dd>
         </div>
         <div v-if="result.subtitles?.length">
           <dt class="text-xs text-muted-foreground">{{ t('content.probe.subtitles') }}</dt>

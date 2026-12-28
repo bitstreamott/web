@@ -115,9 +115,9 @@ export const streamsApi = {
   /** A new ffmpeg process takes the place of the running one, without a cut. */
   restartFfmpeg: (id: number, node_ids?: number[]) => api<{ nodes?: { node_id?: number; accepted?: boolean; error?: string; code?: string }[] }>(`/streams/${id}/restart-ffmpeg`, { body: { node_ids } }),
   switchStandby: (id: number, node_ids?: number[]) => api<NodeResults>(`/streams/${id}/switch-standby`, { body: { node_ids } }),
-  probe: (id: number, source_id?: number) => api<ProbeResult>(`/streams/${id}/probe`, { body: { source_id } }),
+  probe: (id: number, source_id?: number, node_id?: number) => api<ProbeResult>(`/streams/${id}/probe`, { body: { source_id, node_id } }),
   /** Same as probe, for a source that is not saved yet. */
-  probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string>; stream_id?: number; network?: StreamSource['network'] }) => api<ProbeResult>('/sources/probe', { body }),
+  probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string>; stream_id?: number; node_id?: number; network?: StreamSource['network'] }) => api<ProbeResult>('/sources/probe', { body }),
   logs: (id: number, limit = 200) => api<{ data: LogEntry[] }>(`/streams/${id}/logs`, { query: { limit } }),
   stats: (id: number) => api<{ health: StreamHealth; nodes: StreamNodeStats[] }>(`/streams/${id}/stats`),
   /** One channel per DASH quality, linked to this one (parent_id). */

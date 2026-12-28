@@ -326,6 +326,7 @@
       "audio": "Audio",
       "subtitles": "Subtitles",
       "openTime": "Time to open",
+      "testedOn": "Tested on",
       "ms": "{ms} ms",
       "format": "Format",
       "llodYes": "Works with LLOD",
@@ -333,6 +334,7 @@
       "errors": {
         "no_source": "This channel has no source to test yet.",
         "no_node_online": "No server is online to test this source. Add one in Servers.",
+        "node_offline": "The server of this channel is offline, so the source was not tested. Turn it on or choose another server for the channel.",
         "probe_failed": "The source did not answer or could not be read.",
         "encrypted_source": "Encrypted source is not supported."
       },
