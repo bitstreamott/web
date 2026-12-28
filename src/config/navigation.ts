@@ -137,6 +137,7 @@ export const adminNav: NavGroup[] = [
       { name: 'channelOrder', path: '/tools/channel-order', icon: ListOrdered, permission: 'tools:write' },
       { name: 'streamTools', path: '/tools/streams', icon: Wrench, permission: 'tools:write' },
       { name: 'quickTools', path: '/tools/quick', icon: Hammer, permission: 'tools:write' },
+      { name: 'vodAccounts', path: '/tools/vod-accounts', icon: KeyRound, permission: 'vod:write' },
       { name: 'xuiMigration', path: '/tools/xui-migration', icon: Import, permission: 'imports:write' },
     ],
   },

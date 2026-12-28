@@ -8,7 +8,8 @@
     "channelOrder": "Orden de canales",
     "streamTools": "Herramientas de streams",
     "quickTools": "Herramientas rápidas",
-    "xuiMigration": "Migrar desde XUI"
+    "xuiMigration": "Migrar desde XUI",
+    "vodAccounts": "Multicuenta de VOD"
   },
   "tools": {
     "common": {
@@ -379,6 +380,78 @@
       "groupDefault": "Revendedores (predeterminado)",
       "panelLogin": "Los revendedores pueden entrar a este panel",
       "panelLoginHint": "Desactivado: siguen gestionados por la API heredada y no abren el panel. Puede cambiarlo por revendedor después."
+    },
+    "vodAccounts": {
+      "subtitle": "Use varios usuarios de la misma fuente. El panel cambia de cuenta cuando quedan pocas conexiones, sin cambiar sus películas y series.",
+      "add": "Agregar DNS",
+      "addText": "Vale para todas las películas y episodios de esta DNS. Su registro no cambia.",
+      "emptyTitle": "Ninguna DNS registrada",
+      "emptyText": "Elija la DNS de sus películas y series. Después agregue otros usuarios y contraseñas de ella.",
+      "receiving": "Las nuevas películas y episodios se abren con la cuenta {name}.",
+      "none": "Ninguna cuenta disponible. Las películas se abren con el usuario del registro.",
+      "off": "Apagado. Las películas se abren con el usuario del registro.",
+      "enabled": "Cambiar de cuenta automáticamente",
+      "full": "Todas las cuentas están cerca del límite. Las películas se abren con la que tiene más conexiones libres. Agregue otra cuenta.",
+      "rule": {
+        "count": "Cambia de cuenta con menos de {n} conexiones libres.",
+        "percent": "Cambia de cuenta con menos del {n}% de conexiones libres."
+      },
+      "every": "Verifica cada {n} minuto. | Verifica cada {n} minutos.",
+      "checked": "Última verificación: {when}.",
+      "change": "Cambiar regla",
+      "check": "Verificar ahora",
+      "paused": "Pausada",
+      "now": "En uso ahora",
+      "state": {
+        "unreachable": "Sin respuesta en la última verificación",
+        "login_refused": "Usuario o contraseña rechazado",
+        "disabled": "Bloqueada por la fuente",
+        "expired": "Vencida"
+      },
+      "usage": "Conexiones en uso",
+      "inUse": "{used} de {max} en uso, {free} libres",
+      "noLimit": "{used} en uso, sin límite",
+      "expires": "Vence el {date}",
+      "tooSmall": "El límite de esta cuenta es menor que la reserva de la regla. Solo entra cuando las otras se llenan. Use porcentaje.",
+      "use": "Usar la cuenta {name}",
+      "password": "Cambiar la contraseña de {name}",
+      "passwordText": "El panel prueba la contraseña antes de guardarla.",
+      "passwordSaved": "Contraseña guardada.",
+      "passwordLabel": "Contraseña",
+      "username": "Usuario",
+      "addAccount": "Agregar cuenta",
+      "addAccountText": "Otro usuario y contraseña de {dns}. El panel prueba el acceso y abre una película antes de guardar.",
+      "accountAdded": "Cuenta agregada.",
+      "testAndSave": "Probar y guardar",
+      "testing": "Probando...",
+      "addAnyway": "Agregar de todos modos",
+      "remove": "Quitar",
+      "removeAccount": "Quitar la cuenta {name}",
+      "removeAccountText": "Quien está viendo no se corta. Las próximas películas se abren con las otras cuentas.",
+      "removeDns": "Quitar DNS",
+      "removePool": "Quitar {dns}",
+      "removePoolText": "Las cuentas salen del panel. Las películas vuelven a abrirse con el usuario del registro.",
+      "history": "Últimos cambios",
+      "reason": {
+        "full": "{from} quedó con pocas conexiones libres. Pasó a {to}.",
+        "back": "{to} volvió a tener conexiones libres. Salió de {from}.",
+        "problem": "{from} dejó de funcionar. Pasó a {to}."
+      },
+      "dns": "DNS",
+      "titles": "{name} ({n} títulos)",
+      "other": "Otra DNS",
+      "first": "Primera cuenta",
+      "firstHint": "La contraseña es la que ya tienen sus películas. Después agrega las otras cuentas.",
+      "when": "Cambiar de cuenta cuando quede menos de",
+      "connections": "Conexiones",
+      "percent": "% del límite",
+      "whenHint": "Conexiones libres. La primera cuenta vuelve a usarse cuando tenga espacio.",
+      "interval": "Verificar las conexiones cada (minutos)",
+      "intervalHint": "De 1 a 60. Con 1 minuto el cambio ocurre antes de llenarse.",
+      "start": "Empezar a usar",
+      "created": "DNS registrada. Agregue las otras cuentas.",
+      "ruleTitle": "Regla de cambio",
+      "ruleSaved": "Regla guardada."
     }
   }
 }

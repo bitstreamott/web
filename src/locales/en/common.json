@@ -395,7 +395,12 @@
     "no_servers_part": "This plugin has nothing that runs on servers.",
     "module_off": "This plugin is turned off.",
     "not_on_server": "This plugin is not on that server. Choose its servers in Plugins.",
-    "setup_needs_login": "The server login is not stored. Install again and enter the login."
+    "setup_needs_login": "The server login is not stored. Install again and enter the login.",
+    "vod_unreachable": "The source did not answer at this DNS. Check the address and try again.",
+    "vod_login_refused": "The source refused this username and password.",
+    "vod_disabled": "The source disabled this account.",
+    "vod_expired": "This account is expired at the source.",
+    "vod_title_refused": "The login works, but the source did not open a movie of your catalog with this account. It may not have the same movies."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

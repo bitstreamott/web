@@ -146,6 +146,24 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/cloudflare/zones': () => ({
       data: ['example.com', 'example.net', 'example.org'].map((name, i) => ({ id: `z${i + 1}`, name, status: 'active', account: '' })),
     }),
+    '/tools/vod-accounts': () => ({
+      data: [
+        {
+          id: 1, dns: 'http://vod.example.com', enabled: true, reserve_mode: 'count', reserve_value: 50, check_minutes: 1, checked_at: new Date(Date.now() - 25_000).toISOString(), current_id: 2,
+          accounts: ([['cinema01', 1964, 8], ['cinema02', 1210, 14], ['cinema03', 0, 0]] as const).map(([username, active_cons, opened], i) => ({
+            id: i + 1, username, enabled: true, error: i === 2 ? 'expired' : '', active_cons, max_connections: 2000, opened,
+            exp_date: new Date(Date.now() + (i === 2 ? -2 : 60 + i * 30) * 86_400_000).toISOString(), checked_at: new Date(Date.now() - 25_000).toISOString(),
+          })),
+          switches: [
+            { at: new Date(Date.now() - 600_000).toISOString(), from: 'cinema01', to: 'cinema02', reason: 'full' },
+            { at: new Date(Date.now() - 7_200_000).toISOString(), from: 'cinema02', to: 'cinema01', reason: 'back' },
+          ],
+        },
+      ],
+    }),
+    '/tools/vod-accounts/sources': () => ({
+      data: [{ dns: 'http://movies.example.net:8080', titles: 18_240, logins: [{ username: 'main', titles: 18_102 }, { username: 'backup', titles: 138 }] }],
+    }),
     '/certificates': () => ({
       data: ['example.com', 'panel.example.com', 'example.net', 's1.example.com', 's2.example.com'].map((domain, i) => ({
         id: i + 1,

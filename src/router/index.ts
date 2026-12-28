@@ -36,6 +36,7 @@ const pages: Record<string, () => Promise<unknown>> = {
   channelOrder: () => import('@/pages/tools/ChannelOrderPage.vue'),
   streamTools: () => import('@/pages/tools/StreamToolsPage.vue'),
   quickTools: () => import('@/pages/tools/QuickToolsPage.vue'),
+  vodAccounts: () => import('@/pages/tools/VodAccountsPage.vue'),
   xuiMigration: () => import('@/pages/tools/XuiMigrationPage.vue'),
 }
 
@@ -49,6 +50,7 @@ const skeletons: Record<string, RouteMeta['skeleton']> = {
   newLine: 'form',
   channelOrder: 'form',
   streamTools: 'grid',
+  vodAccounts: 'form',
   quickTools: 'grid',
   ...Object.fromEntries(['settings', 'domains', 'ai', 'license', 'cache', 'account'].map((n) => [n, 'form' as const])),
 }

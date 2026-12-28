@@ -290,7 +290,11 @@
         "node_near_clients": "Server {name} has {clients} of {max} viewers ({pct} %).",
         "node_near_bandwidth": "Server {name} sends {mbps} of {max} Mb/s ({pct} % of its upload).",
         "domain_failing": "Domain {domain} of server {name} is not working. Clients are going to the other domains.",
-        "streams_backup": "{count} channel is playing from a backup source. | {count} channels are playing from a backup source."
+        "streams_backup": "{count} channel is playing from a backup source. | {count} channels are playing from a backup source.",
+        "vod_account_unreachable": "The VOD account {name} ({dns}) does not answer the checks.",
+        "vod_account_login_refused": "The source refused the username or password of the VOD account {name} ({dns}).",
+        "vod_account_disabled": "The source disabled the VOD account {name} ({dns}).",
+        "vod_account_expired": "The VOD account {name} ({dns}) expired."
       },
       "dailyNote": "A session is counted here when it ends."
     },

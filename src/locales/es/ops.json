@@ -290,7 +290,11 @@
         "node_near_clients": "El servidor {name} tiene {clients} de {max} espectadores ({pct} %).",
         "node_near_bandwidth": "El servidor {name} envía {mbps} de {max} Mb/s ({pct} % de su subida).",
         "domain_failing": "El dominio {domain} del servidor {name} no está funcionando. Los clientes van a los otros dominios.",
-        "streams_backup": "{count} canal se reproduce desde la fuente de respaldo. | {count} canales se reproducen desde la fuente de respaldo."
+        "streams_backup": "{count} canal se reproduce desde la fuente de respaldo. | {count} canales se reproducen desde la fuente de respaldo.",
+        "vod_account_unreachable": "La cuenta de VOD {name} ({dns}) no responde a las verificaciones.",
+        "vod_account_login_refused": "La fuente rechazó el usuario o la contraseña de la cuenta de VOD {name} ({dns}).",
+        "vod_account_disabled": "La fuente bloqueó la cuenta de VOD {name} ({dns}).",
+        "vod_account_expired": "La cuenta de VOD {name} ({dns}) venció."
       },
       "dailyNote": "Una sesión se cuenta aquí cuando termina."
     },

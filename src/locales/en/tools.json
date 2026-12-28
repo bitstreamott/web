@@ -8,7 +8,8 @@
     "channelOrder": "Channel order",
     "streamTools": "Stream tools",
     "quickTools": "Quick tools",
-    "xuiMigration": "XUI migration"
+    "xuiMigration": "XUI migration",
+    "vodAccounts": "VOD multi account"
   },
   "tools": {
     "common": {
@@ -379,6 +380,78 @@
       "groupDefault": "Resellers (default)",
       "panelLogin": "Resellers can sign in to this panel",
       "panelLoginHint": "Off: they stay managed through the legacy API and cannot open the panel. You can change it per reseller later."
+    },
+    "vodAccounts": {
+      "subtitle": "Use several logins of the same source. The panel changes account when connections run low, without changing your movies and series.",
+      "add": "Add DNS",
+      "addText": "Applies to every movie and episode of this DNS. Their settings do not change.",
+      "emptyTitle": "No DNS yet",
+      "emptyText": "Choose the DNS of your movies and series. Then add its other usernames and passwords.",
+      "receiving": "New movies and episodes open with the account {name}.",
+      "none": "No account available. Movies open with their own login.",
+      "off": "Off. Movies open with their own login.",
+      "enabled": "Change account automatically",
+      "full": "Every account is near its limit. Movies open with the one that has the most free connections. Add another account.",
+      "rule": {
+        "count": "Changes account below {n} free connections.",
+        "percent": "Changes account below {n}% of free connections."
+      },
+      "every": "Checks every {n} minute. | Checks every {n} minutes.",
+      "checked": "Last check: {when}.",
+      "change": "Change rule",
+      "check": "Check now",
+      "paused": "Paused",
+      "now": "In use now",
+      "state": {
+        "unreachable": "No answer in the last check",
+        "login_refused": "Username or password refused",
+        "disabled": "Disabled by the source",
+        "expired": "Expired"
+      },
+      "usage": "Connections in use",
+      "inUse": "{used} of {max} in use, {free} free",
+      "noLimit": "{used} in use, no limit",
+      "expires": "Expires on {date}",
+      "tooSmall": "The limit of this account is below the reserve of the rule. It is used only when the others are full. Use a percentage.",
+      "use": "Use the account {name}",
+      "password": "Change the password of {name}",
+      "passwordText": "The panel tests the password before saving it.",
+      "passwordSaved": "Password saved.",
+      "passwordLabel": "Password",
+      "username": "Username",
+      "addAccount": "Add account",
+      "addAccountText": "Another username and password of {dns}. The panel tests the login and opens a movie before saving.",
+      "accountAdded": "Account added.",
+      "testAndSave": "Test and save",
+      "testing": "Testing...",
+      "addAnyway": "Add anyway",
+      "remove": "Remove",
+      "removeAccount": "Remove the account {name}",
+      "removeAccountText": "Who is watching is not cut. The next movies open with the other accounts.",
+      "removeDns": "Remove DNS",
+      "removePool": "Remove {dns}",
+      "removePoolText": "The accounts leave the panel. Movies open with their own login again.",
+      "history": "Last changes",
+      "reason": {
+        "full": "{from} ran low on free connections. Moved to {to}.",
+        "back": "{to} has free connections again. Left {from}.",
+        "problem": "{from} stopped working. Moved to {to}."
+      },
+      "dns": "DNS",
+      "titles": "{name} ({n} titles)",
+      "other": "Another DNS",
+      "first": "First account",
+      "firstHint": "The password is the one your movies already have. You add the other accounts next.",
+      "when": "Change account when there is less than",
+      "connections": "Connections",
+      "percent": "% of the limit",
+      "whenHint": "Free connections. The first account is used again when it has room.",
+      "interval": "Check the connections every (minutes)",
+      "intervalHint": "From 1 to 60. With 1 minute the change happens before the account is full.",
+      "start": "Start using",
+      "created": "DNS added. Add the other accounts.",
+      "ruleTitle": "Change rule",
+      "ruleSaved": "Rule saved."
     }
   }
 }

@@ -395,7 +395,12 @@
     "no_servers_part": "Este plugin não tem nada que rode nos servidores.",
     "module_off": "Este plugin está desligado.",
     "not_on_server": "Este plugin não está nesse servidor. Escolha os servidores em Plugins.",
-    "setup_needs_login": "O login do servidor não fica salvo. Instale de novo informando o login."
+    "setup_needs_login": "O login do servidor não fica salvo. Instale de novo informando o login.",
+    "vod_unreachable": "A fonte não respondeu nesta DNS. Confira o endereço e tente de novo.",
+    "vod_login_refused": "A fonte recusou este usuário e senha.",
+    "vod_disabled": "A fonte bloqueou esta conta.",
+    "vod_expired": "Esta conta está vencida na fonte.",
+    "vod_title_refused": "O login funciona, mas a fonte não abriu um filme do seu catálogo com esta conta. Ela pode não ter os mesmos filmes."
   },
   "toast": {
     "copied": "Copiado. É só colar."

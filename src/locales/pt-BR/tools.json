@@ -8,7 +8,8 @@
     "channelOrder": "Ordem dos canais",
     "streamTools": "Ferramentas de streams",
     "quickTools": "Ferramentas rápidas",
-    "xuiMigration": "Migrar do XUI"
+    "xuiMigration": "Migrar do XUI",
+    "vodAccounts": "Multiconta de VODs"
   },
   "tools": {
     "common": {
@@ -379,6 +380,78 @@
       "groupDefault": "Revendedores (padrão)",
       "panelLogin": "Revendedores podem entrar neste painel",
       "panelLoginHint": "Desligado: continuam sendo geridos pela API legada e não abrem o painel. Dá para mudar por revendedor depois."
+    },
+    "vodAccounts": {
+      "subtitle": "Use vários usuários da mesma fonte. O painel troca de conta quando as conexões estão acabando, sem mudar seus filmes e séries.",
+      "add": "Adicionar DNS",
+      "addText": "Vale para todos os filmes e episódios desta DNS. O cadastro deles não muda.",
+      "emptyTitle": "Nenhuma DNS cadastrada",
+      "emptyText": "Escolha a DNS dos seus filmes e séries. Depois adicione outros usuários e senhas dela.",
+      "receiving": "Novos filmes e episódios abrem com a conta {name}.",
+      "none": "Nenhuma conta disponível. Os filmes abrem com o usuário do cadastro.",
+      "off": "Desligado. Os filmes abrem com o usuário do cadastro.",
+      "enabled": "Trocar de conta sozinho",
+      "full": "Todas as contas estão perto do limite. Os filmes abrem com a que tem mais conexões livres. Adicione outra conta.",
+      "rule": {
+        "count": "Troca de conta com menos de {n} conexões livres.",
+        "percent": "Troca de conta com menos de {n}% de conexões livres."
+      },
+      "every": "Checa a cada {n} minuto. | Checa a cada {n} minutos.",
+      "checked": "Última checagem: {when}.",
+      "change": "Mudar regra",
+      "check": "Checar agora",
+      "paused": "Pausada",
+      "now": "Em uso agora",
+      "state": {
+        "unreachable": "Sem resposta na última checagem",
+        "login_refused": "Usuário ou senha recusado",
+        "disabled": "Bloqueada pela fonte",
+        "expired": "Vencida"
+      },
+      "usage": "Conexões em uso",
+      "inUse": "{used} de {max} em uso, {free} livres",
+      "noLimit": "{used} em uso, sem limite",
+      "expires": "Vence em {date}",
+      "tooSmall": "O limite desta conta é menor que a reserva da regra. Ela só entra quando as outras lotarem. Use porcentagem.",
+      "use": "Usar a conta {name}",
+      "password": "Mudar a senha de {name}",
+      "passwordText": "O painel testa a senha antes de salvar.",
+      "passwordSaved": "Senha salva.",
+      "passwordLabel": "Senha",
+      "username": "Usuário",
+      "addAccount": "Adicionar conta",
+      "addAccountText": "Outro usuário e senha de {dns}. O painel testa o login e abre um filme antes de salvar.",
+      "accountAdded": "Conta adicionada.",
+      "testAndSave": "Testar e salvar",
+      "testing": "Testando...",
+      "addAnyway": "Adicionar mesmo assim",
+      "remove": "Remover",
+      "removeAccount": "Remover a conta {name}",
+      "removeAccountText": "Quem está assistindo não é cortado. Os próximos filmes abrem com as outras contas.",
+      "removeDns": "Remover DNS",
+      "removePool": "Remover {dns}",
+      "removePoolText": "As contas saem do painel. Os filmes voltam a abrir com o usuário do cadastro.",
+      "history": "Últimas trocas",
+      "reason": {
+        "full": "{from} ficou com poucas conexões livres. Passou para {to}.",
+        "back": "{to} voltou a ter conexões livres. Saiu de {from}.",
+        "problem": "{from} parou de funcionar. Passou para {to}."
+      },
+      "dns": "DNS",
+      "titles": "{name} ({n} títulos)",
+      "other": "Outra DNS",
+      "first": "Primeira conta",
+      "firstHint": "A senha é a que já está no cadastro dos filmes. Depois você adiciona as outras contas.",
+      "when": "Trocar de conta quando restar menos de",
+      "connections": "Conexões",
+      "percent": "% do limite",
+      "whenHint": "Conexões livres. A primeira conta volta a ser usada quando tiver folga.",
+      "interval": "Checar as conexões a cada (minutos)",
+      "intervalHint": "De 1 a 60. Com 1 minuto a troca acontece antes de lotar.",
+      "start": "Começar a usar",
+      "created": "DNS cadastrada. Adicione as outras contas.",
+      "ruleTitle": "Regra de troca",
+      "ruleSaved": "Regra salva."
     }
   }
 }

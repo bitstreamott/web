@@ -7062,6 +7062,165 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tools/vod-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the VOD sources with several logins
+         * @description The provider addresses with their logins in order, the connections of each one at the last check and the last 20 changes. Passwords are never returned.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        get: operations["listVodPools"];
+        put?: never;
+        /**
+         * Start using several logins for a VOD source
+         * @description `dns` is `http(s)://host[:port]`. From then on every movie and episode of that address opens with a login of the list. The stored titles do not change. Leave `password` out to use the one of the titles that already have this username. Defaults: 50 connections free, a check every minute.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        post: operations["createVodPool"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/vod-accounts/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Provider addresses found in the catalog
+         * @description The addresses of the movies and episodes, with how many titles use each username. Most used first.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        get: operations["listVodSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/vod-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop using several logins for a VOD source
+         * @description The titles open with the login stored in them again.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        delete: operations["deleteVodPool"];
+        options?: never;
+        head?: never;
+        /**
+         * Change the rule, the order or pause a VOD source
+         * @description Send only what changes. `order` lists every account id once; the first one gets the next viewers when it has room. `enabled: false` opens the titles with the login stored in them.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        patch: operations["updateVodPool"];
+        trace?: never;
+    };
+    "/tools/vod-accounts/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the connections of every login now
+         * @description Asks the provider and answers the new state.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        post: operations["checkVodPool"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/vod-accounts/{id}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a login to a VOD source
+         * @description The panel tests the login and opens one movie of the catalog with it first. `400` codes: `vod_unreachable`, `vod_login_refused`, `vod_disabled`, `vod_expired`, `vod_title_refused`. `force: true` skips the movie test.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        post: operations["addVodAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/vod-accounts/{id}/accounts/{account}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                account: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a login
+         * @description Who is watching with it is not cut.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        delete: operations["deleteVodAccount"];
+        options?: never;
+        head?: never;
+        /**
+         * Pause a login or change its password
+         * @description A new password is tested before it is saved. Same `400` codes as adding one.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        patch: operations["updateVodAccount"];
+        trace?: never;
+    };
     "/tools/quick/expired-lines": {
         parameters: {
             query?: never;
@@ -7154,6 +7313,64 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        VodSource: {
+            dns: string;
+            titles: number;
+            logins: {
+                username: string;
+                titles: number;
+            }[];
+        };
+        VodAccount: {
+            /** Format: int64 */
+            id: number;
+            username: string;
+            enabled: boolean;
+            /**
+             * @description Empty when the login works. `unreachable` is skipped only after 3 failed checks in a row.
+             * @enum {string}
+             */
+            error: "" | "unreachable" | "login_refused" | "disabled" | "expired";
+            /** @description Connections in use at the last good check. */
+            active_cons: number;
+            /** @description Limit of the login. 0 is no limit. */
+            max_connections: number;
+            /** @description Titles the panel sent to this login since the last check. */
+            opened: number;
+            /** Format: date-time */
+            exp_date: string | null;
+            /** Format: date-time */
+            checked_at: string | null;
+        };
+        VodPool: {
+            /** Format: int64 */
+            id: number;
+            dns: string;
+            enabled: boolean;
+            /** @enum {string} */
+            reserve_mode: "count" | "percent";
+            reserve_value: number;
+            check_minutes: number;
+            /** Format: date-time */
+            checked_at: string | null;
+            /**
+             * Format: int64
+             * @description Login that gets the next viewers. 0 before the first choice.
+             */
+            current_id: number;
+            accounts: components["schemas"]["VodAccount"][];
+            switches: {
+                /** Format: date-time */
+                at: string;
+                from: string;
+                to: string;
+                /**
+                 * @description `full`: the login reached the reserve. `back`: an earlier login has room again. `problem`: the login stopped working.
+                 * @enum {string}
+                 */
+                reason: "full" | "back" | "problem";
+            }[];
+        };
         LogLineRef: {
             /** Format: int64 */
             id: number;
@@ -9638,11 +9855,11 @@ export interface components {
                  * @example node_offline
                  * @enum {string}
                  */
-                code?: "node_offline" | "streams_error" | "streams_backup" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth" | "domain_failing";
+                code?: "node_offline" | "streams_error" | "streams_backup" | "license_revoked" | "license_unregistered" | "node_near_clients" | "node_near_bandwidth" | "domain_failing" | "vod_account_unreachable" | "vod_account_login_refused" | "vod_account_disabled" | "vod_account_expired";
                 /**
                  * @description Values for the translated text (name, count, nodes, lines). `domain_failing` carries name (the node),
                  *     domain and reason (`viewers`: many viewers could not reach the server through it; `check`: the
-                 *     periodic DNS and HTTPS check failed). The domain is left out for 30 minutes. `node_near_clients` and `node_near_bandwidth`
+                 *     periodic DNS and HTTPS check failed). The domain is left out for 30 minutes. `vod_account_*` carry name (the username) and dns. `node_near_clients` and `node_near_bandwidth`
                  *     carry name, the current value, max and pct: they fire at 80 % of the node's `max_clients` or of the upload
                  *     its capacity test measured (critical from 100 %). They only warn: nothing is refused.
                  */
@@ -28668,6 +28885,272 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    listVodPools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VodPool"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createVodPool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    dns: string;
+                    username: string;
+                    password?: string;
+                    /** @enum {string} */
+                    reserve_mode?: "count" | "percent";
+                    /** @description Connections (or percent of the limit, up to 100) to keep free on a login before viewers move to the next one. */
+                    reserve_value?: number;
+                    check_minutes?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listVodSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VodSource"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteVodPool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateVodPool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled?: boolean;
+                    /** @enum {string} */
+                    reserve_mode?: "count" | "percent";
+                    /** @description Connections (or percent of the limit, up to 100) to keep free on a login before viewers move to the next one. */
+                    reserve_value?: number;
+                    check_minutes?: number;
+                    order?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    checkVodPool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    addVodAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    username: string;
+                    password: string;
+                    force?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteVodAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                account: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateVodAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                account: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled?: boolean;
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodPool"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     quickExpiredLines: {
