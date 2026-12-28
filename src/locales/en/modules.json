@@ -92,7 +92,10 @@
         "download": "Needs Python {version}. The panel downloads it (about 30 MB) and keeps it apart from the server's own."
       },
       "packages": "Installs these Python libraries, only for this plugin. They are removed when you uninstall it.",
-      "packagesWait": "Installing the Python libraries. This can take a few minutes."
+      "packagesWait": "Installing the Python libraries. This can take a few minutes.",
+      "newPerms": "New permissions",
+      "noNewPerms": "None. This version asks for nothing more.",
+      "currentPerms": "Current permissions"
     },
     "perm": {
       "lines_read": "See your clients",

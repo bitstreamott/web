@@ -42,9 +42,17 @@ const code = ref('')
 const enableNow = ref(true)
 // An update starts with the servers it has now.
 const nodeIds = ref<number[]>([])
-watch(r, async (v) => {
-  nodeIds.value = v?.has_servers && v.installed_version ? (await modulesApi.get(v.id)).nodes.map((n) => n.id) : []
+const now = useQuery({
+  queryKey: computed(() => ['modules', 'installed', props.plugin]),
+  queryFn: () => modulesApi.get(r.value!.id),
+  enabled: computed(() => !!r.value?.installed_version),
+  gcTime: 0,
+  meta: { silent: true },
 })
+watch(
+  () => (r.value?.has_servers ? now.data.value : undefined),
+  (m) => (nodeIds.value = m?.nodes.map((n) => n.id) ?? []),
+)
 const errors = reactive({ password: '', code: '', form: '', detail: '' })
 watch(
   () => props.plugin,
@@ -90,7 +98,11 @@ const install = useMutation({
   },
 })
 
-const writes = computed(() => (r.value?.permissions ?? []).filter((p) => p !== 'client_routes'))
+// client_routes last and in bold. An update shows what it asks for on top of what it has now.
+const all = computed(() => [...(r.value?.permissions ?? [])].sort((a, b) => Number(a === 'client_routes') - Number(b === 'client_routes')))
+const had = computed(() => (r.value?.installed_version ? now.data.value?.permissions : undefined))
+const added = computed(() => all.value.filter((p) => !had.value?.includes(p)))
+const kept = computed(() => all.value.filter((p) => had.value?.includes(p)))
 const title = computed(() => {
   if (!r.value) return t('modules.install')
   return r.value.installed_version
@@ -156,11 +168,28 @@ const title = computed(() => {
         </ul>
       </div>
 
-      <section>
+      <Skeleton v-if="r.installed_version && now.isPending.value" class="h-16" />
+      <template v-else-if="had">
+        <section :class="added.length && 'rounded-lg border border-warning/40 bg-warning/10 p-3'">
+          <h3 class="flex items-center gap-2 font-medium">
+            <TriangleAlert v-if="added.length" class="size-4" aria-hidden="true" /> {{ t('modules.review.newPerms') }}
+          </h3>
+          <ul v-if="added.length" class="mt-1 list-disc pl-5">
+            <li v-for="p in added" :key="p" :class="p === 'client_routes' && 'font-medium'">{{ permText(p) }}</li>
+          </ul>
+          <p v-else class="mt-1 text-muted-foreground">{{ t('modules.review.noNewPerms') }}</p>
+        </section>
+        <section v-if="kept.length">
+          <h3 class="font-medium">{{ t('modules.review.currentPerms') }}</h3>
+          <ul class="mt-1 list-disc pl-5 text-muted-foreground">
+            <li v-for="p in kept" :key="p">{{ permText(p) }}</li>
+          </ul>
+        </section>
+      </template>
+      <section v-else>
         <h3 class="font-medium">{{ t('modules.review.can') }}</h3>
-        <ul v-if="r.permissions.length" class="mt-1 list-disc pl-5">
-          <li v-for="p in writes" :key="p">{{ permText(p) }}</li>
-          <li v-if="r.permissions.includes('client_routes')" class="font-medium">{{ permText('client_routes') }}</li>
+        <ul v-if="all.length" class="mt-1 list-disc pl-5">
+          <li v-for="p in all" :key="p" :class="p === 'client_routes' && 'font-medium'">{{ permText(p) }}</li>
         </ul>
         <p v-else class="mt-1 text-muted-foreground">{{ t('modules.review.noPerms') }}</p>
       </section>

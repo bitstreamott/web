@@ -92,7 +92,10 @@
         "download": "Precisa do Python {version}. O painel baixa (cerca de 30 MB) e guarda separado do Python do servidor."
       },
       "packages": "Instala estas bibliotecas Python, só para este plugin. Elas saem quando você o desinstala.",
-      "packagesWait": "Instalando as bibliotecas Python. Pode levar alguns minutos."
+      "packagesWait": "Instalando as bibliotecas Python. Pode levar alguns minutos.",
+      "newPerms": "Permissões novas",
+      "noNewPerms": "Nenhuma. Esta versão não pede nada a mais.",
+      "currentPerms": "Permissões atuais"
     },
     "perm": {
       "lines_read": "Ver seus clientes",
