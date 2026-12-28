@@ -1519,7 +1519,7 @@
         "security": "Login e acesso",
         "geoip": "Localização por IP",
         "ai": "Assistente de IA",
-        "domains": "Domínios e HTTPS",
+        "domains": "Domínios e Cloudflare",
         "apiKeys": "Chaves de API",
         "auditLog": "Registro de ações",
         "cache": "Cache",

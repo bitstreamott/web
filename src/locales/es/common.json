@@ -75,7 +75,7 @@
     "auditLog": "Registro de acciones",
     "admins": "Administradores",
     "settings": "Configuración",
-    "domains": "Dominios y HTTPS",
+    "domains": "Dominios y Cloudflare",
     "ai": "Asistente de IA",
     "backups": "Copias de seguridad",
     "cache": "Caché",
