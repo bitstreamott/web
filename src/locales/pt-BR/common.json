@@ -400,7 +400,8 @@
     "vod_login_refused": "A fonte recusou este usuário e senha.",
     "vod_disabled": "A fonte bloqueou esta conta.",
     "vod_expired": "Esta conta está vencida na fonte.",
-    "vod_title_refused": "O login funciona, mas a fonte não abriu um filme do seu catálogo com esta conta. Ela pode não ter os mesmos filmes."
+    "vod_title_refused": "O login funciona, mas a fonte não abriu um filme do seu catálogo com esta conta. Ela pode não ter os mesmos filmes.",
+    "vod_blocked": "A fonte está bloqueando o IP deste servidor (erro 403). O usuário e a senha não foram testados. Peça à fonte para liberar o IP."
   },
   "toast": {
     "copied": "Copiado. É só colar."

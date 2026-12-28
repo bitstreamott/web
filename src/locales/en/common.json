@@ -400,7 +400,8 @@
     "vod_login_refused": "The source refused this username and password.",
     "vod_disabled": "The source disabled this account.",
     "vod_expired": "This account is expired at the source.",
-    "vod_title_refused": "The login works, but the source did not open a movie of your catalog with this account. It may not have the same movies."
+    "vod_title_refused": "The login works, but the source did not open a movie of your catalog with this account. It may not have the same movies.",
+    "vod_blocked": "The source is blocking the IP of this server (error 403). The username and password were not tested. Ask the source to allow the IP."
   },
   "toast": {
     "copied": "Copied. Ready to paste."

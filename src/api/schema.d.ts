@@ -7179,7 +7179,7 @@ export interface paths {
         put?: never;
         /**
          * Add a login to a VOD source
-         * @description The panel tests the login and opens one movie of the catalog with it first. `400` codes: `vod_unreachable`, `vod_login_refused`, `vod_disabled`, `vod_expired`, `vod_title_refused`. `force: true` skips the movie test.
+         * @description The panel tests the login and opens one movie of the catalog with it first. `400` codes: `vod_unreachable`, `vod_blocked` (the provider answers 403 to the address of this server), `vod_login_refused`, `vod_disabled`, `vod_expired`, `vod_title_refused`. `force: true` skips the movie test.
          *
          *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
          */
