@@ -170,7 +170,7 @@ const title = computed(() => {
 
       <Skeleton v-if="r.installed_version && now.isPending.value" class="h-16" />
       <template v-else-if="had">
-        <section :class="added.length && 'rounded-lg border border-warning/40 bg-warning/10 p-3'">
+        <section :class="added.length > 0 && 'rounded-lg border border-warning/40 bg-warning/10 p-3'">
           <h3 class="flex items-center gap-2 font-medium">
             <TriangleAlert v-if="added.length" class="size-4" aria-hidden="true" /> {{ t('modules.review.newPerms') }}
           </h3>
