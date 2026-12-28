@@ -1051,7 +1051,28 @@
         "confirmBody": "The server downloads it and adds it next to the others. Running channels keep playing. It uses about 500 MB of disk.",
         "confirmBuild": "This version is compiled on the server and takes several minutes. Running channels keep playing. It copies video and audio and does not read DASH sources.",
         "failed": "FFmpeg {v} was not installed ({when}).",
-        "unavailable": "This server cannot install versions from the panel yet. Update it with the installer."
+        "unavailable": "This server cannot install versions from the panel yet. Update it with the installer.",
+        "isDefault": "Default of the server",
+        "channels": "Chosen by {n} channel | Chosen by {n} channels",
+        "remove": "Remove",
+        "removeOne": "Remove FFmpeg {v}",
+        "removeTitle": "Remove FFmpeg {v}?",
+        "removeBody": "It is deleted from this server. Running channels keep playing and use another version when they restart."
+      },
+      "python": {
+        "title": "Python versions",
+        "hint": "Used by plugins that run on this server. The Python a plugin needs is installed with it. The Python of the system is not changed.",
+        "system": "From the system",
+        "usedBy": "Used by {list}",
+        "installed": "Installed",
+        "install": "Install",
+        "installOne": "Install Python {v}",
+        "installing": "Installing",
+        "remove": "Remove",
+        "removeOne": "Remove Python {v}",
+        "removeTitle": "Remove Python {v}?",
+        "removeBody": "It is deleted from this server. You can install it again later.",
+        "unavailable": "The bs-node of this server is too old for this. Update it."
       }
     },
     "packages": {

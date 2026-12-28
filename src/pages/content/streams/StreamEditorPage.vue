@@ -101,6 +101,10 @@ function setTreeBaseline(nodes: TreeNode[]) {
   treeInitial.value = JSON.stringify(tree.value)
 }
 
+// The servers that pull the source.
+const pullers = computed(() =>
+  tree.value.filter((n) => n.parent_node_id == null).map((n) => ({ id: n.node_id, name: nodes.data.value?.find((x) => x.id === n.node_id)?.name || `#${n.node_id}` })),
+)
 // Where sources are tested: a server chosen here that pulls the source, one that is on first.
 const testNode = computed(() => {
   const roots = tree.value.filter((n) => n.parent_node_id == null).map((n) => n.node_id)
@@ -437,7 +441,7 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
       <CreatedItemsEditor :error="itemsError" />
     </EditorSection>
     <EditorSection v-else id="sources" :title="t('content.editor.sources')" :description="t('content.sources.hint')">
-      <SourcesEditor ref="sourcesEditor" :radio="kind === 'radio'" :stream-id="id ?? undefined" :node-id="testNode" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
+      <SourcesEditor ref="sourcesEditor" :radio="kind === 'radio'" :stream-id="id ?? undefined" :node-id="testNode" :servers="pullers" :active-source-id="activeSourceId" :error="sourcesError" @probed="(r) => (probe = r)" />
       <ModuleFormFields ref="modFields" form="stream" :entity-id="id ?? undefined" bare />
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-1 text-sm font-medium">{{ t('content.healthChecks.title') }}</legend>

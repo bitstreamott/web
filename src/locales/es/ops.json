@@ -1051,7 +1051,28 @@
         "confirmBody": "El servidor la descarga y la añade junto a las otras. Los canales al aire siguen. Usa unos 500 MB de disco.",
         "confirmBuild": "Esta versión se compila en el servidor y tarda varios minutos. Los canales al aire siguen. Copia video y audio y no lee fuentes DASH.",
         "failed": "FFmpeg {v} no se instaló ({when}).",
-        "unavailable": "Este servidor aún no instala versiones desde el panel. Actualízalo con el instalador."
+        "unavailable": "Este servidor aún no instala versiones desde el panel. Actualízalo con el instalador.",
+        "isDefault": "Predeterminado del servidor",
+        "channels": "Elegido por {n} canal | Elegido por {n} canales",
+        "remove": "Quitar",
+        "removeOne": "Quitar FFmpeg {v}",
+        "removeTitle": "¿Quitar FFmpeg {v}?",
+        "removeBody": "Se borra de este servidor. Los canales al aire siguen y usan otra versión cuando se reinicien."
+      },
+      "python": {
+        "title": "Versiones de Python",
+        "hint": "Las usan los plugins que funcionan en este servidor. El Python que un plugin necesita se instala con él. El Python del sistema no cambia.",
+        "system": "Del sistema",
+        "usedBy": "Usado por {list}",
+        "installed": "Instalado",
+        "install": "Instalar",
+        "installOne": "Instalar Python {v}",
+        "installing": "Instalando",
+        "remove": "Quitar",
+        "removeOne": "Quitar Python {v}",
+        "removeTitle": "¿Quitar Python {v}?",
+        "removeBody": "Se borra de este servidor. Puedes instalarlo de nuevo después.",
+        "unavailable": "El bs-node de este servidor es antiguo para esto. Actualízalo."
       }
     },
     "packages": {

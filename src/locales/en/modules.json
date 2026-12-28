@@ -256,6 +256,25 @@
       "requested": "Request sent.",
       "ending": "{name} ends on {date}.",
       "ended": "{name} ended on {date}. It keeps working for 7 days after that."
+    },
+    "servers": {
+      "menu": "Servers",
+      "title": "Servers of {name}",
+      "pick": "On which servers?",
+      "hint": "Part of this plugin runs on the servers. It works only for channels on the servers you choose. The settings of the plugin, passwords included, go to them.",
+      "removeHint": "A server you clear loses the files and the data of the plugin there.",
+      "none": "No servers yet. Add one in Servers.",
+      "saved": "Saved. The servers install the plugin now.",
+      "on": "Servers: {list}",
+      "nowhere": "none chosen",
+      "state": {
+        "ready": "Running",
+        "installing": "Installing",
+        "off": "Installed, plugin off",
+        "error": "Error",
+        "offline": "Offline",
+        "node_too_old": "Update bs-node"
+      }
     }
   }
 }

@@ -388,7 +388,11 @@
     "source_unreachable": "No se pudo leer la fuente.",
     "ai_request_rejected": "El proveedor de IA rechazó la prueba. Revise el nombre del modelo y la dirección de la API.",
     "python_packages_failed": "No se pudieron instalar las bibliotecas de Python de este plugin.",
-    "python_packages_not_removed": "No se pudieron quitar las bibliotecas de Python de este plugin, así que no se desinstaló. Inténtalo de nuevo."
+    "python_packages_not_removed": "No se pudieron quitar las bibliotecas de Python de este plugin, así que no se desinstaló. Inténtalo de nuevo.",
+    "python_in_use": "Un plugin de este servidor necesita este Python.",
+    "ffmpeg_in_use": "Esta versión está elegida en el servidor o en uno de sus canales. Elige otra allí primero.",
+    "ffmpeg_last": "Es el único FFmpeg del servidor.",
+    "no_servers_part": "Este plugin no tiene nada que funcione en los servidores."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

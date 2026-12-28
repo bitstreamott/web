@@ -6,6 +6,7 @@
 import { api, type ListParams } from './client'
 import type { paths } from './schema'
 import type {
+  NodePrograms,
   ChannelDiagnosis,
   ChannelOutage,
   ChannelStability,
@@ -259,6 +260,10 @@ export const opsNodesApi = {
   rolloutRevert: (id: number) => api<Node>(`/nodes/${id}/update/revert`, { method: 'POST' }),
   /** Asks for one more ffmpeg version; the outcome comes in node.inventory.ffmpeg_install.job. */
   installFfmpeg: (id: number, version: string) => api<void>(`/nodes/${id}/ffmpeg`, { method: 'POST', body: { version } }),
+  removeFfmpeg: (id: number, version: string) => api<void>(`/nodes/${id}/ffmpeg/${version}`, { method: 'DELETE' }),
+  programs: (id: number) => api<NodePrograms>(`/nodes/${id}/programs`),
+  installPython: (id: number, version: string) => api<void>(`/nodes/${id}/python`, { method: 'POST', body: { version } }),
+  removePython: (id: number, version: string) => api<void>(`/nodes/${id}/python/${version}`, { method: 'DELETE' }),
   applyTuning: (id: number) => api<{ request_id: string }>(`/nodes/${id}/system-tuning/apply`, { method: 'POST' }),
   domains: (id: number) => api<NodeDomains>(`/nodes/${id}/domains`),
   createJoinToken: (body: JoinTokenCreate) => api<JoinToken>('/node-join-tokens', { body }),

@@ -28,6 +28,7 @@ import NodeAiExplain from './NodeAiExplain.vue'
 import NodeDomainsCard from './NodeDomainsCard.vue'
 import NodeCapacityCard from './NodeCapacityCard.vue'
 import NodeFfmpegCard from './NodeFfmpegCard.vue'
+import NodePythonCard from './NodePythonCard.vue'
 import NodeMachineCard from './NodeMachineCard.vue'
 import NodeUpdateCard from './NodeUpdateCard.vue'
 import { nodeStatus } from './nodeStatus'
@@ -254,6 +255,7 @@ const linkSpeed = computed(() => (live.value.interfaces ?? []).reduce((a, i) => 
     <NodeDomainsCard v-if="n" :node-id="id" />
     <NodeCapacityCard v-if="n" :node="n" />
     <NodeFfmpegCard v-if="n && n.role !== 'proxy'" :node="n" />
+    <NodePythonCard v-if="n && n.role !== 'proxy'" :node="n" />
     <NodeMachineCard v-if="n" :node="n" />
 
     <!-- Tuning -->

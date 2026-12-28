@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { errorMessage } from '@/api/errors'
-import { storeApi } from '@/api/modules'
+import { modulesApi, storeApi } from '@/api/modules'
 import type { Module } from '@/api/types'
 import QueryError from '@/components/common/QueryError.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useAuthStore } from '@/stores/auth'
 import ReauthFields from './ReauthFields.vue'
+import ServerChecks from './ServerChecks.vue'
 import { eventText, filterText, packageError, packageList, permText, problemText, warningText } from './words'
 
 /** Review screen: what the package asks for, in plain words, then the password again and install. */
@@ -39,6 +40,11 @@ const r = computed(() => review.data.value)
 const password = ref('')
 const code = ref('')
 const enableNow = ref(true)
+// An update starts with the servers it has now.
+const nodeIds = ref<number[]>([])
+watch(r, async (v) => {
+  nodeIds.value = v?.has_servers && v.installed_version ? (await modulesApi.get(v.id)).nodes.map((n) => n.id) : []
+})
 const errors = reactive({ password: '', code: '', form: '', detail: '' })
 watch(
   () => props.plugin,
@@ -51,7 +57,7 @@ watch(
 
 const needsCode = computed(() => auth.user?.totp_enabled ?? false)
 const blocked = computed(() => !r.value || r.value.problems.length > 0)
-const ready = computed(() => !blocked.value && password.value !== '' && (!needsCode.value || code.value.trim() !== ''))
+const ready = computed(() => !blocked.value && password.value !== '' && (!r.value?.has_servers || nodeIds.value.length > 0) && (!needsCode.value || code.value.trim() !== ''))
 
 const install = useMutation({
   mutationFn: () =>
@@ -60,6 +66,7 @@ const install = useMutation({
       password: password.value,
       code: needsCode.value ? code.value.trim() : '',
       enable: enableNow.value && !r.value!.installed_version, // an update keeps the plugin on or off
+      node_ids: r.value!.has_servers ? nodeIds.value : undefined,
     }),
   meta: { silent: true },
   onMutate: () => (errors.password = errors.code = errors.form = errors.detail = ''),
@@ -190,6 +197,12 @@ const title = computed(() => {
           </li>
           <li v-if="r.has_ui">{{ t('modules.review.ui') }}</li>
         </ul>
+      </section>
+
+      <section v-if="r.has_servers && !blocked">
+        <h3 class="font-medium">{{ t('modules.servers.pick') }}</h3>
+        <p class="mt-1 mb-2 text-muted-foreground">{{ t('modules.servers.hint') }}</p>
+        <ServerChecks v-model="nodeIds" />
       </section>
 
       <template v-if="!blocked">

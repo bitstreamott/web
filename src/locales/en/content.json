@@ -318,7 +318,8 @@
         "dnsServer": "DNS server",
         "doh": "DNS over HTTPS",
         "dohUrl": "DNS over HTTPS URL"
-      }
+      },
+      "pluginMissing": "The plugin is not on these servers: {list}. There the channel goes to the next source. Choose the servers in Plugins."
     },
     "probe": {
       "video": "Video",

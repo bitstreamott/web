@@ -9,6 +9,7 @@ export const modulesApi = {
   disable: (id: string) => api<Module>(`/modules/${id}/disable`, { method: 'POST' }),
   settings: (id: string, values: Record<string, unknown>) =>
     api<Module>(`/modules/${id}/settings`, { method: 'PUT', body: { values } }),
+  setNodes: (id: string, node_ids: number[]) => api<Module>(`/modules/${id}/nodes`, { method: 'PUT', body: { node_ids } }),
   health: (id: string) => api<ModuleHealth>(`/modules/${id}/health`),
   logs: (id: string) => api<{ data: ModuleLogLine[] }>(`/modules/${id}/logs`),
   uninstall: (id: string, keepData: boolean) =>
@@ -26,7 +27,7 @@ export const storeApi = {
   refresh: () => api<void>('/store/refresh', { method: 'POST' }),
   photo: (id: number) => api<Blob>(`/store/photos/${id}`, { blob: true }),
   inspect: (id: string) => api<ModuleReview>(`/store/plugins/${id}/inspect`, { method: 'POST' }),
-  install: (id: string, body: { version: string; password?: string; code?: string; enable?: boolean }) =>
+  install: (id: string, body: { version: string; password?: string; code?: string; enable?: boolean; node_ids?: number[] }) =>
     api<Module>(`/store/plugins/${id}/install`, { method: 'POST', body }),
   request: (id: string, note: string) => api<void>(`/store/plugins/${id}/request`, { method: 'POST', body: { note } }),
 }

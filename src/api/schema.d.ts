@@ -2728,6 +2728,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/ffmpeg/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove an ffmpeg version from a server
+         * @description A version of `inventory.ffmpeg_install.versions`. Running channels are not touched. Follow `inventory.ffmpeg_install.job`. `409 ffmpeg_in_use` (chosen for the server or one of its channels), `409 ffmpeg_last`, and the errors of the install.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        delete: operations["removeNodeFFmpeg"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nodes/{id}/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * FFmpeg and Python versions of a server
+         * @description What is installed, what can be installed and what uses each one. It is what the server reported last.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:read`.
+         */
+        get: operations["getNodePrograms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nodes/{id}/python": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install a Python version on a server
+         * @description The server downloads the pinned build, checks it and keeps it in its own folder. The Python of the machine is not changed. A server that is off installs it when it comes back. Follow `GET /nodes/{id}/programs`. `409 node_too_old` or `409 node_is_proxy`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["installNodePython"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/nodes/{id}/python/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a Python version from a server
+         * @description `409 python_in_use` when a plugin on this server needs it. The Python of the machine itself is never removed.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        delete: operations["removeNodePython"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{id}/domains": {
         parameters: {
             query?: never;
@@ -5775,6 +5863,28 @@ export interface paths {
          *     Roles: `admin`. API key scopes: `modules:write`.
          */
         post: operations["disableModule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/modules/{module_id}/nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the servers of a plugin
+         * @description For a plugin with a part that runs on servers (`has_servers`). Each server on the list gets the plugin from the panel, with its settings. A server that leaves the list loses the files and the data of the plugin there. `409 no_servers_part` for other plugins. Needs a signed in user: API keys get `403 api_key_not_allowed`.
+         *
+         *     Roles: `admin`. API key scopes: `modules:write`.
+         */
+        put: operations["setModuleNodes"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11686,7 +11796,9 @@ export interface components {
                  *     ]
                  */
                 versions: string[];
-                /** @description The last install. */
+                /** @description The installer of this server can remove versions too. */
+                can_remove?: boolean;
+                /** @description The last install or removal. */
                 job?: {
                     version: string;
                     /** @enum {string} */
@@ -15655,6 +15767,10 @@ export interface components {
             jobs: components["schemas"]["ModuleJob"][];
             has_backend: boolean;
             has_ui: boolean;
+            /** @description A part of it runs on the servers an admin chooses. */
+            has_servers: boolean;
+            /** @description Python version it needs (`3.12`). Empty when it needs none. */
+            requires_python: string;
             /** @description JSON Schema of the settings form. */
             settings_schema: {
                 [key: string]: unknown;
@@ -15686,6 +15802,8 @@ export interface components {
             last_error: string;
             /** @description The libraries of `python_packages` are installed on this panel machine. False when it declares none, or when installing them failed (`last_error` says why). Turning the plugin on tries again. */
             python_packages_installed?: boolean;
+            /** @description Servers it was put on. Always empty without `has_servers`. */
+            nodes: components["schemas"]["ModuleNode"][];
             settings: {
                 [key: string]: unknown;
             };
@@ -15693,6 +15811,45 @@ export interface components {
             installed_at: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        ModuleNode: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /**
+             * @description `off`: installed, and the plugin is turned off. `node_too_old`: update bs-node on that server.
+             * @enum {string}
+             */
+            state: "ready" | "installing" | "off" | "error" | "offline" | "node_too_old";
+            error: string;
+        };
+        NodePrograms: {
+            /** @description The bs-node of this server can have Python versions and plugins. */
+            supported: boolean;
+            ffmpeg: {
+                version: string;
+                full: string;
+                /** @description Chosen for the whole server. */
+                default: boolean;
+                /** @description Channels of this server that chose it. */
+                channels: number;
+            }[];
+            /** @description Every version that can be installed. */
+            python: {
+                /** @example 3.12 */
+                version: string;
+                /** @example 3.12.16 */
+                full?: string;
+                /** @description It is the Python of the machine. It cannot be removed from here. */
+                system?: boolean;
+                /** @enum {string} */
+                state: "missing" | "installing" | "ready" | "error";
+                error?: string;
+                /** @description An admin installed it. False when it is there only for a plugin. */
+                chosen: boolean;
+                /** @description Plugins of this server that need it. */
+                plugins: string[];
+            }[];
         };
         ModuleReview: components["schemas"]["ModuleManifestInfo"] & {
             /** @description Set when this would upgrade an installed module. */
@@ -21281,6 +21438,117 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    removeNodeFFmpeg: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Requested. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getNodePrograms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Programs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodePrograms"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    installNodePython: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 3.12 */
+                    version: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Requested. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    removeNodePython: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Requested. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     getNodeDomains: {
         parameters: {
             query?: never;
@@ -25820,6 +26088,8 @@ export interface operations {
                     code?: string;
                     /** @default false */
                     enable?: boolean;
+                    /** @description Servers for the part that runs on servers (`has_servers`). Left out in an update, they stay as they are. */
+                    node_ids?: number[];
                 };
             };
         };
@@ -26111,6 +26381,39 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    setModuleNodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    node_ids: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description The plugin. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Module"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     setModuleSettings: {

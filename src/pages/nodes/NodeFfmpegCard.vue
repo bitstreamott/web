@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { CircleCheck, CircleX, Download, LoaderCircle } from '@lucide/vue'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { CircleCheck, CircleX, Download, LoaderCircle, Trash2 } from '@lucide/vue'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useIntervalFn } from '@vueuse/core'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -36,6 +36,19 @@ const install = useMutation({
   mutationFn: (version: string) => opsNodesApi.installFfmpeg(props.node.id, version),
   onSuccess: (_, version) => (asked.value = { version, at: Date.now(), before: job.value?.at }),
 })
+const programs = useQuery({ queryKey: computed(() => ['node', props.node.id, 'programs']), queryFn: () => opsNodesApi.programs(props.node.id), refetchInterval: 15_000, meta: { silent: true } })
+function usage(v: string) {
+  const f = programs.data.value?.ffmpeg.find((x) => x.version === v)
+  return [f?.default && t('ops.nodes.ffmpeg.isDefault'), f?.channels && t('ops.nodes.ffmpeg.channels', { n: f.channels }, f.channels)].filter(Boolean).join(', ')
+}
+const removable = (v: string) => !!setup.value?.can_remove && setup.value.versions.includes(v) && installed.value.length > 1 && !usage(v)
+const remove = useMutation({
+  mutationFn: (version: string) => opsNodesApi.removeFfmpeg(props.node.id, version),
+  onSuccess: (_, version) => (asked.value = { version, at: Date.now(), before: job.value?.at }),
+})
+async function onRemove(v: string) {
+  if (await confirm({ title: t('ops.nodes.ffmpeg.removeTitle', { v }), description: t('ops.nodes.ffmpeg.removeBody'), confirmText: t('ops.nodes.ffmpeg.remove') })) remove.mutate(v)
+}
 async function onInstall(v: string) {
   const ok = await confirm({ title: t('ops.nodes.ffmpeg.confirmTitle', { v }), description: t(v === '4.4' ? 'ops.nodes.ffmpeg.confirmBuild' : 'ops.nodes.ffmpeg.confirmBody'), confirmText: t('ops.nodes.ffmpeg.install') })
   if (ok) install.mutate(v)
@@ -51,8 +64,10 @@ async function onInstall(v: string) {
     <CardContent class="space-y-3">
       <ul class="divide-y rounded-lg border">
         <li v-for="f in installed" :key="f.label" class="flex min-h-12 items-center gap-3 px-3 py-2 text-sm">
-          <span class="min-w-0 flex-1"><span class="font-medium">FFmpeg {{ f.label }}</span> <span class="break-all text-muted-foreground">{{ f.version }}</span></span>
+          <span class="min-w-0 flex-1"><span class="font-medium">FFmpeg {{ f.label }}</span> <span class="break-all text-muted-foreground">{{ f.version }}</span><span v-if="usage(f.label)" class="block text-xs text-muted-foreground">{{ usage(f.label) }}</span></span>
           <span class="flex shrink-0 items-center gap-1.5 text-success"><CircleCheck class="size-4" aria-hidden="true" /> {{ t('ops.nodes.ffmpeg.installed') }}</span>
+          <LoaderCircle v-if="running === f.label" class="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden="true" />
+          <Button v-else-if="removable(f.label)" variant="ghost" size="icon" class="size-10 shrink-0 md:size-8" :aria-label="t('ops.nodes.ffmpeg.removeOne', { v: f.label })" :disabled="offline || !!running || remove.isPending.value" @click="onRemove(f.label)"><Trash2 /></Button>
         </li>
         <li v-for="v in missing" :key="v" class="flex min-h-12 items-center gap-3 px-3 py-2 text-sm">
           <span class="min-w-0 flex-1 font-medium">FFmpeg {{ v }}</span>

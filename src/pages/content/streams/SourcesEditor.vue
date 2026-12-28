@@ -32,7 +32,7 @@ import { NONE, byBitrate, emptySource, headerLines, sourceNetwork, type SourceFo
  * the others are fallbacks in order. Each row is one line: URL, status, test, remove.
  * Test runs ffprobe on the server chosen for the channel (nodeId), saved or not; "Test all" runs every source, a few at a time.
  */
-const props = defineProps<{ streamId?: number; nodeId?: number; activeSourceId?: number | null; error?: string; radio?: boolean }>()
+const props = defineProps<{ streamId?: number; nodeId?: number; servers?: { id: number; name: string }[]; activeSourceId?: number | null; error?: string; radio?: boolean }>()
 const emit = defineEmits<{ probed: [ProbeResult] }>()
 const { t, te } = useI18n()
 const fmt = useFormat()
@@ -71,6 +71,11 @@ const urlModules = computed(() =>
 /** A saved plugin that is off, removed or not listed for this admin stays in the list by its id. */
 const urlModuleOptions = (s: SourceForm) =>
   s.url_module && !urlModules.value.some((o) => o.value === s.url_module) ? [...urlModules.value, { value: s.url_module, label: s.url_module }] : urlModules.value
+/** Servers of the channel without the plugin of the source, when it runs on servers. */
+function pluginMissing(s: SourceForm) {
+  const m = s.url_module_on ? modules.data.value?.data.find((x) => x.id === s.url_module) : undefined
+  return m?.has_servers ? (props.servers ?? []).filter((n) => !m.nodes.some((x) => x.id === n.id)).map((n) => n.name).join(', ') : ''
+}
 // With one plugin there is nothing to choose.
 watch(
   () => (form.values.sources ?? []).map((s) => !!s.url_module_on && !s.url_module),
@@ -331,6 +336,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
             <div v-if="urlModules.length || field.value.url_module" class="flex flex-col gap-4 sm:col-span-2">
               <FormSwitch :name="`sources[${i}].url_module_on`" :label="t('content.sources.urlModule')" :description="t('content.sources.urlModuleHint')" />
               <FormSelect v-if="field.value.url_module_on" :name="`sources[${i}].url_module`" :label="t('content.sources.plugin')" :options="urlModuleOptions(field.value)" />
+              <p v-if="pluginMissing(field.value)" class="text-sm text-destructive" role="status">{{ t('content.sources.pluginMissing', { list: pluginMissing(field.value) }) }}</p>
             </div>
             <FormSwitch :name="`sources[${i}].enabled`" :label="t('content.sources.enabled')" :description="t('content.sources.enabledHint')" />
           </div>

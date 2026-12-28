@@ -318,7 +318,8 @@
         "dnsServer": "Servidor DNS",
         "doh": "DNS over HTTPS",
         "dohUrl": "URL de DNS over HTTPS"
-      }
+      },
+      "pluginMissing": "El plugin no está en estos servidores: {list}. En ellos el canal pasa a la fuente siguiente. Elige los servidores en Plugins."
     },
     "probe": {
       "video": "Video",

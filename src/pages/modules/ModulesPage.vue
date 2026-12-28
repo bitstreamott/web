@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, CalendarClock, Ellipsis, Puzzle, Settings2, ShieldAlert, Trash2 } from '@lucide/vue'
+import { Activity, CalendarClock, Ellipsis, Puzzle, Server, Settings2, ShieldAlert, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { modText, reloadModules } from '@/modules/sdk'
 import HealthDialog from './HealthDialog.vue'
 import InstallDialog from './InstallDialog.vue'
+import ServersDialog from './ServersDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 import StoreTab from './StoreTab.vue'
 import SystemCard from './SystemCard.vue'
@@ -91,6 +92,13 @@ async function installed() {
 
 const settingsOf = ref<Module | null>(null)
 const healthOf = ref<Module | null>(null)
+const serversOf = ref<Module | null>(null)
+async function serversSaved() {
+  serversOf.value = null
+  await changed()
+}
+const serversText = (m: Module) =>
+  m.nodes.length ? m.nodes.map((n) => (n.state === 'ready' ? n.name : `${n.name} (${t(`modules.servers.state.${n.state}`)})`)).join(', ') : t('modules.servers.nowhere')
 async function settingsSaved() {
   settingsOf.value = null
   await changed()
@@ -172,6 +180,9 @@ const remove = useMutation({
                   <p v-if="m.description" class="mt-1 text-sm text-muted-foreground">
                     {{ modText(m.id, m.description) }}
                   </p>
+                  <p v-if="m.has_servers" :class="['mt-1 text-sm', m.nodes.length ? 'text-muted-foreground' : 'font-medium text-destructive']">
+                    {{ t('modules.servers.on', { list: serversText(m) }) }}
+                  </p>
                   <p v-if="m.disabled_reason" class="mt-2 text-sm font-medium text-destructive">
                     {{
                       $te(`modules.reason.${m.disabled_reason}`)
@@ -208,6 +219,7 @@ const remove = useMutation({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="w-52">
                       <DropdownMenuItem @select="healthOf = m"><Activity /> {{ t('modules.health') }}</DropdownMenuItem>
+                      <DropdownMenuItem v-if="m.has_servers" @select="serversOf = m"><Server /> {{ t('modules.servers.menu') }}</DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem class="text-destructive" @select="askRemove(m)"
                         ><Trash2 /> {{ t('modules.uninstall') }}</DropdownMenuItem
@@ -227,6 +239,7 @@ const remove = useMutation({
 
   <InstallDialog :plugin="installing" @close="installing = null" @installed="installed" />
   <SettingsDialog :module="settingsOf" @close="settingsOf = null" @saved="settingsSaved" />
+  <ServersDialog :module="serversOf" @close="serversOf = null" @saved="serversSaved" />
   <HealthDialog :module="healthOf" @close="healthOf = null" />
 
   <ResponsiveDialog

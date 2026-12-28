@@ -3,6 +3,7 @@
  * resellers, packages, groups, tickets and settings. IPs are documentation ranges, hosts are example.com.
  */
 import type {
+  NodePrograms,
   ChannelDiagnosis,
   ChannelOutage,
   ChannelStability, ClientDiagnosis, ClientHealth, StuckClient,
@@ -679,6 +680,16 @@ export const settings: Settings = {
   history: { retention_months: 6, aggregate_retention_months: 24 },
   backups: { schedule: 'daily', keep: 7, include_history: false },
   monitoring: { metrics_enabled: false, metrics_allowed_ips: [], metrics_token_set: false },
+}
+
+/** FFmpeg and Python of a server. */
+export const programs: NodePrograms = {
+  supported: true,
+  ffmpeg: [
+    { version: '8.1', full: '8.1', default: true, channels: 0 },
+    { version: '7.1', full: '7.1.1', default: false, channels: 3 },
+  ],
+  python: ['3.11', '3.12', '3.13', '3.14'].map((version) => ({ version, state: version === '3.12' ? 'ready' : 'missing', chosen: version === '3.12', plugins: [] })),
 }
 
 /** Plugin store: one free plugin and one paid, near its end date. */

@@ -256,6 +256,25 @@
       "requested": "Pedido enviado.",
       "ending": "{name} termina el {date}.",
       "ended": "{name} terminó el {date}. Sigue funcionando 7 días después de eso."
+    },
+    "servers": {
+      "menu": "Servidores",
+      "title": "Servidores de {name}",
+      "pick": "¿En qué servidores?",
+      "hint": "Una parte de este plugin funciona en los servidores. Solo sirve para los canales de los servidores que elijas. La configuración del plugin, contraseñas incluidas, va a ellos.",
+      "removeHint": "El servidor que desmarques pierde los archivos y los datos del plugin.",
+      "none": "Aún no hay servidores. Agrega uno en Servidores.",
+      "saved": "Guardado. Los servidores instalan el plugin ahora.",
+      "on": "Servidores: {list}",
+      "nowhere": "ninguno elegido",
+      "state": {
+        "ready": "Funcionando",
+        "installing": "Instalando",
+        "off": "Instalado, plugin apagado",
+        "error": "Error",
+        "offline": "Fuera de línea",
+        "node_too_old": "Actualiza bs-node"
+      }
     }
   }
 }

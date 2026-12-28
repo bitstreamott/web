@@ -222,6 +222,7 @@ export type LineStatus = 'active' | 'trial' | 'expired' | 'blocked'
 
 // Modules (plugins). Used by src/api/modules.ts and src/modules/.
 export type Module = S['Module']
+export type NodePrograms = S['NodePrograms']
 export type ModuleReview = S['ModuleReview']
 export type ModulesConfig = S['ModulesConfig']
 export type Store = S['Store']
