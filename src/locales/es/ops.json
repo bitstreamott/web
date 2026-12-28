@@ -642,18 +642,9 @@
       },
       "join": {
         "title": "Agregar un servidor",
-        "description": "Creamos una clave de un solo uso. Ejecutas un comando en el servidor nuevo y se une al panel.",
-        "note": "Nota",
-        "notePlaceholder": "Por ejemplo: edge en Frankfurt",
-        "ttl7d": "7 días",
-        "create": "Crear comando",
-        "created": "Clave creada. Ejecuta el comando en el servidor nuevo.",
-        "domain": "Dominio público del nuevo servidor (opcional)",
-        "domainHint": "Por ejemplo edge1.example.com. También puedes añadirlo después.",
-        "does": "El instalador ajusta el sistema, abre los puertos del firewall y configura el dominio, si diste uno.",
+        "description": "Indique la dirección y el acceso. El panel revisa la máquina, instala todo, crea los dominios y solo entonces le envía clientes.",
         "waiting": "Esperando la conexión. Deja esta ventana abierta.",
-        "connected": "Conectado. El servidor entró al panel.",
-        "open": "Abrir"
+        "connected": "Conectado. El servidor entró al panel."
       },
       "settings": {
         "title": "Configuración del servidor",
@@ -999,11 +990,7 @@
         "noProxies": "Este servidor todavía no tiene proxy. Agrega uno, o los clientes no podrán ver desde él.",
         "join": {
           "title": "Agregar proxy",
-          "description": "Un proxy oculta tus servidores y recibe el tráfico de los clientes delante de ellos. Elige los servidores que atiende y ejecuta un comando en la máquina nueva.",
-          "step3": "Espera un minuto. El proxy aparece en la lista y en el árbol de canales de sus servidores.",
-          "does": "El instalador omite FFmpeg, ajusta el sistema para muchas conexiones y abre los puertos del firewall.",
-          "create": "Crear comando del proxy",
-          "tune": "Ajuste del sistema: proxy. Más conexiones y puertos, sin FFmpeg."
+          "description": "Un proxy oculta sus servidores y recibe el tráfico de los clientes delante de ellos. El panel instala y configura todo."
         }
       },
       "ssh": {
@@ -1036,7 +1023,12 @@
           "install_failed": "El instalador se detuvo con un error. Vea el registro.",
           "install_timeout": "La instalación tardó demasiado y se detuvo.",
           "ssh_failed": "La instalación por SSH falló. Vea el registro.",
-          "not_root": "Este usuario no tiene acceso root. Entre como root, o use un usuario con sudo."
+          "not_root": "Este usuario no tiene acceso root. Entre como root, o use un usuario con sudo.",
+          "join_timeout": "El programa se instaló, pero el servidor no entró en el panel. Revise que llegue al puerto del panel.",
+          "dns_conflict": "Un dominio ya apunta a otro lugar. El panel no cambió el registro. Borre el registro antiguo en Cloudflare e intente de nuevo.",
+          "dns_failed": "No se pudieron crear los registros de DNS.",
+          "certificate_failed": "No se emitió un certificado HTTPS.",
+          "check_failed": "El servidor no respondió desde fuera. Revise que los puertos 80 y 443 estén abiertos en el firewall del proveedor."
         },
         "rootHint": "Use root, o un usuario con sudo. Sin acceso root la instalación se detiene antes de cambiar algo."
       },
@@ -1073,6 +1065,100 @@
         "removeTitle": "¿Quitar Python {v}?",
         "removeBody": "Se borra de este servidor. Puedes instalarlo de nuevo después.",
         "unavailable": "El bs-node de este servidor es antiguo para esto. Actualízalo."
+      },
+      "setup": {
+        "name": "Nombre",
+        "namePlaceholder": "Por ejemplo: LB Madrid 2",
+        "method": "Entrar con",
+        "key": "Clave SSH",
+        "serverPassword": "Contraseña del servidor",
+        "privateKey": "Clave privada",
+        "passphrase": "Contraseña de la clave (si tiene)",
+        "sudo": "Contraseña de sudo (si la pide)",
+        "prefix": "Prefijo de los dominios",
+        "domains": "Dominios de este servidor",
+        "extra": "Otros dominios (opcional)",
+        "noCloudflare": "Cloudflare no está conectada al panel. Si escribe un dominio, mostramos el registro para crearlo a mano.",
+        "manual": "¿El servidor no acepta SSH? Generar un comando para ejecutar en él",
+        "next": "Continuar",
+        "keyOf": "{host} muestra esta clave {type}:",
+        "checkIntro": "Confirme que es su servidor. Solo después el panel envía el acceso. Esta revisión no cambia nada en él.",
+        "confirmKey": "Es mi servidor. Revisar",
+        "checkAgain": "Revisar de nuevo",
+        "checking": "Revisando el servidor y los dominios.",
+        "machine": "{os}, {cores} núcleos, {mem} de RAM, {disk} libres.",
+        "ok": "Correcto",
+        "warn": "Atención",
+        "fail": "Impide la instalación",
+        "fixFirst": "Corrija los puntos en rojo y revise de nuevo.",
+        "install": "Instalar el servidor",
+        "canClose": "Puede cerrar esta ventana. El progreso queda en la página de servidores.",
+        "done": "{name} está listo y ya recibe clientes.",
+        "of": "{n} de {total}",
+        "safe": "El servidor está en mantenimiento. No se le envía ningún cliente.",
+        "byHand": "Cree estos registros en su proveedor de DNS, sin proxy. El panel continúa solo cuando respondan.",
+        "logGone": "El registro ya no está guardado. Queda disponible durante 2 horas.",
+        "again": "Instalar de nuevo",
+        "retry": "Repetir este paso",
+        "open": "Abrir el servidor",
+        "showLog": "Ver el registro",
+        "hideLog": "Ocultar el registro",
+        "dismiss": "Dejar de seguir",
+        "manualBody": "En el servidor nuevo, abra la carpeta de la versión descargada de Bitstream y ejecute el comando como root. Sirve una sola vez y durante 1 hora. Usted crea los registros de DNS.",
+        "command": "Comando",
+        "running": "en curso. {step}.",
+        "stopped": "se detuvo. {step}.",
+        "follow": "Seguir",
+        "steps": {
+          "install": "Instalar los programas",
+          "join": "Entrar en el panel",
+          "dns": "Crear los dominios",
+          "certs": "Emitir los certificados HTTPS",
+          "check": "Probar el acceso desde fuera"
+        },
+        "checks": {
+          "installer": {
+            "ok": "Instalador de la versión {detail} listo",
+            "bad": "El panel no tiene el instalador de la versión {detail}. Actualice el panel con el instalador."
+          },
+          "login": {
+            "ok": "Acceso y permisos de root",
+            "bad": "Acceso sin permisos de root"
+          },
+          "os": {
+            "ok": "Sistema compatible",
+            "bad": "Sistema no compatible: {detail}. Use Ubuntu 22.04, Ubuntu 24.04 o Debian 12."
+          },
+          "arch": {
+            "ok": "Tipo de CPU compatible ({detail})",
+            "bad": "El instalador de este panel no sirve para la CPU {detail}"
+          },
+          "disk": {
+            "ok": "Espacio en disco",
+            "bad": "Menos de 10 GB libres en disco"
+          },
+          "machine": {
+            "ok": "Máquina sin otro servidor de este panel",
+            "bad": "Esta máquina ya la usa: {detail}"
+          },
+          "ports": {
+            "ok": "Puertos 80 y 443 libres",
+            "bad": "Puertos en uso: {detail}. Detenga ese programa antes."
+          },
+          "panel": {
+            "ok": "El servidor llega al panel en {detail}",
+            "bad": "El servidor no llega al panel en {detail}. Abra ese puerto en el firewall del panel."
+          },
+          "dns": {
+            "ok": "Dominios libres para este servidor",
+            "bad": "Algunos dominios necesitan atención"
+          }
+        },
+        "dns": {
+          "manual": "{domain}: fuera de la Cloudflare del panel. Usted crea el registro a mano.",
+          "conflict": "{domain}: ya apunta a {detail}. El panel no cambia ese registro. Use otro prefijo o borre el registro en Cloudflare.",
+          "error": "{domain}: Cloudflare respondió con un error. {detail}"
+        }
       }
     },
     "packages": {

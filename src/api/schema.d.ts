@@ -2570,6 +2570,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/ssh/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a server before the install
+         * @description Logs in with the confirmed host key and reads what the installer needs: system, CPU type, disk, viewer ports, whether another Bitstream runs there and whether the server reaches the panel. It also looks at the DNS records of `domains`. Nothing changes on the server or in DNS, and the login is not stored. API keys get `403 api_key_not_allowed`. Errors: `400 ssh_auth_failed`, `400 host_key_mismatch`, `400 ssh_unreachable`, `400 not_root`, `400 ssh_key_invalid`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["checkSSHServer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-setups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Servers being added
+         * @description Servers added from the panel (`POST /nodes/ssh/install` with `server`) that do not take viewers yet, newest first.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:read`.
+         */
+        get: operations["listNodeSetups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-setups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One server being added
+         * @description Poll every two seconds. `id` is the `join_token_id` of the install. It stays readable after the last step.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:read`.
+         */
+        get: operations["getNodeSetup"];
+        put?: never;
+        post?: never;
+        /**
+         * Close a setup
+         * @description The panel stops working on this server. Nothing is removed: a server that joined stays in maintenance and its records stay. Error: `409 install_running`.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        delete: operations["closeNodeSetup"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/node-setups/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try the current step again
+         * @description Repeats only the step that stopped. Failed certificates are ordered again. The install step needs the login again: `409 setup_needs_login`, start a new install.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        post: operations["retryNodeSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/ssh/install": {
         parameters: {
             query?: never;
@@ -2584,6 +2678,8 @@ export interface paths {
          * @description Connects to the server over SSH, checks that its host key matches `host_key`, uploads the installer that ships with this control version (checked by SHA-256 on the server) and runs install.sh with the join token and its role. Runs in the background: poll `GET /nodes/ssh/install/{id}`.
          *
          *     The SSH password, private key, passphrase and sudo password are used once in memory. They are never stored or logged. Users other than root run the installer with sudo (`sudo_password`, else the SSH password, else passwordless sudo). One install per host at a time.
+         *
+         *     With `server` instead of `join_token` the panel also does the rest: it makes the join key, creates the DNS records and certificates of `server.domains`, tests the server and only then sends viewers to it. Follow it with `GET /node-setups/{join_token_id}`.
          *
          *     Needs a signed in user and a fresh check of their password (and TOTP or recovery code when two-step sign-in is on): API keys get `403 api_key_not_allowed`. Errors: `400 invalid_password`, `400 totp_invalid`, `409 join_token_invalid`, `409 install_running`, `409 install_bundle_missing`, `429 rate_limited`.
          *
@@ -10318,9 +10414,10 @@ export interface components {
             host_key: string;
             /**
              * Format: password
-             * @description The join token from `POST /node-join-tokens`. Its role (node or proxy) is used.
+             * @description The join token from `POST /node-join-tokens`. Its role (node or proxy) is used. Give this or server.
              */
-            join_token: string;
+            join_token?: string;
+            server?: components["schemas"]["NewServer"];
             /** @description Public domain of the new server (`--domain`). */
             domain?: string;
             /**
@@ -10330,6 +10427,107 @@ export interface components {
             password: string;
             /** @description TOTP or recovery code. Required when two-step sign-in is on. */
             totp_code?: string;
+        };
+        /** @description A server the panel adds from start to finish. */
+        NewServer: {
+            name: string;
+            /** @description Public names of the server, the main one first. No wildcards. */
+            domains?: string[];
+            /**
+             * @default node
+             * @enum {string}
+             */
+            role: "node" | "proxy";
+            /** @description Required with role proxy. The nodes the new proxy fronts. */
+            proxy_backends?: number[];
+        };
+        SSHCheckRequest: {
+            host: string;
+            /**
+             * Format: int32
+             * @default 22
+             */
+            port: number;
+            user: string;
+            /**
+             * Format: password
+             * @description SSH password. Give this or private_key. Used once, never stored.
+             */
+            ssh_password?: string;
+            /** Format: password */
+            private_key?: string;
+            /** Format: password */
+            passphrase?: string;
+            /** Format: password */
+            sudo_password?: string;
+            /** @description The fingerprint from `POST /nodes/ssh/host-key` that the admin confirmed. */
+            host_key: string;
+            domains?: string[];
+            /**
+             * @default node
+             * @enum {string}
+             */
+            role: "node" | "proxy";
+        };
+        SSHCheckResult: {
+            /** @description No check failed. */
+            ready: boolean;
+            os: string;
+            cores: number;
+            /** Format: int64 */
+            mem_bytes: number;
+            /** Format: int64 */
+            disk_free_bytes: number;
+            checks: {
+                /** @enum {string} */
+                id: "installer" | "login" | "os" | "arch" | "disk" | "machine" | "ports" | "panel" | "dns";
+                /** @enum {string} */
+                status: "ok" | "warn" | "fail";
+                detail: string;
+            }[];
+            domains: {
+                domain: string;
+                /**
+                 * @description free has no record yet, ok points to this server already, manual is outside the Cloudflare domains of the panel, conflict points somewhere else.
+                 * @enum {string}
+                 */
+                state: "free" | "ok" | "manual" | "conflict" | "error";
+                detail: string;
+            }[];
+        };
+        NodeSetup: {
+            /** Format: int64 */
+            id: number;
+            /** @description The install, for `GET /nodes/ssh/install/{id}`. Its log is kept for 2 hours. */
+            job_id: string;
+            name: string;
+            host: string;
+            /** @enum {string} */
+            role: "node" | "proxy";
+            /** Format: int64 */
+            node_id: number | null;
+            /** @enum {string} */
+            step: "install" | "join" | "dns" | "certs" | "check" | "done";
+            /** @description Empty while it moves. Else why the step stopped: a code of the SSH install, join_timeout, dns_conflict, dns_failed, certificate_failed or check_failed. */
+            failed: string;
+            /** @description Detail in English. */
+            error: string;
+            /** @description Where the names must point. */
+            ips: string[];
+            domains: {
+                domain: string;
+                /**
+                 * @description manual waits for a record made by hand.
+                 * @enum {string}
+                 */
+                dns: "waiting" | "ok" | "manual" | "conflict" | "error";
+                dns_detail: string;
+                /** @enum {string} */
+                certificate: "waiting" | "issuing" | "valid" | "failed" | "manual";
+                certificate_error: string;
+            }[];
+            /** Format: date-time */
+            created_at: string;
         };
         SSHInstallJob: {
             /** Format: uuid */
@@ -21279,6 +21477,134 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    checkSSHServer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SSHCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SSHCheckResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    listNodeSetups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NodeSetup"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getNodeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSetup"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    closeNodeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    retryNodeSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSetup"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     startSSHInstall: {

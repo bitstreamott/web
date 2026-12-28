@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { Network, Plus, Server } from '@lucide/vue'
+import { LoaderCircle, Network, Plus, Server, TriangleAlert } from '@lucide/vue'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
 import { computed, reactive, ref, watch } from 'vue'
@@ -31,6 +31,11 @@ const list = useListState({ filters: ['status'], perPage: 50 })
 const params = refDebounced(list.params, 250)
 const adding = ref(false)
 const addingProxy = ref(false)
+
+// Servers still being added: the dialog can be closed and opened again.
+const setups = useQuery({ queryKey: ['node-setups'], queryFn: opsNodesApi.setups, refetchInterval: 10_000, meta: { silent: true } })
+const following = ref<number | null>(null)
+const showSetup = computed({ get: () => following.value !== null, set: (v) => (following.value = v ? following.value : null) })
 
 const nodes = useQuery({
   queryKey: computed(() => ['nodes', params.value]),
@@ -109,6 +114,15 @@ const setBalance = useMutation({
     </Select>
     <p class="text-[13px] text-muted-foreground">{{ t(`ops.nodes.balance.${balanceBy}Hint`) }} {{ t('ops.nodes.balance.first') }}</p>
   </div>
+
+  <ul v-if="auth.can('nodes:write') && setups.data.value?.length" class="mb-4 space-y-2">
+    <li v-for="s in setups.data.value" :key="s.id" class="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-sm">
+      <TriangleAlert v-if="s.failed" class="size-4 shrink-0 text-destructive" aria-hidden="true" />
+      <LoaderCircle v-else class="size-4 shrink-0 animate-spin" aria-hidden="true" />
+      <p class="min-w-0 flex-1"><span class="font-medium">{{ s.name }}</span>: {{ t(s.failed ? 'ops.nodes.setup.stopped' : 'ops.nodes.setup.running', { step: t(`ops.nodes.setup.steps.${s.step}`) }) }}</p>
+      <Button variant="outline" class="h-10 md:h-8" @click="following = s.id">{{ t('ops.nodes.setup.follow') }}</Button>
+    </li>
+  </ul>
 
   <QueryError v-if="nodes.isError.value && !nodes.data.value" :error="nodes.error.value" @retry="nodes.refetch()" />
   <DataTable
@@ -204,4 +218,5 @@ const setBalance = useMutation({
 
   <AddNodeDialog v-model:open="adding" />
   <AddNodeDialog v-model:open="addingProxy" role="proxy" />
+  <AddNodeDialog v-model:open="showSetup" :setup="following" />
 </template>

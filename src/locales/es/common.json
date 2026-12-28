@@ -394,7 +394,8 @@
     "ffmpeg_last": "Es el único FFmpeg del servidor.",
     "no_servers_part": "Este plugin no tiene nada que funcione en los servidores.",
     "module_off": "Este plugin está apagado.",
-    "not_on_server": "Este plugin no está en ese servidor. Elige sus servidores en Plugins."
+    "not_on_server": "Este plugin no está en ese servidor. Elige sus servidores en Plugins.",
+    "setup_needs_login": "El acceso del servidor no se guarda. Instale de nuevo e indique el acceso."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

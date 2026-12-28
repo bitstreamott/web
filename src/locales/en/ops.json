@@ -642,18 +642,9 @@
       },
       "join": {
         "title": "Add a server",
-        "description": "We create a one-time key. You run one command on the new server and it joins the panel.",
-        "note": "Note",
-        "notePlaceholder": "For example: edge in Frankfurt",
-        "ttl7d": "7 days",
-        "create": "Create command",
-        "created": "Key created. Run the command on the new server.",
-        "domain": "Public domain of the new server (optional)",
-        "domainHint": "For example edge1.example.com. You can add it later too.",
-        "does": "The installer tunes the system, opens the firewall ports and sets up the domain if you gave one.",
+        "description": "Enter the address and the login. The panel checks the machine, installs everything, creates the domains and only then sends viewers to it.",
         "waiting": "Waiting for the connection. Keep this window open.",
-        "connected": "Connected. The server joined the panel.",
-        "open": "Open"
+        "connected": "Connected. The server joined the panel."
       },
       "settings": {
         "title": "Server settings",
@@ -999,11 +990,7 @@
         "noProxies": "This server has no proxy yet. Add one, or viewers cannot play from it.",
         "join": {
           "title": "Add a proxy",
-          "description": "A proxy hides your servers and takes the viewer traffic in front of them. Pick the servers it covers, then run one command on the new machine.",
-          "step3": "Wait a minute. The proxy shows up in the list and in the channel trees of its servers.",
-          "does": "The installer skips FFmpeg, tunes the system for many connections and opens the firewall ports.",
-          "create": "Create proxy command",
-          "tune": "Tuning preset: proxy. More connections and ports, no FFmpeg."
+          "description": "A proxy hides your servers and takes the viewer traffic in front of them. The panel installs and sets up everything."
         }
       },
       "ssh": {
@@ -1036,7 +1023,12 @@
           "install_failed": "The installer stopped with an error. See the log.",
           "install_timeout": "The install took too long and was stopped.",
           "ssh_failed": "The install over SSH failed. See the log.",
-          "not_root": "This login has no root access. Sign in as root, or use a user with sudo."
+          "not_root": "This login has no root access. Sign in as root, or use a user with sudo.",
+          "join_timeout": "The program was installed, but the server did not join the panel. Check that it reaches the port of the panel.",
+          "dns_conflict": "A domain already points somewhere else. The panel did not change the record. Delete the old record in Cloudflare and try again.",
+          "dns_failed": "The DNS records could not be created.",
+          "certificate_failed": "An HTTPS certificate was not issued.",
+          "check_failed": "The server did not answer from outside. Check that ports 80 and 443 are open in the firewall of the provider."
         },
         "rootHint": "Use root, or a user with sudo. Without root access the install stops before it changes anything."
       },
@@ -1073,6 +1065,100 @@
         "removeTitle": "Remove Python {v}?",
         "removeBody": "It is deleted from this server. You can install it again later.",
         "unavailable": "The bs-node of this server is too old for this. Update it."
+      },
+      "setup": {
+        "name": "Name",
+        "namePlaceholder": "For example: LB Frankfurt 2",
+        "method": "Sign in with",
+        "key": "SSH key",
+        "serverPassword": "Server password",
+        "privateKey": "Private key",
+        "passphrase": "Key passphrase (if any)",
+        "sudo": "Sudo password (if asked)",
+        "prefix": "Domain prefix",
+        "domains": "Domains of this server",
+        "extra": "Other domains (optional)",
+        "noCloudflare": "Cloudflare is not connected to the panel. If you type a domain, we show the record to create by hand.",
+        "manual": "Server without SSH? Make a command to run on it",
+        "next": "Continue",
+        "keyOf": "{host} shows this {type} key:",
+        "checkIntro": "Confirm that this is your server. The panel sends the login only after that. This check changes nothing on it.",
+        "confirmKey": "It is my server. Check it",
+        "checkAgain": "Check again",
+        "checking": "Checking the server and the domains.",
+        "machine": "{os}, {cores} cores, {mem} of RAM, {disk} free.",
+        "ok": "OK",
+        "warn": "Warning",
+        "fail": "Blocks the install",
+        "fixFirst": "Fix the items in red and check again.",
+        "install": "Install the server",
+        "canClose": "You can close this window. The progress stays on the servers page.",
+        "done": "{name} is ready and takes viewers now.",
+        "of": "{n} of {total}",
+        "safe": "The server is in maintenance. No viewer is sent to it.",
+        "byHand": "Create these records at your DNS provider, without a proxy. The panel goes on by itself when they answer.",
+        "logGone": "The log is no longer kept. It is available for 2 hours.",
+        "again": "Install again",
+        "retry": "Try this step again",
+        "open": "Open the server",
+        "showLog": "Show the log",
+        "hideLog": "Hide the log",
+        "dismiss": "Stop following",
+        "manualBody": "On the new server, open the folder of the Bitstream release you downloaded and run the command as root. It works once and for 1 hour. You create the DNS records yourself.",
+        "command": "Command",
+        "running": "in progress. {step}.",
+        "stopped": "stopped. {step}.",
+        "follow": "Follow",
+        "steps": {
+          "install": "Install the programs",
+          "join": "Join the panel",
+          "dns": "Create the domains",
+          "certs": "Issue the HTTPS certificates",
+          "check": "Test access from outside"
+        },
+        "checks": {
+          "installer": {
+            "ok": "Installer of version {detail} ready",
+            "bad": "The panel does not have the installer of version {detail}. Update the panel with the installer."
+          },
+          "login": {
+            "ok": "Login and root access",
+            "bad": "Login without root access"
+          },
+          "os": {
+            "ok": "Supported system",
+            "bad": "System not supported: {detail}. Use Ubuntu 22.04, Ubuntu 24.04 or Debian 12."
+          },
+          "arch": {
+            "ok": "Supported CPU type ({detail})",
+            "bad": "The installer of this panel does not fit the CPU {detail}"
+          },
+          "disk": {
+            "ok": "Disk space",
+            "bad": "Less than 10 GB of free disk space"
+          },
+          "machine": {
+            "ok": "No other server of this panel on the machine",
+            "bad": "This machine is already used by: {detail}"
+          },
+          "ports": {
+            "ok": "Ports 80 and 443 are free",
+            "bad": "Ports in use: {detail}. Stop that program first."
+          },
+          "panel": {
+            "ok": "The server reaches the panel at {detail}",
+            "bad": "The server does not reach the panel at {detail}. Open that port in the firewall of the panel."
+          },
+          "dns": {
+            "ok": "Domains free for this server",
+            "bad": "Some domains need attention"
+          }
+        },
+        "dns": {
+          "manual": "{domain}: outside the Cloudflare of the panel. You create the record by hand.",
+          "conflict": "{domain}: already points to {detail}. The panel does not change that record. Use another prefix or delete the record in Cloudflare.",
+          "error": "{domain}: Cloudflare answered with an error. {detail}"
+        }
       }
     },
     "packages": {
