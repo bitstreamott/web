@@ -392,7 +392,9 @@
     "python_in_use": "Un plugin de este servidor necesita este Python.",
     "ffmpeg_in_use": "Esta versión está elegida en el servidor o en uno de sus canales. Elige otra allí primero.",
     "ffmpeg_last": "Es el único FFmpeg del servidor.",
-    "no_servers_part": "Este plugin no tiene nada que funcione en los servidores."
+    "no_servers_part": "Este plugin no tiene nada que funcione en los servidores.",
+    "module_off": "Este plugin está apagado.",
+    "not_on_server": "Este plugin no está en ese servidor. Elige sus servidores en Plugins."
   },
   "toast": {
     "copied": "Copiado. Listo para pegar."

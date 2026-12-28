@@ -203,6 +203,7 @@ const title = computed(() => {
         <h3 class="font-medium">{{ t('modules.servers.pick') }}</h3>
         <p class="mt-1 mb-2 text-muted-foreground">{{ t('modules.servers.hint') }}</p>
         <ServerChecks v-model="nodeIds" />
+        <p v-if="r.server_calls.length" class="mt-2 text-muted-foreground">{{ t('modules.servers.calls', { list: r.server_calls.join(', ') }) }}</p>
       </section>
 
       <template v-if="!blocked">

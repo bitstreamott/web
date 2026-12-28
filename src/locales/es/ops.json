@@ -1863,7 +1863,8 @@
           "audit_read": "Ver el registro de acciones.",
           "imports_write": "Hacer importaciones.",
           "system_read": "Ver información del sistema.",
-          "license_write": "Activar la licencia de nuevo."
+          "license_write": "Activar la licencia de nuevo.",
+          "modules_call": "Ejecutar los scripts de los plugins en sus servidores. Sensible."
         },
         "kind": "Tipo",
         "allKinds": "Todos los tipos",

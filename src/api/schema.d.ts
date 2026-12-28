@@ -5869,6 +5869,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/modules/{module_id}/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a call of a plugin on its servers
+         * @description Runs one of `server_calls` on the servers of the plugin and waits for the answers. Without `node_id` it runs on every server of the plugin at the same time. The error of one server comes in its result, and the status is still `200`.
+         *
+         *     `409 module_off`, `409 not_on_server` or `409 no_servers_part`. The audit log keeps the name of the call, never `data`.
+         *
+         *     Roles: `admin`. API key scopes: `modules:call`.
+         */
+        post: operations["callModule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/modules/{module_id}/nodes": {
         parameters: {
             query?: never;
@@ -15769,6 +15793,8 @@ export interface components {
             has_ui: boolean;
             /** @description A part of it runs on the servers an admin chooses. */
             has_servers: boolean;
+            /** @description What `POST /modules/{module_id}/call` can run on its servers. */
+            server_calls: string[];
             /** @description Python version it needs (`3.12`). Empty when it needs none. */
             requires_python: string;
             /** @description JSON Schema of the settings form. */
@@ -15822,6 +15848,41 @@ export interface components {
              */
             state: "ready" | "installing" | "off" | "error" | "offline" | "node_too_old";
             error: string;
+        };
+        ModuleCall: {
+            /**
+             * Format: int64
+             * @description One server. Left out, every server of the plugin.
+             */
+            node_id?: number;
+            /** @description One of `server_calls`. */
+            call: string;
+            /**
+             * @description Any JSON up to 1 MiB, given to the plugin as it is. The Python example reads `args`, the parameters in order.
+             * @example {
+             *       "args": [
+             *         "news",
+             *         "1080"
+             *       ]
+             *     }
+             */
+            data?: unknown;
+            /** @default 25000 */
+            timeout_ms: number;
+        };
+        ModuleCallResult: {
+            /** Format: int64 */
+            node_id: number;
+            name: string;
+            ok: boolean;
+            /** @description The answer of the plugin, up to 4 MiB. `null` when `ok` is false. */
+            data: unknown;
+            error: string;
+            /**
+             * Format: int64
+             * @description How long it took.
+             */
+            ms: number;
         };
         NodePrograms: {
             /** @description The bs-node of this server can have Python versions and plugins. */
@@ -26381,6 +26442,39 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    callModule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleCall"];
+            };
+        };
+        responses: {
+            /** @description One result per server. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: components["schemas"]["ModuleCallResult"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     setModuleNodes: {

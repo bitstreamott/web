@@ -274,7 +274,8 @@
         "error": "Error",
         "offline": "Offline",
         "node_too_old": "Update bs-node"
-      }
+      },
+      "calls": "The panel, and API keys with the scope modules:call, can run on them: {list}"
     }
   }
 }

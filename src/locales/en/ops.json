@@ -1863,7 +1863,8 @@
           "audit_read": "See the audit log.",
           "imports_write": "Run imports.",
           "system_read": "See system information.",
-          "license_write": "Activate the license again."
+          "license_write": "Activate the license again.",
+          "modules_call": "Run the scripts of plugins on their servers. Sensitive."
         },
         "kind": "Type",
         "allKinds": "All types",

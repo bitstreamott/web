@@ -274,7 +274,8 @@
         "error": "Erro",
         "offline": "Fora do ar",
         "node_too_old": "Atualize o bs-node"
-      }
+      },
+      "calls": "O painel, e chaves de API com o escopo modules:call, podem executar neles: {list}"
     }
   }
 }

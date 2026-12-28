@@ -274,7 +274,8 @@
         "error": "Error",
         "offline": "Fuera de línea",
         "node_too_old": "Actualiza bs-node"
-      }
+      },
+      "calls": "El panel, y las claves de API con el alcance modules:call, pueden ejecutar en ellos: {list}"
     }
   }
 }
