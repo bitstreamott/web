@@ -23,7 +23,8 @@ const levelVariant = computed(() => (level.value === 'error' ? 'destructive' : l
 // An event says what happened, then why: its message, or its code when that adds something.
 const eventKey = computed(() => `logs.event.${String(props.value).replaceAll('.', '_')}`)
 const eventNote = computed(() => {
-  const { msg, code } = props.row as { msg?: string; code?: string }
+  const { type, msg, code, data } = props.row as { type?: string; msg?: string; code?: string; data?: { source?: string; wait_ms?: number } }
+  if (type === 'client.vod_fail') return [code, data?.wait_ms ? `${fmt.number(data.wait_ms / 1000)} s` : '', data?.source].filter(Boolean).join(' · ')
   return msg || (code === 'redirect' || code === 'ok' ? '' : (code ?? ''))
 })
 const score = computed(() => Number(props.value ?? 0))

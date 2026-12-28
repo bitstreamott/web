@@ -1164,7 +1164,7 @@ export interface paths {
          *     Sortable fields: position, name, id, created_at, clients, uptime. `uptime` lists the newest on air first and `-uptime` the oldest;
          *     channels off air come last either way.
          *
-         *     `q` matches the name. With a dot or a slash in it (`dns.example.com`) it also matches source addresses: a channel on air by the source in use, a channel off air by any enabled source.
+         *     `q` matches any part of the name or of the source address: a channel on air by the source in use, a channel off air by any enabled source. A plain word looks only at the host of the address. With a dot or a slash in it (`example.com/live`) it looks at the whole address.
          *
          *     Roles: `admin`. API key scopes: `streams:read`.
          */
@@ -1224,7 +1224,7 @@ export interface paths {
          * List radio stations
          * @description Radio stations (kind radio). Read, update and delete them through `/streams/{id}`.
          *
-         *     `q` matches the name. With a dot or a slash in it (`dns.example.com`) it also matches source addresses: a channel on air by the source in use, a channel off air by any enabled source.
+         *     `q` matches any part of the name or of the source address: a channel on air by the source in use, a channel off air by any enabled source. A plain word looks only at the host of the address. With a dot or a slash in it (`example.com/live`) it looks at the whole address.
          *
          *     Sortable fields: position, name, id.
          *
@@ -6238,7 +6238,7 @@ export interface paths {
         };
         /**
          * Log events
-         * @description Typed events of every view backed by log_events: client logs (client.*), stream errors (stream.*), on-demand (ondemand.*), panel errors (panel.error), system logs (system.log), detections (detect.*), AI (ai.*). Resellers see only client.* events of lines in their tree. Sort: `at`. Range at most 93 days, default the last 24 hours.
+         * @description Typed events of every view backed by log_events: client logs (client.*), stream errors (stream.*), on-demand (ondemand.*), panel errors (panel.error), system logs (system.log), detections (detect.*), AI (ai.*). Resellers see only client.* events of lines in their tree. `client.vod_fail` is a movie or episode whose source failed a viewer: `code` is `http_<status>`, `slow` (no data for 5 seconds or more and the viewer left), `timeout`, `refused`, `dns`, `ended` or `unavailable`; `data` has `status`, `wait_ms`, `bytes` and, for admins only, `source` (the host). Sort: `at`. Range at most 93 days, default the last 24 hours.
          *
          *     Roles: `admin`, `reseller`. API key scopes: `logs:read`.
          */

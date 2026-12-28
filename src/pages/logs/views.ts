@@ -110,6 +110,14 @@ export const VIEWS: LogView[] = [
     ],
   },
   {
+    id: 'vodErrors', path: '/logs/events', fixed: { type: 'client.vod_fail' }, roles: ADMIN, permission: 'logs:read', range: true, csv: true, chart: 'series',
+    filters: { line_id: 'line_id', reseller_id: 'reseller_id', node_id: 'node_id', ip: 'ip' },
+    columns: [
+      { key: 'at', format: 'time', sortable: true }, { key: 'type', format: 'event' }, { key: 'content_name', format: 'content' }, { key: 'line', format: 'line' },
+      { key: 'ip', format: 'ip' }, { key: 'user_agent', format: 'text' }, { key: 'node_id', format: 'number' },
+    ],
+  },
+  {
     id: 'ranks', path: '/logs/stream-ranks', roles: ADMIN, permission: 'logs:read', range: true, csv: true, chart: 'ranks', filters: { node_id: 'node_id' },
     columns: [
       { key: 'rank', format: 'number' }, { key: 'name', format: 'text' }, { key: 'content_kind', format: 'text' }, { key: 'viewers', format: 'number' },
