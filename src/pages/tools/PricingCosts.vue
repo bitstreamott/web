@@ -40,7 +40,23 @@ const groups = [
   { kind: 'app', title: 'apps' },
   { kind: 'extra', title: 'extras' },
 ] as const
-const perOptions = computed(() => [{ value: 'month', label: t('pricing.perMonth') }, { value: 'client', label: t('pricing.perClient') }])
+type Cost = PricingInputs['costs'][number]
+const perOptions = computed(() => ({
+  app: (['pack', 'client', 'month'] as const).map((v) => ({ value: v, label: t(`pricing.apps.per.${v}`) })),
+  extra: [{ value: 'month', label: t('pricing.perMonth') }, { value: 'client', label: t('pricing.perClient') }],
+}))
+/** What an app costs today per client that uses it, while the owner types. */
+function appToday(c: Cost) {
+  const using = Number(c.active) || props.pricing.clients
+  const amount = Number(c.amount)
+  if (!using || !amount) return ''
+  const covers = Number(c.covers)
+  if (c.per === 'pack' && !covers) return t('pricing.apps.ask')
+  const month = c.per === 'client' ? amount * using : c.per === 'pack' ? amount * Math.max(1, using / covers) : amount
+  const today = t('pricing.apps.today', { price: money(month / using), n: fmt.number(using), total: money(month) }, using)
+  if (c.per !== 'pack') return today
+  return `${today} ${using > covers ? t('pricing.apps.over', { n: fmt.number(using - covers) }, using - covers) : t('pricing.apps.room', { n: fmt.number(covers - using), price: money(amount / covers) }, covers - using)}`
+}
 
 // Empty number fields count as 0.
 const list = (s: string) => [...new Set(s.split(/[\s,;]+/).filter(Boolean).map(Number))].sort((a, b) => a - b)
@@ -58,7 +74,7 @@ async function save() {
       ...f,
       live: supply(f.live), vod: supply(f.vod),
       machines: f.machines.map((m) => ({ name: m.name, cost: num(m.cost), mbps: num(m.mbps) })),
-      costs: f.costs.map((c) => ({ ...c, amount: num(c.amount) })),
+      costs: f.costs.map((c) => ({ ...c, amount: num(c.amount), covers: c.per === 'pack' ? num(c.covers) : 0, active: num(c.active) })),
       traffic: { ...f.traffic, price_tb: num(f.traffic.price_tb), free_tb: num(f.traffic.free_tb) },
       use_live: num(f.use_live), use_vod: num(f.use_vod), expected_clients: num(f.expected_clients),
       margin_clients: num(f.margin_clients), margin_distributors: num(f.margin_distributors), fee: num(f.fee),
@@ -127,11 +143,18 @@ useEditorGuard(dirty, save)
         <div v-if="c.kind === g.kind" class="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_8rem_17rem_auto]">
           <Field class="max-sm:col-span-2"><FieldLabel :for="`c-${i}-n`">{{ t('pricing.name') }}</FieldLabel><Input :id="`c-${i}-n`" v-model="c.name" maxlength="100" /></Field>
           <Field><FieldLabel :for="`c-${i}-a`">{{ t('pricing.amount') }}</FieldLabel><Input :id="`c-${i}-a`" v-model="c.amount" type="number" inputmode="decimal" min="0" step="any" /></Field>
-          <Field><FieldLabel>{{ t('pricing.charged') }}</FieldLabel><FilterSelect v-model="c.per" block required :label="t('pricing.charged')" :options="perOptions" /></Field>
+          <Field><FieldLabel>{{ t('pricing.charged') }}</FieldLabel><FilterSelect v-model="c.per" block required :label="t('pricing.charged')" :options="perOptions[g.kind]" /></Field>
           <Button type="button" variant="ghost" size="icon" class="max-sm:col-span-2 max-sm:justify-self-end" :aria-label="t('common.delete')" @click="form.costs.splice(i, 1)"><Trash2 /></Button>
+          <template v-if="g.kind === 'app'">
+            <div class="col-span-full grid items-start gap-3 border-b pb-4 sm:grid-cols-2">
+              <Field v-if="c.per === 'pack'"><FieldLabel :for="`c-${i}-v`">{{ t('pricing.apps.covers') }}</FieldLabel><Input :id="`c-${i}-v`" v-model="c.covers" type="number" inputmode="numeric" min="1" /></Field>
+              <Field><FieldLabel :for="`c-${i}-u`">{{ t('pricing.apps.active') }}</FieldLabel><Input :id="`c-${i}-u`" v-model="c.active" type="number" inputmode="numeric" min="0" /><FieldDescription>{{ t('pricing.apps.activeHint', { n: fmt.number(pricing.clients) }, pricing.clients) }}</FieldDescription></Field>
+              <p v-if="appToday(c)" class="text-sm font-medium sm:col-span-2" aria-live="polite">{{ appToday(c) }}</p>
+            </div>
+          </template>
         </div>
       </template>
-      <div><Button type="button" variant="outline" @click="form.costs.push({ name: '', kind: g.kind, amount: 0, per: 'month' })"><Plus /> {{ t(`pricing.${g.title}.add`) }}</Button></div>
+      <div><Button type="button" variant="outline" @click="form.costs.push({ name: '', kind: g.kind, amount: 0, per: g.kind === 'app' ? 'pack' : 'month', covers: 0, active: 0 })"><Plus /> {{ t(`pricing.${g.title}.add`) }}</Button></div>
     </EditorSection>
 
     <EditorSection id="cost-traffic" :title="t('pricing.traffic.title')" :description="t('pricing.traffic.hint')">

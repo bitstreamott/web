@@ -61,8 +61,23 @@
     },
     "apps": {
       "title": "Aplicativos",
-      "hint": "Quanto você paga pelos aplicativos, por mês ou por cliente ativado.",
-      "add": "Adicionar aplicativo"
+      "hint": "Quanto você paga por aplicativo e como ele é cobrado. O custo é dividido pelos seus clientes finais, não pelos distribuidores.",
+      "add": "Adicionar aplicativo",
+      "per": {
+        "pack": "Pacote de clientes ativos",
+        "client": "Por cliente ativo",
+        "month": "Fixo, clientes ilimitados"
+      },
+      "covers": "Quantos ativos o seu pacote contempla",
+      "active": "Clientes que usam este aplicativo hoje",
+      "activeHint": "0 conta todos os seus clientes. Você tem {n} cliente ativo. | 0 conta todos os seus clientes. Você tem {n} clientes ativos.",
+      "ask": "Quantos clientes ativos este pacote contempla?",
+      "today": "Hoje: {price} por cliente ({total} para {n} cliente). | Hoje: {price} por cliente ({total} para {n} clientes).",
+      "over": "{n} cliente acima do pacote. O custo cresce na mesma proporção. | {n} clientes acima do pacote. O custo cresce na mesma proporção.",
+      "room": "Ainda cabe {n}. Com o pacote cheio, fica {price} por cliente. | Ainda cabem {n}. Com o pacote cheio, fica {price} por cliente.",
+      "resultHint": "Já incluído nos planos de clientes. Os distribuidores não pagam por isso.",
+      "clients": "Clientes",
+      "each": "Custo por cliente"
     },
     "extras": {
       "title": "Outros custos",

@@ -7773,8 +7773,14 @@ export interface components {
                 /** @enum {string} */
                 kind: "app" | "extra";
                 amount: number;
-                /** @enum {string} */
-                per: "month" | "client";
+                /**
+                 * @description pack is for apps, `amount` pays for up to `covers` active clients.
+                 * @enum {string}
+                 */
+                per: "month" | "client" | "pack";
+                covers: number;
+                /** @description Clients that use the app today. 0 is all of them. */
+                active: number;
             }[];
             traffic: {
                 price_tb: number;
@@ -7868,6 +7874,16 @@ export interface components {
             vod_stream: number;
             /** @description The same with all VOD straight from the source. */
             vod_source: number;
+            /** @description Paid by the end clients only. */
+            apps: {
+                name: string;
+                /** @description Per month. */
+                amount: number;
+                clients: number;
+                /** @description Clients the bundle pays for. 0 when there is no limit. */
+                covers: number;
+                per_client: number;
+            }[];
             plans: {
                 connections: number;
                 cost: number;
@@ -7888,6 +7904,8 @@ export interface components {
                 name: string;
                 mbps: number;
             }[];
+            /** @description Active clients today, without distributors. */
+            clients: number;
             /** Format: date-time */
             at: string | null;
             result: components["schemas"]["PricingResult"] | null;

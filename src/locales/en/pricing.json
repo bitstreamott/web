@@ -61,8 +61,23 @@
     },
     "apps": {
       "title": "Apps",
-      "hint": "What you pay for apps, per month or per activated client.",
-      "add": "Add app"
+      "hint": "What you pay for each app and how it is charged. The cost is split by your end clients, not by distributors.",
+      "add": "Add app",
+      "per": {
+        "pack": "Bundle of active clients",
+        "client": "Per active client",
+        "month": "Fixed, unlimited clients"
+      },
+      "covers": "Active clients in your bundle",
+      "active": "Clients using this app today",
+      "activeHint": "0 counts all your clients. You have {n} active client. | 0 counts all your clients. You have {n} active clients.",
+      "ask": "How many active clients does this bundle cover?",
+      "today": "Today: {price} per client ({total} for {n} client). | Today: {price} per client ({total} for {n} clients).",
+      "over": "{n} client above the bundle. The cost grows at the same rate. | {n} clients above the bundle. The cost grows at the same rate.",
+      "room": "There is room for {n} more. With the bundle full it is {price} per client. | There is room for {n} more. With the bundle full it is {price} per client.",
+      "resultHint": "Already included in the client plans. Distributors do not pay for it.",
+      "clients": "Clients",
+      "each": "Cost per client"
     },
     "extras": {
       "title": "Other costs",

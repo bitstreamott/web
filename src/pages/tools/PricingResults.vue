@@ -73,6 +73,26 @@ const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.
       </Card>
     </div>
 
+    <Card v-if="r.apps.length">
+      <CardHeader><CardTitle>{{ t('pricing.apps.title') }}</CardTitle><CardDescription>{{ t('pricing.apps.resultHint') }}</CardDescription></CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>{{ t('pricing.name') }}</TableHead><TableHead class="text-end">{{ t('pricing.perMonthCost') }}</TableHead>
+            <TableHead class="text-end">{{ t('pricing.apps.clients') }}</TableHead><TableHead class="text-end">{{ t('pricing.apps.each') }}</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            <TableRow v-for="(x, i) in r.apps" :key="i">
+              <TableCell>{{ x.name || '#' + (i + 1) }}</TableCell>
+              <TableCell class="text-end tabular">{{ money(x.amount) }}</TableCell>
+              <TableCell :class="['text-end tabular', x.covers > 0 && x.clients > x.covers && 'text-destructive']">{{ x.covers ? t('usage.of', { n: fmt.number(x.clients), total: fmt.number(x.covers) }) : fmt.number(x.clients) }}</TableCell>
+              <TableCell class="text-end font-semibold tabular">{{ money(x.per_client) }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+
     <Card>
       <CardHeader><CardTitle>{{ t('pricing.dist.title') }}</CardTitle><CardDescription>{{ t('pricing.dist.hint') }}</CardDescription></CardHeader>
       <CardContent>
