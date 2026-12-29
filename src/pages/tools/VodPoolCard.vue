@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound, LoaderCircle, Plus, RefreshCw, SlidersHorizontal, Trash2 } from '@lucide/vue'
+import { KeyRound, LoaderCircle, Plus, RefreshCw, SlidersHorizontal, Trash2, Users } from '@lucide/vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -15,6 +15,7 @@ import { useFormat } from '@/composables/useFormat'
 import { moveItem } from '@/pages/content/shared/lib'
 import ReorderList from '@/pages/content/shared/ReorderList.vue'
 import VodAccountDialog from './VodAccountDialog.vue'
+import VodAccountUsersDialog from './VodAccountUsersDialog.vue'
 import VodPoolDialog from './VodPoolDialog.vue'
 
 /** One provider address: its rule, its logins in order and who gets the next viewers. */
@@ -58,6 +59,12 @@ async function removeAccount(a: VodAccount) {
 const rule = ref(false)
 const account = ref(false)
 const editing = ref<VodAccount>()
+const watching = ref(false)
+const watched = ref<VodAccount>()
+function who(a: VodAccount) {
+  watched.value = a
+  watching.value = true
+}
 function edit(a?: VodAccount) {
   editing.value = a
   account.value = true
@@ -101,7 +108,7 @@ function edit(a?: VodAccount) {
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div :class="['min-w-0 flex-1 basis-60', !a.enabled && 'opacity-60']">
             <p class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-medium [overflow-wrap:anywhere]">{{ a.username }}</span>
+              <button type="button" class="cursor-pointer rounded-sm text-start text-sm font-medium [overflow-wrap:anywhere] hover:underline" @click="who(a)">{{ a.username }}</button>
               <Badge v-if="!a.enabled" variant="secondary">{{ t('tools.vodAccounts.paused') }}</Badge>
               <Badge v-else-if="a.error" :variant="a.error === 'unreachable' ? 'warning' : 'destructive'">{{ t(`tools.vodAccounts.state.${a.error}`) }}</Badge>
               <Badge v-else-if="pool.enabled && a.id === pool.current_id" variant="success">{{ t('tools.vodAccounts.now') }}</Badge>
@@ -133,6 +140,7 @@ function edit(a?: VodAccount) {
               :aria-label="t('tools.vodAccounts.use', { name: a.username })"
               @update:model-value="(v: boolean) => run.mutate(() => vodAccountsApi.updateAccount(pool.id, a.id, { enabled: v }))"
             />
+            <Button variant="ghost" size="sm" :aria-label="t('tools.vodAccounts.users', { name: a.username })" @click="who(a)"><Users /> {{ t('tools.vodAccounts.usersButton') }}</Button>
             <Button variant="ghost" size="icon-sm" :aria-label="t('tools.vodAccounts.password', { name: a.username })" @click="edit(a)"><KeyRound /></Button>
             <Button variant="ghost" size="icon-sm" :disabled="pool.accounts.length === 1" :aria-label="t('tools.vodAccounts.removeAccount', { name: a.username })" @click="removeAccount(a)"><Trash2 /></Button>
           </div>
@@ -156,6 +164,7 @@ function edit(a?: VodAccount) {
     </details>
 
     <VodPoolDialog v-model:open="rule" :pool="pool" />
+    <VodAccountUsersDialog v-model:open="watching" :pool="pool" :account="watched" />
     <VodAccountDialog v-model:open="account" :pool="pool" :account="editing" />
   </Card>
 </template>

@@ -451,7 +451,16 @@
       "start": "Start using",
       "created": "DNS added. Add the other accounts.",
       "ruleTitle": "Change rule",
-      "ruleSaved": "Rule saved."
+      "ruleSaved": "Rule saved.",
+      "users": "Who uses {name}",
+      "usersText": "The 10 users with the most movies and episodes open through this account now.",
+      "usersButton": "Who uses it",
+      "usersNone": "Nobody is watching through this account now.",
+      "usersTotal": "{n} connections in total. Users: {users}.",
+      "usersOwner": "Owner: {name}",
+      "usersOf": "{n} of {max}",
+      "usersNoLimit": "{n}, no limit",
+      "usersIps": "{n} IP | {n} IPs"
     }
   }
 }

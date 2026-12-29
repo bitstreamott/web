@@ -200,6 +200,10 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (m) return o.clientDiagnosis(Number(m[1]))
   if (/^\/epg\/channels\/\d+\/programmes$/.test(path)) return c.programmes()
   if (/^\/nodes\/\d+\/programs$/.test(path)) return o.programs
+  if (/^\/tools\/vod-accounts\/\d+\/accounts\/\d+\/users$/.test(path)) {
+    const data = o.lines.slice(0, 10).map((l, i) => ({ line_id: l.id, username: l.username, owner: 'reseller01', connections: Math.max(1, 9 - i * 2), ips: Math.max(1, 4 - i), max_connections: i === 3 ? 0 : 10 }))
+    return { data, connections: 61, lines: 34 }
+  }
   m = /^\/nodes\/(\d+)\/streams$/.exec(path)
   if (m) return page(c.nodeStreams(Number(m[1])), q)
   m = /^\/series\/(\d+)\/seasons$/.exec(path)

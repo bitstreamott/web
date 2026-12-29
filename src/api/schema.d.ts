@@ -7388,6 +7388,31 @@ export interface paths {
         patch: operations["updateVodAccount"];
         trace?: never;
     };
+    "/tools/vod-accounts/{id}/accounts/{account}/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                account: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Lines that use a login now
+         * @description The 10 lines with the most open movies and episodes through this login. Titles that go straight to the source and 24/7 channels are not counted, so the number can differ from the one of the provider.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`, `vod:write`.
+         */
+        get: operations["listVodAccountUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tools/quick/expired-lines": {
         parameters: {
             query?: never;
@@ -7508,6 +7533,26 @@ export interface components {
             exp_date: string | null;
             /** Format: date-time */
             checked_at: string | null;
+        };
+        VodAccountUsers: {
+            /** @description Most connections first, 10 at most. */
+            data: {
+                /** Format: int64 */
+                line_id: number;
+                /** @description Empty when the line was deleted while watching. */
+                username: string;
+                /** @description Username of the owner of the line. */
+                owner: string;
+                connections: number;
+                /** @description Different addresses among these connections. */
+                ips: number;
+                /** @description Limit of the line. 0 is no limit. */
+                max_connections: number;
+            }[];
+            /** @description Connections of every line through this login. */
+            connections: number;
+            /** @description Lines that use this login now. */
+            lines: number;
         };
         VodPool: {
             /** Format: int64 */
@@ -29699,6 +29744,32 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listVodAccountUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                account: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VodAccountUsers"];
+                };
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];

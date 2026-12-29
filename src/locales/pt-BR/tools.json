@@ -451,7 +451,16 @@
       "start": "Começar a usar",
       "created": "DNS cadastrada. Adicione as outras contas.",
       "ruleTitle": "Regra de troca",
-      "ruleSaved": "Regra salva."
+      "ruleSaved": "Regra salva.",
+      "users": "Quem usa {name}",
+      "usersText": "Os 10 usuários com mais filmes e episódios abertos por esta conta agora.",
+      "usersButton": "Quem usa",
+      "usersNone": "Ninguém está assistindo por esta conta agora.",
+      "usersTotal": "{n} conexões no total. Usuários: {users}.",
+      "usersOwner": "Dono: {name}",
+      "usersOf": "{n} de {max}",
+      "usersNoLimit": "{n}, sem limite",
+      "usersIps": "{n} IP | {n} IPs"
     }
   }
 }
