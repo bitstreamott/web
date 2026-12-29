@@ -1475,7 +1475,7 @@ export interface paths {
         put?: never;
         /**
          * Create sub channels, one per DASH quality
-         * @description For a DASH source with several qualities: each item becomes a channel that copies this one (settings, bouquets,
+         * @description For a DASH or HLS source with several qualities: each item becomes a channel that copies this one (settings, bouquets,
          *     server tree) with its sources pinned to `variant`. Sub channels are linked by `parent_id`: deleting this channel
          *     deletes them, and source changes here are copied to them. They play as TS and HLS like any channel.
          *
@@ -13363,9 +13363,19 @@ export interface components {
              * @example true
              */
             llod_compatible?: boolean;
-            /** @description DASH sources only. Video qualities (representations) of the manifest, in manifest order. */
+            /**
+             * @description Input options the source only opened with (HLS segments with unusual names). The channel needs them in `ffmpeg_input_args`.
+             * @example [
+             *       "-allowed_extensions",
+             *       "ALL",
+             *       "-extension_picky",
+             *       "0"
+             *     ]
+             */
+            input_args?: string[];
+            /** @description DASH and HLS sources with several qualities. In the order of the manifest or master playlist. */
             qualities?: components["schemas"]["DashQuality"][];
-            /** @description DASH sources only. Audio tracks of the manifest, in manifest order. */
+            /** @description DASH and HLS sources. Audio tracks of the manifest or master playlist, in its order. */
             audio_tracks?: components["schemas"]["DashTrack"][];
             /** @description DASH sources only. Subtitle tracks of the manifest. For information; channels play without them. */
             subtitle_tracks?: components["schemas"]["DashTrack"][];
@@ -15257,7 +15267,7 @@ export interface components {
              */
             doh?: string;
         };
-        /** @description One video quality (representation) of a DASH source. */
+        /** @description One video quality of a DASH or HLS source. */
         DashQuality: {
             /** @example 1 */
             id: string;
@@ -15281,7 +15291,7 @@ export interface components {
             /** @example 25 */
             fps?: number;
         };
-        /** @description One audio or subtitle track (representation) of a DASH source. */
+        /** @description One audio or subtitle track of a DASH or HLS source. */
         DashTrack: {
             /** @example 7 */
             id: string;
@@ -15335,18 +15345,18 @@ export interface components {
             /** @default true */
             enabled: boolean;
             /**
-             * @description DASH sources only. Representation id (quality) to pull, from the probe `qualities`. Empty pulls the best quality.
+             * @description DASH and HLS sources. Id of the quality to pull, from the probe `qualities`. Empty pulls the best quality.
              * @example
              */
             variant?: string;
-            /** @description DASH sources only. The qualities the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `variant`. */
+            /** @description DASH and HLS sources. The qualities the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `variant`. */
             qualities?: components["schemas"]["DashQuality"][];
             /**
-             * @description DASH sources only. Id of the audio track to play, from the probe `audio_tracks`. Empty, or an id the source no longer has, plays the first audio track. `none` plays the source without sound (ignored on a radio).
+             * @description DASH and HLS sources. Id of the audio track to play, from the probe `audio_tracks`. Empty, or an id the source no longer has, plays the first audio track of a DASH source and every audio of an HLS source. `none` plays the source without sound (ignored on a radio).
              * @example
              */
             audio_variant?: string;
-            /** @description DASH sources only. The audio tracks the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `audio_variant`. */
+            /** @description DASH and HLS sources. The audio tracks the last test found, kept to show them and the chosen one. Send what the probe returned; the node only uses `audio_variant`. */
             audio_tracks?: components["schemas"]["DashTrack"][];
             network?: components["schemas"]["SourceNetwork"];
             /**

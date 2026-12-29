@@ -269,6 +269,7 @@
       }
     },
     "sources": {
+      "argsAdded": "FFmpeg refused the segment names of this source, so these input options were added: {args}. Save the channel to apply.",
       "hint": "The first source is the main one. If it fails, the next one takes over, in order.",
       "primary": "Main source",
       "fallbackN": "Fallback {n}",

@@ -269,6 +269,7 @@
       }
     },
     "sources": {
+      "argsAdded": "O FFmpeg recusou os nomes dos segmentos desta fonte, então estas opções de entrada foram adicionadas: {args}. Salve o canal para aplicar.",
       "hint": "A primeira fonte é a principal. Se ela falhar, a próxima assume, em ordem.",
       "primary": "Fonte principal",
       "fallbackN": "Reserva {n}",

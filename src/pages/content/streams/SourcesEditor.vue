@@ -4,6 +4,7 @@ import { Field, useFieldArray, useFormContext } from 'vee-validate'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { streamsApi } from '@/api/content'
 import { modulesApi } from '@/api/modules'
@@ -25,7 +26,7 @@ import ModuleSourceFields from '@/modules/ModuleSourceFields.vue'
 import DashChoices from './DashChoices.vue'
 import DashTracks from './DashTracks.vue'
 import ReorderList from '../shared/ReorderList.vue'
-import { NONE, byBitrate, keepsAllAudio, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
+import { NONE, byBitrate, keepsAllAudio, emptySource, headerLines, sourceNetwork, toFlags, type SourceForm, type StreamForm } from './form'
 
 /**
  * Ordered sources of a stream, bound to the parent form ("sources"). The first is the primary,
@@ -136,6 +137,12 @@ async function run(key: string | number, i: number) {
       const audio = result.audio_tracks ?? []
       form.setFieldValue(`sources.${i}.audio_tracks` as never, audio as never)
       if (s.audio_variant !== NONE && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, (keepsAllAudio(s.url) ? '' : (audio[0]?.id ?? '')) as never)
+    }
+    // The source only opened with these options: the channel needs them too.
+    if (result.input_args?.length) {
+      const add = toFlags(result.input_args)
+      form.setFieldValue('input_flags', [...(form.values.input_flags ?? []).filter((f) => !add.some((a) => a.flag === f.flag)), ...add])
+      toast.info(t('content.sources.argsAdded', { args: result.input_args.join(' ') }))
     }
     emit('probed', result)
   } catch (e) {
