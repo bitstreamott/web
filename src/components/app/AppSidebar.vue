@@ -18,6 +18,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { dashboardApi } from '@/api/ops'
+import { pricingApi } from '@/api/pricing'
 import { navFor, navLabelKey } from '@/config/navigation'
 import { useFormat } from '@/composables/useFormat'
 
@@ -66,6 +67,18 @@ function badge(path: string): { on?: string; bad?: string } {
   return {}
 }
 
+// A red dot while the owner has not seen prices that changed by themselves.
+const news = useQuery({
+  queryKey: ['pricing', 'news'],
+  queryFn: pricingApi.news,
+  refetchInterval: 15 * 60_000,
+  staleTime: 60_000,
+  retry: false,
+  meta: { silent: true },
+  enabled: computed(() => auth.role === 'admin' && auth.can('tools:write')),
+})
+const unread = (path: string) => path === '/tools/pricing' && news.data.value?.unread === true
+
 const allGroups = computed(() => navFor(auth.role, auth.can))
 // Pages that live inside Settings stay routable but are not repeated in the menu.
 const groups = computed(() =>
@@ -111,6 +124,7 @@ const activePath = computed(() => {
               >
                 <component :is="item.icon" class="size-[18px] shrink-0 text-[var(--g)]" aria-hidden="true" />
                 <span class="flex-1 truncate">{{ t(navLabelKey(item.name, auth.role)) }}</span>
+                <span v-if="unread(item.path)" class="size-2 shrink-0 rounded-full bg-destructive group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1" role="status" :aria-label="t('pricing.news')" :title="t('pricing.news')" />
                 <template v-if="badge(item.path).on">
                   <span
                     v-if="badge(item.path).bad"

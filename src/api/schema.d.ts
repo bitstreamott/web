@@ -7255,6 +7255,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tools/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Costs, prices and what changed
+         * @description What the owner pays, how much of the sold connections is really in use, and the price of each plan. All money is per month, in `inputs.currency`. The panel calculates again every 6 hours.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`.
+         */
+        get: operations["getPricing"];
+        /**
+         * Save the costs and calculate
+         * @description Replaces all the costs. The new prices are not marked as news.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`.
+         */
+        put: operations["updatePricing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/pricing/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Measure and calculate now
+         * @description Does nothing before the costs are saved.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`.
+         */
+        post: operations["recalculatePricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/pricing/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * If a price changed since the last visit
+         * @description For the dot on the menu.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`.
+         */
+        get: operations["getPricingNews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tools/pricing/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the changes as read
+         * @description Only for the user who asks.
+         *
+         *     Roles: `admin`. API key scopes: `tools:write`.
+         */
+        post: operations["seePricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tools/vod-accounts": {
         parameters: {
             query?: never;
@@ -7650,6 +7744,163 @@ export interface components {
                     points: number;
                 }[];
             };
+        };
+        PricingSupply: {
+            /**
+             * @description A price per connection, or a bundle with one price.
+             * @enum {string}
+             */
+            mode: "unit" | "pack";
+            price: number;
+            /** @description Connections of the bundle. */
+            connections: number;
+            /** @description Channels only. The source counts each viewer instead of each open channel. */
+            per_viewer: boolean;
+        };
+        PricingInputs: {
+            /** @description ISO 4217 code. */
+            currency: string;
+            live: components["schemas"]["PricingSupply"];
+            vod: components["schemas"]["PricingSupply"];
+            machines: {
+                name: string;
+                cost: number;
+                /** @description Port speed. */
+                mbps: number;
+            }[];
+            costs: {
+                name: string;
+                /** @enum {string} */
+                kind: "app" | "extra";
+                amount: number;
+                /** @enum {string} */
+                per: "month" | "client";
+            }[];
+            traffic: {
+                price_tb: number;
+                free_tb: number;
+                /**
+                 * @description What the TB price is charged for.
+                 * @enum {string}
+                 */
+                scope: "vod" | "all";
+            };
+            /**
+             * @description How movies and series are delivered. auto reads it from the titles.
+             * @enum {string}
+             */
+            delivery: "auto" | "stream" | "source";
+            /** @description Percent of the sold connections on channels at the peak. 0 uses the measured value. */
+            use_live: number;
+            /** @description The same for movies and series. */
+            use_vod: number;
+            /** @description Clients to split the costs by. 0 uses the clients of today. */
+            expected_clients: number;
+            /** @description Profit, percent of the price. */
+            margin_clients: number;
+            margin_distributors: number;
+            /** @description Card fees and taxes, percent of the price. */
+            fee: number;
+            client_sizes: number[];
+            distributor_sizes: number[];
+        };
+        /** @description Share of the sold connections in use at the peak, 0 to 1. */
+        PricingUse: {
+            live: number;
+            vod: number;
+        };
+        PricingGroup: {
+            lines: number;
+            /** @description Connections. */
+            sold: number;
+            use: components["schemas"]["PricingUse"];
+            /** @description False while there is too little history. Then `use` is a typical value. */
+            measured: boolean;
+        };
+        PricingOffer: {
+            /** @description Connections expected at the peak. */
+            use: number;
+            cost: number;
+            price: number;
+            /** @description Cost if every connection is in use at once. */
+            full_cost: number;
+            new_machines: number;
+            /** @description Connections to buy from the VOD source. */
+            new_vod: number;
+        };
+        PricingResult: {
+            basis: {
+                single: components["schemas"]["PricingGroup"];
+                multi: components["schemas"]["PricingGroup"];
+                distributors: components["schemas"]["PricingGroup"];
+                live_mbps: number;
+                vod_mbps: number;
+                /** @description Per month. */
+                live_tb: number;
+                vod_tb: number;
+                /** @description Share of the VOD that goes through the servers. */
+                streamed: number;
+                channels_open: number;
+                channels: number;
+                /** @description Days of history behind the numbers. */
+                days: number;
+            };
+            clients: number;
+            /** @description There is no client yet, `clients` is an example. */
+            assumed: boolean;
+            peak_live: number;
+            peak_vod: number;
+            monthly: {
+                /** @enum {string} */
+                code: "live" | "vod" | "machines" | "traffic" | "apps" | "extras";
+                amount: number;
+            }[];
+            total: number;
+            mbps: number;
+            capacity: number;
+            new_machines: number;
+            cost_client: number;
+            price_client: number;
+            /** @description Cost of one connection in use at the peak. */
+            live_connection: number;
+            vod_connection: number;
+            /** @description The same with all VOD through the servers. */
+            vod_stream: number;
+            /** @description The same with all VOD straight from the source. */
+            vod_source: number;
+            plans: {
+                connections: number;
+                cost: number;
+                price: number;
+            }[];
+            distributors: {
+                connections: number;
+                live: components["schemas"]["PricingOffer"];
+                vod: components["schemas"]["PricingOffer"];
+                both: components["schemas"]["PricingOffer"];
+            }[];
+        };
+        Pricing: {
+            configured: boolean;
+            inputs: components["schemas"]["PricingInputs"];
+            /** @description Servers of the panel, to fill in the costs. */
+            servers: {
+                name: string;
+                mbps: number;
+            }[];
+            /** Format: date-time */
+            at: string | null;
+            result: components["schemas"]["PricingResult"] | null;
+            changes: {
+                /** @enum {string} */
+                plan: "client" | "live" | "vod" | "both";
+                connections: number;
+                from: number;
+                to: number;
+            }[];
+            /** Format: date-time */
+            changed_at: string | null;
+            unread: boolean;
         };
         VodAccountUsers: {
             /** @description Most connections first, 10 at most. */
@@ -29622,6 +29873,121 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getPricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pricing"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updatePricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PricingInputs"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pricing"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    recalculatePricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pricing"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getPricingNews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unread: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    seePricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
         };

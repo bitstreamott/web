@@ -3,6 +3,7 @@
  * Unknown GETs return an empty list envelope, mutations echo the body, so no page errors out.
  * ponytail: static data, writes are not kept. Add an in-memory store if a demo flow needs it.
  */
+import pricing from './pricing.json'
 import type { RequestOptions } from '@/api/client'
 import { demoDashboard, demoGeo } from '@/pages/dashboard/demoData'
 import * as c from './content'
@@ -200,6 +201,8 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (m) return o.clientDiagnosis(Number(m[1]))
   if (/^\/epg\/channels\/\d+\/programmes$/.test(path)) return c.programmes()
   if (/^\/nodes\/\d+\/programs$/.test(path)) return o.programs
+  if (path === '/tools/pricing') return pricing
+  if (path === '/tools/pricing/news') return { unread: true }
   if (/^\/lines\/\d+\/usage$/.test(path)) return o.lineUsage()
   if (/^\/tools\/vod-accounts\/\d+\/accounts\/\d+\/users$/.test(path)) {
     const data = o.lines.slice(0, 10).map((l, i) => ({ line_id: l.id, username: l.username, owner: 'reseller01', connections: Math.max(1, 9 - i * 2), ips: Math.max(1, 4 - i), max_connections: i === 3 ? 0 : 10 }))

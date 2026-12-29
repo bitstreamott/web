@@ -1,0 +1,167 @@
+{
+  "nav": {
+    "pricing": "Precios"
+  },
+  "pricing": {
+    "subtitle": "Cuánto cuesta cada cliente y cada plan de distribuidor, y a cuánto venderlo.",
+    "tabPrices": "Precios",
+    "tabCosts": "Mis costos",
+    "updated": "Actualizado {when}",
+    "recalculate": "Recalcular",
+    "recalculated": "Precios recalculados",
+    "saved": "Costos guardados. Los precios están listos.",
+    "save": "Guardar y calcular",
+    "changed": "Los precios cambiaron el {when}",
+    "connections": "{n} conexión | {n} conexiones",
+    "machinesN": "{n} servidor | {n} servidores",
+    "vodN": "{n} conexión de VOD | {n} conexiones de VOD",
+    "plan": {
+      "client": "Cliente",
+      "live": "Canales",
+      "vod": "Películas y series",
+      "both": "Canales y VOD"
+    },
+    "perMonth": "Por mes",
+    "perClient": "Por cliente, por mes",
+    "name": "Nombre",
+    "amount": "Valor",
+    "charged": "Cobro",
+    "perMonthCost": "Costo por mes",
+    "port": "Puerto (Mb/s)",
+    "modeUnit": "Por conexión",
+    "modePack": "Paquete",
+    "unitPrice": "Precio por conexión, por mes",
+    "packPrice": "Valor total por mes",
+    "packConnections": "Conexiones del paquete",
+    "packUnit": "{price} por conexión",
+    "live": {
+      "title": "Fuente de canales",
+      "hint": "Cuánto paga por los canales, por mes."
+    },
+    "vod": {
+      "title": "Fuente de VOD",
+      "hint": "Cuánto paga por películas y series, por mes. Cada persona que mira usa una conexión."
+    },
+    "counts": "La fuente cuenta",
+    "countChannel": "Cada canal abierto",
+    "countViewer": "Cada espectador",
+    "countsHint": "El panel abre el canal una vez por servidor y lo comparte con todos. Elija espectador solo si sus canales van directo de la fuente al cliente.",
+    "delivery": "Películas y series van por",
+    "deliveryOption": {
+      "auto": "Detectar por el catálogo",
+      "stream": "Direct stream (por el servidor)",
+      "source": "Direct source (directo de la fuente)"
+    },
+    "deliveryHint": "Direct stream usa el ancho de banda de sus servidores. Direct source no lo usa.",
+    "machines": {
+      "title": "Servidores",
+      "hint": "Cuánto paga por servidor y la velocidad del puerto. El cálculo usa hasta el 80% del puerto.",
+      "add": "Agregar servidor",
+      "import": "Agregar el servidor del panel | Agregar los {n} servidores del panel"
+    },
+    "apps": {
+      "title": "Aplicaciones",
+      "hint": "Cuánto paga por las aplicaciones, por mes o por cliente activado.",
+      "add": "Agregar aplicación"
+    },
+    "extras": {
+      "title": "Otros costos",
+      "hint": "Dominio, atención, anuncios y lo que haya.",
+      "add": "Agregar costo"
+    },
+    "traffic": {
+      "title": "Tráfico cobrado por TB",
+      "hint": "Complete solo si paga por el tráfico. Deje 0 si está incluido.",
+      "price": "Precio por TB",
+      "free": "TB incluidos por mes",
+      "scope": "Se cobra en",
+      "vod": "Solo películas y series",
+      "all": "Todo el tráfico"
+    },
+    "profit": {
+      "title": "Ganancia y planes",
+      "hint": "La ganancia es un porcentaje del precio de venta.",
+      "clients": "Ganancia en clientes (%)",
+      "distributors": "Ganancia en distribuidores (%)",
+      "fee": "Comisiones e impuestos (%)",
+      "currency": "Moneda",
+      "sizesClients": "Planes de clientes (conexiones)",
+      "sizesDistributors": "Planes de distribuidores (conexiones)"
+    },
+    "use": {
+      "title": "Uso",
+      "hint": "El panel lo mide solo. Complete solo para probar otro escenario. 0 usa el valor medido.",
+      "expected": "Planificar para cuántos clientes",
+      "expectedHint": "0 divide los costos entre los clientes de hoy.",
+      "live": "En canales en el pico (%)",
+      "vod": "En VOD en el pico (%)"
+    },
+    "tile": {
+      "price": "Vender por cliente activo",
+      "priceHint": "promedio, por mes",
+      "cost": "Costo por cliente activo",
+      "costHint": "dividido entre {n} cliente | dividido entre {n} clientes",
+      "total": "Costo total",
+      "peak": "Conexiones en el pico",
+      "peakHint": "{live} en canales, {vod} en VOD"
+    },
+    "assumed": "Todavía no tiene clientes. El cálculo usa {n} clientes como ejemplo. Defina su número en Mis costos.",
+    "needMachines": "Su pico necesita {need} Mb/s y sus servidores alcanzan para {have} Mb/s. El cálculo ya incluye {n} servidor más. | Su pico necesita {need} Mb/s y sus servidores alcanzan para {have} Mb/s. El cálculo ya incluye {n} servidores más.",
+    "col": {
+      "plan": "Plan",
+      "cost": "Costo",
+      "price": "Vender a",
+      "profit": "Ganancia",
+      "use": "Uso esperado",
+      "each": "Por conexión",
+      "full": "Costo si usa todo",
+      "buy": "Necesita agregar"
+    },
+    "clients": {
+      "title": "Planes de clientes",
+      "hint": "Por mes, con canales, películas y series."
+    },
+    "dist": {
+      "title": "Planes de distribuidores",
+      "hint": "El distribuidor no usa todas las conexiones a la vez. El costo sigue el uso esperado en el pico, sumado a lo que el panel ya tiene hoy.",
+      "full": "En rojo: si el distribuidor usa todas las conexiones a la vez, el costo supera el precio."
+    },
+    "bill": {
+      "title": "A dónde va el dinero",
+      "hint": "Costo total por mes.",
+      "live": "Fuente de canales",
+      "vod": "Fuente de VOD",
+      "machines": "Servidores",
+      "traffic": "Tráfico por TB",
+      "apps": "Aplicaciones",
+      "extras": "Otros costos",
+      "liveOne": "Una conexión de canal en uso",
+      "vodOne": "Una conexión de VOD en uso"
+    },
+    "compare": {
+      "title": "Direct stream o direct source",
+      "hint": "Costo de una conexión de VOD en uso, por mes. En direct source, los servidores que ya paga cuentan solo en los canales.",
+      "stream": "Direct stream",
+      "source": "Direct source",
+      "streamHint": "Usa sus servidores y su ancho de banda. Oculta la fuente.",
+      "sourceHint": "No usa su ancho de banda. El cliente ve la dirección de la fuente.",
+      "cheaper": "Cuesta menos"
+    },
+    "basis": {
+      "title": "Lo que midió el panel",
+      "hint": "Con {n} día de historial. | Con {n} días de historial.",
+      "single": "Clientes con 1 conexión",
+      "multi": "Clientes con 2 a 9",
+      "distributors": "Distribuidores (10 o más)",
+      "sold": "{lines} activos, {n} conexiones vendidas",
+      "use": "{live} canales, {vod} VOD",
+      "typical": "Valor típico, poco historial",
+      "mbps": "Ancho de banda en el pico",
+      "mbpsValue": "{need} de {have} Mb/s",
+      "tb": "Tráfico por mes",
+      "tbValue": "{live} TB canales, {vod} TB VOD",
+      "streamed": "VOD por el servidor"
+    },
+    "news": "Los precios cambiaron"
+  }
+}
