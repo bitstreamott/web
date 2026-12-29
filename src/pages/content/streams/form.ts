@@ -17,7 +17,7 @@ export interface SourceForm {
   enabled: boolean
   /** DASH representation id; '' = best quality. */
   variant: string
-  /** DASH qualities the last test found, kept with the source. */
+  /** DASH or HLS qualities the last test found, kept with the source. */
   qualities: Quality[]
   /** DASH audio track id; '' = every audio. */
   audio_variant: string
@@ -172,6 +172,9 @@ export const headerLines = (h = '') =>
     .split('\n')
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()] as [string, string])
     .filter(([k]) => k)
+
+/** An HLS source keeps every audio until one is chosen; a DASH one plays the first. */
+export const keepsAllAudio = (url?: string) => /\.m3u8?$/i.test((url ?? '').trim().split(/[?#]/)[0]!)
 
 export const emptySource = (): SourceForm => ({ url: '', account_id: NONE, user_agent: '', headers: '', enabled: true, variant: '', qualities: [], audio_variant: '', audio_tracks: [], ...netForm(), url_module: '', url_module_on: false })
 

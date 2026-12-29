@@ -880,6 +880,7 @@
       "channel": "Channel",
       "sub": "Separate channels",
       "audio": "Audio",
+      "audioAll": "All",
       "audioOff": "Off",
       "video": "Video",
       "subtitle": "Subtitles",

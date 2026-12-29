@@ -13,7 +13,7 @@ import { useFormat } from '@/composables/useFormat'
 import { QK } from '../shared/lib'
 import { byBitrate, type Quality, type StreamForm } from './form'
 
-/** Makes one channel per other quality of a DASH source (sub channels). Closed it is one button. */
+/** Makes one channel per other quality of a DASH or HLS source (sub channels). Closed it is one button. */
 const props = defineProps<{ list: Quality[]; index: number; streamId?: number }>()
 const { t } = useI18n()
 const fmt = useFormat()

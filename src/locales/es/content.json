@@ -880,6 +880,7 @@
       "channel": "Canal",
       "sub": "Canales separados",
       "audio": "Audio",
+      "audioAll": "Todos",
       "audioOff": "Apagado",
       "video": "Vídeo",
       "subtitle": "Subtítulos",

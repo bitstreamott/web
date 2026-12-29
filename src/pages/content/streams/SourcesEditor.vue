@@ -25,7 +25,7 @@ import ModuleSourceFields from '@/modules/ModuleSourceFields.vue'
 import DashChoices from './DashChoices.vue'
 import DashTracks from './DashTracks.vue'
 import ReorderList from '../shared/ReorderList.vue'
-import { NONE, byBitrate, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
+import { NONE, byBitrate, keepsAllAudio, emptySource, headerLines, sourceNetwork, type SourceForm, type StreamForm } from './form'
 
 /**
  * Ordered sources of a stream, bound to the parent form ("sources"). The first is the primary,
@@ -131,11 +131,11 @@ async function run(key: string | number, i: number) {
     if (result.ok || isProtected(result)) {
       const list = result.qualities ?? []
       form.setFieldValue(`sources.${i}.qualities` as never, list as never)
-      // One of each is always chosen: the highest quality and the first audio until someone picks another.
+      // One of each is always chosen: the highest quality and the first audio (HLS: every audio) until someone picks another.
       if (!list.some((q) => q.id === s.variant)) form.setFieldValue(`sources.${i}.variant` as never, (byBitrate(list)[0]?.id ?? '') as never)
       const audio = result.audio_tracks ?? []
       form.setFieldValue(`sources.${i}.audio_tracks` as never, audio as never)
-      if (s.audio_variant !== NONE && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, (audio[0]?.id ?? '') as never)
+      if (s.audio_variant !== NONE && !audio.some((a) => a.id === s.audio_variant)) form.setFieldValue(`sources.${i}.audio_variant` as never, (keepsAllAudio(s.url) ? '' : (audio[0]?.id ?? '')) as never)
     }
     emit('probed', result)
   } catch (e) {
