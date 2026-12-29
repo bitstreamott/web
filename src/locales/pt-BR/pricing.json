@@ -109,7 +109,9 @@
       "expected": "Planejar para quantos clientes",
       "expectedHint": "0 divide os custos pelos clientes de hoje.",
       "live": "Em canais no pico (%)",
-      "vod": "Em VODs no pico (%)"
+      "vod": "Em VODs no pico (%)",
+      "min": "Uso mínimo de um plano (%)",
+      "minHint": "Os planos novos são calculados como se pelo menos esta parte das conexões estivesse em uso."
     },
     "tile": {
       "price": "Vender por cliente ativo",
@@ -130,15 +132,17 @@
       "use": "Uso esperado",
       "each": "Por conexão",
       "full": "Custo se usar tudo",
-      "buy": "Você precisa adicionar"
+      "buy": "Você precisa adicionar",
+      "service": "Canais e VODs",
+      "apps": "Aplicativo"
     },
     "clients": {
       "title": "Planos de clientes",
-      "hint": "Por mês, com canais, filmes e séries."
+      "hint": "Por mês, com canais, filmes e séries. O preço paga pelo menos {n} das conexões em uso."
     },
     "dist": {
       "title": "Planos de distribuidores",
-      "hint": "O distribuidor não usa todas as conexões ao mesmo tempo. O custo segue o uso esperado no pico, somado ao que o painel já tem hoje.",
+      "hint": "O preço paga {n} das conexões em uso ao mesmo tempo, somadas ao que o painel já tem hoje.",
       "full": "Em vermelho: se o distribuidor usar todas as conexões ao mesmo tempo, o custo passa do preço."
     },
     "bill": {
@@ -175,8 +179,18 @@
       "mbpsValue": "{need} de {have} Mb/s",
       "tb": "Tráfego por mês",
       "tbValue": "{live} TB canais, {vod} TB VODs",
-      "streamed": "VODs pelo servidor"
+      "streamed": "VODs pelo servidor",
+      "account": "{n} por conta, no pico dela"
     },
-    "news": "Os preços mudaram"
+    "news": "Os preços mudaram",
+    "accounts": {
+      "title": "Seus distribuidores hoje",
+      "hint": "O máximo de conexões que cada conta teve abertas ao mesmo tempo nos últimos 14 dias, e quanto isso custa. Conta sem uso ainda conta como {n}.",
+      "name": "Conta",
+      "bought": "Comprou",
+      "peak": "Pico da conta",
+      "users": "Usuários no pico",
+      "none": "sem uso ainda"
+    }
   }
 }

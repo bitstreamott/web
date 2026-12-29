@@ -2,6 +2,7 @@
 import { Activity, Server, Tag, Wallet, UserRound } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import type { PricingInputs, PricingResult } from '@/api/types'
 import StatCard from '@/components/common/StatCard.vue'
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +28,8 @@ const tiles = computed(() => [
 const service = ref<string | number>('live')
 const offers = computed(() => r.value.distributors.map((d) => ({ n: d.connections, ...d[service.value as 'live' | 'vod' | 'both'] })))
 const groups = computed(() => (['single', 'multi', 'distributors'] as const).map((id) => ({ id, ...r.value.basis[id] })))
+/** Share of a plan its price pays for: the own peak of the accounts, never under the minimum. */
+const usePct = () => fmt.percent(Math.min(1, Math.max(props.inputs.min_use / 100, r.value.basis.distributors.account)), 0)
 const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.value.vod_stream < r.value.vod_source ? 'stream' : 'source'))
 </script>
 
@@ -40,16 +43,18 @@ const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.
 
     <div class="grid items-start gap-4 xl:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>{{ t('pricing.clients.title') }}</CardTitle><CardDescription>{{ t('pricing.clients.hint') }}</CardDescription></CardHeader>
+        <CardHeader><CardTitle>{{ t('pricing.clients.title') }}</CardTitle><CardDescription>{{ t('pricing.clients.hint', { n: fmt.percent(inputs.min_use / 100, 0) }) }}</CardDescription></CardHeader>
         <CardContent>
           <Table>
             <TableHeader><TableRow>
-              <TableHead>{{ t('pricing.col.plan') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.cost') }}</TableHead>
+              <TableHead>{{ t('pricing.col.plan') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.service') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.apps') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.cost') }}</TableHead>
               <TableHead class="text-end">{{ t('pricing.col.price') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.profit') }}</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               <TableRow v-for="x in r.plans" :key="x.connections">
                 <TableCell>{{ t('pricing.connections', { n: fmt.number(x.connections) }, x.connections) }}</TableCell>
+                <TableCell class="text-end text-muted-foreground tabular">{{ money(x.service) }}</TableCell>
+                <TableCell class="text-end text-muted-foreground tabular">{{ money(x.per_client) }}</TableCell>
                 <TableCell class="text-end tabular">{{ money(x.cost) }}</TableCell>
                 <TableCell class="text-end font-semibold tabular">{{ money(x.price) }}</TableCell>
                 <TableCell class="text-end text-muted-foreground tabular">{{ profit(x.price, x.cost) }}</TableCell>
@@ -94,7 +99,7 @@ const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.
     </Card>
 
     <Card>
-      <CardHeader><CardTitle>{{ t('pricing.dist.title') }}</CardTitle><CardDescription>{{ t('pricing.dist.hint') }}</CardDescription></CardHeader>
+      <CardHeader><CardTitle>{{ t('pricing.dist.title') }}</CardTitle><CardDescription>{{ t('pricing.dist.hint', { n: usePct() }) }}</CardDescription></CardHeader>
       <CardContent>
         <Tabs v-model="service" class="mb-3"><TabsList>
           <TabsTrigger v-for="s in ['live', 'vod', 'both']" :key="s" :value="s">{{ t(`pricing.plan.${s}`) }}</TabsTrigger>
@@ -124,6 +129,32 @@ const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.
       </CardContent>
     </Card>
 
+    <Card v-if="r.accounts.length">
+      <CardHeader><CardTitle>{{ t('pricing.accounts.title') }}</CardTitle><CardDescription>{{ t('pricing.accounts.hint', { n: fmt.percent(inputs.min_use / 100, 0) }) }}</CardDescription></CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>{{ t('pricing.accounts.name') }}</TableHead><TableHead class="text-end">{{ t('pricing.accounts.bought') }}</TableHead>
+            <TableHead class="text-end">{{ t('pricing.accounts.peak') }}</TableHead><TableHead class="text-end">{{ t('pricing.accounts.users') }}</TableHead>
+            <TableHead class="text-end">{{ t('pricing.col.cost') }}</TableHead><TableHead class="text-end">{{ t('pricing.col.price') }}</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            <TableRow v-for="x in r.accounts" :key="x.line_id">
+              <TableCell><RouterLink :to="`/lines/${x.line_id}?tab=usage`" class="font-medium hover:underline">{{ x.username }}</RouterLink></TableCell>
+              <TableCell class="text-end tabular">{{ fmt.number(x.connections) }}</TableCell>
+              <TableCell class="text-end tabular whitespace-nowrap">
+                {{ count(x.live + x.vod) }} ({{ fmt.percent((x.live + x.vod) / x.connections, 0) }})
+                <span class="block text-[13px] text-muted-foreground">{{ x.measured ? t('pricing.tile.peakHint', { live: count(x.live), vod: count(x.vod) }) : t('pricing.accounts.none') }}</span>
+              </TableCell>
+              <TableCell class="text-end tabular">{{ x.measured ? fmt.number(x.users) : '' }}</TableCell>
+              <TableCell class="text-end tabular">{{ money(x.cost) }}</TableCell>
+              <TableCell class="text-end font-semibold tabular">{{ money(x.price) }}</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+
     <div class="grid items-start gap-4 xl:grid-cols-2">
       <Card>
         <CardHeader><CardTitle>{{ t('pricing.compare.title') }}</CardTitle><CardDescription>{{ t('pricing.compare.hint') }}</CardDescription></CardHeader>
@@ -141,7 +172,7 @@ const best = computed(() => (r.value.vod_stream === r.value.vod_source ? '' : r.
           <dl class="divide-y text-sm">
             <div v-for="g in groups" :key="g.id" class="flex justify-between gap-4 py-2.5">
               <dt>{{ t(`pricing.basis.${g.id}`) }}<span class="block text-[13px] text-muted-foreground">{{ t('pricing.basis.sold', { n: fmt.number(g.sold), lines: fmt.number(g.lines) }) }}</span></dt>
-              <dd class="text-end tabular">{{ t('pricing.basis.use', { live: fmt.percent(g.use.live, 0), vod: fmt.percent(g.use.vod, 0) }) }}<span v-if="!g.measured" class="block text-[13px] text-muted-foreground">{{ t('pricing.basis.typical') }}</span></dd>
+              <dd class="text-end tabular">{{ t('pricing.basis.use', { live: fmt.percent(g.use.live, 0), vod: fmt.percent(g.use.vod, 0) }) }}<span v-if="g.account" class="block text-[13px] text-muted-foreground">{{ t('pricing.basis.account', { n: fmt.percent(g.account, 0) }) }}</span><span v-if="!g.measured" class="block text-[13px] text-muted-foreground">{{ t('pricing.basis.typical') }}</span></dd>
             </div>
             <div class="flex justify-between gap-4 py-2.5"><dt>{{ t('pricing.basis.mbps') }}</dt><dd class="text-end tabular">{{ t('pricing.basis.mbpsValue', { need: count(r.mbps), have: count(r.capacity) }) }}</dd></div>
             <div class="flex justify-between gap-4 py-2.5"><dt>{{ t('pricing.basis.tb') }}</dt><dd class="text-end tabular">{{ t('pricing.basis.tbValue', { live: fmt.number(r.basis.live_tb, { maximumFractionDigits: 1 }), vod: fmt.number(r.basis.vod_tb, { maximumFractionDigits: 1 }) }) }}</dd></div>

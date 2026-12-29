@@ -7800,6 +7800,11 @@ export interface components {
             use_live: number;
             /** @description The same for movies and series. */
             use_vod: number;
+            /**
+             * @description Least use a plan is priced for, percent of its connections. A new buyer has no history.
+             * @default 80
+             */
+            min_use: number;
             /** @description Clients to split the costs by. 0 uses the clients of today. */
             expected_clients: number;
             /** @description Profit, percent of the price. */
@@ -7820,6 +7825,8 @@ export interface components {
             /** @description Connections. */
             sold: number;
             use: components["schemas"]["PricingUse"];
+            /** @description How full an account gets at its own peak, on average, 0 to 1. */
+            account: number;
             /** @description False while there is too little history. Then `use` is a typical value. */
             measured: boolean;
         };
@@ -7886,6 +7893,10 @@ export interface components {
             }[];
             plans: {
                 connections: number;
+                /** @description Sources, servers, traffic and monthly costs. */
+                service: number;
+                /** @description Apps and costs per client. */
+                per_client: number;
                 cost: number;
                 price: number;
             }[];
@@ -7894,6 +7905,21 @@ export interface components {
                 live: components["schemas"]["PricingOffer"];
                 vod: components["schemas"]["PricingOffer"];
                 both: components["schemas"]["PricingOffer"];
+            }[];
+            /** @description The distributors of today (10 connections or more, the 200 largest) by their own peak. */
+            accounts: {
+                /** Format: int64 */
+                line_id: number;
+                username: string;
+                connections: number;
+                live: number;
+                vod: number;
+                /** @description Different addresses at that moment. */
+                users: number;
+                /** @description False when the account hardly played. Then the minimum use stands in. */
+                measured: boolean;
+                cost: number;
+                price: number;
             }[];
         };
         Pricing: {

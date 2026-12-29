@@ -109,7 +109,9 @@
       "expected": "Planificar para cuántos clientes",
       "expectedHint": "0 divide los costos entre los clientes de hoy.",
       "live": "En canales en el pico (%)",
-      "vod": "En VOD en el pico (%)"
+      "vod": "En VOD en el pico (%)",
+      "min": "Uso mínimo de un plan (%)",
+      "minHint": "Los planes nuevos se calculan como si al menos esta parte de las conexiones estuviera en uso."
     },
     "tile": {
       "price": "Vender por cliente activo",
@@ -130,15 +132,17 @@
       "use": "Uso esperado",
       "each": "Por conexión",
       "full": "Costo si usa todo",
-      "buy": "Necesita agregar"
+      "buy": "Necesita agregar",
+      "service": "Canales y VOD",
+      "apps": "Aplicación"
     },
     "clients": {
       "title": "Planes de clientes",
-      "hint": "Por mes, con canales, películas y series."
+      "hint": "Por mes, con canales, películas y series. El precio paga al menos {n} de las conexiones en uso."
     },
     "dist": {
       "title": "Planes de distribuidores",
-      "hint": "El distribuidor no usa todas las conexiones a la vez. El costo sigue el uso esperado en el pico, sumado a lo que el panel ya tiene hoy.",
+      "hint": "El precio paga {n} de las conexiones en uso a la vez, sumadas a lo que el panel ya tiene hoy.",
       "full": "En rojo: si el distribuidor usa todas las conexiones a la vez, el costo supera el precio."
     },
     "bill": {
@@ -175,8 +179,18 @@
       "mbpsValue": "{need} de {have} Mb/s",
       "tb": "Tráfico por mes",
       "tbValue": "{live} TB canales, {vod} TB VOD",
-      "streamed": "VOD por el servidor"
+      "streamed": "VOD por el servidor",
+      "account": "{n} por cuenta, en su propio pico"
     },
-    "news": "Los precios cambiaron"
+    "news": "Los precios cambiaron",
+    "accounts": {
+      "title": "Sus distribuidores hoy",
+      "hint": "El máximo de conexiones que cada cuenta tuvo abiertas a la vez en los últimos 14 días, y cuánto cuesta. Una cuenta sin uso todavía cuenta como {n}.",
+      "name": "Cuenta",
+      "bought": "Compró",
+      "peak": "Pico de la cuenta",
+      "users": "Usuarios en el pico",
+      "none": "sin uso todavía"
+    }
   }
 }

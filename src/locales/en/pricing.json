@@ -109,7 +109,9 @@
       "expected": "Clients to plan for",
       "expectedHint": "0 splits the costs by the clients you have today.",
       "live": "On channels at the peak (%)",
-      "vod": "On VOD at the peak (%)"
+      "vod": "On VOD at the peak (%)",
+      "min": "Minimum use of a plan (%)",
+      "minHint": "New plans are priced as if at least this share of the connections is in use."
     },
     "tile": {
       "price": "Sell per active client",
@@ -130,15 +132,17 @@
       "use": "Expected use",
       "each": "Per connection",
       "full": "Cost if all are used",
-      "buy": "You need to add"
+      "buy": "You need to add",
+      "service": "Channels and VOD",
+      "apps": "App"
     },
     "clients": {
       "title": "Client plans",
-      "hint": "Per month, with channels, movies and series."
+      "hint": "Per month, with channels, movies and series. The price pays for at least {n} of the connections in use."
     },
     "dist": {
       "title": "Distributor plans",
-      "hint": "A distributor does not use every connection at once. The cost follows the use expected at the peak, on top of what the panel carries today.",
+      "hint": "The price pays for {n} of the connections in use at once, on top of what the panel carries today.",
       "full": "In red: if the distributor uses every connection at once, the cost is higher than the price."
     },
     "bill": {
@@ -175,8 +179,18 @@
       "mbpsValue": "{need} of {have} Mb/s",
       "tb": "Traffic per month",
       "tbValue": "{live} TB channels, {vod} TB VOD",
-      "streamed": "VOD through the servers"
+      "streamed": "VOD through the servers",
+      "account": "{n} per account, at its own peak"
     },
-    "news": "The prices changed"
+    "news": "The prices changed",
+    "accounts": {
+      "title": "Your distributors today",
+      "hint": "The most connections each account had open at once in the last 14 days, and what that costs. An account with no use yet counts as {n}.",
+      "name": "Account",
+      "bought": "Bought",
+      "peak": "Own peak",
+      "users": "Users at the peak",
+      "none": "no use yet"
+    }
   }
 }

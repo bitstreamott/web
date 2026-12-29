@@ -76,7 +76,7 @@ async function save() {
       machines: f.machines.map((m) => ({ name: m.name, cost: num(m.cost), mbps: num(m.mbps) })),
       costs: f.costs.map((c) => ({ ...c, amount: num(c.amount), covers: c.per === 'pack' ? num(c.covers) : 0, active: num(c.active) })),
       traffic: { ...f.traffic, price_tb: num(f.traffic.price_tb), free_tb: num(f.traffic.free_tb) },
-      use_live: num(f.use_live), use_vod: num(f.use_vod), expected_clients: num(f.expected_clients),
+      use_live: num(f.use_live), use_vod: num(f.use_vod), min_use: num(f.min_use), expected_clients: num(f.expected_clients),
       margin_clients: num(f.margin_clients), margin_distributors: num(f.margin_distributors), fee: num(f.fee),
       client_sizes: list(sizesC), distributor_sizes: list(sizesD),
     })
@@ -179,7 +179,8 @@ useEditorGuard(dirty, save)
     </EditorSection>
 
     <EditorSection id="cost-use" :title="t('pricing.use.title')" :description="t('pricing.use.hint')">
-      <div class="grid items-start gap-4 sm:grid-cols-3">
+      <div class="grid items-start gap-4 sm:grid-cols-2">
+        <Field><FieldLabel for="u-m">{{ t('pricing.use.min') }}</FieldLabel><Input id="u-m" v-model="form.min_use" type="number" inputmode="decimal" min="1" max="100" /><FieldDescription>{{ t('pricing.use.minHint') }}</FieldDescription></Field>
         <Field><FieldLabel for="u-e">{{ t('pricing.use.expected') }}</FieldLabel><Input id="u-e" v-model="form.expected_clients" type="number" inputmode="numeric" min="0" /><FieldDescription>{{ t('pricing.use.expectedHint') }}</FieldDescription></Field>
         <Field><FieldLabel for="u-l">{{ t('pricing.use.live') }}</FieldLabel><Input id="u-l" v-model="form.use_live" type="number" inputmode="decimal" min="0" max="100" /></Field>
         <Field><FieldLabel for="u-v">{{ t('pricing.use.vod') }}</FieldLabel><Input id="u-v" v-model="form.use_vod" type="number" inputmode="decimal" min="0" max="100" /></Field>
