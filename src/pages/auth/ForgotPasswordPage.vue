@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
 
-// ponytail: placeholder until the API has a reset flow (POST /auth/forgot + emailed link).
 const { t } = useI18n()
 </script>
 

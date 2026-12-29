@@ -248,9 +248,9 @@
     "forgot": {
       "link": "Forgot password?",
       "title": "Reset your password",
-      "body": "Self-service reset is not ready yet. For now:",
+      "body": "How to get a new password:",
       "reseller": "Resellers: ask the panel owner to set a new password for you.",
-      "admin": "Owners: run the reset command on the server. It is in the docs under \"Admin password\".",
+      "admin": "Owners: run sudo bs-access password on the panel server. It shows a temporary password. Another admin can also set a new one for you.",
       "back": "Back to sign in"
     },
     "twofaRequired": {

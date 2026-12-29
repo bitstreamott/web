@@ -248,9 +248,9 @@
     "forgot": {
       "link": "Esqueceu a senha?",
       "title": "Redefinir sua senha",
-      "body": "A redefinição pelo próprio painel ainda não está pronta. Por enquanto:",
+      "body": "Veja como conseguir uma senha nova:",
       "reseller": "Revendedores: peça ao dono do painel para criar uma senha nova para você.",
-      "admin": "Donos: rode o comando de redefinição no servidor. Ele está na documentação em \"Senha do admin\".",
+      "admin": "Donos: rode sudo bs-access password no servidor do painel. Ele mostra uma senha provisória. Outro admin também pode criar uma nova para você.",
       "back": "Voltar para o login"
     },
     "twofaRequired": {

@@ -248,9 +248,9 @@
     "forgot": {
       "link": "¿Olvidaste tu contraseña?",
       "title": "Restablecer tu contraseña",
-      "body": "El restablecimiento desde el panel todavía no está listo. Por ahora:",
+      "body": "Así se consigue una contraseña nueva:",
       "reseller": "Revendedores: pide al dueño del panel que te ponga una contraseña nueva.",
-      "admin": "Dueños: ejecuta el comando de restablecimiento en el servidor. Está en la documentación en \"Contraseña del admin\".",
+      "admin": "Dueños: ejecuta sudo bs-access password en el servidor del panel. Muestra una contraseña provisional. Otro admin también puede crear una nueva para ti.",
       "back": "Volver a iniciar sesión"
     },
     "twofaRequired": {
