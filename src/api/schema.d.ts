@@ -942,6 +942,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lines/{id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Traffic, time and renewal estimate of a line
+         * @description What the line transferred since the panel keeps usage and in the last 30 days, split in channels and movies plus series, with sessions still open included. Titles that go straight to the source are not counted.
+         *
+         *     `engagement.score` goes from 0 to 100: 50 points for the share of days with 5 minutes or more on screen, 25 for the time on those days (3 hours is full) and 25 for how recent the last use is.
+         *
+         *     `renewal.chance` is an estimate by fixed rules, from 5 to 95 percent. `factors` has the points that make it.
+         *
+         *     Roles: `admin`, `reseller`. API key scopes: `lines:read`.
+         */
+        get: operations["getLineUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lines/bulk": {
         parameters: {
             query?: never;
@@ -7533,6 +7559,97 @@ export interface components {
             exp_date: string | null;
             /** Format: date-time */
             checked_at: string | null;
+        };
+        LineTraffic: {
+            /** Format: int64 */
+            bytes: number;
+            /**
+             * Format: int64
+             * @description Time on screen. Two screens at once count twice.
+             */
+            seconds: number;
+            /** Format: int64 */
+            sessions: number;
+        };
+        LineTrafficSplit: {
+            total: components["schemas"]["LineTraffic"];
+            /** @description Channels and radios. */
+            live: components["schemas"]["LineTraffic"];
+            /** @description Movies and episodes. */
+            vod: components["schemas"]["LineTraffic"];
+        };
+        LineUsage: {
+            /**
+             * Format: date
+             * @description First day with usage of this line.
+             */
+            since: string | null;
+            all_time: components["schemas"]["LineTrafficSplit"];
+            last_30_days: components["schemas"]["LineTrafficSplit"];
+            /** @description The last 30 days in the timezone of the panel, oldest first. */
+            days: {
+                /** Format: date */
+                day: string;
+                /**
+                 * Format: int64
+                 * @description Time with at least one screen open.
+                 */
+                online_seconds: number;
+                /** Format: int64 */
+                live_bytes: number;
+                /** Format: int64 */
+                vod_bytes: number;
+            }[];
+            /** @description The 5 contents with the most time in the last 30 days. */
+            top: {
+                /** @enum {string} */
+                kind: "live" | "radio" | "movie" | "series";
+                /** Format: int64 */
+                id: number;
+                /** @description Empty when it was deleted. */
+                name: string;
+                /** Format: int64 */
+                seconds: number;
+                /** Format: int64 */
+                bytes: number;
+            }[];
+            /** @description Different addresses in the last 30 days. */
+            ips: number;
+            /** @description Different player user agents in the last 30 days. */
+            apps: number;
+            /** Format: date-time */
+            last_watched_at: string | null;
+            engagement: {
+                score: number;
+                /** @enum {string} */
+                level: "low" | "medium" | "high";
+                /** @description Days with 5 minutes or more on screen. */
+                active_days: number;
+                /** @description Days looked at, 30 at most, less for a new line. */
+                window_days: number;
+                /**
+                 * Format: int64
+                 * @description Average time on the active days.
+                 */
+                daily_seconds: number;
+                /** Format: int64 */
+                online_seconds: number;
+            };
+            renewal: {
+                /** @description Percent. Null when there is no estimate, see `reason`. */
+                chance: number | null;
+                /** @enum {string} */
+                level: "" | "low" | "medium" | "high";
+                /** @enum {string} */
+                reason: "" | "no_expiry" | "little_data";
+                /** @description Renewals made in this panel. */
+                renewals: number;
+                factors: {
+                    /** @enum {string} */
+                    code: "base" | "frequency" | "recent" | "absent" | "growing" | "steady" | "falling" | "renewed" | "trial";
+                    points: number;
+                }[];
+            };
         };
         VodAccountUsers: {
             /** @description Most connections first, 10 at most. */
@@ -18667,6 +18784,32 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getLineUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineUsage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     bulkLines: {

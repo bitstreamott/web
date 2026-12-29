@@ -1,0 +1,56 @@
+{
+  "usage": {
+    "open": "Statistics",
+    "since": "Usage since {date}. Titles that go straight to the source are not counted.",
+    "nothing": "This client has not watched anything yet.",
+    "total": "Total transferred",
+    "live": "Channels",
+    "vod": "Movies and series",
+    "month": "{n} in the last 30 days",
+    "online": "Time online",
+    "onlineHint": "in the last {n} day | in the last {n} days",
+    "hours": "Hours",
+    "engagement": "Engagement",
+    "engagementHint": "Days with use, time per day and how recent the last use is, in the last 30 days.",
+    "activeDays": "Days with use",
+    "of": "{n} of {total}",
+    "daily": "Average on those days",
+    "last": "Last use",
+    "never": "Never",
+    "screens": "Time added up across screens",
+    "ips": "Different IPs",
+    "apps": "Different players",
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "renewal": "Chance of renewal",
+    "renewalHint": "An estimate from the use of the client. It is not a guarantee.",
+    "reason": {
+      "no_expiry": "This client has no expiry date, so there is no renewal to estimate.",
+      "little_data": "There are fewer than 3 days of use to look at. Come back later."
+    },
+    "factor": {
+      "base": "Starting point",
+      "frequency": "How often they watched in the last 14 days",
+      "recent": "Watched recently",
+      "absent": "More than 7 days without watching",
+      "growing": "Watches more than the week before",
+      "steady": "Watches as much as the week before",
+      "falling": "Watches less than half of the week before",
+      "renewed": "Renewed before",
+      "trial": "It is a trial"
+    },
+    "renewals": "No renewals recorded in this panel. | {n} renewal recorded in this panel. | {n} renewals recorded in this panel.",
+    "trafficChart": "Traffic per day",
+    "hoursChart": "Hours online per day",
+    "top": "Most watched in the last 30 days",
+    "kind": {
+      "live": "Channel",
+      "radio": "Radio",
+      "movie": "Movie",
+      "series": "Series"
+    }
+  }
+}

@@ -709,3 +709,28 @@ export const store = (): Store => {
     ],
   }
 }
+
+/** GET /lines/{id}/usage: a client who watches most days. */
+export function lineUsage() {
+  const gb = 1e9
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const on = i % 6 !== 2
+    return { day: new Date(Date.now() - (29 - i) * 86_400_000).toISOString().slice(0, 10), online_seconds: on ? 5400 + ((i * 1700) % 9000) : 0, live_bytes: on ? (6 + ((i * 3) % 9)) * gb : 0, vod_bytes: on ? (2 + ((i * 5) % 7)) * gb : 0 }
+  })
+  const split = (live: number, vod: number, s: number) => {
+    const t = (bytes: number, k: number) => ({ bytes, seconds: Math.round(s * k), sessions: Math.round(400 * k) })
+    return { total: t(live + vod, 1), live: t(live, 0.7), vod: t(vod, 0.3) }
+  }
+  const sum = (k: 'live_bytes' | 'vod_bytes' | 'online_seconds') => days.reduce((n, d) => n + d[k], 0)
+  return {
+    since: '2026-03-04', all_time: split(2.31e12, 0.84e12, 4_100_000), last_30_days: split(sum('live_bytes'), sum('vod_bytes'), sum('online_seconds') * 1.2), days,
+    top: [
+      { kind: 'live', id: 101, name: 'Mountain TV', seconds: 96_000, bytes: 88 * gb },
+      { kind: 'series', id: 7, name: 'Harbor Lights', seconds: 41_000, bytes: 37 * gb },
+      { kind: 'movie', id: 12, name: 'Open Road', seconds: 7_100, bytes: 6 * gb },
+    ],
+    ips: 3, apps: 2, last_watched_at: new Date(Date.now() - 5 * 3_600_000).toISOString(),
+    engagement: { score: 87, level: 'high', active_days: 25, window_days: 30, daily_seconds: Math.round(sum('online_seconds') / 25), online_seconds: sum('online_seconds') },
+    renewal: { chance: 89, level: 'high', reason: '', renewals: 2, factors: [{ code: 'base', points: 20 }, { code: 'frequency', points: 29 }, { code: 'recent', points: 15 }, { code: 'steady', points: 5 }, { code: 'renewed', points: 20 }] },
+  }
+}

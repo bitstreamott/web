@@ -22,7 +22,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { useListState } from '@/composables/useListState'
 import { useHideIps } from '@/composables/useHideIps'
-import LineNow from '@/pages/lines/LineNow.vue'
 import ClientDrawer from '@/pages/client-health/ClientDrawer.vue'
 import { useAuthStore } from '@/stores/auth'
 import AiPanel from './AiPanel.vue'
@@ -191,7 +190,6 @@ const inputClass =
     </template>
   </PageHeader>
   <template v-else>
-    <LineNow v-if="auth.can('connections:read')" :id="lineId" />
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
       <p class="text-sm text-muted-foreground">{{ t('logs.line.subtitle') }}</p>
       <div class="flex flex-wrap gap-2">

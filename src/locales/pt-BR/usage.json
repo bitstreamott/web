@@ -1,0 +1,56 @@
+{
+  "usage": {
+    "open": "Estatísticas",
+    "since": "Consumo desde {date}. Títulos que vão direto para a fonte não entram na conta.",
+    "nothing": "Este cliente ainda não assistiu nada.",
+    "total": "Total transferido",
+    "live": "Canais",
+    "vod": "Filmes e séries",
+    "month": "{n} nos últimos 30 dias",
+    "online": "Tempo online",
+    "onlineHint": "no último {n} dia | nos últimos {n} dias",
+    "hours": "Horas",
+    "engagement": "Engajamento",
+    "engagementHint": "Dias com uso, tempo por dia e há quanto tempo foi o último uso, nos últimos 30 dias.",
+    "activeDays": "Dias com uso",
+    "of": "{n} de {total}",
+    "daily": "Média nesses dias",
+    "last": "Último uso",
+    "never": "Nunca",
+    "screens": "Tempo somando todas as telas",
+    "ips": "IPs diferentes",
+    "apps": "Players diferentes",
+    "level": {
+      "low": "Baixo",
+      "medium": "Médio",
+      "high": "Alto"
+    },
+    "renewal": "Chance de renovação",
+    "renewalHint": "Estimativa pelo uso do cliente. Não é garantia.",
+    "reason": {
+      "no_expiry": "Este cliente não tem vencimento, então não há renovação para estimar.",
+      "little_data": "Há menos de 3 dias de uso para analisar. Volte mais tarde."
+    },
+    "factor": {
+      "base": "Ponto de partida",
+      "frequency": "Frequência nos últimos 14 dias",
+      "recent": "Assistiu há pouco tempo",
+      "absent": "Mais de 7 dias sem assistir",
+      "growing": "Assiste mais que na semana anterior",
+      "steady": "Assiste como na semana anterior",
+      "falling": "Assiste menos da metade da semana anterior",
+      "renewed": "Já renovou antes",
+      "trial": "É um teste"
+    },
+    "renewals": "Nenhuma renovação registrada neste painel. | {n} renovação registrada neste painel. | {n} renovações registradas neste painel.",
+    "trafficChart": "Tráfego por dia",
+    "hoursChart": "Horas online por dia",
+    "top": "Mais assistidos nos últimos 30 dias",
+    "kind": {
+      "live": "Canal",
+      "radio": "Rádio",
+      "movie": "Filme",
+      "series": "Série"
+    }
+  }
+}

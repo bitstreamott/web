@@ -9,8 +9,6 @@
     "line": {
       "open": "Registros",
       "subtitle": "Conexiones, eventos, IPs, cambios y créditos de este cliente.",
-      "connectedFor": "Conectado hace",
-      "since": "Desde {when}",
       "freezes": "Congelamientos"
     },
     "subtitle": "Lo que pasó en el panel: reproducciones, errores, cambios y clientes sospechosos.",

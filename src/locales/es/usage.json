@@ -1,0 +1,56 @@
+{
+  "usage": {
+    "open": "Estadísticas",
+    "since": "Consumo desde el {date}. Los títulos que van directo a la fuente no se cuentan.",
+    "nothing": "Este cliente todavía no vio nada.",
+    "total": "Total transferido",
+    "live": "Canales",
+    "vod": "Películas y series",
+    "month": "{n} en los últimos 30 días",
+    "online": "Tiempo en línea",
+    "onlineHint": "en el último {n} día | en los últimos {n} días",
+    "hours": "Horas",
+    "engagement": "Uso del servicio",
+    "engagementHint": "Días con uso, tiempo por día y hace cuánto fue el último uso, en los últimos 30 días.",
+    "activeDays": "Días con uso",
+    "of": "{n} de {total}",
+    "daily": "Promedio en esos días",
+    "last": "Último uso",
+    "never": "Nunca",
+    "screens": "Tiempo sumando todas las pantallas",
+    "ips": "IP diferentes",
+    "apps": "Reproductores diferentes",
+    "level": {
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto"
+    },
+    "renewal": "Probabilidad de renovación",
+    "renewalHint": "Estimación por el uso del cliente. No es una garantía.",
+    "reason": {
+      "no_expiry": "Este cliente no tiene vencimiento, así que no hay renovación que estimar.",
+      "little_data": "Hay menos de 3 días de uso para analizar. Vuelva más tarde."
+    },
+    "factor": {
+      "base": "Punto de partida",
+      "frequency": "Frecuencia en los últimos 14 días",
+      "recent": "Vio algo hace poco",
+      "absent": "Más de 7 días sin ver nada",
+      "growing": "Ve más que la semana anterior",
+      "steady": "Ve igual que la semana anterior",
+      "falling": "Ve menos de la mitad que la semana anterior",
+      "renewed": "Ya renovó antes",
+      "trial": "Es una prueba"
+    },
+    "renewals": "Ninguna renovación registrada en este panel. | {n} renovación registrada en este panel. | {n} renovaciones registradas en este panel.",
+    "trafficChart": "Tráfico por día",
+    "hoursChart": "Horas en línea por día",
+    "top": "Lo más visto en los últimos 30 días",
+    "kind": {
+      "live": "Canal",
+      "radio": "Radio",
+      "movie": "Película",
+      "series": "Serie"
+    }
+  }
+}

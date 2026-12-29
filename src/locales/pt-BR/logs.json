@@ -9,8 +9,6 @@
     "line": {
       "open": "Logs",
       "subtitle": "Conexões, eventos, IPs, alterações e créditos deste cliente.",
-      "connectedFor": "Conectado há",
-      "since": "Desde {when}",
       "freezes": "Travamentos"
     },
     "subtitle": "O que aconteceu no painel: reproduções, erros, alterações e clientes suspeitos.",

@@ -10,6 +10,7 @@ import type {
   ChannelDiagnosis,
   ChannelOutage,
   ChannelStability,
+  LineUsage,
   ClientDiagnosis,
   ClientHealth,
   ClusterStats,
@@ -189,6 +190,7 @@ export const linesApi = {
   setState: (id: number, action: 'enable' | 'disable' | 'ban' | 'unban') =>
     api<Line>(`/lines/${id}/${action}`, { method: 'POST' }),
   kill: (id: number) => api<{ killed: number }>(`/lines/${id}/kill`, { method: 'POST' }),
+  usage: (id: number) => api<LineUsage>(`/lines/${id}/usage`),
   links: (id: number, https?: boolean) => api<PlaylistLinks>(`/lines/${id}/playlist-links`, { query: { https } }),
   connections: (id: number) => api<{ data: Connection[] }>(`/lines/${id}/connections`).then((r) => r.data),
   bulk: (ids: number[], action: LineBulkAction, params?: Record<string, unknown>) =>

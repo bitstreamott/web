@@ -9,8 +9,6 @@
     "line": {
       "open": "Logs",
       "subtitle": "Connections, events, IPs, changes and credits of this client.",
-      "connectedFor": "Connected for",
-      "since": "Since {when}",
       "freezes": "Freezes"
     },
     "subtitle": "What happened on the panel: plays, errors, changes and suspicious clients.",

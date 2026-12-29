@@ -209,7 +209,7 @@ export const VIEWS: LogView[] = [
   },
 ]
 
-/** Everything about one client: the views that can be narrowed to it, without the columns that would repeat it. LineNow shows its live connections. */
+/** Everything about one client: the views that can be narrowed to it, without the columns that would repeat it. */
 export function lineViews(id: number): LogView[] {
   const base = (view: string) => VIEWS.find((v) => v.id === view)!
   const own = (view: string, patch: Partial<LogView> = {}): LogView => {
