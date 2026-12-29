@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { CreatedChannel, CreatedChannelItem, ScheduledRestart, Stream, StandbyWindow, StreamMode, StreamSource } from '@/api/types'
+import type { NoticeChoices } from '@/api/notices'
 import { msg } from '@/lib/zod-form'
 import { toNum } from '../shared/lib'
 
@@ -74,6 +75,8 @@ export interface StreamForm {
   /** Weekly ranges in the panel timezone; empty = always. */
   hot_standby_schedule: StandbyWindow[]
   archive_days: string
+  /** Notice videos; a reason left out follows the panel. */
+  notices: NoticeChoices
   archive_node_id: string
   /** Adaptive HLS: live channels offered as qualities of this one. */
   adaptive_variants: number[]
@@ -231,6 +234,7 @@ export function toForm(s?: Partial<Stream & CreatedChannel>): StreamForm {
     hot_standby_schedule: ((s as Stream | undefined)?.hot_standby_schedule ?? []).map((w) => ({ ...w, days: [...w.days] })),
     archive_days: String((s as Stream | undefined)?.archive_days ?? 7),
     archive_node_id: (s as Stream | undefined)?.archive_node_id ? String((s as Stream).archive_node_id) : NONE,
+    notices: { ...(s as Stream | undefined)?.notices },
     adaptive_variants: [...((s as Stream | undefined)?.adaptive_variants ?? [])],
   }
 }
@@ -266,7 +270,7 @@ export function toBody(f: StreamForm, kind: 'live' | 'radio' | 'created') {
     hot_standby_schedule: f.hot_standby_schedule ?? [],
     archive_days: toNum(f.archive_days) ?? 7,
     archive_node_id: !f.archive_node_id || f.archive_node_id === NONE ? null : Number(f.archive_node_id),
-    ...(kind === 'live' ? { adaptive_variants: f.adaptive_variants ?? [] } : {}),
+    ...(kind === 'live' ? { adaptive_variants: f.adaptive_variants ?? [], notices: f.notices ?? {} } : {}),
     user_agent: str(f.user_agent),
     http_proxy: str(f.http_proxy),
     ffmpeg_version: !f.ffmpeg_version || f.ffmpeg_version === NONE ? '' : f.ffmpeg_version,

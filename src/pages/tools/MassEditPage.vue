@@ -8,6 +8,7 @@ import { toast } from 'vue-sonner'
 import { bouquetsApi, categoriesApi, epgApi, nodesApi, systemApi, tmdbApi } from '@/api/content'
 import { toastError } from '@/api/errors'
 import { inChunks, toolsApi, type EditType } from '@/api/tools'
+import type { NoticeChoices } from '@/api/notices'
 import type { BulkResult, CategoryKind, ListOp, ScheduledRestart } from '@/api/types'
 import PageHeader from '@/components/common/PageHeader.vue'
 import ResponsiveDialog from '@/components/common/ResponsiveDialog.vue'
@@ -22,6 +23,7 @@ import { confirm } from '@/composables/useConfirm'
 import { useFormat } from '@/composables/useFormat'
 import { useAuthStore } from '@/stores/auth'
 import FilterSelect from '@/pages/content/shared/FilterSelect.vue'
+import NoticePicker from '@/pages/settings/notices/NoticePicker.vue'
 import ScheduledRestartField from '@/pages/content/streams/ScheduledRestartField.vue'
 import ItemPicker from './ItemPicker.vue'
 
@@ -46,7 +48,7 @@ const type = computed<EditType>({
 const stream = computed(() => ['live', 'radio', 'created'].includes(type.value))
 const selected = ref<number[]>([])
 
-type Kind = 'category' | 'list' | 'bool' | 'number' | 'select' | 'node' | 'text' | 'epg' | 'restart'
+type Kind = 'category' | 'list' | 'bool' | 'number' | 'select' | 'node' | 'text' | 'epg' | 'restart' | 'notices'
 interface Field {
   key: string
   kind: Kind
@@ -69,6 +71,7 @@ const fields: Field[] = [
   { key: 'dash_output', kind: 'select', types: S, options: ['off', 'on', 'all_qualities'] },
   { key: 'ffmpeg_version', kind: 'select', types: ['live', 'radio'], options: [NONE] },
   { key: 'scheduled_restart', kind: 'restart', types: ['live', 'radio'] },
+  { key: 'notices', kind: 'notices', types: ['live'] },
   { key: 'archive_enabled', kind: 'bool', types: ['live', 'created'] },
   { key: 'archive_days', kind: 'number', types: ['live', 'created'], min: 1, max: 30 },
   { key: 'archive_node_id', kind: 'node', types: ['live', 'created'] },
@@ -89,6 +92,7 @@ const values = reactive<Record<string, string | number | boolean>>({})
 const lists = reactive<Record<string, ListOp>>({ bouquets: { op: 'add', ids: [] }, nodes: { op: 'add', ids: [] } })
 const restart = ref(false)
 const schedule = ref<ScheduledRestart | null>(null)
+const notices = ref<NoticeChoices>({})
 function reset() {
   for (const k of Object.keys(change)) change[k] = false
   Object.assign(values, { enabled: true, on_demand: true, idle_timeout_s: 60, mode: 'ffmpeg', dash_output: 'off', ffmpeg_version: NONE, archive_enabled: true, archive_days: 7,
@@ -97,6 +101,7 @@ function reset() {
   lists.nodes = { op: 'add', ids: [] }
   restart.value = false
   schedule.value = null
+  notices.value = {}
 }
 reset()
 watch(type, reset)
@@ -125,6 +130,9 @@ const params = computed(() => {
     if (f.kind === 'list') p[f.key] = { ...lists[f.key] }
     else if (f.kind === 'category' || f.kind === 'node') p[f.key] = values[f.key] === '' ? null : Number(values[f.key])
     else if (f.kind === 'restart') p[f.key] = schedule.value
+    else if (f.kind === 'notices') {
+      if (Object.keys(notices.value).length) p[f.key] = notices.value
+    }
     else if (f.kind === 'number') p[f.key] = Number(values[f.key])
     else if (f.kind === 'epg') {
       if (epg.how === 'clear') p.epg_channel_id = null
@@ -218,6 +226,7 @@ const inputCls =
           <fieldset v-if="change[f.key]" class="flex flex-col gap-2 pl-6" :aria-label="t(`tools.edit.field.${f.key}`)">
             <Switch v-if="f.kind === 'bool'" :model-value="Boolean(values[f.key])" :aria-label="t(`tools.edit.field.${f.key}`)" @update:model-value="(v) => (values[f.key] = v)" />
             <ScheduledRestartField v-else-if="f.kind === 'restart'" v-model="schedule" />
+            <NoticePicker v-else-if="f.kind === 'notices'" v-model="notices" mode="bulk" />
             <input
               v-else-if="f.kind === 'number'"
               v-model.number="values[f.key]"

@@ -4491,6 +4491,173 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notice videos in use
+         * @description What a viewer sees instead of an error. Null is the built-in video. Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["getNotices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Choose notice videos
+         * @description Only the reasons sent change. Null goes back to the built-in video. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        patch: operations["updateNotices"];
+        trace?: never;
+    };
+    "/notice-videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List notice videos
+         * @description Every stored video. The built-in ones are not listed. Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["listNoticeVideos"];
+        put?: never;
+        /**
+         * Create a designed notice video
+         * @description The panel draws three PNG layers; a server animates and encodes them once. The answer comes before that: follow `status`. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["createNoticeVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notice-videos/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a notice video
+         * @description An MP4 up to 50 MB and 60 seconds. A server converts it to 1280x720 H.264. Errors: `invalid_video`, `file_too_large`. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["uploadNoticeVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notice-videos/defaults/{reason}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reason: components["schemas"]["NoticeReason"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a built-in notice video
+         * @description In the default language of the panel. Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["getDefaultNoticeVideo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notice-videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace a designed notice video
+         * @description The version in use keeps playing until the new one is encoded. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        put: operations["redrawNoticeVideo"];
+        post?: never;
+        /**
+         * Delete a notice video
+         * @description Refused with `video_in_use` while the panel or a channel uses it; `details.used_by` has the `notices` of the panel and the number of `channels`. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        delete: operations["deleteNoticeVideo"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename a notice video
+         * @description The name is only shown in the panel. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        patch: operations["renameNoticeVideo"];
+        trace?: never;
+    };
+    "/notice-videos/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get the encoded notice video
+         * @description 404 until a server has encoded it. Roles: `admin`. API key scopes: `streams:read`.
+         */
+        get: operations["getNoticeVideoFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notice-videos/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Encode a failed notice video again
+         * @description Only for `status` failed. Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["retryNoticeVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/branding": {
         parameters: {
             query?: never;
@@ -8690,6 +8857,7 @@ export interface components {
             fast_detection?: boolean;
             priority_backup?: boolean;
             hot_standby?: boolean;
+            notices?: components["schemas"]["NoticeChoices"];
             hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             is_adult?: boolean;
             /** @description Same value on every channel. It does not need to be unique. */
@@ -14639,6 +14807,79 @@ export interface components {
              */
             enabled: boolean;
         };
+        /**
+         * @description `banned`: the account is banned. `expired`: its time is over. `limit`: another device took the connection, or none is free. `offline`: every source of the channel failed.
+         * @enum {string}
+         */
+        NoticeReason: "banned" | "expired" | "limit" | "offline";
+        NoticeChoice: {
+            /** @description Show the plain error instead of a video. */
+            off?: boolean;
+            /**
+             * Format: int64
+             * @description A stored video. 0 or left out is the built-in one.
+             */
+            video_id?: number;
+        } | null;
+        /** @description One choice per reason. In a channel, a reason left out follows the panel. */
+        NoticeChoices: {
+            banned?: components["schemas"]["NoticeChoice"];
+            expired?: components["schemas"]["NoticeChoice"];
+            limit?: components["schemas"]["NoticeChoice"];
+            offline?: components["schemas"]["NoticeChoice"];
+        };
+        NoticeDesign: {
+            /** @enum {string} */
+            motion: "waves" | "glow" | "particles" | "stripes";
+            duration_s: number;
+        };
+        NoticeVideoDraw: {
+            name: string;
+            /** @description `NoticeDesign` as JSON. */
+            design: string;
+            /** @description JSON object with what the editor needs to open the video again, up to 1 MB. Returned as sent. */
+            fields?: string;
+            /**
+             * Format: binary
+             * @description PNG 1280x720.
+             */
+            back: string;
+            /**
+             * Format: binary
+             * @description PNG of the layer that moves: waves 2560x720, particles 1280x1440, stripes 2560x1440, glow 1440x860. It repeats once along each axis it moves on.
+             */
+            motion: string;
+            /**
+             * Format: binary
+             * @description PNG 1280x720 with the text and the logo.
+             */
+            front: string;
+        };
+        NoticeVideo: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @enum {string} */
+            kind: "design" | "upload";
+            design?: components["schemas"]["NoticeDesign"];
+            fields?: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status: "pending" | "working" | "ready" | "failed";
+            /** @description Why it failed: `too_long`, `invalid_video`, `node_lost` (the server stopped answering), `encode_failed`. */
+            error: string;
+            /** @description An encoded version exists. While a new one is encoded it is the older one. */
+            playable: boolean;
+            sha256: string;
+            duration_ms: number;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
         /** @description A live channel, radio station or created channel. The kind is fixed by the endpoint that created it. */
         Stream: {
             /**
@@ -14798,6 +15039,7 @@ export interface components {
              * @example false
              */
             hot_standby?: boolean;
+            notices?: components["schemas"]["NoticeChoices"];
             /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
             hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             /**
@@ -15009,6 +15251,7 @@ export interface components {
              * @example false
              */
             hot_standby?: boolean;
+            notices?: components["schemas"]["NoticeChoices"];
             /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
             hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             /**
@@ -15513,6 +15756,7 @@ export interface components {
              * @example false
              */
             hot_standby?: boolean;
+            notices?: components["schemas"]["NoticeChoices"];
             /** @description Weekly time ranges, in the panel timezone, when the warm backup runs. Empty means always. */
             hot_standby_schedule?: components["schemas"]["StandbyWindow"][];
             /**
@@ -24605,6 +24849,303 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChoices"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updateNotices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeChoices"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeChoices"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listNoticeVideos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NoticeVideo"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["NoticeVideoDraw"];
+            };
+        };
+        responses: {
+            /** @description Stored, waiting for a server. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeVideo"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    uploadNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name: string;
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stored, waiting for a server. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeVideo"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getDefaultNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reason: components["schemas"]["NoticeReason"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The MP4. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    redrawNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["NoticeVideoDraw"];
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeVideo"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    renameNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeVideo"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getNoticeVideoFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The MP4. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    retryNoticeVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getBranding: {

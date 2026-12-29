@@ -14,6 +14,7 @@ import {
   Settings2,
   Shield,
   Power,
+  TvMinimal,
   Zap,
   CalendarRange,
 } from '@lucide/vue'
@@ -42,6 +43,7 @@ import DomainsPlanCard from '@/pages/domains/DomainsPlanCard.vue'
 import AddressesCard from '@/pages/domains/AddressesCard.vue'
 import GeoipSection from './GeoipSection.vue'
 import LicenseSection from './LicenseSection.vue'
+import NoticesSection from './NoticesSection.vue'
 import SettingsGroupForm, { type SettingsField } from './SettingsGroupForm.vue'
 import SkeletonForm from '@/components/common/skeletons/SkeletonForm.vue'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -54,6 +56,7 @@ const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'general', icon: Settings2 },
   { id: 'branding', icon: Palette },
   { id: 'streaming', icon: Clapperboard },
+  { id: 'notices', icon: TvMinimal },
   { id: 'clientApi', icon: MonitorSmartphone },
   { id: 'security', icon: Shield },
   { id: 'geoip', icon: Globe },
@@ -216,6 +219,7 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
         />
       </template>
       <BrandingSection v-else-if="section === 'branding'" />
+      <NoticesSection v-else-if="section === 'notices'" />
       <AiSection v-else-if="section === 'ai'" />
       <TmdbSection v-else-if="section === 'tmdb'" />
       <EpgPage v-else-if="section === 'epg'" embedded />

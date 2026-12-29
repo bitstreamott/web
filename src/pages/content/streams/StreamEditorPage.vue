@@ -41,6 +41,7 @@ import HotStandbyField from './HotStandbyField.vue'
 import { NONE, streamSchema, toBody, toForm, type StreamForm } from './form'
 import LivePanel from './LivePanel.vue'
 import NodesEditor from './NodesEditor.vue'
+import NoticePicker from '@/pages/settings/notices/NoticePicker.vue'
 import ScheduledRestartField from './ScheduledRestartField.vue'
 import SourcesEditor from './SourcesEditor.vue'
 import { modText, moduleSlot } from '@/modules/sdk'
@@ -266,6 +267,7 @@ const sections = computed(() =>
     kind.value === 'created' ? { id: 'ondemand', label: t('content.editor.onDemand') } : null,
     { id: 'servers', label: t('content.editor.servers') },
     kind.value !== 'created' ? { id: 'archive', label: t('content.archive.title') } : null,
+    kind.value === 'live' ? { id: 'notices', label: t('notices.channel') } : null,
     { id: 'advanced', label: t('content.editor.advanced') },
   ].filter((s): s is { id: string; label: string } => s !== null),
 )
@@ -516,6 +518,10 @@ const title = computed(() => (id.value == null ? t(`content.${words.value}.new`)
 
     <EditorSection v-if="kind !== 'created'" id="archive" :title="t('content.archive.title')" :description="t('content.archive.hint')">
       <ArchiveSection :stream-id="id" :nodes="nodes.data.value ?? []" :loading="nodes.isPending.value" />
+    </EditorSection>
+
+    <EditorSection v-if="kind === 'live'" id="notices" :title="t('notices.channel')" :description="t('notices.channelHint')">
+      <NoticePicker mode="channel" :model-value="values.notices ?? {}" @update:model-value="(v) => setFieldValue('notices', v)" />
     </EditorSection>
 
     <EditorSection id="advanced" :title="t('content.editor.advanced')" :description="t('content.advanced.hint')">

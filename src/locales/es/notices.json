@@ -1,0 +1,133 @@
+{
+  "notices": {
+    "reason": {
+      "banned": {
+        "name": "Cuenta bloqueada",
+        "when": "La cuenta fue bloqueada.",
+        "title": "Cuenta bloqueada",
+        "text": "Contacte a su proveedor para saber el motivo."
+      },
+      "expired": {
+        "name": "Cuenta vencida",
+        "when": "El plan de la cuenta terminó.",
+        "title": "Su plan venció",
+        "text": "Renuévelo con su proveedor para seguir viendo."
+      },
+      "limit": {
+        "name": "Límite de conexiones",
+        "when": "Otro dispositivo abrió la cuenta, o no hay pantallas libres.",
+        "title": "Su cuenta se abrió en otro dispositivo",
+        "text": "Su plan llegó al límite de pantallas. Cierre el otro dispositivo para ver aquí."
+      },
+      "offline": {
+        "name": "Canal fuera del aire",
+        "when": "Ninguna fuente del canal funciona.",
+        "title": "Canal fuera del aire",
+        "text": "El canal vuelve solo cuando regrese la señal."
+      }
+    },
+    "pick": {
+      "keep": "No cambiar",
+      "panel": "Igual que el panel",
+      "builtin": "Video predeterminado",
+      "off": "Sin video, solo el error"
+    },
+    "rules": "El video se repite y no ocupa conexión. Quien fue bloqueado, venció o fue desconectado lo ve hasta 10 minutos. En un canal fuera del aire queda hasta que vuelva la señal. Los restreamers, las radios y DASH no lo muestran.",
+    "editor": {
+      "new": "Nuevo video",
+      "edit": "Editar video",
+      "hint": "Un video corto que se repite. Un servidor lo prepara después de guardar.",
+      "preview": "Vista previa del video: {title}",
+      "start": "Empezar desde",
+      "name": "Nombre en el panel",
+      "nameHint": "El cliente no ve este nombre.",
+      "title": "Título",
+      "text": "Texto",
+      "brand": "Nombre del servicio",
+      "brandHint": "Aparece arriba. El logo ocupa su lugar.",
+      "logo": "Logo",
+      "logoRemove": "Quitar el logo",
+      "logoBad": "Este archivo no es una imagen. Use PNG, JPG o WebP.",
+      "icon": "Icono",
+      "colors": "Colores",
+      "motion": "Movimiento",
+      "length": "Duración: {n} segundos",
+      "lengthHint": "Un video más largo se mueve más despacio.",
+      "save": "Guardar video",
+      "saved": "Guardado. Un servidor está preparando el video.",
+      "icons": {
+        "none": "Ninguno",
+        "banned": "Candado",
+        "expired": "Reloj",
+        "limit": "Pantallas",
+        "offline": "Sin señal"
+      },
+      "palette": {
+        "green": "Verde",
+        "blue": "Azul",
+        "wine": "Vino",
+        "graphite": "Grafito"
+      },
+      "color": {
+        "back": "Fondo",
+        "shape": "Formas",
+        "ink": "Texto"
+      },
+      "motions": {
+        "waves": "Ondas",
+        "glow": "Brillo",
+        "particles": "Partículas",
+        "stripes": "Franjas"
+      }
+    },
+    "list": {
+      "title": "Mis videos",
+      "hint": "Cree un video aquí o suba un MP4 de hasta 60 segundos y 50 MB.",
+      "create": "Crear video",
+      "upload": "Subir MP4",
+      "sending": "Subiendo: {p}%",
+      "empty": "Aún no tiene videos propios",
+      "emptyHint": "Los videos predeterminados están en uso.",
+      "pending": "Esperando un servidor",
+      "working": "Un servidor lo está preparando",
+      "ready": "{s} s, {size}",
+      "playOf": "Ver {name}",
+      "editOf": "Editar {name}",
+      "removeOf": "Eliminar {name}",
+      "retryOf": "Intentar {name} de nuevo",
+      "removeTitle": "¿Eliminar {name}?",
+      "removeBody": "No se puede deshacer.",
+      "remove": "Eliminar",
+      "failed": {
+        "too_long": "El video dura más de 60 segundos. Suba uno más corto.",
+        "invalid_video": "El servidor no pudo leer este video. Suba un MP4.",
+        "node_lost": "El servidor dejó de responder. Inténtelo de nuevo.",
+        "encode_failed": "El servidor no pudo preparar el video. Inténtelo de nuevo."
+      }
+    },
+    "channel": "Videos de aviso",
+    "channelHint": "Lo que ve el cliente cuando este canal no abre."
+  },
+  "ops": {
+    "settings": {
+      "sections": {
+        "notices": "Videos de aviso"
+      },
+      "about": {
+        "notices": "Lo que ve el cliente cuando un canal no abre. Vale para todos los canales sin elección propia."
+      }
+    }
+  },
+  "tools": {
+    "edit": {
+      "field": {
+        "notices": "Videos de aviso"
+      }
+    }
+  },
+  "errors": {
+    "file_too_large": "El archivo pasa de 50 MB.",
+    "invalid_video": "Este archivo no es un video MP4.",
+    "video_in_use": "Este video está en uso. Primero elija otro en su lugar."
+  }
+}

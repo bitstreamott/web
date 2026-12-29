@@ -1,0 +1,133 @@
+{
+  "notices": {
+    "reason": {
+      "banned": {
+        "name": "Banned account",
+        "when": "The account was banned.",
+        "title": "Account blocked",
+        "text": "Contact your provider to find out why."
+      },
+      "expired": {
+        "name": "Expired account",
+        "when": "The plan of the account ended.",
+        "title": "Your plan has expired",
+        "text": "Renew it with your provider to keep watching."
+      },
+      "limit": {
+        "name": "Connection limit",
+        "when": "Another device opened the account, or no screen is free.",
+        "title": "Your account was opened on another device",
+        "text": "Your plan has reached its screen limit. Close the other device to watch here."
+      },
+      "offline": {
+        "name": "Channel off the air",
+        "when": "No source of the channel plays.",
+        "title": "Channel off the air",
+        "text": "The channel comes back on its own when the signal returns."
+      }
+    },
+    "pick": {
+      "keep": "Do not change",
+      "panel": "Same as the panel",
+      "builtin": "Built-in video",
+      "off": "No video, plain error"
+    },
+    "rules": "The video repeats and takes no connection. Banned, expired and disconnected viewers see it for up to 10 minutes. A channel off the air shows it until the signal returns. Restreamers, radio stations and DASH do not show it.",
+    "editor": {
+      "new": "New video",
+      "edit": "Edit video",
+      "hint": "A short video that repeats. A server prepares it after you save.",
+      "preview": "Preview of the video: {title}",
+      "start": "Start from",
+      "name": "Name in the panel",
+      "nameHint": "Viewers do not see it.",
+      "title": "Title",
+      "text": "Text",
+      "brand": "Service name",
+      "brandHint": "Shown at the top. A logo takes its place.",
+      "logo": "Logo",
+      "logoRemove": "Remove the logo",
+      "logoBad": "This file is not a picture. Use PNG, JPG or WebP.",
+      "icon": "Icon",
+      "colors": "Colors",
+      "motion": "Motion",
+      "length": "Length: {n} seconds",
+      "lengthHint": "A longer video moves more slowly.",
+      "save": "Save video",
+      "saved": "Saved. A server is preparing the video.",
+      "icons": {
+        "none": "None",
+        "banned": "Lock",
+        "expired": "Clock",
+        "limit": "Screens",
+        "offline": "No signal"
+      },
+      "palette": {
+        "green": "Green",
+        "blue": "Blue",
+        "wine": "Wine",
+        "graphite": "Graphite"
+      },
+      "color": {
+        "back": "Background",
+        "shape": "Shapes",
+        "ink": "Text"
+      },
+      "motions": {
+        "waves": "Waves",
+        "glow": "Glow",
+        "particles": "Particles",
+        "stripes": "Stripes"
+      }
+    },
+    "list": {
+      "title": "My videos",
+      "hint": "Make a video here or upload an MP4 of up to 60 seconds and 50 MB.",
+      "create": "Create video",
+      "upload": "Upload MP4",
+      "sending": "Uploading: {p}%",
+      "empty": "No videos of your own yet",
+      "emptyHint": "The built-in videos are in use.",
+      "pending": "Waiting for a server",
+      "working": "A server is preparing it",
+      "ready": "{s} s, {size}",
+      "playOf": "Play {name}",
+      "editOf": "Edit {name}",
+      "removeOf": "Delete {name}",
+      "retryOf": "Try {name} again",
+      "removeTitle": "Delete {name}?",
+      "removeBody": "This cannot be undone.",
+      "remove": "Delete",
+      "failed": {
+        "too_long": "The video is longer than 60 seconds. Upload a shorter one.",
+        "invalid_video": "The server could not read this video. Upload an MP4.",
+        "node_lost": "The server stopped answering. Try again.",
+        "encode_failed": "The server could not prepare the video. Try again."
+      }
+    },
+    "channel": "Notice videos",
+    "channelHint": "What viewers of this channel see when it cannot open."
+  },
+  "ops": {
+    "settings": {
+      "sections": {
+        "notices": "Notice videos"
+      },
+      "about": {
+        "notices": "What viewers see when a channel cannot open. Applies to every channel without a choice of its own."
+      }
+    }
+  },
+  "tools": {
+    "edit": {
+      "field": {
+        "notices": "Notice videos"
+      }
+    }
+  },
+  "errors": {
+    "file_too_large": "The file is larger than 50 MB.",
+    "invalid_video": "This file is not an MP4 video.",
+    "video_in_use": "This video is in use. Choose another one in its place first."
+  }
+}
