@@ -459,10 +459,8 @@
       "usersTotal": "{n} conexões nesta conta. Usuários: {users}. Somando canais e outras contas, eles têm {open} em uso.",
       "usersOwner": "Dono: {name}",
       "usersHere": "{n} nesta conta",
-      "usersSplit": "{live} em canais, {vod} em VODs",
       "usersOf": "Em uso: {n} de {max}",
-      "usersNoLimit": "Em uso: {n}, sem limite",
-      "usersIps": "{n} IP | {n} IPs"
+      "usersNoLimit": "Em uso: {n}, sem limite"
     }
   }
 }

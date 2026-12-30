@@ -43,8 +43,6 @@ const users = useQuery({
             <div class="shrink-0 text-end tabular">
               <p class="font-medium">{{ t('tools.vodAccounts.usersHere', { n: fmt.number(u.connections) }) }}</p>
               <p>{{ t(u.max_connections ? 'tools.vodAccounts.usersOf' : 'tools.vodAccounts.usersNoLimit', { n: fmt.number(u.open), max: fmt.number(u.max_connections) }) }}</p>
-              <p class="text-[13px] text-muted-foreground">{{ t('tools.vodAccounts.usersSplit', { live: fmt.number(u.open_live), vod: fmt.number(u.open - u.open_live) }) }}</p>
-              <p class="text-[13px] text-muted-foreground">{{ t('tools.vodAccounts.usersIps', { n: fmt.number(u.ips) }, u.ips) }}</p>
             </div>
           </li>
         </ol>

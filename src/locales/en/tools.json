@@ -459,10 +459,8 @@
       "usersTotal": "{n} connections through this login. Users: {users}. With channels and other logins, they have {open} open.",
       "usersOwner": "Owner: {name}",
       "usersHere": "{n} in this login",
-      "usersSplit": "{live} channels, {vod} VOD",
       "usersOf": "In use: {n} of {max}",
-      "usersNoLimit": "In use: {n}, no limit",
-      "usersIps": "{n} IP | {n} IPs"
+      "usersNoLimit": "In use: {n}, no limit"
     }
   }
 }

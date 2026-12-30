@@ -7959,8 +7959,6 @@ export interface components {
                 connections: number;
                 /** @description Every connection the line has open now, channels too. This is what counts for the limit. */
                 open: number;
-                /** @description Channels and radios of `open`. */
-                open_live: number;
                 /** @description Different addresses among the connections through this login. */
                 ips: number;
                 /** @description Limit of the line. 0 is no limit. */
