@@ -456,10 +456,12 @@
       "usersText": "Los 10 usuarios con más películas y episodios abiertos por esta cuenta ahora.",
       "usersButton": "Quién la usa",
       "usersNone": "Nadie está viendo por esta cuenta ahora.",
-      "usersTotal": "{n} conexiones en total. Usuarios: {users}.",
+      "usersTotal": "{n} conexiones en esta cuenta. Usuarios: {users}. Sumando canales y otras cuentas, tienen {open} en uso.",
       "usersOwner": "Dueño: {name}",
-      "usersOf": "{n} de {max}",
-      "usersNoLimit": "{n}, sin límite",
+      "usersHere": "{n} en esta cuenta",
+      "usersSplit": "{live} en canales, {vod} en VOD",
+      "usersOf": "En uso: {n} de {max}",
+      "usersNoLimit": "En uso: {n}, sin límite",
       "usersIps": "{n} IP | {n} IPs"
     }
   }

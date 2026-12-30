@@ -205,8 +205,8 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
   if (path === '/tools/pricing/news') return { unread: true }
   if (/^\/lines\/\d+\/usage$/.test(path)) return o.lineUsage()
   if (/^\/tools\/vod-accounts\/\d+\/accounts\/\d+\/users$/.test(path)) {
-    const data = o.lines.slice(0, 10).map((l, i) => ({ line_id: l.id, username: l.username, owner: 'reseller01', connections: Math.max(1, 9 - i * 2), ips: Math.max(1, 4 - i), max_connections: i === 3 ? 0 : 10 }))
-    return { data, connections: 61, lines: 34 }
+    const data = o.lines.slice(0, 10).map((l, i) => ({ line_id: l.id, username: l.username, owner: 'reseller01', connections: Math.max(1, 9 - i * 2), open: Math.max(1, 9 - i * 2) + (i % 3), open_live: i % 3, ips: Math.max(1, 4 - i), max_connections: i === 3 ? 0 : 12 }))
+    return { data, connections: 61, lines: 34, open: 88 }
   }
   m = /^\/nodes\/(\d+)\/streams$/.exec(path)
   if (m) return page(c.nodeStreams(Number(m[1])), q)

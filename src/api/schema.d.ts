@@ -7955,8 +7955,13 @@ export interface components {
                 username: string;
                 /** @description Username of the owner of the line. */
                 owner: string;
+                /** @description Through this login. */
                 connections: number;
-                /** @description Different addresses among these connections. */
+                /** @description Every connection the line has open now, channels too. This is what counts for the limit. */
+                open: number;
+                /** @description Channels and radios of `open`. */
+                open_live: number;
+                /** @description Different addresses among the connections through this login. */
                 ips: number;
                 /** @description Limit of the line. 0 is no limit. */
                 max_connections: number;
@@ -7965,6 +7970,8 @@ export interface components {
             connections: number;
             /** @description Lines that use this login now. */
             lines: number;
+            /** @description Every connection these lines have open now, channels too. */
+            open: number;
         };
         VodPool: {
             /** Format: int64 */

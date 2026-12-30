@@ -31,7 +31,7 @@ const users = useQuery({
       <p v-else-if="!users.data.value.data.length" class="py-6 text-center text-sm text-muted-foreground">{{ t('tools.vodAccounts.usersNone') }}</p>
       <template v-else>
         <p class="mb-2 text-sm text-muted-foreground">
-          {{ t('tools.vodAccounts.usersTotal', { n: fmt.number(users.data.value.connections), users: fmt.number(users.data.value.lines) }) }}
+          {{ t('tools.vodAccounts.usersTotal', { n: fmt.number(users.data.value.connections), users: fmt.number(users.data.value.lines), open: fmt.number(users.data.value.open) }) }}
         </p>
         <ol class="divide-y">
           <li v-for="(u, i) in users.data.value.data" :key="u.line_id" class="flex items-center gap-3 py-2.5 text-sm">
@@ -41,7 +41,9 @@ const users = useQuery({
               <p v-if="u.owner" class="text-[13px] text-muted-foreground [overflow-wrap:anywhere]">{{ t('tools.vodAccounts.usersOwner', { name: u.owner }) }}</p>
             </div>
             <div class="shrink-0 text-end tabular">
-              <p class="font-medium">{{ t(u.max_connections ? 'tools.vodAccounts.usersOf' : 'tools.vodAccounts.usersNoLimit', { n: fmt.number(u.connections), max: fmt.number(u.max_connections) }) }}</p>
+              <p class="font-medium">{{ t('tools.vodAccounts.usersHere', { n: fmt.number(u.connections) }) }}</p>
+              <p>{{ t(u.max_connections ? 'tools.vodAccounts.usersOf' : 'tools.vodAccounts.usersNoLimit', { n: fmt.number(u.open), max: fmt.number(u.max_connections) }) }}</p>
+              <p class="text-[13px] text-muted-foreground">{{ t('tools.vodAccounts.usersSplit', { live: fmt.number(u.open_live), vod: fmt.number(u.open - u.open_live) }) }}</p>
               <p class="text-[13px] text-muted-foreground">{{ t('tools.vodAccounts.usersIps', { n: fmt.number(u.ips) }, u.ips) }}</p>
             </div>
           </li>
