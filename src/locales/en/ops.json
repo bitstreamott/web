@@ -607,6 +607,9 @@
       "clientHint": "Who uses this access. Optional, for your contact and for the WhatsApp message.",
       "clientTelegram": "Client Telegram",
       "clientTelegramHint": "Optional. Like {'@'}maria_tv or t.me/maria_tv.",
+      "clientEmail": "Client email",
+      "clientEmailHint": "Optional. For messages sent by email.",
+      "emailInvalid": "Type a complete email address, like maria{'@'}example.com.",
       "newUsername": "New random username",
       "activeCol": "Active conn.",
       "filterBy": {

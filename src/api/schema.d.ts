@@ -11501,6 +11501,11 @@ export interface components {
              */
             client_telegram?: string;
             /**
+             * @description Optional email of the person using the line. Spaces around it are removed. Never sent to apps.
+             * @example maria@example.com
+             */
+            client_email?: string;
+            /**
              * Format: int64
              * @description Unique id.
              * @example 42
@@ -11672,6 +11677,11 @@ export interface components {
              */
             client_telegram?: string;
             /**
+             * @description Optional email of the person using the line. Spaces around it are removed. Never sent to apps.
+             * @example maria@example.com
+             */
+            client_email?: string;
+            /**
              * @description Login used by IPTV apps. Generated when omitted on create. Letters, digits and `._@-`.
              * @example joao2291
              */
@@ -11790,6 +11800,11 @@ export interface components {
              * @example maria_tv
              */
             client_telegram?: string;
+            /**
+             * @description Optional email of the person using the line. Spaces around it are removed. Never sent to apps.
+             * @example maria@example.com
+             */
+            client_email?: string;
             /**
              * @description Login used by IPTV apps. Generated when omitted on create. Letters, digits and `._@-`.
              * @example joao2291

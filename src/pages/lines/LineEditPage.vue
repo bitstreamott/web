@@ -242,6 +242,7 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
             <FormInput name="client_name" autocomplete="off" :label="t('ops.lines.clientName')" :description="t('ops.lines.clientNameHint')" />
             <FormInput name="client_phone" type="tel" inputmode="tel" autocomplete="off" :label="t('ops.lines.clientPhone')" :description="t('ops.lines.clientPhoneHint', { cc: auth.user?.phone_country_code || '55' })" />
             <FormInput name="client_telegram" autocomplete="off" :label="t('ops.lines.clientTelegram')" :description="t('ops.lines.clientTelegramHint')" />
+            <FormInput name="client_email" type="email" inputmode="email" autocomplete="off" :label="t('ops.lines.clientEmail')" :description="t('ops.lines.clientEmailHint')" />
             <FormInput name="reseller_notes" :label="t('ops.lines.clientNote')" :description="t('ops.lines.clientNoteHint')" />
           </div>
         </EditorSection>

@@ -607,6 +607,9 @@
       "clientHint": "Quién usa este cliente. Opcional, para su contacto y para el mensaje de WhatsApp.",
       "clientTelegram": "Telegram del cliente",
       "clientTelegramHint": "Opcional. Por ejemplo {'@'}maria_tv o t.me/maria_tv.",
+      "clientEmail": "Correo del cliente",
+      "clientEmailHint": "Opcional. Para mensajes enviados por correo.",
+      "emailInvalid": "Escribe el correo completo, como maria{'@'}example.com.",
       "newUsername": "Nuevo usuario aleatorio",
       "activeCol": "Con. activas",
       "filterBy": {
