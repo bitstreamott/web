@@ -169,6 +169,13 @@ const title = computed(() => {
         </ul>
       </div>
 
+      <section v-if="r.has_servers && !blocked">
+        <h3 class="font-medium">{{ t('modules.servers.pick') }}</h3>
+        <p class="mt-1 mb-2 text-muted-foreground">{{ t('modules.servers.hint') }}</p>
+        <ServerChecks v-model="nodeIds" />
+        <p v-if="r.server_calls.length" class="mt-2 text-muted-foreground">{{ t('modules.servers.calls', { list: r.server_calls.join(', ') }) }}</p>
+      </section>
+
       <Skeleton v-if="r.installed_version && now.isPending.value" class="h-16" />
       <template v-else-if="had">
         <section :class="added.length > 0 && 'rounded-lg border border-warning/40 bg-warning/10 p-3'">
@@ -227,13 +234,6 @@ const title = computed(() => {
           </li>
           <li v-if="r.has_ui">{{ t('modules.review.ui') }}</li>
         </ul>
-      </section>
-
-      <section v-if="r.has_servers && !blocked">
-        <h3 class="font-medium">{{ t('modules.servers.pick') }}</h3>
-        <p class="mt-1 mb-2 text-muted-foreground">{{ t('modules.servers.hint') }}</p>
-        <ServerChecks v-model="nodeIds" />
-        <p v-if="r.server_calls.length" class="mt-2 text-muted-foreground">{{ t('modules.servers.calls', { list: r.server_calls.join(', ') }) }}</p>
       </section>
 
       <template v-if="!blocked">

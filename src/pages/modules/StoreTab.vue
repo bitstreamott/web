@@ -73,7 +73,9 @@ const update = useMutation({
     openId.value = null
     emit('changed')
   },
-  onError: (e) => {
+  onError: (e, p) => {
+    // This version brings a part that runs on servers: the install screen asks which ones.
+    if (e instanceof ApiError && e.code === 'servers_required') return install(p)
     const key = `modules.error.${e instanceof ApiError ? e.code : ''}`
     toast.error(te(key) ? t(key) : errorMessage(e), { description: packageError(e) })
   },

@@ -134,6 +134,7 @@
       "modules_read": "Ver plugins",
       "modules_write": "Gerenciar plugins",
       "servers_choose": "Escolher sozinho em quais servidores ele roda",
+      "servers_channels": "Controlar os canais dos servidores que você escolher: trocar a fonte, iniciar, parar e reiniciar",
       "catalog_sync": "Criar, mover e remover os canais, filmes e séries que ele mesmo criou",
       "client_routes": "Criar endereços públicos que apps e espectadores abrem sem login",
       "license_write": "Ativar a licença de novo"
@@ -186,6 +187,7 @@
     "error": {
       "package_refused": "O pacote da loja não passa nas verificações deste painel. Nada foi alterado. Envie este motivo ao autor do plugin:",
       "plugin_not_granted": "A sua licença não tem este plugin.",
+      "servers_required": "Este plugin roda nos servidores. Escolha em quais.",
       "store_unreachable": "A loja não respondeu. Tente de novo daqui a pouco.",
       "python_unavailable": "Não foi possível instalar o Python que este plugin usa. Confira se o servidor acessa github.com e tem espaço em disco. Nada foi alterado.",
       "python_unsupported": "Precisa de uma versão do Python que este painel não consegue oferecer neste servidor.",

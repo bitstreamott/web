@@ -134,6 +134,7 @@
       "modules_read": "See plugins",
       "modules_write": "Manage plugins",
       "servers_choose": "Choose by itself the servers it runs on",
+      "servers_channels": "Control the channels of the servers you choose: change the source, start, stop and restart",
       "catalog_sync": "Create, move and remove its own channels, movies and series",
       "client_routes": "Add public addresses that apps and viewers can open without signing in",
       "license_write": "Activate the license again"
@@ -186,6 +187,7 @@
     "error": {
       "package_refused": "The store package does not pass the checks of this panel. Nothing was changed. Send this reason to the author of the plugin:",
       "plugin_not_granted": "Your license does not have this plugin.",
+      "servers_required": "This plugin runs on servers. Choose on which ones.",
       "store_unreachable": "The store did not answer. Try again in a moment.",
       "python_unavailable": "The Python this plugin needs could not be installed. Check that the server reaches github.com and has free disk space. Nothing was changed.",
       "python_unsupported": "It needs a Python version that this panel cannot provide on this server.",

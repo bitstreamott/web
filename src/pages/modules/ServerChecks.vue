@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { opsNodesApi } from '@/api/ops'
 import type { Module } from '@/api/types'
@@ -15,6 +15,14 @@ const { t } = useI18n()
 const nodes = useQuery({ queryKey: ['nodes', 'all'], queryFn: () => opsNodesApi.list({ per_page: 200 }).then((r) => r.data), meta: { silent: true } })
 const list = computed(() => (nodes.data.value ?? []).filter((n) => n.role !== 'proxy'))
 const stateOf = (id: number) => props.states?.find((s) => s.id === id)
+// Installing with one server: nothing to choose, it comes marked.
+watch(
+  [list, ids],
+  () => {
+    if (!props.states && list.value.length === 1 && !ids.value.length) ids.value = [list.value[0]!.id]
+  },
+  { immediate: true },
+)
 const toggle = (id: number, on: boolean) => (ids.value = on ? [...ids.value, id] : ids.value.filter((x) => x !== id))
 </script>
 
