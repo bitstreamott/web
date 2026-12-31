@@ -12,6 +12,8 @@
  *     sdk.tableColumn('lines', { id: 'note', header: 'noteColumn', value: (row) => notes[row.id as number] ?? '' })
  *     sdk.rowAction('lines', { id: 'charge', label: 'charge', bulk: true, run: (ids) => sdk.api.post('charge', { ids }) })
  *     sdk.formField('line', { id: 'note', label: 'noteField', load: (id) => ..., save: (id, v) => ... })
+ *     sdk.servers.call('check', { url }, { node: 3 })  // runs in the part of the module on the servers
+ *     sdk.servers.onMessage((m) => ...)  // what that part sends with screen.send
  *     sdk.sourceField({ id: 'profile', label: 'profile', options: [{ value: '', label: 'none' }], load: (src) => ..., save: (src, v) => ... })
  *   })
  *
@@ -25,7 +27,7 @@
  * - Disabling the module removes every contribution at once, so keep state inside your components.
  */
 import * as Vue from 'vue'
-import { defineComponent, h, markRaw, shallowRef, type Component } from 'vue'
+import { defineComponent, getCurrentScope, h, markRaw, onScopeDispose, shallowRef, type Component } from 'vue'
 import type { Router } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { api, type RequestOptions } from '@/api/client'
@@ -174,6 +176,38 @@ export interface ModuleApi {
   admin: { get<T = unknown>(path: string, query?: Query): Promise<T> }
 }
 
+/** One server that runs the module. */
+export interface ModuleServer {
+  id: number
+  name: string
+  /** ready, installing, off, error, offline or node_too_old. */
+  state: string
+  error: string
+}
+export interface ServerResult<T = unknown> {
+  node_id: number
+  name: string
+  ok: boolean
+  data: T | null
+  error: string
+  ms: number
+}
+/** What the module sent with screen.send. `node_id` is 0 when it came from the backend. */
+export interface ServerMessage<T = unknown> {
+  id: string
+  node_id: number
+  at: string
+  data: T
+}
+/** The part of the module that runs on servers. The panel only carries the messages: no backend is needed. */
+export interface ModuleServers {
+  list(): Promise<ModuleServer[]>
+  /** Runs one of `servers.calls` on one server (`node`), or on all of them. The error of a server comes in its result. */
+  call<T = unknown>(name: string, data?: unknown, options?: { node?: number; timeoutMs?: number }): Promise<ServerResult<T>[]>
+  /** Messages from now on, within about 2 seconds. Ends with the component that asked, or with the returned function. */
+  onMessage<T = unknown>(fn: (message: ServerMessage<T>) => void): () => void
+}
+
 export interface ModuleSDK {
   id: string
   sdkVersion: 1
@@ -183,6 +217,7 @@ export interface ModuleSDK {
   /** Module string mod.<id>.<key> in the panel language. */
   t(key: string, params?: Record<string, unknown>): string
   api: ModuleApi
+  servers: ModuleServers
   /** Panel components, so module screens look like the rest of the panel. */
   ui: Record<keyof typeof UI, Component>
   /** The panel's own confirm dialog. Resolves true when the admin agrees. */
@@ -274,8 +309,52 @@ function add<K extends SlotName>(name: K, module: string, def: Slots[K][number][
   slots.value = { ...slots.value, [name]: [...cur, { module, key, def: d, path }] }
 }
 
+const POLL_MS = 2000
+const listeners = new Map<string, Set<(m: ServerMessage) => void>>()
+
+// One loop for each module, only while something listens.
+async function pollMessages(module: string, fns: Set<(m: ServerMessage) => void>) {
+  let after: string | undefined
+  while (fns.size) {
+    let wait = POLL_MS
+    if (!document.hidden || after === undefined) {
+      try {
+        const r = await api<{ data: ServerMessage[]; last: string }>(`/modules/${module}/messages`, { query: { after } })
+        after = r.last
+        if (r.data.length >= 100) wait = 0
+        for (const m of r.data)
+          for (const fn of [...fns]) {
+            try {
+              fn(m)
+            } catch (e) {
+              console.warn(`Bitstream module ${module}: onMessage failed:`, e)
+            }
+          }
+      } catch {
+        wait = 5 * POLL_MS
+      }
+    }
+    await new Promise((done) => setTimeout(done, wait))
+  }
+}
+
+function onMessage(module: string, fn: (m: ServerMessage) => void): () => void {
+  let fns = listeners.get(module)
+  if (!fns?.size) {
+    // A new set: the loop of the old one ends by itself.
+    listeners.set(module, (fns = new Set()))
+    fns.add(fn)
+    void pollMessages(module, fns)
+  } else fns.add(fn)
+  const own = fns
+  const stop = () => void own.delete(fn)
+  if (getCurrentScope()) onScopeDispose(stop)
+  return stop
+}
+
 /** Removes every contribution and route of a module. */
 export function unloadModule(module: string) {
+  listeners.get(module)?.clear()
   const next = empty()
   for (const k of Object.keys(next) as SlotName[]) (next[k] as Entry<unknown>[]) = (slots.value[k] as Entry<unknown>[]).filter((e) => e.module !== module)
   slots.value = next
@@ -334,6 +413,12 @@ function makeSdk(m: ModuleUI): ModuleSDK {
           return api(`/${p.replace(/^\/+/, '')}`, { query })
         },
       },
+    },
+    servers: {
+      list: async () => (await modulesApi.get(id)).nodes,
+      call: async <T>(name: string, data?: unknown, o?: { node?: number; timeoutMs?: number }) =>
+        (await api<{ results: ServerResult<T>[] }>(`/modules/${id}/call`, { method: 'POST', body: { call: name, data: data ?? {}, node_id: o?.node, timeout_ms: o?.timeoutMs } })).results,
+      onMessage: (fn) => onMessage(id, fn as (m: ServerMessage) => void),
     },
     ui: UI,
     confirm,

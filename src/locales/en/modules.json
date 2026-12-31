@@ -135,6 +135,7 @@
       "modules_write": "Manage plugins",
       "servers_choose": "Choose by itself the servers it runs on",
       "servers_channels": "Control the channels of the servers you choose: change the source, start, stop and restart",
+      "servers_panel": "Use the storage of the plugin in the panel, and send messages to its screen, from the servers you choose",
       "catalog_sync": "Create, move and remove its own channels, movies and series",
       "client_routes": "Add public addresses that apps and viewers can open without signing in",
       "license_write": "Activate the license again"
