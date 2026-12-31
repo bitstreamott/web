@@ -6171,7 +6171,7 @@ export interface paths {
          * Run a call of a plugin on its servers
          * @description Runs one of `server_calls` on the servers of the plugin and waits for the answers. Without `node_id` it runs on every server of the plugin at the same time. The error of one server comes in its result, and the status is still `200`.
          *
-         *     `409 module_off`, `409 not_on_server` or `409 no_servers_part`. The audit log keeps the name of the call, never `data`.
+         *     `409 module_off`, `409 not_on_server` or `409 no_servers_part`. The audit log keeps the name of the call, never `data`, and the same call of the same user once a minute.
          *
          *     Roles: `admin`. API key scopes: `modules:call`.
          */
@@ -6271,6 +6271,31 @@ export interface paths {
          *     Roles: `admin`. API key scopes: `modules:read`.
          */
         get: operations["getModuleLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/modules/{module_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Module id. */
+                module_id: components["parameters"]["ModuleId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Messages of a plugin for its screen
+         * @description What the plugin sent with `screen.send`, oldest first, up to 100 at a time. Without `after` the answer has no messages, only `last`: where to start. Send `last` as `after` in the next request. The last 200 messages stay for 10 minutes.
+         *
+         *     Roles: `admin`. API key scopes: `modules:read`.
+         */
+        get: operations["getModuleMessages"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17034,6 +17059,18 @@ export interface components {
             /** @default 25000 */
             timeout_ms: number;
         };
+        ModuleMessage: {
+            id: string;
+            /**
+             * Format: int64
+             * @description The server that sent it. `0` is the backend of the plugin, on the panel.
+             */
+            node_id: number;
+            /** Format: date-time */
+            at: string;
+            /** @description What the plugin sent, up to 64 KiB. */
+            data: unknown;
+        };
         ModuleCallResult: {
             /** Format: int64 */
             node_id: number;
@@ -27766,7 +27803,7 @@ export interface operations {
                     code?: string;
                     /** @default false */
                     enable?: boolean;
-                    /** @description Servers for the part that runs on servers (`has_servers`). Left out in an update, they stay as they are. */
+                    /** @description Servers for the part that runs on servers (`has_servers`). Needed to install, and in the update that brings that part, when there is more than one server; `409 servers_required` when it is missing. With one server it goes there. Left out in any other update, they stay as they are. */
                     node_ids?: number[];
                 };
             };
@@ -28214,6 +28251,38 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getModuleMessages: {
+        parameters: {
+            query?: {
+                /** @description `last` of the answer before. */
+                after?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Module id. */
+                module_id: components["parameters"]["ModuleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Messages. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModuleMessage"][];
+                        last: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getModuleBundle: {
