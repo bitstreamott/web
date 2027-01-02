@@ -13,6 +13,7 @@ import {
   ScrollText,
   Settings2,
   Shield,
+  SquarePlay,
   Power,
   TvMinimal,
   Zap,
@@ -31,6 +32,7 @@ import { LOCALES } from '@/i18n'
 import AiSection from './AiSection.vue'
 import BrandingSection from './BrandingSection.vue'
 import TmdbSection from './TmdbSection.vue'
+import YouTubeSection from './YouTubeSection.vue'
 import EpgPage from '@/pages/content/epg/EpgPage.vue'
 import ApiKeysSection from './ApiKeysSection.vue'
 import AuditSection from './AuditSection.vue'
@@ -63,6 +65,7 @@ const SECTIONS: { id: string; icon: Component }[] = [
   { id: 'ai', icon: Bot },
   { id: 'tmdb', icon: Clapperboard },
   { id: 'epg', icon: CalendarRange },
+  { id: 'youtube', icon: SquarePlay },
   { id: 'domains', icon: LockKeyhole },
   { id: 'apiKeys', icon: KeyRound },
   { id: 'auditLog', icon: ScrollText },
@@ -223,6 +226,7 @@ const isGroup = computed(() => ['general', 'streaming', 'clientApi', 'security']
       <AiSection v-else-if="section === 'ai'" />
       <TmdbSection v-else-if="section === 'tmdb'" />
       <EpgPage v-else-if="section === 'epg'" embedded />
+      <YouTubeSection v-else-if="section === 'youtube'" />
       <GeoipSection v-else-if="section === 'geoip'" />
       <template v-else-if="section === 'domains'">
         <Tabs :model-value="domainTab" @update:model-value="(v) => (domainTab = String(v))">

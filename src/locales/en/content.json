@@ -340,7 +340,9 @@
         "no_node_online": "No server is online to test this source. Add one in Servers.",
         "node_offline": "The server of this channel is offline, so the source was not tested. Turn it on or choose another server for the channel.",
         "probe_failed": "The source did not answer or could not be read.",
-        "encrypted_source": "Encrypted source is not supported."
+        "encrypted_source": "Encrypted source is not supported.",
+        "not_live": "There is no live at this link now.",
+        "login": "YouTube asks this server to sign in. Add or renew the cookies in Settings > YouTube."
       },
       "goToServers": "Go to Servers",
       "details": "Technical details"
@@ -877,7 +879,9 @@
       "http_error": "the source answered with an error",
       "dns": "address not found (DNS)",
       "not_ts": "not an MPEG-TS stream",
-      "unavailable": "source unavailable"
+      "unavailable": "source unavailable",
+      "not_live": "no live at this link now",
+      "login": "YouTube asks to sign in (cookies)"
     },
     "dash": {
       "protected": "Protected",

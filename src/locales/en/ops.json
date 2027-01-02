@@ -1540,7 +1540,8 @@
         "license": "License",
         "server": "Restart",
         "branding": "Brand",
-        "epg": "Guide (EPG)"
+        "epg": "Guide (EPG)",
+        "youtube": "YouTube"
       },
       "about": {
         "general": "Name, addresses and the message apps show to clients.",

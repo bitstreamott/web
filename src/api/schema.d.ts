@@ -2900,6 +2900,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/{id}/youtube-cookies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Give a server its own YouTube cookies
+         * @description They replace the common ones on this server.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        put: operations["setNodeYouTubeCookies"];
+        post?: never;
+        /**
+         * Remove the own YouTube cookies of a server
+         * @description The server uses the common ones again.
+         *
+         *     Roles: `admin`. API key scopes: `nodes:write`.
+         */
+        delete: operations["removeNodeYouTubeCookies"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/{id}/python": {
         parameters: {
             query?: never;
@@ -4792,6 +4820,78 @@ export interface paths {
          *     Roles: `admin`. API key scopes: `settings:write`.
          */
         patch: operations["updateSettingsGroup"];
+        trace?: never;
+    };
+    "/youtube": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * YouTube settings and servers
+         * @description What every server needs to open YouTube lives, and the yt-dlp of each one.
+         *
+         *     Roles: `admin`. API key scopes: `settings:read`.
+         */
+        get: operations["getYouTube"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change the YouTube settings
+         * @description Send only what changes. Cookies and the proxy login are write only.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        patch: operations["updateYouTube"];
+        trace?: never;
+    };
+    "/youtube/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look for a new yt-dlp on the servers now
+         * @description The servers download it from the official release and check it. Follow `GET /youtube`. `409 no_server` when none could be asked.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["updateYouTubeServers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/youtube/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a YouTube link on a server
+         * @description Says if the live opens from that server, its title and the quality that plays. It does not wait for the errors remembered by the channels.
+         *
+         *     Roles: `admin`. API key scopes: `settings:write`.
+         */
+        post: operations["testYouTube"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/geoip": {
@@ -14093,7 +14193,7 @@ export interface components {
              * @example no_node_online
              * @enum {string}
              */
-            error_code?: "no_source" | "no_node_online" | "node_offline" | "probe_failed" | "encrypted_source";
+            error_code?: "no_source" | "no_node_online" | "node_offline" | "probe_failed" | "not_live" | "login" | "encrypted_source";
         };
         ProcessMachine: {
             /** @description "control" for the panel machine, else a stable machine key. */
@@ -15998,7 +16098,7 @@ export interface components {
              * @example no_data
              * @enum {string}
              */
-            last_error_code?: "" | "no_data" | "frozen" | "slow" | "ended" | "refused" | "timeout" | "not_found" | "forbidden" | "http_error" | "dns" | "not_ts" | "unavailable";
+            last_error_code?: "" | "no_data" | "frozen" | "slow" | "ended" | "refused" | "timeout" | "not_found" | "forbidden" | "http_error" | "dns" | "not_ts" | "not_live" | "login" | "unavailable";
             /**
              * Format: int64
              * @description Id of the saved source the node plays (follows the source when the list is reordered). Only on /streams/{id}/stats.
@@ -17113,6 +17213,49 @@ export interface components {
              * Format: int64
              * @description How long it took.
              */
+            ms: number;
+        };
+        YouTube: {
+            enabled: boolean;
+            /** @description The servers look for a new yt-dlp once a day. */
+            auto_update: boolean;
+            max_height: number;
+            /** @description There are common cookies. They are never returned. */
+            cookies: boolean;
+            /** Format: date-time */
+            cookies_at: string | null;
+            /** @description Proxy without its login, empty when there is none. */
+            proxy_host: string;
+            servers: components["schemas"]["YouTubeServer"][];
+        };
+        YouTubeServer: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            online: boolean;
+            /** @description It has its own cookies. */
+            cookies: boolean;
+            /**
+             * @description `too_old`: the bs-node of this server must be updated first.
+             * @enum {string}
+             */
+            state: "missing" | "installing" | "ready" | "off" | "error" | "too_old";
+            /** @description Version of yt-dlp. */
+            yt_dlp: string;
+            /** @description Version of deno, which yt-dlp needs for YouTube. */
+            deno: string;
+            /** Format: date-time */
+            checked_at: string | null;
+            error: string;
+        };
+        YouTubeTest: {
+            ok: boolean;
+            title: string;
+            channel: string;
+            height: number;
+            error: string;
+            /** @enum {string} */
+            error_code: "" | "not_live" | "login" | "probe_failed" | "node_offline";
             ms: number;
         };
         NodePrograms: {
@@ -22955,6 +23098,61 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    setNodeYouTubeCookies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    cookies: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    removeNodeYouTubeCookies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     installNodePython: {
         parameters: {
             query?: never;
@@ -25944,6 +26142,132 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getYouTube: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YouTube"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updateYouTube: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled?: boolean;
+                    auto_update?: boolean;
+                    /**
+                     * @description Highest quality when the source has none chosen. 0 is no limit.
+                     * @enum {integer}
+                     */
+                    max_height?: 0 | 360 | 480 | 720 | 1080 | 1440 | 2160;
+                    /** @description http://, https:// or socks5://host:port, with an optional login. Empty removes it. The video goes through it too. */
+                    proxy?: string;
+                    /** @description Content of a cookies.txt file (Netscape format). Only the cookies of youtube.com are kept. `null` removes them. */
+                    cookies?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YouTube"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updateYouTubeServers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Empty is every server. */
+                    node_ids?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description The servers that are looking for it. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        node_ids: number[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    testYouTube: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example https://www.youtube.com/@NASA/live */
+                    url: string;
+                    /** Format: int64 */
+                    node_id: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YouTubeTest"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     getGeoIP: {

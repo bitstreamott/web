@@ -340,7 +340,9 @@
         "no_node_online": "Ningún servidor está encendido para probar la fuente. Agrega uno en Servidores.",
         "node_offline": "El servidor de este canal está apagado, así que la fuente no se probó. Enciéndelo o elige otro servidor para el canal.",
         "probe_failed": "La fuente no respondió o no se pudo leer.",
-        "encrypted_source": "Fuente cifrada no compatible."
+        "encrypted_source": "Fuente cifrada no compatible.",
+        "not_live": "No hay un directo en este enlace ahora.",
+        "login": "YouTube pide iniciar sesión en este servidor. Agregue o renueve las cookies en Configuración > YouTube."
       },
       "goToServers": "Ir a Servidores",
       "details": "Detalles técnicos"
@@ -877,7 +879,9 @@
       "http_error": "la fuente respondió con error",
       "dns": "dirección no encontrada (DNS)",
       "not_ts": "no es MPEG-TS",
-      "unavailable": "fuente no disponible"
+      "unavailable": "fuente no disponible",
+      "not_live": "sin directo en este enlace ahora",
+      "login": "YouTube pide iniciar sesión (cookies)"
     },
     "dash": {
       "protected": "Protegida",

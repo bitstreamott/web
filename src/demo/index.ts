@@ -78,6 +78,7 @@ function get(path: string, q: RequestOptions['query'] = {}): unknown {
     '/modules': () => ({ data: [], safe_mode: false }),
     '/modules/notices': () => ({ data: [] }),
     '/modules/config': () => ({ safe_mode: false, safe_mode_env: false }),
+    '/youtube': () => o.youtube,
     '/tmdb/settings': () => ({
       api_key_set: false,
       api_key_hint: null,

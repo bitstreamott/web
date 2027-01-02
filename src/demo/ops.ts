@@ -2,6 +2,7 @@
  * Demo operations data: nodes, processes, machines, lines, connections, history,
  * resellers, packages, groups, tickets and settings. IPs are documentation ranges, hosts are example.com.
  */
+import type { YouTube } from '@/api/youtube'
 import type {
   NodePrograms,
   ChannelDiagnosis,
@@ -691,6 +692,26 @@ export const programs: NodePrograms = {
     { version: '7.1', full: '7.1.1', default: false, channels: 3 },
   ],
   python: ['3.11', '3.12', '3.13', '3.14'].map((version) => ({ version, state: version === '3.12' ? 'ready' : 'missing', chosen: version === '3.12', plugins: [] })),
+}
+
+export const youtube: YouTube = {
+  enabled: true,
+  auto_update: true,
+  max_height: 1080,
+  cookies: false,
+  cookies_at: null,
+  proxy_host: '',
+  servers: [1, 2, 3].map((id) => ({
+    id,
+    name: `Edge ${id}`,
+    online: true,
+    cookies: id === 2,
+    state: id === 3 ? 'too_old' : 'ready',
+    yt_dlp: id === 3 ? '' : '2026.12.30',
+    deno: id === 3 ? '' : '2.9.10',
+    checked_at: id === 3 ? null : new Date(Date.now() - 3 * 3_600_000).toISOString(),
+    error: '',
+  })),
 }
 
 /** Plugin store: one free plugin and one paid, near its end date. */

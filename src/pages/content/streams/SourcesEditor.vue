@@ -8,6 +8,7 @@ import { toast } from 'vue-sonner'
 import { ApiError } from '@/api/client'
 import { streamsApi } from '@/api/content'
 import { modulesApi } from '@/api/modules'
+import { isYouTube } from '@/api/youtube'
 import { errorMessage } from '@/api/errors'
 import type { ProbeResult, StreamSource } from '@/api/types'
 import FormEntityPicker from '@/components/form/FormEntityPicker.vue'
@@ -285,6 +286,7 @@ const role = (i: number) => (i === 0 ? t('content.sources.primary') : t('content
         </div>
         <p v-if="err" :id="`src-${field.key}-err`" class="text-[13px] font-medium text-destructive">{{ errText(err) }}</p>
         </Field>
+        <p v-if="isYouTube(field.value.url) && !field.value.qualities?.length && !probes.has(field.key)" class="text-xs text-muted-foreground">{{ t('youtube.source') }}</p>
 
         <template v-if="probes.get(field.key) && !probes.get(field.key)!.loading && !isProtected(probes.get(field.key)!.result)">
           <button

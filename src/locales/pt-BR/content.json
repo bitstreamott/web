@@ -340,7 +340,9 @@
         "no_node_online": "Nenhum servidor está ligado para testar a fonte. Adicione um em Servidores.",
         "node_offline": "O servidor deste canal está desligado, então a fonte não foi testada. Ligue o servidor ou escolha outro para o canal.",
         "probe_failed": "A fonte não respondeu ou não pôde ser lida.",
-        "encrypted_source": "Fonte criptografada não é suportada."
+        "encrypted_source": "Fonte criptografada não é suportada.",
+        "not_live": "Não há live neste link agora.",
+        "login": "O YouTube pede login neste servidor. Coloque ou renove os cookies em Configurações > YouTube."
       },
       "goToServers": "Ir para Servidores",
       "details": "Detalhes técnicos"
@@ -877,7 +879,9 @@
       "http_error": "a fonte respondeu com erro",
       "dns": "endereço não encontrado (DNS)",
       "not_ts": "não é MPEG-TS",
-      "unavailable": "fonte indisponível"
+      "unavailable": "fonte indisponível",
+      "not_live": "sem live neste link agora",
+      "login": "o YouTube pede login (cookies)"
     },
     "dash": {
       "protected": "Protegida",

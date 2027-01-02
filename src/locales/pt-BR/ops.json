@@ -1540,7 +1540,8 @@
         "license": "Licença",
         "server": "Reiniciar",
         "branding": "Marca",
-        "epg": "Guia (EPG)"
+        "epg": "Guia (EPG)",
+        "youtube": "YouTube"
       },
       "about": {
         "general": "Nome, endereços e a mensagem que os apps mostram aos clientes.",
