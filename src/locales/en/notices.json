@@ -32,7 +32,7 @@
       "builtin": "Built-in video",
       "off": "No video, plain error"
     },
-    "rules": "The video repeats and takes no connection. Banned, expired and disconnected viewers see it for up to 10 minutes. A channel off the air shows it until the signal returns. Restreamers, radio stations and DASH do not show it.",
+    "rules": "The video repeats and takes no connection. Banned, expired and disconnected viewers see it for up to 10 minutes. A channel off the air shows it until the signal returns. Radio stations and DASH do not show it. Restreamers only get the off air video of a channel that has its own.",
     "editor": {
       "new": "New video",
       "edit": "Edit video",
@@ -106,7 +106,7 @@
       }
     },
     "channel": "Notice videos",
-    "channelHint": "What viewers of this channel see when it cannot open."
+    "channelHint": "What viewers of this channel see when it cannot open. If you choose the off air video here, the channel stays online while the video plays, connections count as usual and restreamers see it too. With \"Same as the panel\", it shows as an error."
   },
   "ops": {
     "settings": {

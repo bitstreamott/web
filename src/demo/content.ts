@@ -61,7 +61,7 @@ const COLOR: Record<StreamHealth['state'], StreamHealth['color']> = {
   idle: 'grey',
   stopped: 'grey',
   error: 'red',
-  frozen: 'red',
+  frozen: 'red', offline_video: 'yellow',
 }
 
 /** Mostly running, a few idle on-demand, one of each problem state. */

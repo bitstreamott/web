@@ -32,7 +32,7 @@
       "builtin": "Vídeo padrão",
       "off": "Sem vídeo, só o erro"
     },
-    "rules": "O vídeo se repete e não ocupa conexão. Quem foi banido, venceu ou foi desconectado vê o aviso por até 10 minutos. No canal fora do ar, ele fica até o sinal voltar. Restreamers, rádios e DASH não mostram o aviso.",
+    "rules": "O vídeo se repete e não ocupa conexão. Quem foi banido, venceu ou foi desconectado vê o aviso por até 10 minutos. No canal fora do ar, ele fica até o sinal voltar. Rádios e DASH não mostram o aviso. Restreamers só recebem o vídeo de canal fora do ar quando ele foi escolhido no próprio canal.",
     "editor": {
       "new": "Novo vídeo",
       "edit": "Editar vídeo",
@@ -106,7 +106,7 @@
       }
     },
     "channel": "Vídeos de aviso",
-    "channelHint": "O que o cliente vê quando este canal não abre."
+    "channelHint": "O que o cliente vê quando este canal não abre. Se você escolher aqui o vídeo de canal fora do ar, o canal continua no ar enquanto o vídeo toca, as conexões contam normalmente e os restreamers também veem. Em \"Igual ao painel\", ele aparece com erro."
   },
   "ops": {
     "settings": {

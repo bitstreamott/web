@@ -119,6 +119,7 @@ export const streamsApi = {
   /** Same as probe, for a source that is not saved yet. */
   probeUrl: (body: { url: string; user_agent?: string; headers?: Record<string, string>; stream_id?: number; node_id?: number; network?: StreamSource['network'] }) => api<ProbeResult>('/sources/probe', { body }),
   logs: (id: number, limit = 200) => api<{ data: LogEntry[] }>(`/streams/${id}/logs`, { query: { limit } }),
+  clearLogs: (id: number) => api(`/streams/${id}/logs`, { method: 'DELETE' }),
   stats: (id: number) => api<{ health: StreamHealth; nodes: StreamNodeStats[] }>(`/streams/${id}/stats`),
   /** One channel per DASH quality, linked to this one (parent_id). */
   /** Copy with new ids. Starts disabled unless enabled is true. */

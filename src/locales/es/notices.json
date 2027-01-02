@@ -32,7 +32,7 @@
       "builtin": "Video predeterminado",
       "off": "Sin video, solo el error"
     },
-    "rules": "El video se repite y no ocupa conexión. Quien fue bloqueado, venció o fue desconectado lo ve hasta 10 minutos. En un canal fuera del aire queda hasta que vuelva la señal. Los restreamers, las radios y DASH no lo muestran.",
+    "rules": "El video se repite y no ocupa conexión. Quien fue bloqueado, venció o fue desconectado lo ve hasta 10 minutos. En un canal fuera del aire queda hasta que vuelva la señal. Las radios y DASH no lo muestran. Los restreamers solo reciben el video de canal fuera del aire cuando se eligió en el propio canal.",
     "editor": {
       "new": "Nuevo video",
       "edit": "Editar video",
@@ -106,7 +106,7 @@
       }
     },
     "channel": "Videos de aviso",
-    "channelHint": "Lo que ve el cliente cuando este canal no abre."
+    "channelHint": "Lo que ve el cliente cuando este canal no abre. Si elige aquí el video de canal fuera del aire, el canal sigue en línea mientras el video se reproduce, las conexiones cuentan como siempre y los restreamers también lo ven. Con \"Igual que el panel\", aparece con error."
   },
   "ops": {
     "settings": {

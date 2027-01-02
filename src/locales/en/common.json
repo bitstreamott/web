@@ -27,7 +27,8 @@
     "trial": "Trial",
     "expired": "Expired",
     "blocked": "Blocked",
-    "backup": "On backup"
+    "backup": "On backup",
+    "offline_video": "Online, offline video"
   },
   "roles": {
     "admin": "Administrator",

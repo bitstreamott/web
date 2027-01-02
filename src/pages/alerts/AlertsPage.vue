@@ -38,7 +38,7 @@ const dismiss = useMutation({
 const problems = computed(() => d.value?.problem_streams ?? [])
 // The server's reason is English; code and node are translated here.
 const problemReason = (s: (typeof problems.value)[number]) =>
-  s.code === 'backup' ? t('ops.alerts.onBackup', { node: s.node }) : s.code === 'not_playing' ? t('ops.alerts.notPlaying', { node: s.node }) : undefined
+  s.code === 'backup' ? t('ops.alerts.onBackup', { node: s.node }) : s.code === 'offline_video' ? t('ops.alerts.onOfflineVideo', { node: s.node }) : s.code === 'not_playing' ? t('ops.alerts.notPlaying', { node: s.node }) : undefined
 const nodes = computed(() => [...(d.value?.nodes ?? [])].sort((a, b) => Number(a.status === 'online') - Number(b.status === 'online')))
 </script>
 

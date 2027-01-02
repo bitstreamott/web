@@ -330,7 +330,7 @@ async function bulkDuplicate() {
 
 const pickCategory = ref(false)
 const pickNodes = ref(false)
-const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen'].includes(s.health.state)
+const isRunning = (s: Stream) => ['running', 'fallback', 'starting', 'frozen', 'offline_video'].includes(s.health.state)
 </script>
 
 <template>

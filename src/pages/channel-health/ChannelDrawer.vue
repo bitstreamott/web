@@ -77,7 +77,7 @@ async function askRestart() {
   const c = d.value
   if (!c) return
   // Only a channel on air has viewers to lose.
-  if (c.state === 'running' || c.state === 'fallback') {
+  if (['running', 'fallback', 'offline_video'].includes(c.state)) {
     const ok = await confirm({ title: t('stability.detail.restartAsk', { name: c.name }), description: t('stability.detail.restartText'), confirmText: t('stability.detail.restart') })
     if (!ok) return
   }

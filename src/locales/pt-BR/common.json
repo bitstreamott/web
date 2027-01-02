@@ -27,7 +27,8 @@
     "trial": "Teste",
     "expired": "Vencido",
     "blocked": "Bloqueado",
-    "backup": "No ar na reserva"
+    "backup": "No ar na reserva",
+    "offline_video": "No ar, vídeo offline"
   },
   "roles": {
     "admin": "Administrador",

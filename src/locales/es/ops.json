@@ -2385,6 +2385,7 @@
       "noServers": "Todavía no hay servidores.",
       "load": "CPU {cpu} · RAM {mem}",
       "onBackup": "En la fuente de respaldo en {node}.",
+      "onOfflineVideo": "Video offline en {node}: ninguna fuente responde.",
       "notPlaying": "Fuera del aire en {node}.",
       "plugins": "De los plugins",
       "dismiss": "Quitar: {title}"
@@ -2518,7 +2519,8 @@
         "movie": "Top 10 películas",
         "series": "Top 10 series"
       },
-      "topHint": "Más tráfico en este periodo."
+      "topHint": "Más tráfico en este periodo.",
+      "topHintSessions": "Más conexiones en este periodo. Cada vez que alguien abre cuenta una."
     },
     "roles": {
       "title": "Perfiles",

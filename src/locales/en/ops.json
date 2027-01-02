@@ -2385,6 +2385,7 @@
       "noServers": "No servers yet.",
       "load": "CPU {cpu} · RAM {mem}",
       "onBackup": "On a backup source on {node}.",
+      "onOfflineVideo": "Offline video on {node}: no source answers.",
       "notPlaying": "Not playing on {node}.",
       "plugins": "From plugins",
       "dismiss": "Remove: {title}"
@@ -2518,7 +2519,8 @@
         "movie": "Top 10 movies",
         "series": "Top 10 series"
       },
-      "topHint": "Most traffic in this period."
+      "topHint": "Most traffic in this period.",
+      "topHintSessions": "Most connections in this period. Each time it is opened counts as one."
     },
     "roles": {
       "title": "Roles",

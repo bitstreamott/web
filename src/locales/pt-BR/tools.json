@@ -259,6 +259,7 @@
         "starting": "Iniciando",
         "error": "Falhando",
         "frozen": "Congelado",
+        "offline_video": "Vídeo offline",
         "stopped": "Parado ou ocioso"
       },
       "killAll": {

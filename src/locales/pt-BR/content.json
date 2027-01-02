@@ -59,7 +59,8 @@
       "stopped": "Parado",
       "error": "Erro",
       "fallback": "Na fonte reserva",
-      "frozen": "Congelado"
+      "frozen": "Congelado",
+      "offline_video": "Vídeo offline"
     },
     "nodeStatus": {
       "pending": "Aguardando entrar",
@@ -77,6 +78,7 @@
       "grey": "Parado",
       "fallback": "No ar pela fonte reserva.",
       "frozen": "A imagem congelou. Nenhum quadro novo.",
+      "offline_video": "Nenhuma fonte responde.",
       "starting": "Iniciando.",
       "error": "Falha ao iniciar. Tentando de novo."
     },
@@ -442,6 +444,8 @@
         "info": "Info",
         "debug": "Debug"
       },
+      "clearLogs": "Limpar logs",
+      "logsCleared": "Logs limpos.",
       "noLogs": "Nenhuma linha de log ainda.",
       "logsUnavailable": "Os logs não estão disponíveis agora.",
       "someFailed": "{count} servidor não aceitou o comando. | {count} servidores não aceitaram o comando.",

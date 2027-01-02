@@ -117,8 +117,8 @@ const empty = computed(() => !bw.data.value?.some((s) => s.points.length))
         </CardContent>
       </Card>
     </div>
-    <div class="grid gap-4 lg:grid-cols-3">
-      <TopContent v-for="k in ['live', 'movie', 'series'] as const" :key="k" :kind="k" :from="from" />
+    <div v-for="m in ['bytes_out', 'sessions'] as const" :key="m" class="grid gap-4 lg:grid-cols-3">
+      <TopContent v-for="k in ['live', 'movie', 'series'] as const" :key="k" :kind="k" :from="from" :metric="m" />
     </div>
   </div>
 </template>

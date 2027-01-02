@@ -106,7 +106,7 @@ const streamCols = computed<Column[]>(() => [
   { key: 'uptime', label: t('ops.nodes.uptime'), align: 'right', mobile: 'meta' },
 ])
 const streamState = (s?: string): Status =>
-  s === 'running' ? 'online' : s === 'fallback' ? 'backup' : s === 'starting' ? 'starting' : s === 'idle' ? 'idle' : s === 'stopped' ? 'disabled' : 'error'
+  s === 'running' ? 'online' : s === 'fallback' ? 'backup' : s === 'offline_video' ? 'offline_video' : s === 'starting' ? 'starting' : s === 'idle' ? 'idle' : s === 'stopped' ? 'disabled' : 'error'
 const stateReason = (s?: string) => (s === 'fallback' ? t('ops.nodes.fallback') : s === 'frozen' ? t('ops.nodes.frozen') : undefined)
 const roleText = (r: NodeStreamRow) => (r.parent_node_id ? t('ops.nodes.childOf', { id: r.parent_node_id }) : t('ops.nodes.root'))
 

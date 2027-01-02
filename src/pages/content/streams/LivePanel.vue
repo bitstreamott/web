@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlay, CircleStop, RotateCw } from '@lucide/vue'
+import { CirclePlay, CircleStop, RotateCw, Trash2 } from '@lucide/vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -40,7 +40,7 @@ const nodes = computed(() => stats.data.value?.nodes ?? [])
 // A 0 bitrate between bursts only means nothing arrived in that sample: show
 // the last real value while the channel runs, and clear it once it stops.
 const lastKbps = new Map<string, number>()
-const running = computed(() => ['running', 'fallback', 'starting', 'frozen'].includes(health.value.state))
+const running = computed(() => ['running', 'fallback', 'starting', 'frozen', 'offline_video'].includes(health.value.state))
 function held(key: string, v: number | null | undefined) {
   if (v) lastKbps.set(key, v)
   else if (!running.value) lastKbps.delete(key)
@@ -72,6 +72,13 @@ const op = useMutation({
   onSettled: () => {
     void qc.invalidateQueries({ queryKey: [QK, 'stream-stats', props.stream.id] })
     void qc.invalidateQueries({ queryKey: [QK, 'streams'] })
+  },
+})
+const clearLogs = useMutation({
+  mutationFn: () => streamsApi.clearLogs(props.stream.id),
+  onSuccess: () => {
+    toast.success(t('content.live.logsCleared'))
+    return qc.invalidateQueries({ queryKey: [QK, 'stream-logs', props.stream.id] })
   },
 })
 async function stop() {
@@ -183,7 +190,7 @@ const time = (iso: string) => fmt.date(iso, { hour: '2-digit', minute: '2-digit'
     </ul>
 
     <div class="mt-5 mb-2 flex items-center justify-between gap-2">
-      <h3 class="text-sm font-medium">{{ t('content.live.logs') }}</h3>
+      <h3 class="mr-auto text-sm font-medium">{{ t('content.live.logs') }}</h3>
       <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
         {{ t('content.live.level') }}
         <select v-model="level" class="h-8 rounded-md border bg-card px-1.5 text-xs text-foreground">
@@ -194,6 +201,14 @@ const time = (iso: string) => fmt.date(iso, { hour: '2-digit', minute: '2-digit'
           <option value="debug">{{ t('content.live.levels.debug') }}</option>
         </select>
       </label>
+      <TipButton
+        :label="t('content.live.clearLogs')"
+        class="size-8"
+        :disabled="clearLogs.isPending.value || !logs.data.value?.data.length"
+        @click="clearLogs.mutate()"
+      >
+        <Trash2 />
+      </TipButton>
     </div>
     <div
       ref="logBox"

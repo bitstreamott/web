@@ -12,6 +12,7 @@ export type Status =
   /** Playing, but from a backup source (amber, not green). */
   | 'backup'
   | 'offline'
+  | 'offline_video'
   | 'starting'
   | 'error'
   | 'disabled'
@@ -39,6 +40,7 @@ const { t } = useI18n()
 const styles: Record<Status, { icon: Component; cls: string; spin?: boolean }> = {
   online: { icon: CircleCheck, cls: 'bg-success/12 text-success ring-success/25' },
   backup: { icon: TriangleAlert, cls: 'bg-warning/15 text-warning-foreground ring-warning/30 dark:text-warning' },
+  offline_video: { icon: TriangleAlert, cls: 'bg-warning/15 text-warning-foreground ring-warning/30 dark:text-warning' },
   active: { icon: CircleCheck, cls: 'bg-success/12 text-success ring-success/25' },
   starting: { icon: LoaderCircle, cls: 'bg-info/12 text-info ring-info/25', spin: true },
   trial: { icon: Clock, cls: 'bg-info/12 text-info ring-info/25' },

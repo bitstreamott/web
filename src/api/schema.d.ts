@@ -1735,7 +1735,13 @@ export interface paths {
         get: operations["getStreamLogs"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Clear the recent stream logs
+         * @description Removes the lines kept so far, from every node. New lines keep coming.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        delete: operations["clearStreamLogs"];
         options?: never;
         head?: never;
         patch?: never;
@@ -10474,10 +10480,10 @@ export interface components {
                 /** @description English explanation. Translate code and node instead. */
                 reason?: string;
                 /**
-                 * @description not_playing (red) or backup (yellow, running on a backup source). The same colours as the channel list (`/streams?health=red` and `health=backup`).
+                 * @description not_playing (red), backup (yellow, running on a backup source) or offline_video (yellow, no source plays and viewers get the video chosen for the channel). The same colours as the channel list (`/streams?health=red` and `health=backup`).
                  * @enum {string}
                  */
-                code?: "not_playing" | "backup";
+                code?: "not_playing" | "backup" | "offline_video";
                 /** @description Name of the node the code is about. */
                 node?: string;
             }[];
@@ -15347,7 +15353,7 @@ export interface components {
              */
             video_id?: number;
         } | null;
-        /** @description One choice per reason. In a channel, a reason left out follows the panel. */
+        /** @description One choice per reason. In a channel, a reason left out follows the panel. A channel with an `offline` video of its own counts as on air while the video plays (health state `offline_video`) and restreamers get the video too. */
         NoticeChoices: {
             banned?: components["schemas"]["NoticeChoice"];
             expired?: components["schemas"]["NoticeChoice"];
@@ -15813,11 +15819,11 @@ export interface components {
         /** @description Live health summary from Redis, refreshed every 5 seconds. */
         StreamHealth: {
             /**
-             * @description Worst state across nodes. idle means on-demand and not running.
+             * @description Worst state across nodes. idle means on-demand and not running. offline_video means that no source plays and viewers get the off air video chosen for the channel, which counts as on air.
              * @example running
              * @enum {string}
              */
-            state: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen";
+            state: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen" | "offline_video";
             /**
              * @example green
              * @enum {string}
@@ -15906,7 +15912,7 @@ export interface components {
              * @example running
              * @enum {string}
              */
-            state?: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen";
+            state?: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen" | "offline_video";
             /**
              * Format: int32
              * @description Position (0 = primary) of the source the node plays, null when it relays from a parent or is stopped.
@@ -20831,6 +20837,25 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    clearStreamLogs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: components["responses"]["NoContent"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     getStreamStats: {
         parameters: {
             query?: never;
@@ -23025,7 +23050,7 @@ export interface operations {
                 per_page?: components["parameters"]["PerPage"];
                 /** @description Only these channels, comma separated (up to 500). */
                 stream_ids?: string;
-                state?: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen";
+                state?: "running" | "starting" | "idle" | "stopped" | "error" | "fallback" | "frozen" | "offline_video";
             };
             header?: never;
             path: {

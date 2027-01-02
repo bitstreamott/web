@@ -84,6 +84,8 @@ export function stateStatus(state: string | undefined, onDemand?: boolean): Stat
     // On a backup source: still playing, but someone should look (amber).
     case 'fallback':
       return 'backup'
+    case 'offline_video':
+      return 'offline_video'
     case 'starting':
       return 'starting'
     case 'idle':

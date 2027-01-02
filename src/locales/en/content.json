@@ -59,7 +59,8 @@
       "stopped": "Stopped",
       "error": "Error",
       "fallback": "On fallback",
-      "frozen": "Frozen"
+      "frozen": "Frozen",
+      "offline_video": "Offline video"
     },
     "nodeStatus": {
       "pending": "Waiting to join",
@@ -77,6 +78,7 @@
       "grey": "Stopped",
       "fallback": "On air from a backup source.",
       "frozen": "Picture froze. No new frames.",
+      "offline_video": "No source answers.",
       "starting": "Starting.",
       "error": "Failing to start. Trying again."
     },
@@ -442,6 +444,8 @@
         "info": "Info",
         "debug": "Debug"
       },
+      "clearLogs": "Clear logs",
+      "logsCleared": "Logs cleared.",
       "noLogs": "No log lines yet.",
       "logsUnavailable": "Logs are not available right now.",
       "someFailed": "{count} node did not accept the command. | {count} nodes did not accept the command.",
