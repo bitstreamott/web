@@ -1446,6 +1446,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/streams/{id}/programmes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Write the guide of a channel
+         * @description Writes the programmes of one channel instead of reading them from an EPG source, and maps the channel to them. What is on now and later is replaced. What already ended stays.
+         *
+         *     The programmes must be in order and must not overlap.
+         *
+         *     Roles: `admin`. API key scopes: `epg:write`, `streams:write`.
+         */
+        put: operations["putStreamProgrammes"];
+        post?: never;
+        /**
+         * Remove the written guide of a channel
+         * @description Removes what `PUT` wrote. The channel stays without a guide until it is mapped again.
+         *
+         *     Roles: `admin`. API key scopes: `epg:write`, `streams:write`.
+         */
+        delete: operations["deleteStreamProgrammes"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/streams/{id}/sources": {
         parameters: {
             query?: never;
@@ -4866,6 +4896,30 @@ export interface paths {
          *     Roles: `admin`. API key scopes: `settings:write`.
          */
         post: operations["updateYouTubeServers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/youtube/lives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lives of a YouTube channel
+         * @description Asks one server for the lives of a YouTube channel that are on air or scheduled. The start time of a scheduled live may be missing in the first answer: it is read after it and kept.
+         *
+         *     An error of YouTube comes in `error` with status 200. Without a server that can ask, the answer is 409 `no_server`.
+         *
+         *     Roles: `admin`. API key scopes: `streams:write`.
+         */
+        post: operations["listYouTubeLives"];
         delete?: never;
         options?: never;
         head?: never;
@@ -20388,6 +20442,81 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    putStreamProgrammes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    programmes: {
+                        /** Format: date-time */
+                        start_at: string;
+                        /**
+                         * Format: date-time
+                         * @description After start_at, at most 31 days later.
+                         */
+                        end_at: string;
+                        title: string;
+                        description?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: int64 */
+                        epg_channel_id?: number;
+                        /**
+                         * Format: int64
+                         * @description The EPG channel it had before.
+                         */
+                        previous_epg_channel_id?: number | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteStreamProgrammes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Resource id. */
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     replaceStreamSources: {
         parameters: {
             query?: never;
@@ -26229,6 +26358,63 @@ export interface operations {
                 content: {
                     "application/json": {
                         node_ids: number[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listYouTubeLives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Link of the channel.
+                     * @example https://www.youtube.com/@NASA
+                     */
+                    url: string;
+                    /**
+                     * Format: int64
+                     * @description The server to ask first. Without it, any that is ready.
+                     */
+                    node_id?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: int64 */
+                        node_id?: number;
+                        /** @description Name of the channel. */
+                        channel?: string;
+                        lives?: {
+                            /** @description Id of the video. */
+                            id?: string;
+                            title?: string;
+                            /** @description On air now. false is scheduled. */
+                            live?: boolean;
+                            /** Format: date-time */
+                            start_at?: string | null;
+                            description?: string;
+                        }[];
+                        error?: string;
+                        /** @enum {string} */
+                        error_code?: "" | "login" | "probe_failed" | "node_offline" | "not_live";
                     };
                 };
             };

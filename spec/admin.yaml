@@ -3703,6 +3703,106 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /streams/{id}/programmes:
+    put:
+      operationId: putStreamProgrammes
+      tags:
+      - EPG
+      summary: Write the guide of a channel
+      description: |-
+        Writes the programmes of one channel instead of reading them from an EPG source, and maps the channel to them. What is on now and later is replaced. What already ended stays.
+
+        The programmes must be in order and must not overlap.
+
+        Roles: `admin`. API key scopes: `epg:write`, `streams:write`.
+      x-roles:
+      - admin
+      x-required-scopes:
+      - epg:write
+      - streams:write
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - programmes
+              properties:
+                programmes:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    required:
+                    - start_at
+                    - end_at
+                    - title
+                    properties:
+                      start_at:
+                        type: string
+                        format: date-time
+                      end_at:
+                        type: string
+                        format: date-time
+                        description: After start_at, at most 31 days later.
+                      title:
+                        type: string
+                        minLength: 1
+                        maxLength: 255
+                      description:
+                        type: string
+                        maxLength: 4000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  epg_channel_id:
+                    type: integer
+                    format: int64
+                  previous_epg_channel_id:
+                    type: [integer, 'null']
+                    format: int64
+                    description: The EPG channel it had before.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteStreamProgrammes
+      tags:
+      - EPG
+      summary: Remove the written guide of a channel
+      description: |-
+        Removes what `PUT` wrote. The channel stays without a guide until it is mapped again.
+
+        Roles: `admin`. API key scopes: `epg:write`, `streams:write`.
+      x-roles:
+      - admin
+      x-required-scopes:
+      - epg:write
+      - streams:write
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /streams/{id}/sources:
     put:
       operationId: replaceStreamSources
@@ -11231,6 +11331,85 @@ paths:
                     items:
                       type: integer
                       format: int64
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /youtube/lives:
+    post:
+      operationId: listYouTubeLives
+      tags:
+      - YouTube
+      summary: Lives of a YouTube channel
+      description: |-
+        Asks one server for the lives of a YouTube channel that are on air or scheduled. The start time of a scheduled live may be missing in the first answer: it is read after it and kept.
+
+        An error of YouTube comes in `error` with status 200. Without a server that can ask, the answer is 409 `no_server`.
+
+        Roles: `admin`. API key scopes: `streams:write`.
+      x-roles:
+      - admin
+      x-required-scopes:
+      - streams:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - url
+              properties:
+                url:
+                  type: string
+                  description: Link of the channel.
+                  examples:
+                  - https://www.youtube.com/@NASA
+                node_id:
+                  type: integer
+                  format: int64
+                  description: The server to ask first. Without it, any that is ready.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  node_id:
+                    type: integer
+                    format: int64
+                  channel:
+                    type: string
+                    description: Name of the channel.
+                  lives:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: Id of the video.
+                        title:
+                          type: string
+                        live:
+                          type: boolean
+                          description: On air now. false is scheduled.
+                        start_at:
+                          type: [string, 'null']
+                          format: date-time
+                        description:
+                          type: string
+                  error:
+                    type: string
+                  error_code:
+                    type: string
+                    enum: ['', login, probe_failed, node_offline, not_live]
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
