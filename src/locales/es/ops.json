@@ -552,6 +552,11 @@
       "policy": "Cuando todas las pantallas están en uso",
       "policyKick": "Cerrar la más antigua",
       "policyReject": "Rechazar la nueva",
+      "countIn": "Contar conexiones en",
+      "countInHint": "Las conexiones cuentan solo aquí. Elige otra cuenta del mismo dueño para sumarlas a ella, por ejemplo la cuenta de VOD en la de canales.",
+      "countInOn": "Las dos cuentas comparten el límite y la regla de la elegida. Los valores de esta cuenta no se usan.",
+      "countInNone": "Esta cuenta",
+      "countsIn": "Cuenta en {name}",
       "live": {
         "format": "Formato en vivo",
         "hint": "Se usa cuando la aplicación pide TS. HLS soporta mejor una conexión inestable y muestra la imagen unos segundos más tarde.",

@@ -459,6 +459,7 @@ export const lines: Line[] = Array.from({ length: 60 }, (_, i) => {
     bouquet_ids: pkg.bouquet_ids,
     max_connections: pkg.max_connections ?? 1,
     connection_policy: 'kick_oldest',
+    ...(i === 2 && { connections_line_id: 1002, connections_line: { id: 1002, username: `${FIRST[1]}107` } }),
     is_restreamer: i === 17,
     live_format: i === 1 ? 'auto' : 'default',
     ...(i === 1 && {

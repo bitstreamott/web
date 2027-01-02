@@ -7972,7 +7972,7 @@ export interface components {
             unread: boolean;
         };
         VodAccountUsers: {
-            /** @description Most connections first, 10 at most. */
+            /** @description Most connections first, 10 at most. A line that counts in another one (connections_line_id) is added to that one. */
             data: {
                 /** Format: int64 */
                 line_id: number;
@@ -11612,6 +11612,18 @@ export interface components {
              * @enum {string}
              */
             connection_policy?: "kick_oldest" | "reject";
+            /**
+             * Format: int64
+             * @description Count the connections of this line in another one of the same owner, for example the line for VOD in the line for channels. The max_connections and connection_policy of that line hold for both, the ones of this line are not used, and its active_connections is 0. Login, bouquets and expiry stay separate. That line cannot be linked to a third one. null: this line counts its own. Only admins can set it.
+             * @example 7709
+             */
+            connections_line_id?: number | null;
+            /** @description The line of connections_line_id. */
+            readonly connections_line?: {
+                /** Format: int64 */
+                id: number;
+                username: string;
+            } | null;
             /** @example false */
             readonly is_trial?: boolean;
             /** @default false */
@@ -11739,6 +11751,12 @@ export interface components {
              * @enum {string}
              */
             connection_policy?: "kick_oldest" | "reject";
+            /**
+             * Format: int64
+             * @description Count the connections of this line in another one of the same owner, for example the line for VOD in the line for channels. The max_connections and connection_policy of that line hold for both, the ones of this line are not used, and its active_connections is 0. Login, bouquets and expiry stay separate. That line cannot be linked to a third one. null: this line counts its own. Only admins can set it.
+             * @example 7709
+             */
+            connections_line_id?: number | null;
             /** @default false */
             is_restreamer: boolean;
             /** @description Leave adult categories (is_adult) out of this line's lists, playlists and EPG, and refuse to play them. */
@@ -11869,6 +11887,12 @@ export interface components {
              * @enum {string}
              */
             connection_policy?: "kick_oldest" | "reject";
+            /**
+             * Format: int64
+             * @description Count the connections of this line in another one of the same owner, for example the line for VOD in the line for channels. The max_connections and connection_policy of that line hold for both, the ones of this line are not used, and its active_connections is 0. Login, bouquets and expiry stay separate. That line cannot be linked to a third one. null: this line counts its own. Only admins can set it.
+             * @example 7709
+             */
+            connections_line_id?: number | null;
             /** @example false */
             readonly is_trial?: boolean;
             /** @default false */

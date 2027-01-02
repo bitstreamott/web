@@ -184,7 +184,8 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
         <div v-if="line.data.value" class="hidden flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground lg:flex">
           <StatusBadge :status="lineStatus(line.data.value)" size="sm" />
           <span>{{ line.data.value.exp_date ? t('ops.lines.expiresOn', { date: fmt.dateTime(line.data.value.exp_date) }) : t('ops.lines.noExpiry') }}</span>
-          <span class="tabular">{{ t('ops.lines.screensUsed', { used: line.data.value.active_connections, max: line.data.value.max_connections ?? 1 }) }}</span>
+          <RouterLink v-if="line.data.value.connections_line" :to="`/lines/${line.data.value.connections_line.id}`" class="underline-offset-4 hover:underline">{{ t('ops.lines.countsIn', { name: line.data.value.connections_line.username }) }}</RouterLink>
+          <span v-else class="tabular">{{ t('ops.lines.screensUsed', { used: line.data.value.active_connections, max: line.data.value.max_connections ?? 1 }) }}</span>
           <span v-if="admin">{{ t('ops.lines.ownedBy', { name: line.data.value.owner.username }) }}</span>
         </div>
       </template>
@@ -248,7 +249,7 @@ const notFound = computed(() => line.error.value instanceof ApiError && [403, 40
         </EditorSection>
 
         <EditorSection id="rules" :title="t('ops.lines.accessRules')" :description="t('ops.lines.accessRulesHint')">
-          <LineAdvancedFields show-expiry />
+          <LineAdvancedFields show-expiry :line="line.data.value" />
         </EditorSection>
 
         <ModuleFormFields ref="modFields" form="line" :entity-id="id" />

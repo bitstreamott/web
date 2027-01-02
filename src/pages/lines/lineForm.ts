@@ -17,6 +17,7 @@ export const lineSchema = z.object({
   notes: z.string().optional(),
   max_connections: z.string().regex(/^\d*$/, 'validation.invalid').optional(),
   connection_policy: z.enum(['kick_oldest', 'reject']).optional(),
+  connections_line_id: z.number().nullable().optional(),
   bouquet_ids: z.array(z.number()).optional(),
   allowed_outputs: z.array(z.enum(['ts', 'm3u8', 'mpd'])).optional(),
   allowed_ips: z.string().optional(),
@@ -50,6 +51,7 @@ export function toFormValues(l: Line): LineFormValues {
     notes: l.notes ?? '',
     max_connections: l.max_connections != null ? String(l.max_connections) : '',
     connection_policy: l.connection_policy ?? 'kick_oldest',
+    connections_line_id: l.connections_line_id ?? null,
     bouquet_ids: l.bouquet_ids ?? [],
     allowed_outputs: l.allowed_outputs ?? [],
     allowed_ips: (l.allowed_ips ?? []).join('\n'),
@@ -87,6 +89,7 @@ export function advancedPayload(v: LineFormValues, dirty: (name: keyof LineFormV
     if (dirty('exp_date')) out.exp_date = v.exp_date ? new Date(`${v.exp_date}T23:59:59`).toISOString() : null
     if (dirty('owner_id') && v.owner_id) out.owner_id = Number(v.owner_id)
     if (dirty('package_id') && v.package_id) out.package_id = v.package_id === 'none' ? null : Number(v.package_id)
+    if (dirty('connections_line_id')) out.connections_line_id = v.connections_line_id ?? null
     if (dirty('is_restreamer')) out.is_restreamer = Boolean(v.is_restreamer)
   }
   return out

@@ -552,6 +552,11 @@
       "policy": "When all screens are in use",
       "policyKick": "Close the oldest one",
       "policyReject": "Refuse the new one",
+      "countIn": "Count connections in",
+      "countInHint": "Connections count here only. Choose another account of the same owner to add them to it, for example the VOD account in the channels account.",
+      "countInOn": "Both accounts share the limit and the rule of the chosen one. The numbers of this account are not used.",
+      "countInNone": "This account",
+      "countsIn": "Counted in {name}",
       "live": {
         "format": "Live format",
         "hint": "Used when the app asks for TS. HLS copes better with an unstable connection and shows the picture a few seconds later.",

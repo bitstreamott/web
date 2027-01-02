@@ -4,7 +4,9 @@ import { useField } from 'vee-validate'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { bouquetsApi } from '@/api/content'
-import { usersApi } from '@/api/ops'
+import { linesApi, usersApi } from '@/api/ops'
+import type { Line } from '@/api/types'
+import FormField from '@/components/form/FormField.vue'
 import FormInput from '@/components/form/FormInput.vue'
 import FormSelect from '@/components/form/FormSelect.vue'
 import FormSwitch from '@/components/form/FormSwitch.vue'
@@ -12,9 +14,10 @@ import FormTextarea from '@/components/form/FormTextarea.vue'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useAuthStore } from '@/stores/auth'
 import SkeletonList from '@/components/common/skeletons/SkeletonList.vue'
+import SearchSelect from '@/pages/content/shared/SearchSelect.vue'
 
 /** Fields most people never change. Lives inside the parent's form (binds by name). */
-defineProps<{ showExpiry?: boolean }>()
+const props = defineProps<{ showExpiry?: boolean; line?: Line }>()
 const { t } = useI18n()
 const auth = useAuthStore()
 const admin = computed(() => auth.role === 'admin')
@@ -35,6 +38,16 @@ const ownerOptions = computed(() => [
 const { value: bouquetIds, setValue: setBouquets } = useField<number[] | undefined>('bouquet_ids')
 const { value: outputs, setValue: setOutputs } = useField<('ts' | 'm3u8' | 'mpd')[] | undefined>('allowed_outputs')
 const OUTPUT_LABEL = { ts: 'TS', m3u8: 'HLS', mpd: 'DASH' } as const
+
+// Lines of the same owner that count their own connections: the server takes no other.
+const { value: ownerId } = useField<string | undefined>('owner_id')
+const { value: countIn } = useField<number | null | undefined>('connections_line_id')
+const owner = computed(() => Number(ownerId.value) || auth.user?.id)
+const findLines = (q: string) =>
+  linesApi
+    .list({ q: q || undefined, owner_id: owner.value, per_page: 50, sort: 'username' })
+    .then((r) => r.data.filter((l) => l.id !== props.line?.id && !l.connections_line_id).map((l) => ({ value: l.id, label: l.username ?? '' })))
+
 function toggle<T>(list: T[] | undefined, item: T, on: boolean): T[] {
   const cur = list ?? []
   return on ? [...cur, item] : cur.filter((x) => x !== item)
@@ -54,6 +67,26 @@ function toggle<T>(list: T[] | undefined, item: T, on: boolean): T[] {
         { value: 'reject', label: t('ops.lines.policyReject') },
       ]"
     />
+    <FormField
+      v-if="admin"
+      v-slot="{ id, describedBy, onChange }"
+      name="connections_line_id"
+      class="sm:col-span-2"
+      :label="t('ops.lines.countIn')"
+      :description="countIn ? t('ops.lines.countInOn') : t('ops.lines.countInHint')"
+    >
+      <SearchSelect
+        :id="id"
+        :model-value="countIn ?? null"
+        :fetch="findLines"
+        :cache-key="`lines-${owner}-${line?.id ?? 0}`"
+        :selected-label="line?.connections_line?.username"
+        :placeholder="t('ops.lines.countInNone')"
+        :described-by="describedBy"
+        clearable
+        @update:model-value="onChange"
+      />
+    </FormField>
     <FormSelect
       name="live_format"
       :label="t('ops.lines.live.format')"

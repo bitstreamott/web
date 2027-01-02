@@ -344,7 +344,8 @@ const chip = (on: boolean) =>
       <span v-else class="text-muted-foreground">{{ t('ops.lines.noExpiry') }}</span>
     </template>
     <template #cell-active_connections="{ row }">
-      <ViewersCount :n="row.active_connections" :target="{ kind: 'line', id: row.id, name: row.client_name || row.username || '' }" :label="t('ops.lines.activeCol')" />
+      <span v-if="row.connections_line" class="inline-block max-w-40 truncate align-bottom text-xs text-muted-foreground" :title="t('ops.lines.countsIn', { name: row.connections_line.username })">{{ t('ops.lines.countsIn', { name: row.connections_line.username }) }}</span>
+      <ViewersCount v-else :n="row.active_connections" :target="{ kind: 'line', id: row.id, name: row.client_name || row.username || '' }" :label="t('ops.lines.activeCol')" />
     </template>
     <template #cell-max_connections="{ row }"><span class="tabular">{{ row.max_connections ?? 1 }}</span></template>
     <template #cell-last_activity_at="{ row }">
